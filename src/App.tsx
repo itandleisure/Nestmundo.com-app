@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { useSession } from "./lib/session";
+import { getPreviewId, useSession } from "./lib/session";
+import KidPreview from "./components/KidPreview";
 import { isParent } from "./lib/supabase";
 import Login from "./pages/Login";
 import ResetPassword from "./pages/ResetPassword";
@@ -68,6 +69,9 @@ function AdultOnly({ children }: { children: React.ReactNode }) {
 function ChildOnly({ children }: { children: React.ReactNode }) {
   const { loading, session, member } = useSession();
   if (loading) return <Loading />;
+  if (session && member && isParent(member.role) && getPreviewId()) {
+    return <div className="kid"><KidPreview>{children}</KidPreview></div>;
+  }
   if (!session || member?.role !== "child") return <Navigate to="/kinderen" replace />;
   return <div className="kid">{children}</div>;
 }

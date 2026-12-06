@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import TopBar from "../../components/TopBar";
+import { startPreview } from "../../lib/session";
 import PictureCodeInput from "../../components/PictureCodeInput";
 import { errText, supabase, type Member, type PlaytimeStatus } from "../../lib/supabase";
 import { STICKERS } from "../../lib/pictures";
@@ -91,7 +92,10 @@ export default function ChildSettings() {
     <>
       <TopBar />
       <div className="wrap">
-        <h1>{kid.avatar} {kid.display_name}</h1>
+        <div className="row" style={{ justifyContent: "space-between" }}>
+          <h1>{kid.avatar} {kid.display_name}</h1>
+          <button className="secondary" onClick={() => { startPreview(kid.id); nav("/kind"); }}>👀 Bekijk als kind</button>
+        </div>
         {status && <div className="card">
           <h2>Speeltijd vandaag</h2>
           <p>{Math.round(status.used_seconds / 60)} van {status.total_minutes} minuten gebruikt.

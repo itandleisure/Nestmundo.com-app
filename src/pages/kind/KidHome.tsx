@@ -1,10 +1,10 @@
 import { Link, useNavigate } from "react-router-dom";
-import { useSession } from "../../lib/session";
+import { stopPreview, useSession } from "../../lib/session";
 import { supabase } from "../../lib/supabase";
 import { fmtMin, usePlaytimeStatus } from "../../lib/playtime";
 
 export default function KidHome() {
-  const { member } = useSession();
+  const { member, preview } = useSession();
   const nav = useNavigate();
   const { status } = usePlaytimeStatus(member?.id);
   const sec = status?.sections;
@@ -25,7 +25,7 @@ export default function KidHome() {
         <Link to="/kind/stickers" className="tile"><span className="big-emoji">⭐</span>Stickerboek</Link>
       </div>
       <p style={{ textAlign: "center", marginTop: "2rem" }}>
-        <button className="secondary" onClick={async () => { await supabase.auth.signOut(); nav("/kinderen"); }}>👋 Stoppen</button>
+        <button className="secondary" onClick={async () => { if (preview) { stopPreview(); nav("/"); return; } await supabase.auth.signOut(); nav("/kinderen"); }}>👋 Stoppen</button>
       </p>
     </div>
   );

@@ -8,9 +8,11 @@ interface Ctx {
   member: Member | null;
   family: Family | null;
   reload: () => Promise<void>;
+  // true als een ouder meekijkt als kind ("Bekijk als kind"); er wordt dan niets opgeslagen.
+  preview?: boolean;
 }
 
-const SessionCtx = createContext<Ctx>({ loading: true, session: null, member: null, family: null, reload: async () => {} });
+export const SessionCtx = createContext<Ctx>({ loading: true, session: null, member: null, family: null, reload: async () => {} });
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
@@ -65,3 +67,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 }
 
 export const useSession = () => useContext(SessionCtx);
+
+// "Bekijk als kind": het gekozen kind staat alleen in dit tabblad.
+const PREVIEW_KEY = "nestmundo.preview";
+export const getPreviewId = () => sessionStorage.getItem(PREVIEW_KEY);
+export const startPreview = (memberId: string) => sessionStorage.setItem(PREVIEW_KEY, memberId);
+export const stopPreview = () => sessionStorage.removeItem(PREVIEW_KEY);

@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import TopBar from "../../components/TopBar";
-import { useSession } from "../../lib/session";
+import { startPreview, useSession } from "../../lib/session";
 import { supabase, type Member, type PlaytimeStatus } from "../../lib/supabase";
 import { getDevice } from "../../lib/device";
 import { GemeldeFotosMelding } from "./MijnPlekFotos";
 
 export default function ParentHome() {
   const { family } = useSession();
+  const nav = useNavigate();
   const [members, setMembers] = useState<Member[]>([]);
   const [status, setStatus] = useState<Record<string, PlaytimeStatus>>({});
 
@@ -41,14 +42,18 @@ export default function ParentHome() {
           {kids.map((k) => {
             const st = status[k.id];
             return (
-              <Link key={k.id} to={`/kinderen/${k.id}`} className="card" style={{ textDecoration: "none", color: "inherit", margin: 0 }}>
-                <div className="big-emoji">{k.avatar}</div>
-                <h3>{k.display_name}</h3>
-                {st ? <p className="muted">
-                  Speeltijd: {Math.round(st.used_seconds / 60)} van {st.total_minutes} min<br />
-                  Verdiend met leren: {st.earned_minutes} min
-                </p> : <p className="muted">…</p>}
-              </Link>
+              <div key={k.id} className="card" style={{ margin: 0 }}>
+                <Link to={`/kinderen/${k.id}`} style={{ textDecoration: "none", color: "inherit" }}>
+                  <div className="big-emoji">{k.avatar}</div>
+                  <h3>{k.display_name}</h3>
+                  {st ? <p className="muted">
+                    Speeltijd: {Math.round(st.used_seconds / 60)} van {st.total_minutes} min<br />
+                    Verdiend met leren: {st.earned_minutes} min
+                  </p> : <p className="muted">…</p>}
+                </Link>
+                <button className="secondary" style={{ marginTop: ".25rem" }}
+                  onClick={() => { startPreview(k.id); nav("/kind"); }}>👀 Bekijk als kind</button>
+              </div>
             );
           })}
           <Link to="/kind-toevoegen" className="card" style={{ textDecoration: "none", margin: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
