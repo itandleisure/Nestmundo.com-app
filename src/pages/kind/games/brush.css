@@ -1,0 +1,32 @@
+.brush-game { max-width: 560px; margin: 0 auto; }
+.brush-stage { position: relative; }
+.brush-stage svg { display: block; width: 100%; height: auto; max-height: 70vh; touch-action: none; user-select: none;
+  -webkit-user-select: none; -webkit-touch-callout: none; }
+.brush-stage svg.brushing { cursor: none; }
+.brush-bar { position: relative; height: 22px; border-radius: 999px; background: #fff; border: 2px solid var(--lijn);
+  margin: 0 0 .75rem; overflow: visible; }
+.brush-bar span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #7cc7f2, #0a7a55);
+  transition: width .2s; }
+.brush-bar b { position: absolute; right: -6px; top: 50%; transform: translateY(-50%); font-size: 1.6rem; }
+.brush-foam { fill: #fff; opacity: .9; animation: brush-foam .9s ease-out forwards; transform-box: fill-box; transform-origin: center; }
+@keyframes brush-foam { from { opacity: .95; transform: scale(.4); } to { opacity: 0; transform: scale(1.4); } }
+.brush-sparkle { font-size: 30px; animation: brush-pop .9s ease-out forwards; transform-box: fill-box; transform-origin: center; }
+@keyframes brush-pop { from { opacity: 0; transform: scale(.3); } 30% { opacity: 1; transform: scale(1.3); } to { opacity: 0; transform: scale(1) translateY(-20px); } }
+.brush-hint { animation: brush-wiggle 1.6s ease-in-out infinite; pointer-events: none; }
+@keyframes brush-wiggle { 0%, 100% { transform: translateX(-60px); } 50% { transform: translateX(60px); } }
+.brush-smile { animation: brush-grin .5s ease-out; transform-box: fill-box; transform-origin: center top; }
+@keyframes brush-grin { from { transform: scaleY(.4); } to { transform: scaleY(1); } }
+.brush-twinkle { animation: brush-twinkle 1.2s ease-in-out infinite; }
+.brush-twinkle.late { animation-delay: .6s; }
+@keyframes brush-twinkle { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+.brush-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.brush-confetti i { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 3px;
+  animation-name: brush-fall; animation-timing-function: linear; animation-iteration-count: 2; }
+@keyframes brush-fall { from { transform: translateY(0) rotate(0); } to { transform: translateY(110vh) rotate(720deg); } }
+.brush-done { display: flex; align-items: center; justify-content: center; gap: .75rem; font-size: 1.3rem; flex-wrap: wrap; }
+@media (prefers-reduced-motion: reduce) {
+  .brush-hint, .brush-twinkle, .brush-confetti i { animation: none; }
+}
+.brush-top { justify-content: space-between; margin: 0 0 .75rem; }
+.brush-levels { display: flex; gap: .3rem; flex-wrap: wrap; }
+.brush-levels .chip { padding: .3rem .6rem; font-size: .9rem; }

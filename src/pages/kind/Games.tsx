@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { useSession } from "../../lib/session";
 import { fmtMin, usePlaytimeMeter } from "../../lib/playtime";
 import TimeUp from "../../components/TimeUp";
+import Brush from "./games/Brush";
+import { ageLevel } from "../../lib/ageLevel";
 
 const EMOJI = ["🐶", "🐱", "🦊", "🐸", "🐵", "🦄", "🐙", "🐢", "🐳", "🦋", "🍓", "🚀"];
 
@@ -72,8 +74,8 @@ function Balloons() {
 }
 
 export default function Games() {
-  const { member } = useSession();
-  const [game, setGame] = useState<"memory" | "ballonnen" | null>(null);
+  const { member, family } = useSession();
+  const [game, setGame] = useState<"memory" | "ballonnen" | "poetsen" | null>(null);
   const remaining = usePlaytimeMeter(member?.id, "games", game !== null);
   return (
     <div className="wrap">
@@ -86,11 +88,13 @@ export default function Games() {
         <div className="tiles">
           <button className="tile" onClick={() => setGame("memory")}><span className="big-emoji">🃏</span>Memory</button>
           <button className="tile" onClick={() => setGame("ballonnen")}><span className="big-emoji">🎈</span>Ballonnen prikken</button>
+          <button className="tile" onClick={() => setGame("poetsen")}><span className="big-emoji">🪥</span>Tanden poetsen</button>
         </div>
         <p className="muted" style={{ marginTop: "1rem" }}>Spelletjes kosten speeltijd. Het racespel en meer spelletjes komen later.</p>
       </>}
       {game === "memory" && <Memory />}
       {game === "ballonnen" && <Balloons />}
+      {game === "poetsen" && <Brush lang={family?.language} age={ageLevel(member?.birth_year)} />}
       {game && remaining === 0 && <TimeUp />}
     </div>
   );
