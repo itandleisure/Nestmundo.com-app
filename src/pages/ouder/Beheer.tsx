@@ -16,7 +16,7 @@ import Device from "./Device";
 import Support from "./Support";
 
 const TABS = [
-  { id: "speeltijd", label: "🎮 Speeltijd en stickerboek" },
+  { id: "speeltijd", label: "🎮 Speeltijd" },
   { id: "leerstof", label: "📚 Leerstof" },
   { id: "filmpjes", label: "📺 Filmpjes" },
   { id: "gezin", label: "👨‍👩‍👧 Gezin" },
@@ -59,7 +59,7 @@ export default function Beheer() {
   const pickKid = (id: string) => setParams({ kind: id }, { replace: true });
 
   const kidPicker = (
-    <div className="row" style={{ marginBottom: ".75rem", flexWrap: "wrap" }}>
+    <div className="people">
       {people.map((k) => (
         <button key={k.id} className={`chip ${k.id === kidId ? "on" : ""}`} onClick={() => pickKid(k.id)}>
           {k.avatar} {k.display_name}{k.id === meRow?.id ? " (ik)" : ""}</button>

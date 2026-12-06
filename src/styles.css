@@ -124,3 +124,33 @@ th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--lijn);
 .tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 1rem; }
 .tabs button { background: #fff; color: var(--navy); border: 1px solid var(--navy); }
 .tabs button[aria-selected="true"] { background: var(--navy); color: #fff; }
+
+/* Kopbalk: één regel, ook op de telefoon */
+.top { flex-wrap: nowrap; }
+.brand { min-width: 0; }
+.brand-family { font-weight: 600; font-size: .95rem; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-family::before { content: "· "; }
+.top-right { display: flex; align-items: center; gap: .6rem; white-space: nowrap; flex-shrink: 0; }
+.top-me { display: inline-flex; align-items: center; gap: .3rem; font-size: 1.05rem; }
+.top-out { font-size: .9rem; }
+@media (max-width: 560px) {
+  .brand-family, .top-name { display: none; }
+  .brand-logo { height: 26px; }
+}
+
+/* Beheer: knoppen op één regel die je opzij kunt schuiven */
+.tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  margin-left: -1rem; margin-right: -1rem; padding: 0 1rem .25rem; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button { flex-shrink: 0; padding: .45rem .9rem; font-size: .95rem; white-space: nowrap; }
+.people { display: flex; gap: .5rem; overflow-x: auto; scrollbar-width: none; margin: 0 -1rem .75rem; padding: 0 1rem .25rem; }
+.people::-webkit-scrollbar { display: none; }
+.people .chip { flex-shrink: 0; padding: .35rem .75rem; font-size: .95rem; }
+
+/* Plaatje kiezen: klein raster achter een knop */
+.avatar-now { display: flex; align-items: center; gap: .75rem; }
+.avatar-now .big { font-size: 2.6rem; line-height: 1; }
+.avatar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: .35rem; margin-top: .6rem; }
+.avatar-grid button { aspect-ratio: 1; padding: 0; font-size: 1.5rem; border-radius: 12px; background: #fff;
+  border: 1px solid var(--lijn, #e4ddd3); color: inherit; }
+.avatar-grid button.on { border: 2px solid var(--terra); background: var(--terrabg); }

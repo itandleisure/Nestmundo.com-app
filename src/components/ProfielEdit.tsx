@@ -6,6 +6,7 @@ import { ADULT_AVATARS, AVATARS } from "../lib/pictures";
 export default function ProfielEdit({ member, title, onSaved }: { member: Member; title: string; onSaved: () => void }) {
   const [name, setName] = useState(member.display_name);
   const [avatar, setAvatar] = useState(member.avatar);
+  const [kiezen, setKiezen] = useState(false);
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
   const choices = member.role === "child" ? AVATARS : [...ADULT_AVATARS, ...AVATARS];
@@ -25,12 +26,16 @@ export default function ProfielEdit({ member, title, onSaved }: { member: Member
       <label htmlFor={`naam-${member.id}`}>Naam</label>
       <input id={`naam-${member.id}`} type="text" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />
       <label>Plaatje</label>
-      <div className="row" style={{ flexWrap: "wrap" }}>
-        {choices.map((a) => (
-          <button key={a} type="button" className={`chip ${a === avatar ? "on" : ""}`} style={{ fontSize: "1.4rem" }}
-            aria-label={`Plaatje ${a}`} onClick={() => setAvatar(a)}>{a}</button>
-        ))}
+      <div className="avatar-now">
+        <span className="big">{avatar}</span>
+        <button type="button" className="secondary" onClick={() => setKiezen(!kiezen)}>{kiezen ? "Klaar" : "Plaatje wijzigen"}</button>
       </div>
+      {kiezen && <div className="avatar-grid">
+        {choices.map((a) => (
+          <button key={a} type="button" className={a === avatar ? "on" : ""}
+            aria-label={`Plaatje ${a}`} onClick={() => { setAvatar(a); setKiezen(false); }}>{a}</button>
+        ))}
+      </div>}
       {err && <div className="error">{err}</div>}
       {msg && <div className="ok">{msg}</div>}
       <button style={{ marginTop: ".75rem" }} onClick={save}>Opslaan</button>
