@@ -10,6 +10,10 @@ import Bruggen from "./Bruggen";
 import Doolhof from "./Doolhof";
 import Verbind from "./Verbind";
 import Verschillen from "./Verschillen";
+import Rebus from "./Rebus";
+import Kruiswoord from "./Kruiswoord";
+import Tegenpolen from "./Tegenpolen";
+import Cijferleggen from "./Cijferleggen";
 import { tx } from "./Kader";
 import "./puzzels.css";
 
@@ -25,6 +29,10 @@ const PUZZELS = [
   { id: "bruggen", emoji: "🌉", naam: { nl: "Eilandbruggen", en: "Island bridges", es: "Puentes" }, C: Bruggen },
   { id: "doolhof", emoji: "🌀", naam: { nl: "Doolhof", en: "Maze", es: "Laberinto" }, C: Doolhof },
   { id: "verbind", emoji: "✏️", naam: { nl: "Verbind de stippen", en: "Connect the dots", es: "Une los puntos" }, C: Verbind },
+  { id: "rebus", emoji: "🧠", naam: { nl: "Rebus", en: "Rebus", es: "Jeroglífico" }, C: Rebus },
+  { id: "kruiswoord", emoji: "📝", naam: { nl: "Kruiswoord", en: "Crossword", es: "Crucigrama" }, C: Kruiswoord },
+  { id: "tegenpolen", emoji: "↔️", naam: { nl: "Tegenpolen", en: "Opposites", es: "Contrarios" }, C: Tegenpolen },
+  { id: "cijferleggen", emoji: "🔟", naam: { nl: "Cijferleggen", en: "Number fit", es: "Encaja números" }, C: Cijferleggen },
   { id: "verschillen", emoji: "🔍", naam: { nl: "Zoek de verschillen", en: "Spot the difference", es: "Busca las diferencias" }, C: Verschillen },
 ] as const;
 type PuzzelId = (typeof PUZZELS)[number]["id"];

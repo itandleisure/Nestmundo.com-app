@@ -84,3 +84,15 @@ oplossing goed die aan de regels voldoet.
 
 De doolhoven, tekeningen (eigen figuren in `verbind.ts`) en plaatjes (park, strand, boerderij, ruimte) worden elke keer
 nieuw samengesteld. Het niveau gaat omhoog bij weinig omwegen, fouten of tips.
+
+### Woord- en cijferpuzzels
+
+Rebus, Kruiswoord en Tegenpolen werken in Nederlands, Spaans en Engels (het kind kiest met de vlaggetjes). Rebus en
+Kruiswoord gebruiken de gedeelde woordenschat (`puzzels/lexicon.ts`: woordzoeker-thema's en leerwoordjes met plaatje).
+
+| Puzzel | 3-5 | 6-7 | 8-9 | 10-12 |
+| --- | --- | --- | --- | --- |
+| **Rebus** (`spel-rebus`) | voorgelezen (PEER, P=B), kies het plaatje | idem, ook letter weg of erbij | typen | ook twee letters tegelijk |
+| **Kruiswoord** (`spel-kruiswoord`) | 2-3 woorden met plaatje, kies uit drie letters | 3-5 woorden, kies uit drie | 5-10 woorden, typen | 8-13 woorden, omschrijving in een andere taal (vertalen) |
+| **Tegenpolen** (`spel-tegenpolen`) | plaatje kiezen (groot → klein) | woord kiezen | ladder typen, gekleurde kolom vormt een woord | moeilijker woorden, cijfercode (zelfde getal = zelfde letter) |
+| **Cijferleggen** (`spel-cijferleggen`) | 3-4 getallen van 2 cijfers, voorgelezen | 4-6 getallen van 2-3 cijfers | 9-13 getallen van 3-4 cijfers | 13-17 getallen van 3-5 cijfers |
