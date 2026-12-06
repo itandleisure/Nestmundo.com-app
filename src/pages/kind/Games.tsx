@@ -4,7 +4,7 @@ import { useSession } from "../../lib/session";
 import { fmtMin, usePlaytimeMeter } from "../../lib/playtime";
 import TimeUp from "../../components/TimeUp";
 import Brush from "./games/Brush";
-import { ageLevel } from "../../lib/ageLevel";
+import { memberAgeLevel } from "../../lib/ageLevel";
 
 const EMOJI = ["🐶", "🐱", "🦊", "🐸", "🐵", "🦄", "🐙", "🐢", "🐳", "🦋", "🍓", "🚀"];
 
@@ -94,7 +94,7 @@ export default function Games() {
       </>}
       {game === "memory" && <Memory />}
       {game === "ballonnen" && <Balloons />}
-      {game === "poetsen" && <Brush lang={family?.language} age={ageLevel(member?.birth_year)} />}
+      {game === "poetsen" && <Brush lang={family?.language} age={memberAgeLevel(member)} />}
       {game && remaining === 0 && <TimeUp />}
     </div>
   );

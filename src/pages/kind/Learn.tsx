@@ -1,57 +1,55 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useSession } from "../../lib/session";
 import { supabase } from "../../lib/supabase";
 import { STICKERS } from "../../lib/pictures";
-import { LANG_NAME, WORDS, speak } from "../../lib/words";
+import { LANG_NAME, speak } from "../../lib/words";
+import { bandInfo, MAX_LEVEL } from "../../lib/ageBands";
+import { passMark, sumQuestions, wordQuestions } from "../../lib/questions";
 
 type Subject = "woordjes" | "sommen";
-interface Q { prompt: string; say?: string; answers: string[]; correct: string }
-const N = 8;
-
-const shuffle = <T,>(a: T[]) => [...a].sort(() => Math.random() - 0.5);
-const rnd = (min: number, max: number) => min + Math.floor(Math.random() * (max - min + 1));
-
-function wordQuestions(lang: string): Q[] {
-  return shuffle(WORDS).slice(0, N).map((w) => {
-    const word = w[lang as "es" | "en" | "nl"] ?? w.es;
-    const others = shuffle(WORDS.filter((x) => x !== w)).slice(0, 3).map((x) => x.emoji);
-    return { prompt: word, say: word, answers: shuffle([w.emoji, ...others]), correct: w.emoji };
-  });
-}
-
-function sumQuestions(age: number | null): Q[] {
-  const max = age == null || age >= 7 ? 20 : 10;
-  return Array.from({ length: N }, () => {
-    const plus = Math.random() < 0.6;
-    let a = rnd(1, max), b = rnd(1, max);
-    if (plus) { while (a + b > max) { a = rnd(1, max); b = rnd(0, max - a); } }
-    else if (b > a) [a, b] = [b, a];
-    const ans = plus ? a + b : a - b;
-    const opts = new Set([ans]);
-    while (opts.size < 4) opts.add(Math.max(0, ans + rnd(-3, 3)));
-    return { prompt: `${a} ${plus ? "+" : "−"} ${b} = ?`, answers: shuffle([...opts].map(String)), correct: String(ans) };
-  });
-}
+interface Result { sticker: string | null; minutes_earned: number; level: number; level_before: number }
 
 export default function Learn() {
   const { member, family } = useSession();
   const lang = family?.learn_language ?? "es";
-  const age = member?.birth_year ? new Date().getFullYear() - member.birth_year : null;
+  const band = bandInfo(member?.age_band).key;
   const [subject, setSubject] = useState<Subject | null>(null);
+  const [levels, setLevels] = useState<Record<string, number>>({});
+  const [round, setRound] = useState(0);
   const [i, setI] = useState(0);
   const [score, setScore] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
-  const [result, setResult] = useState<{ sticker: string | null; minutes_earned: number } | null>(null);
+  const [result, setResult] = useState<Result | null>(null);
   const [err, setErr] = useState("");
-  const questions = useMemo(() => subject === "woordjes" ? wordQuestions(lang) : subject === "sommen" ? sumQuestions(age) : [],
-    [subject, lang, age]);
+
+  const key = (s: Subject) => (s === "woordjes" ? `woordjes-${lang}` : "sommen");
+  const level = subject ? levels[key(subject)] ?? 1 : 1;
+
+  useEffect(() => {
+    if (!member) return;
+    supabase.from("learn_levels").select("subject, level").eq("member_id", member.id).then(({ data }) => {
+      const m: Record<string, number> = {};
+      (data ?? []).forEach((r: { subject: string; level: number }) => { m[r.subject] = r.level; });
+      setLevels(m);
+    });
+  }, [member]);
+
+  const questions = useMemo(
+    () => (subject === "woordjes" ? wordQuestions(band, level, lang) : subject === "sommen" ? sumQuestions(band, level) : []),
+    [subject, band, level, lang, round], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+
+  useEffect(() => {
+    const q = questions[i];
+    if (q?.say) speak(q.say, subject === "woordjes" ? lang : "nl");
+  }, [questions, i, subject, lang]);
 
   function start(s: Subject) {
-    setSubject(s); setI(0); setScore(0); setPicked(null); setResult(null); setErr("");
+    setSubject(s); setRound((r) => r + 1); setI(0); setScore(0); setPicked(null); setResult(null); setErr("");
   }
 
-  async function choose(a: string) {
+  function choose(a: string) {
     if (picked) return;
     setPicked(a);
     const ok = a === questions[i].correct;
@@ -59,19 +57,17 @@ export default function Learn() {
     setScore(newScore);
     setTimeout(async () => {
       setPicked(null);
-      if (i + 1 < questions.length) {
-        setI(i + 1);
-        const next = questions[i + 1];
-        if (next.say) speak(next.say, lang);
-      } else {
-        const { data, error } = await supabase.rpc("record_learning", {
-          p_member_id: member!.id, p_subject: subject === "woordjes" ? `woordjes-${lang}` : "sommen",
-          p_correct: newScore, p_total: questions.length,
-        });
-        if (error) setErr("Opslaan lukte niet. Probeer het later nog eens.");
-        else setResult(data as { sticker: string | null; minutes_earned: number });
-        setI(questions.length);
+      if (i + 1 < questions.length) { setI(i + 1); return; }
+      const { data, error } = await supabase.rpc("record_learning", {
+        p_member_id: member!.id, p_subject: key(subject!), p_correct: newScore, p_total: questions.length,
+      });
+      if (error) setErr("Opslaan lukte niet. Probeer het later nog eens.");
+      else {
+        const r = data as Result;
+        setResult(r);
+        setLevels((l) => ({ ...l, [key(subject!)]: r.level }));
       }
+      setI(questions.length);
     }, ok ? 600 : 1200);
   }
 
@@ -80,43 +76,63 @@ export default function Learn() {
       <p><Link to="/kind">← Terug</Link></p>
       <h1>📚 Wat wil je leren?</h1>
       <div className="tiles">
-        <button className="tile" onClick={() => start("woordjes")}><span className="big-emoji">🗣️</span>{LANG_NAME[lang]} woordjes</button>
-        <button className="tile" onClick={() => start("sommen")}><span className="big-emoji">🧮</span>Sommen</button>
+        <button className="tile" onClick={() => start("woordjes")}><span className="big-emoji">🗣️</span>{LANG_NAME[lang]} woordjes
+          <span className="muted">{"⭐".repeat(levels[key("woordjes")] ?? 1)}</span></button>
+        <button className="tile" onClick={() => start("sommen")}><span className="big-emoji">🧮</span>{band === "3-5" ? "Tellen" : "Sommen"}
+          <span className="muted">{"⭐".repeat(levels[key("sommen")] ?? 1)}</span></button>
       </div>
-      <p className="muted" style={{ marginTop: "1rem" }}>Haal 6 van de 8 goed en je krijgt een sticker en extra speeltijd!</p>
+      <p className="muted" style={{ marginTop: "1rem" }}>Haal er genoeg goed en je krijgt een sticker en extra speeltijd!</p>
     </div>
   );
 
-  if (i >= questions.length) return (
-    <div className="wrap" style={{ textAlign: "center" }}>
-      <h1 style={{ marginTop: "1.5rem" }}>{score} van de {questions.length} goed!</h1>
-      {result?.sticker ? <>
-        <div style={{ fontSize: "6rem" }}>{STICKERS[result.sticker] ?? "⭐"}</div>
-        <p style={{ fontSize: "1.3rem" }}>Je hebt een nieuwe sticker!{result.minutes_earned > 0 ? ` En ${result.minutes_earned} minuten extra speeltijd.` : " (Je hebt vandaag al het maximum aan speeltijd verdiend.)"}</p>
-      </> : !err && <p style={{ fontSize: "1.2rem" }}>Bijna! Probeer het nog een keer voor een sticker.</p>}
-      {err && <div className="error">{err}</div>}
-      <div className="row" style={{ justifyContent: "center", marginTop: "1rem" }}>
-        <button className="terra" onClick={() => start(subject)}>Nog een keer</button>
-        <Link className="btn secondary" to="/kind">Klaar</Link>
+  if (i >= questions.length) {
+    const up = result && result.level > result.level_before;
+    const down = result && result.level < result.level_before;
+    return (
+      <div className="wrap" style={{ textAlign: "center" }}>
+        <h1 style={{ marginTop: "1.5rem" }}>{score} van de {questions.length} goed!</h1>
+        {result?.sticker ? <>
+          <div style={{ fontSize: "6rem" }}>{STICKERS[result.sticker] ?? "⭐"}</div>
+          <p style={{ fontSize: "1.3rem" }}>Je hebt een nieuwe sticker!{result.minutes_earned > 0 ? ` En ${result.minutes_earned} minuten extra speeltijd.` : " (Je hebt vandaag al het maximum aan speeltijd verdiend.)"}</p>
+        </> : !err && <p style={{ fontSize: "1.2rem" }}>Bijna! Haal er {passMark(questions.length)} goed voor een sticker.</p>}
+        {up && <p className="ok" style={{ display: "inline-block" }}>🚀 Knap! Volgende keer wordt het iets moeilijker.</p>}
+        {down && <p className="muted">Volgende keer wordt het iets makkelijker.</p>}
+        {err && <div className="error">{err}</div>}
+        <div className="row" style={{ justifyContent: "center", marginTop: "1rem" }}>
+          <button className="terra" onClick={() => start(subject)}>Nog een keer</button>
+          <Link className="btn secondary" to="/kind">Klaar</Link>
+        </div>
       </div>
-    </div>
-  );
+    );
+  }
 
   const q = questions[i];
+  const reverse = !q.say && subject === "woordjes";
   return (
     <div className="wrap">
-      <p><button className="link" onClick={() => setSubject(null)}>← Stoppen</button></p>
-      <div className="steps">{questions.map((_, j) => <span key={j} className={j < i ? "on" : ""} />)}</div>
+      <div className="row" style={{ justifyContent: "space-between" }}>
+        <button className="link" onClick={() => setSubject(null)}>← Stoppen</button>
+        <span className="muted" title="Niveau">{"⭐".repeat(level)}{"☆".repeat(MAX_LEVEL - level)}</span>
+      </div>
+      <div className="steps" style={{ marginTop: ".5rem" }}>{questions.map((_, j) => <span key={j} className={j < i ? "on" : ""} />)}</div>
       <div style={{ textAlign: "center" }}>
-        {q.say ? <>
+        {subject === "woordjes" && q.say ? <>
           <p>Welk plaatje hoort bij dit woord?</p>
-          <button className="secondary" style={{ fontSize: "2rem", padding: "1rem 2rem" }} onClick={() => speak(q.say!, lang)}>🔊 {q.prompt}</button>
-        </> : <h1 style={{ fontSize: "3rem" }}>{q.prompt}</h1>}
+          <button className="secondary" style={{ fontSize: "2rem", padding: "1rem 2rem" }} onClick={() => speak(q.say!, lang)}>
+            🔊 {bandInfo(band).canRead || band === "6-7" ? q.prompt : ""}</button>
+        </> : reverse ? <>
+          <p>Hoe zeg je dit in het {LANG_NAME[lang]}?</p>
+          <div style={{ fontSize: "5rem" }}>{q.prompt}</div>
+        </> : <>
+          {q.say && <button className="link" onClick={() => speak(q.say!, "nl")}>🔊 {q.say}</button>}
+          <h1 style={{ fontSize: q.big ? "3.2rem" : "3rem", letterSpacing: q.big ? ".1em" : undefined }}>{q.prompt}</h1>
+        </>}
         <div className="answer-grid" style={{ margin: "1.5rem auto" }}>
           {q.answers.map((a) => (
-            <button key={a} onClick={() => choose(a)}
+            <button key={a} onClick={() => { choose(a); if (reverse) speak(a, lang); }}
               style={{ background: picked ? (a === q.correct ? "var(--groen)" : a === picked ? "var(--rood)" : "#fff") : "#fff",
-                color: picked && (a === q.correct || a === picked) ? "#fff" : "var(--ink)", border: "2px solid var(--lijn)" }}>
+                color: picked && (a === q.correct || a === picked) ? "#fff" : "var(--ink)", border: "2px solid var(--lijn)",
+                fontSize: reverse ? "1.3rem" : undefined }}>
               {a}
             </button>
           ))}

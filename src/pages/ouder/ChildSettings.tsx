@@ -4,6 +4,8 @@ import TopBar from "../../components/TopBar";
 import PictureCodeInput from "../../components/PictureCodeInput";
 import { errText, supabase, type Member, type PlaytimeStatus } from "../../lib/supabase";
 import { STICKERS } from "../../lib/pictures";
+import AgeBandPicker from "../../components/AgeBandPicker";
+import { bandInfo, type AgeBand } from "../../lib/ageBands";
 
 interface Settings { daily_base_minutes: number; max_earn_minutes: number; minutes_per_sticker: number; youtube_kids_mode: boolean }
 interface Section { section: "games" | "videos" | "learn"; enabled: boolean; daily_limit_minutes: number | null }
@@ -23,7 +25,7 @@ export default function ChildSettings() {
 
   async function load() {
     const [{ data: m }, { data: cs }, { data: ss }, { data: st }, { data: stk }] = await Promise.all([
-      supabase.from("family_members").select("id, family_id, user_id, role, display_name, avatar, birth_year, last_seen_at").eq("id", id).single(),
+      supabase.from("family_members").select("id, family_id, user_id, role, display_name, avatar, birth_year, age_band, last_seen_at").eq("id", id).single(),
       supabase.from("child_settings").select("*").eq("member_id", id).single(),
       supabase.from("section_settings").select("*").eq("member_id", id),
       supabase.rpc("playtime_status", { p_member_id: id }),
@@ -65,6 +67,14 @@ export default function ChildSettings() {
     const { error } = await supabase.rpc("set_child_picture_code", { p_member_id: id, p_picture_code: code.join("-") });
     if (error) return setErr(errText(error));
     setCode([]); setMsg("Nieuwe plaatjescode opgeslagen.");
+  }
+
+  async function setBand(b: AgeBand) {
+    setErr(""); setMsg("");
+    const { error } = await supabase.from("family_members").update({ age_band: b }).eq("id", id);
+    if (error) return setErr(errText(error));
+    setMsg(`Leeftijdsgroep is nu ${bandInfo(b).label}.`);
+    load();
   }
 
   async function remove() {
@@ -121,6 +131,13 @@ export default function ChildSettings() {
           {err && <div className="error">{err}</div>}
           {msg && <div className="ok">{msg}</div>}
           <button style={{ marginTop: "1rem" }} onClick={save}>Opslaan</button>
+        </div>
+
+        <div className="card">
+          <h2>Leeftijdsgroep</h2>
+          <p className="muted">Bepaalt welke oefeningen en spelletjes {kid.display_name} krijgt. Binnen de groep gaat het niveau
+            vanzelf omhoog of omlaag. Als je de groep wijzigt, begint het niveau opnieuw.</p>
+          <AgeBandPicker value={(kid.age_band ?? "6-7") as AgeBand} onChange={setBand} />
         </div>
 
         <div className="card">

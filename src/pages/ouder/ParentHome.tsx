@@ -14,7 +14,7 @@ export default function ParentHome() {
     if (!family) return;
     (async () => {
       const { data } = await supabase.from("family_members")
-        .select("id, family_id, user_id, role, display_name, avatar, birth_year, last_seen_at")
+        .select("id, family_id, user_id, role, display_name, avatar, birth_year, age_band, last_seen_at")
         .eq("family_id", family.id).order("created_at");
       const list = (data as Member[]) ?? [];
       setMembers(list);

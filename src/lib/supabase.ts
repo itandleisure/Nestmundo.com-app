@@ -23,6 +23,7 @@ export interface Member {
   display_name: string;
   avatar: string;
   birth_year: number | null;
+  age_band: "3-5" | "6-7" | "8-9" | "10-12" | null;
   last_seen_at: string | null;
 }
 
