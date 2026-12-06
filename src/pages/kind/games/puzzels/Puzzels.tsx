@@ -37,6 +37,14 @@ const PUZZELS = [
 ] as const;
 type PuzzelId = (typeof PUZZELS)[number]["id"];
 
+// Welke puzzels een kind ziet, hangt af van de leeftijdsgroep. Kleuters krijgen alleen puzzels zonder lezen.
+const PER_GROEP: Record<AgeLevel, readonly PuzzelId[] | "alles"> = {
+  "3-5": ["doolhof", "verbind", "verschillen", "tegenpolen"],
+  "6-7": ["doolhof", "verbind", "verschillen", "tegenpolen", "sudoku", "woordzoeker", "zonmaan", "tentjes", "rebus"],
+  "8-9": "alles",
+  "10-12": "alles",
+};
+
 export default function Puzzels({ memberId, lang = "nl", band, onKeuze }: {
   memberId?: string; lang?: string; band: AgeLevel; onKeuze?: (gekozen: boolean) => void;
 }) {
@@ -47,7 +55,7 @@ export default function Puzzels({ memberId, lang = "nl", band, onKeuze }: {
       <div className="pz-menu">
         <h1>🧩 {tx(lang, { nl: "Puzzels", en: "Puzzles", es: "Puzles" })}</h1>
         <div className="tiles">
-          {PUZZELS.map((p) => (
+          {PUZZELS.filter((p) => { const g = PER_GROEP[band] ?? "alles"; return g === "alles" || g.includes(p.id); }).map((p) => (
             <button key={p.id} className="tile" onClick={() => kies(p.id)}><span className="big-emoji">{p.emoji}</span>{tx(lang, p.naam)}</button>
           ))}
         </div>
