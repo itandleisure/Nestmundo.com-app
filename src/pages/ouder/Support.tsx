@@ -1,6 +1,36 @@
 import { useEffect, useState } from "react";
 import TopBar from "../../components/TopBar";
 import { errText, supabase } from "../../lib/supabase";
+import { maakSupportFoto, supportFotoLinks, uploadSupportFoto } from "../../lib/supportFoto";
+
+// Foto kiezen of maken (bijvoorbeeld van een foutmelding). Wordt op het toestel verkleind, zonder locatiegegevens.
+function FotoKiezer({ foto, onChange }: { foto: Blob | null; onChange: (b: Blob | null) => void }) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [fout, setFout] = useState("");
+  useEffect(() => {
+    if (!foto) { setUrl(null); return; }
+    const u = URL.createObjectURL(foto); setUrl(u);
+    return () => URL.revokeObjectURL(u);
+  }, [foto]);
+  return (
+    <div style={{ marginTop: ".75rem" }}>
+      {url ? <div className="row" style={{ alignItems: "flex-start" }}>
+        <img src={url} alt="Gekozen foto" style={{ maxWidth: 160, maxHeight: 160, borderRadius: 10 }} />
+        <button type="button" className="link" onClick={() => onChange(null)}>Foto weghalen</button>
+      </div> : <label className="btn secondary" style={{ display: "inline-block", cursor: "pointer" }}>
+        📷 Foto of schermafbeelding toevoegen
+        <input type="file" accept="image/*" hidden onChange={async (e) => {
+          const f = e.target.files?.[0]; e.target.value = "";
+          if (!f) return;
+          setFout("");
+          try { onChange(await maakSupportFoto(f)); } catch (x) { setFout((x as Error).message); }
+        }} />
+      </label>}
+      {fout && <div className="error">{fout}</div>}
+      <p className="muted" style={{ fontSize: ".85rem" }}>Alleen jij en Nestmundo-support zien de foto. Locatiegegevens halen we eraf.</p>
+    </div>
+  );
+}
 
 interface Ticket { id: string; subject: string; status: string; updated_at: string }
 interface Msg { id: string; body: string; from_staff: boolean; created_at: string }
@@ -14,6 +44,9 @@ export default function Support({ embedded = false }: { embedded?: boolean }) {
   const [body, setBody] = useState("");
   const [reply, setReply] = useState("");
   const [err, setErr] = useState("");
+  const [foto, setFoto] = useState<Blob | null>(null);
+  const [fotos, setFotos] = useState<string[]>([]);
+  const [bezig, setBezig] = useState(false);
 
   async function load() {
     const { data } = await supabase.from("support_tickets").select("id, subject, status, updated_at").order("updated_at", { ascending: false });
@@ -23,6 +56,7 @@ export default function Support({ embedded = false }: { embedded?: boolean }) {
     setOpen(t);
     const { data } = await supabase.from("support_messages").select("id, body, from_staff, created_at").eq("ticket_id", t.id).order("created_at");
     setMsgs((data as Msg[]) ?? []);
+    setFotos(await supportFotoLinks(t.id));
   }
   useEffect(() => { load(); }, []);
 
@@ -30,15 +64,21 @@ export default function Support({ embedded = false }: { embedded?: boolean }) {
     e.preventDefault();
     setErr("");
     if (!subject.trim() || !body.trim()) return setErr("Vul een onderwerp en je vraag in.");
-    const { error } = await supabase.rpc("create_ticket", { p_subject: subject.trim(), p_body: body.trim() });
-    if (error) return setErr(errText(error));
-    setSubject(""); setBody(""); load();
+    setBezig(true);
+    const { data: id, error } = await supabase.rpc("create_ticket", { p_subject: subject.trim(), p_body: body.trim() });
+    if (error) { setBezig(false); return setErr(errText(error)); }
+    if (foto) { try { await uploadSupportFoto(id as string, foto); } catch (x) { setErr((x as Error).message); } }
+    setBezig(false);
+    setSubject(""); setBody(""); setFoto(null); load();
   }
   async function send() {
     if (!open || !reply.trim()) return;
+    setBezig(true);
     const { error } = await supabase.rpc("reply_ticket", { p_ticket_id: open.id, p_body: reply.trim(), p_status: null });
-    if (error) return setErr(errText(error));
-    setReply(""); openTicket(open); load();
+    if (error) { setBezig(false); return setErr(errText(error)); }
+    if (foto) { try { await uploadSupportFoto(open.id, foto); } catch (x) { setErr((x as Error).message); } }
+    setBezig(false);
+    setReply(""); setFoto(null); openTicket(open); load();
   }
 
   return (
@@ -47,7 +87,7 @@ export default function Support({ embedded = false }: { embedded?: boolean }) {
       <div className={embedded ? "" : "wrap"} style={{ maxWidth: 700 }}>
         <h1>Hulp en vragen</h1>
         {open ? <div className="card">
-          <button className="link" onClick={() => setOpen(null)}>← Alle vragen</button>
+          <button className="link" onClick={() => { setOpen(null); setFoto(null); }}>← Alle vragen</button>
           <h2 style={{ marginTop: ".5rem" }}>{open.subject}</h2>
           {msgs.map((m) => (
             <div key={m.id} className="card" style={{ background: m.from_staff ? "var(--groenbg)" : "#fff" }}>
@@ -55,9 +95,13 @@ export default function Support({ embedded = false }: { embedded?: boolean }) {
               <p style={{ whiteSpace: "pre-wrap" }}>{m.body}</p>
             </div>
           ))}
+          {fotos.length > 0 && <div className="row" style={{ flexWrap: "wrap", margin: ".5rem 0" }}>
+            {fotos.map((u) => <a key={u} href={u} target="_blank" rel="noreferrer"><img src={u} alt="Bijgevoegde foto" style={{ maxWidth: 140, maxHeight: 140, borderRadius: 10 }} /></a>)}
+          </div>}
           <textarea value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Je reactie" />
+          <FotoKiezer foto={foto} onChange={setFoto} />
           {err && <div className="error">{err}</div>}
-          <button style={{ marginTop: ".5rem" }} onClick={send}>Versturen</button>
+          <button style={{ marginTop: ".5rem" }} onClick={send} disabled={bezig}>{bezig ? "Bezig…" : "Versturen"}</button>
         </div> : <>
           <form className="card" onSubmit={create}>
             <h2>Nieuwe vraag</h2>
@@ -65,8 +109,9 @@ export default function Support({ embedded = false }: { embedded?: boolean }) {
             <input id="s" type="text" maxLength={140} value={subject} onChange={(e) => setSubject(e.target.value)} />
             <label htmlFor="b">Je vraag</label>
             <textarea id="b" value={body} onChange={(e) => setBody(e.target.value)} />
+            <FotoKiezer foto={foto} onChange={setFoto} />
             {err && <div className="error">{err}</div>}
-            <button style={{ marginTop: ".75rem" }}>Versturen</button>
+            <button style={{ marginTop: ".75rem" }} disabled={bezig}>{bezig ? "Bezig…" : "Versturen"}</button>
           </form>
           {tickets.map((t) => (
             <div key={t.id} className="card" style={{ cursor: "pointer" }} onClick={() => openTicket(t)}>
