@@ -39,3 +39,20 @@ Onder Leren. Per groep: **3-5** scannen, tellen en één munt per product; **6-7
 Uitslag via `record_learning` met subject `kassa-<groep>` (bijv. `kassa-8-9`), dus sticker, speeltijd en niveau 1-5 werken
 zoals bij sommen en woordjes. Offline gespeelde diensten worden op het apparaat bewaard (alleen kind-id en score)
 en doorgestuurd zodra er weer internet is.
+
+## Sudoku en Woordzoeker
+
+Onder Spelletjes. Beide maken elke keer een nieuwe puzzel op het apparaat (offline, zonder reclame) en houden het
+niveau bij met `record_game_level` (subject `spel-sudoku` en `spel-woordzoeker`). Code: `src/lib/gameLevel.ts`
+(`useGameLevel`) en `src/pages/kind/games/sudoku/` en `.../woordzoeker/`.
+
+| Groep | Sudoku | Woordzoeker |
+| --- | --- | --- |
+| **3-5** | 4x4 met plaatjes, fout plaatje springt terug, wordt voorgelezen | 5x5-6x6, 3-5 korte woorden met plaatje, alleen naar rechts, woorden worden voorgelezen |
+| **6-7** | 4x4 met cijfers, fout cijfer springt terug | 6x6-8x8, 4-8 woorden, naar rechts en naar beneden (vanaf niveau 4 ook schuin) |
+| **8-9** | 6x6 (vakken van 3x2), fout cijfer wordt rood | 8x8-10x10, rooster vol woorden, ook schuin; overgebleven letters vormen het oplossingswoord |
+| **10-12** | 9x9 met potloodstreepjes, controleren met een knop | 10x10-12x12, alle acht richtingen (ook achterstevoren), met oplossingswoord |
+
+Binnen de groep maakt het niveau het iets moeilijker (meer lege vakjes, groter rooster). Niveau omhoog bij een foutloze
+puzzel zonder tips, omlaag bij veel fouten of tips. De woordzoeker heeft vijf thema's (dieren, eten en drinken, strand
+en zee, op reis, natuur en weer) in Nederlands, Spaans en Engels; het kind kiest zelf de taal.

@@ -1,0 +1,32 @@
+/* Sudoku: eigen Nestmundo-ontwerp, grote vakjes voor kinderhanden op een tablet. */
+.sd-game { max-width: 560px; margin: 0 auto; }
+.sd-top { justify-content: space-between; }
+.sd-level { font-size: 1.2rem; color: var(--terra); letter-spacing: .05em; }
+.sd-dim { color: var(--lijn); }
+.sd-board { display: grid; gap: 0; background: #fff; border: 4px solid var(--navy); border-radius: 18px; overflow: hidden;
+  aspect-ratio: 1; width: 100%; max-width: 520px; margin: .5rem auto 1rem; user-select: none; }
+.sd-cell { position: relative; border-radius: 0; padding: 0; aspect-ratio: 1; min-width: 0; background: #fff; color: var(--navy);
+  border-right: 1px solid var(--lijn); border-bottom: 1px solid var(--lijn); font-weight: 700; }
+.sd-n4 .sd-cell { font-size: 2.6rem; }
+.sd-n6 .sd-cell { font-size: 2rem; }
+.sd-n9 .sd-cell { font-size: 1.45rem; }
+.sd-cell.given { color: var(--ink); background: #faf7f2; }
+.sd-cell.own { color: var(--navy); }
+.sd-cell.edge-r { border-right: 3px solid var(--navy); }
+.sd-cell.edge-b { border-bottom: 3px solid var(--navy); }
+.sd-cell.peer { background: #eef4fa; }
+.sd-cell.match { background: #fdf0dc; }
+.sd-cell.sel { background: var(--terrabg); box-shadow: inset 0 0 0 3px var(--terra); }
+.sd-cell.bad { color: var(--rood); background: #fdecea; }
+.sd-cell.bounce { animation: sd-shake .45s; background: #fdecea; }
+@keyframes sd-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.sd-notes { position: absolute; inset: 2px; display: grid; font-size: .62rem; font-weight: 500; color: var(--zacht); line-height: 1; }
+.sd-notes i { font-style: normal; display: flex; align-items: center; justify-content: center; }
+.sd-pad { display: grid; gap: .5rem; max-width: 520px; margin: 0 auto .75rem; }
+.sd-pad button { background: #fff; color: var(--navy); border: 2px solid var(--navy); border-radius: 16px; font-size: 1.8rem;
+  padding: .5rem 0; }
+.sd-n4 .sd-pad button { font-size: 2.4rem; }
+.sd-pad button.full { opacity: .35; }
+.sd-tools { justify-content: center; }
+.sd-done { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; font-size: 1.15rem; }
+@media (prefers-reduced-motion: reduce) { .sd-cell.bounce { animation: none; } }
