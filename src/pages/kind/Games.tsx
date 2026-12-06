@@ -14,13 +14,16 @@ import { useGameLevel } from "../../lib/gameLevel";
 
 const EMOJI = ["🐶", "🐱", "🦊", "🐸", "🐵", "🦄", "🐙", "🐢", "🐳", "🦋", "🍓", "🚀"];
 
-function Memory() {
+// Memory: hoe ouder, hoe meer paren.
+const MEMORY_PAIRS: Record<string, number> = { "3-5": 4, "6-7": 6, "8-9": 8, "10-12": 10 };
+
+function Memory({ pairs, onSluit }: { pairs: number; onSluit: () => void }) {
   const [cards, setCards] = useState<string[]>([]);
   const [open, setOpen] = useState<number[]>([]);
   const [found, setFound] = useState<Set<string>>(new Set());
   const [moves, setMoves] = useState(0);
   const reset = () => {
-    const pick = [...EMOJI].sort(() => Math.random() - 0.5).slice(0, 8);
+    const pick = [...EMOJI].sort(() => Math.random() - 0.5).slice(0, pairs);
     setCards([...pick, ...pick].sort(() => Math.random() - 0.5));
     setOpen([]); setFound(new Set()); setMoves(0);
   };
@@ -37,7 +40,7 @@ function Memory() {
       }, 800);
     }
   }
-  const done = found.size === 8 && cards.length > 0;
+  const done = found.size === pairs && cards.length > 0;
   return (
     <div>
       <p>Zoek de paren! Beurten: {moves}</p>
@@ -47,7 +50,14 @@ function Memory() {
           return <button key={i} className={show ? "open" : ""} onClick={() => flip(i)} aria-label={show ? c : "kaart"}>{show ? c : ""}</button>;
         })}
       </div>
-      {done && <div className="ok" style={{ marginTop: "1rem" }}>Super! Alles gevonden in {moves} beurten. <button className="link" onClick={reset}>Nog een keer</button></div>}
+      {done && <div className="ok" style={{ marginTop: "1rem", textAlign: "center" }}>
+        <div style={{ fontSize: "3rem" }}>🎉</div>
+        <p>Super! Alles gevonden in {moves} beurten.</p>
+        <div className="row" style={{ justifyContent: "center" }}>
+          <button className="terra" onClick={reset}>Nog een keer</button>
+          <button className="secondary" onClick={onSluit}>Sluiten</button>
+        </div>
+      </div>}
     </div>
   );
 }
@@ -79,11 +89,11 @@ export default function Games() {
         </div>
         <p className="muted" style={{ marginTop: "1rem" }}>Spelletjes kosten speeltijd. Het racespel en meer spelletjes komen later.</p>
       </>}
-      {game === "memory" && <Memory />}
+      {game === "memory" && <Memory pairs={MEMORY_PAIRS[memberAgeLevel(member)] ?? 6} onSluit={() => setGame(null)} />}
       {game === "ballonnen" && <Ballonnen memberId={member?.id} startOffset={BAND_OFFSET[memberAgeLevel(member)] ?? 0} />}
       {game === "poetsen" && <Brush lang={homeLang(member, family)} band={memberAgeLevel(member)} startLevel={brushLevel} onRound={saveBrushLevel} />}
-      {game === "vlieguit" && <VliegUit standaardLeeftijd={memberAgeLevel(member)} />}
-      {game === "kiezels" && <Kiezels standaardLeeftijd={memberAgeLevel(member)} />}
+      {game === "vlieguit" && <VliegUit standaardLeeftijd={memberAgeLevel(member)} onSluit={() => setGame(null)} />}
+      {game === "kiezels" && <Kiezels standaardLeeftijd={memberAgeLevel(member)} onSluit={() => setGame(null)} />}
       {game === "puzzels" && <Puzzels memberId={member?.id} lang={homeLang(member, family)} band={memberAgeLevel(member)} />}
       {game && remaining === 0 && <TimeUp />}
     </div>

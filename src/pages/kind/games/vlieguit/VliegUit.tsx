@@ -39,7 +39,7 @@ export function KaartView(props: { kaart: Kaart; licht?: boolean; dof?: boolean;
   );
 }
 
-function Spel({ inst, onStop }: { inst: Instellingen; onStop: () => void }) {
+function Spel({ inst, onSluit }: { inst: Instellingen; onSluit: () => void }) {
   const regels = regelsVoor(inst.leeftijd);
   const maak = () =>
     nieuwSpel(
@@ -145,7 +145,7 @@ function Spel({ inst, onStop }: { inst: Instellingen; onStop: () => void }) {
             <h2>{staat.winnaar === 0 ? "Jij vliegt uit! Gewonnen!" : `${staat.spelers[staat.winnaar].naam} wint dit keer`}</h2>
             <div className="row" style={{ justifyContent: "center" }}>
               <button className="terra" onClick={() => setStaat(maak())}>Nog een keer</button>
-              <button className="secondary" onClick={onStop}>Andere instellingen</button>
+              <button className="secondary" onClick={onSluit}>Sluiten</button>
             </div>
           </div>
         </div>
@@ -154,8 +154,8 @@ function Spel({ inst, onStop }: { inst: Instellingen; onStop: () => void }) {
   );
 }
 
-export default function VliegUit({ standaardLeeftijd }: { standaardLeeftijd: Leeftijd }) {
+export default function VliegUit({ standaardLeeftijd, onSluit }: { standaardLeeftijd: Leeftijd; onSluit: () => void }) {
   const [inst, setInst] = useState<Instellingen | null>(null);
   if (!inst) return <Opzet titel="Vlieg Uit!" icoon="🪺" regels={regelTekst} standaardLeeftijd={standaardLeeftijd} onStart={setInst} />;
-  return <Spel inst={inst} onStop={() => setInst(null)} />;
+  return <Spel inst={inst} onSluit={onSluit} />;
 }

@@ -36,7 +36,7 @@ export function SteenView(props: { steen: Steen; gekozen?: boolean; tip?: boolea
   );
 }
 
-function Spel({ inst, onStop }: { inst: Instellingen; onStop: () => void }) {
+function Spel({ inst, onSluit }: { inst: Instellingen; onSluit: () => void }) {
   const regels = regelsVoor(inst.leeftijd);
   const maak = () =>
     nieuwSpel(
@@ -202,7 +202,7 @@ function Spel({ inst, onStop }: { inst: Instellingen; onStop: () => void }) {
             <p className="muted">{staat.melding}</p>
             <div className="row" style={{ justifyContent: "center" }}>
               <button className="terra" onClick={() => setStaat(maak())}>Nog een keer</button>
-              <button className="secondary" onClick={onStop}>Andere instellingen</button>
+              <button className="secondary" onClick={onSluit}>Sluiten</button>
             </div>
           </div>
         </div>
@@ -211,8 +211,8 @@ function Spel({ inst, onStop }: { inst: Instellingen; onStop: () => void }) {
   );
 }
 
-export default function Kiezels({ standaardLeeftijd }: { standaardLeeftijd: Leeftijd }) {
+export default function Kiezels({ standaardLeeftijd, onSluit }: { standaardLeeftijd: Leeftijd; onSluit: () => void }) {
   const [inst, setInst] = useState<Instellingen | null>(null);
   if (!inst) return <Opzet titel="Kiezels" icoon="🪨" regels={regelTekst} standaardLeeftijd={standaardLeeftijd} onStart={setInst} />;
-  return <Spel inst={inst} onStop={() => setInst(null)} />;
+  return <Spel inst={inst} onSluit={onSluit} />;
 }
