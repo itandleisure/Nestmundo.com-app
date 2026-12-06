@@ -45,8 +45,7 @@ export default function Login() {
   return (
     <div className="wrap" style={{ maxWidth: 440 }}>
       <div style={{ textAlign: "center", margin: "2rem 0 1rem" }}>
-        <div className="big-emoji">🏡</div>
-        <h1>Nestmundo</h1>
+        <h1><img src="/logo.svg" alt="Nestmundo" className="login-logo" /></h1>
         <p className="muted">De gezinsapp voor leren, spelen en samen zijn.</p>
       </div>
       <form className="card" onSubmit={submit}>
