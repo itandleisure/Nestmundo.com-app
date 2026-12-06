@@ -1,3 +1,5 @@
+import { homeLang } from "../../lib/lang";
+import Ballonnen from "./games/Ballonnen";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useSession } from "../../lib/session";
@@ -50,32 +52,8 @@ function Memory() {
   );
 }
 
-function Balloons() {
-  const [balloons, setBalloons] = useState<{ id: number; x: number; c: string; born: number }[]>([]);
-  const [score, setScore] = useState(0);
-  useEffect(() => {
-    let id = 0;
-    const t = setInterval(() => {
-      const now = Date.now();
-      setBalloons((b) => [...b.filter((x) => now - x.born < 6000),
-        { id: id++, x: 5 + Math.random() * 85, c: ["🎈", "🎈", "🎈", "🟣", "🔵"][Math.floor(Math.random() * 5)], born: now }]);
-    }, 900);
-    return () => clearInterval(t);
-  }, []);
-  return (
-    <div>
-      <p>Prik de ballonnen! Punten: {score}</p>
-      <div style={{ position: "relative", height: 420, background: "#dff0ff", borderRadius: 16, overflow: "hidden" }}>
-        <style>{`@keyframes up { from { transform: translateY(0) } to { transform: translateY(-520px) } }`}</style>
-        {balloons.map((b) => (
-          <button key={b.id} onClick={() => { setScore((s) => s + 1); setBalloons((x) => x.filter((y) => y.id !== b.id)); }}
-            style={{ position: "absolute", left: `${b.x}%`, bottom: -60, fontSize: "2.8rem", background: "none", padding: 0,
-              animation: "up 6s linear forwards" }}>{b.c}</button>
-        ))}
-      </div>
-    </div>
-  );
-}
+// Oudere kinderen beginnen bij ballonnen prikken een paar levels verder.
+const BAND_OFFSET: Record<string, number> = { "3-5": 0, "6-7": 1, "8-9": 2, "10-12": 3 };
 
 export default function Games() {
   const { member, family } = useSession();
@@ -102,11 +80,11 @@ export default function Games() {
         <p className="muted" style={{ marginTop: "1rem" }}>Spelletjes kosten speeltijd. Het racespel en meer spelletjes komen later.</p>
       </>}
       {game === "memory" && <Memory />}
-      {game === "ballonnen" && <Balloons />}
-      {game === "poetsen" && <Brush lang={family?.language} band={memberAgeLevel(member)} startLevel={brushLevel} onRound={saveBrushLevel} />}
+      {game === "ballonnen" && <Ballonnen memberId={member?.id} startOffset={BAND_OFFSET[memberAgeLevel(member)] ?? 0} />}
+      {game === "poetsen" && <Brush lang={homeLang(member, family)} band={memberAgeLevel(member)} startLevel={brushLevel} onRound={saveBrushLevel} />}
       {game === "vlieguit" && <VliegUit standaardLeeftijd={memberAgeLevel(member)} />}
       {game === "kiezels" && <Kiezels standaardLeeftijd={memberAgeLevel(member)} />}
-      {game === "puzzels" && <Puzzels memberId={member?.id} lang={family?.language} band={memberAgeLevel(member)} />}
+      {game === "puzzels" && <Puzzels memberId={member?.id} lang={homeLang(member, family)} band={memberAgeLevel(member)} />}
       {game && remaining === 0 && <TimeUp />}
     </div>
   );
