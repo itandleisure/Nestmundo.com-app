@@ -4,11 +4,11 @@
 export const APP_VERSIE = 8;
 
 export const ONDERDELEN: Record<string, number> = {
-  Leren: 4,
-  Spelletjes: 2,
+  Leren: 5,
+  Spelletjes: 3,
   Filmpjes: 2,
   Stickerboek: 2,
-  Beheer: 3,
+  Beheer: 4,
   Hulp: 2,
   Inspiratiekaart: 1,
 };

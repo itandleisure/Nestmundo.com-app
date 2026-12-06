@@ -1,3 +1,4 @@
+import { learnLang } from "../../lib/lang";
 import { useEffect, useState } from "react";
 import { errText, supabase, type Member } from "../../lib/supabase";
 import { useSession } from "../../lib/session";
@@ -6,6 +7,7 @@ import { bandInfo, MAX_LEVEL, type AgeBand } from "../../lib/ageBands";
 import { memberAgeLevel } from "../../lib/ageLevel";
 import { LANG_NAME } from "../../lib/words";
 import Vinkjes from "../../components/Vinkjes";
+import { PersoonTalen } from "../../components/Talen";
 import { LEARN_SUBJECTS } from "../../lib/sections";
 
 const GAMES: Record<string, string> = {
@@ -22,7 +24,7 @@ export default function Leerstof({ kid, onChanged }: { kid: Member; onChanged: (
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
   const band = memberAgeLevel(kid);
-  const lang = family?.learn_language ?? "es";
+  const lang = learnLang(kid, family);
 
   useEffect(() => {
     supabase.from("learn_levels").select("subject, level").eq("member_id", kid.id).then(({ data }) =>
@@ -56,6 +58,7 @@ export default function Leerstof({ kid, onChanged }: { kid: Member; onChanged: (
     <>
       <Vinkjes key={`l-${kid.id}`} member={kid} column="learn_subjects" items={LEARN_SUBJECTS} onSaved={onChanged}
         title="Vakken aan of uit" uitleg={`Welke vakken ziet ${kid.display_name} in Leren? Zet bijvoorbeeld alleen Taal aan als je wilt dat ${kid.display_name} nu alleen woordjes oefent.`} />
+      <PersoonTalen key={`t-${kid.id}`} member={kid} family={family} title={`🌍 Talen van ${kid.display_name}`} onSaved={onChanged} />
       <div className="card">
         <h2>Niveau per vak</h2>
         <p className="muted">Het niveau gaat vanzelf omhoog als {kid.display_name} bijna alles goed heeft, en omlaag als het te moeilijk is.

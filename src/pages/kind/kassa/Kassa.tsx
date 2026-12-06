@@ -1,3 +1,4 @@
+import { learnLang } from "../../../lib/lang";
 import StarReward from "../../../components/StarReward";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -80,7 +81,7 @@ type Phase = "scan" | "task" | "feedback";
 
 export default function Kassa() {
   const { member, family } = useSession();
-  const lang = family?.learn_language ?? "es";
+  const lang = learnLang(member, family);
   const [level, setLevel] = useState<Level>(levelForMember(member));
   const [playing, setPlaying] = useState(false);
   const [n, setN] = useState(0);

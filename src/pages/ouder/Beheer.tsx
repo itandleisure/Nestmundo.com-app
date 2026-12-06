@@ -7,6 +7,7 @@ import { supabase, type Member } from "../../lib/supabase";
 import ChildSettings from "./ChildSettings";
 import ProfielEdit from "../../components/ProfielEdit";
 import Vinkjes from "../../components/Vinkjes";
+import { GezinTalen, PersoonTalen } from "../../components/Talen";
 import { HOME_SECTIONS, LEARN_SUBJECTS } from "../../lib/sections";
 import Leerstof from "./Leerstof";
 import Channels from "./Channels";
@@ -40,7 +41,7 @@ export default function Beheer() {
   const load = useCallback(async () => {
     if (!family) return;
     const { data } = await supabase.from("family_members")
-      .select("id, family_id, user_id, role, display_name, avatar, birth_year, age_band, last_seen_at, home_sections, learn_subjects")
+      .select("id, family_id, user_id, role, display_name, avatar, birth_year, age_band, last_seen_at, home_sections, learn_subjects, language, learn_language")
       .eq("family_id", family.id).order("created_at");
     setMembers((data as Member[]) ?? []);
   }, [family]);
@@ -71,6 +72,7 @@ export default function Beheer() {
       title="Mijn startscherm" uitleg="Welke tegels wil je zelf op je startscherm zien?" />
     <Vinkjes key={`l-${meRow.id}`} member={meRow} column="learn_subjects" items={LEARN_SUBJECTS} onSaved={saved}
       title="Mijn vakken in Leren" uitleg="Welke vakken wil je zelf zien als je gaat leren?" />
+    <PersoonTalen key={`t-${meRow.id}`} member={meRow} family={family} title="🌍 Mijn talen" onSaved={saved} />
   </>;
   const noKids = <div className="card"><p>Je hebt nog geen kinderen toegevoegd.</p><Link className="btn" to="/kind-toevoegen">➕ Kind toevoegen</Link></div>;
 
@@ -92,6 +94,7 @@ export default function Beheer() {
         {tab === "leerstof" && !isMe && (kid ? <Leerstof key={kid.id} kid={kid} onChanged={load} /> : noKids)}
         {tab === "filmpjes" && <Channels embedded />}
         {tab === "gezin" && <>
+          {family && <GezinTalen key={family.id} family={family} onSaved={saved} />}
           {mijnProfiel}
           <div className="card">
             <h2>Gezinsleden</h2>

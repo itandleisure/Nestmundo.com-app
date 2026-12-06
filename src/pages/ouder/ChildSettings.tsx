@@ -35,7 +35,7 @@ export default function ChildSettings({ memberId, embedded = false, onChanged }:
 
   async function load() {
     const [{ data: m }, { data: cs }, { data: ss }, { data: st }, { data: stk }] = await Promise.all([
-      supabase.from("family_members").select("id, family_id, user_id, role, display_name, avatar, birth_year, age_band, last_seen_at, home_sections, learn_subjects").eq("id", id).single(),
+      supabase.from("family_members").select("id, family_id, user_id, role, display_name, avatar, birth_year, age_band, last_seen_at, home_sections, learn_subjects, language, learn_language").eq("id", id).single(),
       supabase.from("child_settings").select("*").eq("member_id", id).single(),
       supabase.from("section_settings").select("*").eq("member_id", id),
       supabase.rpc("playtime_status", { p_member_id: id }),

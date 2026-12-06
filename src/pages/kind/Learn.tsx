@@ -1,3 +1,4 @@
+import { learnLang } from "../../lib/lang";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { isSelfPlay, useSession } from "../../lib/session";
@@ -13,7 +14,7 @@ type Result = Reward & { level: number; level_before: number };
 
 export default function Learn() {
   const { member, family } = useSession();
-  const lang = family?.learn_language ?? "es";
+  const lang = learnLang(member, family);
   const band = bandInfo(member?.age_band).key;
   const [subject, setSubject] = useState<Subject | null>(null);
   const [levels, setLevels] = useState<Record<string, number>>({});
