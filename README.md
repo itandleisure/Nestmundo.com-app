@@ -12,7 +12,7 @@ voor spelletjes en filmpjes.
 - **Leren met beloning**: sommen en woordjes (de app spreekt het woord uit, het kind kiest het plaatje).
   Bij 6 van de 8 goed: een sticker en extra speeltijd. De beloning wordt op de server berekend.
 - **Speeltijdklok** per kind per dag, instelbaar per onderdeel (spelletjes, filmpjes), plus extra minuten van ouders.
-- **Spelletjes**: Memory, Ballonnen prikken en Tanden poetsen (met leeftijdsniveaus 3-5, 6-7, 8-9 en 10-12 jaar, werkt zonder internet).
+- **Spelletjes**: Memory, Ballonnen prikken en Tanden poetsen (volgt de leeftijdsgroep van het kind, met niveau 1-5; werkt zonder internet).
 - **Filmpjes**: alleen YouTube-kanalen die ouders kiezen, in de officiële speler (youtube-nocookie.com).
   Logo en advertenties van YouTube worden niet afgedekt.
 - **Hulp en vragen**: supporttickets, beantwoord vanuit het beheer.

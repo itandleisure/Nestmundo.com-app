@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useSession } from "../../lib/session";
 import { fmtMin, usePlaytimeMeter } from "../../lib/playtime";
 import TimeUp from "../../components/TimeUp";
+import { supabase } from "../../lib/supabase";
 import Brush from "./games/Brush";
 import VliegUit from "./games/vlieguit/VliegUit";
 import Kiezels from "./games/kiezels/Kiezels";
@@ -78,6 +79,19 @@ function Balloons() {
 export default function Games() {
   const { member, family } = useSession();
   const [game, setGame] = useState<"memory" | "ballonnen" | "poetsen" | "vlieguit" | "kiezels" | null>(null);
+  // Niveau binnen de leeftijdsgroep (1-5) per spel, uit learn_levels (subject "spel-...").
+  const [brushLevel, setBrushLevel] = useState(1);
+  useEffect(() => {
+    if (!member) return;
+    supabase.from("learn_levels").select("level").eq("member_id", member.id).eq("subject", "spel-poetsen").maybeSingle()
+      .then(({ data }) => { if (data?.level) setBrushLevel(data.level); });
+  }, [member]);
+  // Niveau van een spel opslaan: geen sticker of speeltijd, alleen omhoog/gelijk/omlaag.
+  const saveBrushLevel = (result: "up" | "same" | "down") => {
+    if (!member) return;
+    supabase.rpc("record_game_level", { p_member_id: member.id, p_subject: "spel-poetsen", p_result: result })
+      .then(({ data }) => { if (typeof data === "number") setBrushLevel(data); });
+  };
   const remaining = usePlaytimeMeter(member?.id, "games", game !== null);
   return (
     <div className="wrap">
@@ -98,7 +112,7 @@ export default function Games() {
       </>}
       {game === "memory" && <Memory />}
       {game === "ballonnen" && <Balloons />}
-      {game === "poetsen" && <Brush lang={family?.language} age={memberAgeLevel(member)} />}
+      {game === "poetsen" && <Brush lang={family?.language} band={memberAgeLevel(member)} startLevel={brushLevel} onRound={saveBrushLevel} />}
       {game === "vlieguit" && <VliegUit standaardLeeftijd={memberAgeLevel(member)} />}
       {game === "kiezels" && <Kiezels standaardLeeftijd={memberAgeLevel(member)} />}
       {game && remaining === 0 && <TimeUp />}

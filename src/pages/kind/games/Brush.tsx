@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { speak } from "../../../lib/words";
-import { AGE_LEVELS, type AgeLevel } from "../../../lib/ageLevel";
+import type { AgeLevel } from "../../../lib/ageLevel";
+import { MAX_LEVEL } from "../../../lib/ageBands";
 import "./brush.css";
 
 // Tanden poetsen: het kind veegt met de vinger (of muis) over het gebit tot alle aanslag weg is.
@@ -11,28 +12,42 @@ const SKIN = ["#f6d3b3", "#e9b48c", "#c98e62", "#8d5a3b", "#f1c7a0"];
 const HAIR = ["#3b2a1e", "#6b4423", "#d9a441", "#1d1d1d", "#a0522d"];
 const DIRT = ["#c9b458", "#b5a642", "#a3ae4c", "#d4bf6a"];
 
-const TEXT: Record<string, { start: string; done: string; hint: string; again: string; doneTitle: string }> = {
+const TEXT: Record<string, { start: string; done: string; hint: string; again: string; doneTitle: string; harder: string }> = {
   nl: { start: "Poets alle tanden schoon!", done: "Wauw! Wat een schone tanden!", hint: "Veeg met je vinger over de tanden",
-    again: "Nog een keer", doneTitle: "Schone tanden!" },
+    again: "Nog een keer", doneTitle: "Schone tanden!", harder: "Volgende keer iets moeilijker!" },
   en: { start: "Brush all the teeth clean!", done: "Wow! Such clean teeth!", hint: "Rub the teeth with your finger",
-    again: "Play again", doneTitle: "Clean teeth!" },
+    again: "Play again", doneTitle: "Clean teeth!", harder: "Next time a bit harder!" },
   es: { start: "¡Cepilla todos los dientes!", done: "¡Guau! ¡Qué dientes tan limpios!", hint: "Frota los dientes con el dedo",
-    again: "Otra vez", doneTitle: "¡Dientes limpios!" },
+    again: "Otra vez", doneTitle: "¡Dientes limpios!", harder: "¡La próxima vez, un poco más difícil!" },
 };
 
 interface Tooth { id: number; x: number; y: number; w: number; h: number; upper: boolean; clean: boolean }
 interface Spot { tooth: number; x: number; y: number; r: number; dirt: number; max: number; color: string; bug: boolean }
 interface Foam { id: number; x: number; y: number; r: number }
 
-// Per leeftijd: hoeveel vuil, hoeveel beestjes, hoe groot de borstel, hoeveel poetsen nodig is,
-// of je tegen de klok speelt en of de aanslag langzaam terugkomt als je te lang wacht.
+// Per leeftijdsgroep (zie docs/leeftijdsgroepen.md): hoeveel vuil, hoeveel beestjes, hoe groot de borstel,
+// hoeveel poetsen nodig is, of je tegen de klok speelt en of de aanslag terugkomt als je te lang wacht.
+// Binnen de groep maakt het niveau (1-5) het steeds iets moeilijker.
 interface Cfg { spots: [number, number]; bugs: number; brush: number; rub: number; timer: number | null; regrow: number }
-const LEVELS: Record<AgeLevel, Cfg> = {
+const BANDS: Record<AgeLevel, Cfg> = {
   "3-5": { spots: [1, 2], bugs: 1, brush: 34, rub: 80, timer: null, regrow: 0 },
   "6-7": { spots: [2, 3], bugs: 3, brush: 26, rub: 120, timer: null, regrow: 0 },
   "8-9": { spots: [2, 3], bugs: 4, brush: 22, rub: 170, timer: 55, regrow: 0.01 },
   "10-12": { spots: [3, 4], bugs: 6, brush: 18, rub: 240, timer: 45, regrow: 0.03 },
 };
+
+export function brushConfig(band: AgeLevel, level: number): Cfg {
+  const b = BANDS[band] ?? BANDS["6-7"];
+  const l = Math.min(Math.max(level, 1), MAX_LEVEL) - 1;
+  return {
+    spots: b.spots,
+    bugs: Math.min(b.bugs + Math.floor(l / 2), 8),
+    brush: b.brush - l,
+    rub: Math.round(b.rub * (1 + 0.12 * l)),
+    timer: b.timer == null ? null : b.timer - 3 * l,
+    regrow: b.regrow,
+  };
+}
 
 function makeLevel(cfg: Cfg) {
   const teeth: Tooth[] = [];
@@ -110,11 +125,23 @@ function Hair({ style, color }: { style: number; color: string }) {
   </g>;
 }
 
-export default function Brush({ lang = "nl", age = "6-7" }: { lang?: string; age?: AgeLevel }) {
+// band = leeftijdsgroep van het kind, startLevel = niveau binnen de groep (1-5).
+// onRound meldt na elke ronde of het niveau omhoog, gelijk of omlaag moet.
+export default function Brush({ lang = "nl", band = "6-7", startLevel = 1, onRound }: {
+  lang?: string; band?: AgeLevel; startLevel?: number; onRound?: (result: "up" | "same" | "down") => void;
+}) {
   const t = TEXT[lang] ?? TEXT.nl;
-  const [ageLvl, setAgeLvl] = useState<AgeLevel>(age);
-  const cfg = LEVELS[ageLvl];
+  const [lvl, setLvl] = useState(startLevel);
+  const played = useRef(false);
+  // Het opgeslagen niveau komt even later binnen; daarna houdt het spel het zelf bij.
+  useEffect(() => {
+    if (played.current || startedAtRef.current || startLevel === lvl) return;
+    setLvl(startLevel);
+    setLevel(makeLevel(brushConfig(band, startLevel)));
+  }, [startLevel]); // eslint-disable-line react-hooks/exhaustive-deps
+  const cfg = useMemo(() => brushConfig(band, lvl), [band, lvl]);
   const [level, setLevel] = useState(() => makeLevel(cfg));
+  const [result, setResult] = useState<"up" | "same" | "down" | null>(null);
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [seconds, setSeconds] = useState(0);
   const [, force] = useState(0);
@@ -130,6 +157,7 @@ export default function Brush({ lang = "nl", age = "6-7" }: { lang?: string; age
   const ids = useRef(0);
   const frame = useRef(0);
   const finishing = useRef(false);
+  const startedAtRef = useRef<number | null>(null);
   const sounds = useSounds();
 
   const total = useMemo(() => level.spots.reduce((s, p) => s + p.max, 0), [level]);
@@ -189,6 +217,12 @@ export default function Brush({ lang = "nl", age = "6-7" }: { lang?: string; age
         finishing.current = true;
         down.current = false;
         setTimeout(() => {
+          const secs = startedAtRef.current ? (Date.now() - startedAtRef.current) / 1000 : 0;
+          const target = cfg.timer ?? 40 + 8 * (lvl - 1);
+          const res = secs <= target ? "up" : secs > target * 2 ? "down" : "same";
+          setResult(res);
+          played.current = true;
+          onRound?.(res);
           setDone(true);
           sounds.fanfare();
           speak(t.done, lang);
@@ -205,6 +239,7 @@ export default function Brush({ lang = "nl", age = "6-7" }: { lang?: string; age
     down.current = true;
     setStarted(true);
     setStartedAt((v) => v ?? Date.now());
+    if (!startedAtRef.current) startedAtRef.current = Date.now();
     const p = toSvg(e);
     last.current = p;
     setBrushAt(p);
@@ -239,8 +274,11 @@ export default function Brush({ lang = "nl", age = "6-7" }: { lang?: string; age
 
   const stars = cfg.timer == null ? 3 : seconds <= cfg.timer ? 3 : seconds <= cfg.timer * 1.5 ? 2 : 1;
 
-  function again(next: AgeLevel = ageLvl) {
-    setAgeLvl(next);
+  function again() {
+    const next = result === "up" ? Math.min(lvl + 1, MAX_LEVEL) : result === "down" ? Math.max(lvl - 1, 1) : lvl;
+    setLvl(next);
+    setResult(null);
+    startedAtRef.current = null;
     setStartedAt(null);
     setSeconds(0);
     foam.current = [];
@@ -248,7 +286,7 @@ export default function Brush({ lang = "nl", age = "6-7" }: { lang?: string; age
     setDone(false);
     setStarted(false);
     setBrushAt(null);
-    setLevel(makeLevel(LEVELS[next]));
+    setLevel(makeLevel(brushConfig(band, next)));
   }
 
   const toothFill = (tooth: Tooth) => {
@@ -264,11 +302,9 @@ export default function Brush({ lang = "nl", age = "6-7" }: { lang?: string; age
   return (
     <div className="brush-game">
       <div className="row brush-top">
-        <div className="brush-levels" role="group" aria-label="Leeftijd">
-          {AGE_LEVELS.map((a) => (
-            <button key={a} className={`chip ${a === ageLvl ? "on" : ""}`} onClick={() => again(a)}>{a}</button>
-          ))}
-        </div>
+        <span className="brush-level" aria-label={`Niveau ${lvl} van ${MAX_LEVEL}`}>
+          {"⭐".repeat(lvl)}<span style={{ opacity: .25 }}>{"⭐".repeat(MAX_LEVEL - lvl)}</span>
+        </span>
         {cfg.timer != null && <span className="clock">⏱️ {seconds}s</span>}
       </div>
       <div className="brush-bar" aria-label={`${Math.round(progress * 100)}% schoon`}>
@@ -373,6 +409,7 @@ export default function Brush({ lang = "nl", age = "6-7" }: { lang?: string; age
         <div className="ok brush-done">
           <span className="big-emoji">{"⭐".repeat(stars)}</span> <b>{t.doneTitle}</b>
           {cfg.timer != null && <span>⏱️ {seconds}s</span>}
+          {result === "up" && lvl < MAX_LEVEL && <span>⬆️ {t.harder}</span>}
           <button className="terra" onClick={() => again()}>🪥 {t.again}</button>
         </div>
       ) : (
