@@ -1,0 +1,67 @@
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import type { Session } from "@supabase/supabase-js";
+import { supabase, type Family, type Member } from "./supabase";
+
+interface Ctx {
+  loading: boolean;
+  session: Session | null;
+  member: Member | null;
+  family: Family | null;
+  reload: () => Promise<void>;
+}
+
+const SessionCtx = createContext<Ctx>({ loading: true, session: null, member: null, family: null, reload: async () => {} });
+
+export function SessionProvider({ children }: { children: ReactNode }) {
+  const [session, setSession] = useState<Session | null>(null);
+  const [member, setMember] = useState<Member | null>(null);
+  const [family, setFamily] = useState<Family | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(async (s: Session | null) => {
+    if (!s) {
+      setMember(null);
+      setFamily(null);
+      setLoading(false);
+      return;
+    }
+    const { data: m } = await supabase
+      .from("family_members")
+      .select("id, family_id, user_id, role, display_name, avatar, birth_year, last_seen_at")
+      .eq("user_id", s.user.id)
+      .maybeSingle();
+    setMember((m as Member) ?? null);
+    if (m) {
+      const { data: f } = await supabase.from("families").select("*").eq("id", m.family_id).single();
+      setFamily((f as Family) ?? null);
+    } else {
+      setFamily(null);
+    }
+    setLoading(false);
+    supabase.rpc("touch_last_seen").then(() => {});
+  }, []);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      load(data.session);
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      setSession(s);
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
+        setLoading(true);
+        load(s);
+      }
+    });
+    return () => sub.subscription.unsubscribe();
+  }, [load]);
+
+  const reload = useCallback(async () => {
+    const { data } = await supabase.auth.getSession();
+    await load(data.session);
+  }, [load]);
+
+  return <SessionCtx.Provider value={{ loading, session, member, family, reload }}>{children}</SessionCtx.Provider>;
+}
+
+export const useSession = () => useContext(SessionCtx);

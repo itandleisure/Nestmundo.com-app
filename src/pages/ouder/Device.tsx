@@ -1,0 +1,70 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import TopBar from "../../components/TopBar";
+import { useSession } from "../../lib/session";
+import { errText, supabase } from "../../lib/supabase";
+import { clearDevice, getDevice, setDevice } from "../../lib/device";
+
+interface Dev { id: string; name: string; last_used_at: string | null; revoked_at: string | null; created_at: string }
+
+export default function Device() {
+  const { family } = useSession();
+  const nav = useNavigate();
+  const [name, setName] = useState("Tablet");
+  const [list, setList] = useState<Dev[]>([]);
+  const [err, setErr] = useState("");
+  const current = getDevice();
+
+  async function load() {
+    if (!family) return;
+    const { data } = await supabase.from("family_devices").select("id, name, last_used_at, revoked_at, created_at")
+      .eq("family_id", family.id).is("revoked_at", null).order("created_at");
+    setList((data as Dev[]) ?? []);
+  }
+  useEffect(() => { load(); }, [family?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function register() {
+    setErr("");
+    const { data, error } = await supabase.rpc("register_family_device", { p_family_id: family!.id, p_name: name });
+    if (error) return setErr(errText(error));
+    setDevice({ token: data as string, familyId: family!.id, name });
+    nav("/kinderen", { replace: true });
+    await supabase.auth.signOut();
+  }
+
+  async function revoke(id: string) {
+    await supabase.from("family_devices").update({ revoked_at: new Date().toISOString() }).eq("id", id);
+    load();
+  }
+
+  return (
+    <>
+      <TopBar />
+      <div className="wrap" style={{ maxWidth: 620 }}>
+        <div className="card">
+          <h1>Tablet voor de kinderen</h1>
+          <p>Zet dit apparaat klaar zodat de kinderen zelf kunnen inloggen met hun plaatjescode. Jij wordt daarna
+            uitgelogd op dit apparaat. Inloggen met een plaatjescode werkt alleen op apparaten die je hier toestaat.</p>
+          {current ? <p className="ok">Dit apparaat is al ingesteld ({current.name}).</p> : <>
+            <label htmlFor="dn">Naam van dit apparaat</label>
+            <input id="dn" type="text" value={name} onChange={(e) => setName(e.target.value)} />
+            {err && <div className="error">{err}</div>}
+            <button style={{ marginTop: "1rem" }} onClick={register}>Dit apparaat instellen voor de kinderen</button>
+          </>}
+          {current && <p><button className="link" onClick={() => { clearDevice(); nav(0); }}>Instelling op dit apparaat weghalen</button></p>}
+          <p className="muted" style={{ marginTop: ".75rem" }}>Tip: zet op een Android-tablet "Scherm vastzetten" aan
+            (Instellingen, Beveiliging), zodat je kind alleen Nestmundo kan gebruiken.</p>
+        </div>
+        {list.length > 0 && <div className="card">
+          <h2>Toegestane apparaten</h2>
+          {list.map((d) => (
+            <div className="row" key={d.id} style={{ justifyContent: "space-between" }}>
+              <span>📱 {d.name} <span className="muted">{d.last_used_at ? `laatst gebruikt ${new Date(d.last_used_at).toLocaleDateString("nl-NL")}` : "nog niet gebruikt"}</span></span>
+              <button className="link" onClick={() => revoke(d.id)}>Intrekken</button>
+            </div>
+          ))}
+        </div>}
+      </div>
+    </>
+  );
+}

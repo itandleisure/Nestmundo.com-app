@@ -1,0 +1,78 @@
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { useSession } from "./lib/session";
+import { isParent } from "./lib/supabase";
+import Login from "./pages/Login";
+import ResetPassword from "./pages/ResetPassword";
+import AcceptInvite from "./pages/AcceptInvite";
+import Onboarding from "./pages/ouder/Onboarding";
+import ParentHome from "./pages/ouder/ParentHome";
+import ChildSettings from "./pages/ouder/ChildSettings";
+import AddChild from "./pages/ouder/AddChild";
+import Channels from "./pages/ouder/Channels";
+import Invite from "./pages/ouder/Invite";
+import Device from "./pages/ouder/Device";
+import Support from "./pages/ouder/Support";
+import GrandparentHome from "./pages/GrandparentHome";
+import KidPicker from "./pages/kind/KidPicker";
+import KidHome from "./pages/kind/KidHome";
+import Learn from "./pages/kind/Learn";
+import StickerBook from "./pages/kind/StickerBook";
+import Games from "./pages/kind/Games";
+import Videos from "./pages/kind/Videos";
+
+function Loading() {
+  return <div className="wrap"><p className="muted">Even laden…</p></div>;
+}
+
+// Bepaalt per rol welk startscherm iemand krijgt.
+function Home() {
+  const { loading, session, member, family } = useSession();
+  const loc = useLocation();
+  if (loading) return <Loading />;
+  if (!session) return <Navigate to="/inloggen" replace state={{ from: loc.pathname }} />;
+  if (!member) return <Navigate to="/welkom" replace />;
+  if (member.role === "child") return <Navigate to="/kind" replace />;
+  if (member.role === "grandparent") return <GrandparentHome />;
+  if (!family?.onboarded_at) return <Navigate to="/welkom" replace />;
+  return <ParentHome />;
+}
+
+function ParentOnly({ children }: { children: React.ReactNode }) {
+  const { loading, session, member } = useSession();
+  if (loading) return <Loading />;
+  if (!session) return <Navigate to="/inloggen" replace />;
+  if (member && !isParent(member.role)) return <Navigate to="/" replace />;
+  return <>{children}</>;
+}
+
+function ChildOnly({ children }: { children: React.ReactNode }) {
+  const { loading, session, member } = useSession();
+  if (loading) return <Loading />;
+  if (!session || member?.role !== "child") return <Navigate to="/kinderen" replace />;
+  return <div className="kid">{children}</div>;
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/inloggen" element={<Login />} />
+      <Route path="/wachtwoord" element={<ResetPassword />} />
+      <Route path="/uitnodiging/:token" element={<AcceptInvite />} />
+      <Route path="/welkom" element={<ParentOnly><Onboarding /></ParentOnly>} />
+      <Route path="/kind-toevoegen" element={<ParentOnly><AddChild /></ParentOnly>} />
+      <Route path="/kinderen/:id" element={<ParentOnly><ChildSettings /></ParentOnly>} />
+      <Route path="/kanalen" element={<ParentOnly><Channels /></ParentOnly>} />
+      <Route path="/uitnodigen" element={<ParentOnly><Invite /></ParentOnly>} />
+      <Route path="/tablet" element={<ParentOnly><Device /></ParentOnly>} />
+      <Route path="/hulp" element={<ParentOnly><Support /></ParentOnly>} />
+      <Route path="/kinderen" element={<div className="kid"><KidPicker /></div>} />
+      <Route path="/kind" element={<ChildOnly><KidHome /></ChildOnly>} />
+      <Route path="/kind/leren" element={<ChildOnly><Learn /></ChildOnly>} />
+      <Route path="/kind/stickers" element={<ChildOnly><StickerBook /></ChildOnly>} />
+      <Route path="/kind/spelletjes" element={<ChildOnly><Games /></ChildOnly>} />
+      <Route path="/kind/filmpjes" element={<ChildOnly><Videos /></ChildOnly>} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
