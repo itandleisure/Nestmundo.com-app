@@ -93,3 +93,22 @@ th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--lijn);
 .plekfoto-mijn { display: flex; gap: 1rem; align-items: flex-start; flex-wrap: wrap; }
 .plekfoto-mijn img { width: 160px; aspect-ratio: 4/3; object-fit: cover; border-radius: 10px; }
 .plekfoto-mijn > div { flex: 1; min-width: 200px; }
+
+/* Ouderscherm: grote tegels zoals een startscherm */
+.hometiles { display: grid; gap: 1rem; grid-template-columns: repeat(3, 1fr); margin: 1rem 0 1.5rem; }
+@media (max-width: 520px) { .hometiles { gap: .7rem; } }
+.hometile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem;
+  aspect-ratio: 1; border-radius: 28px; border: 0; color: var(--ink); text-decoration: none; font-weight: 600;
+  font-size: 1.1rem; padding: .5rem; cursor: pointer; }
+.hometile .icon { font-size: 2.6rem; line-height: 1; }
+.hometile[data-app="spel"] { background: #dde6f2; }
+.hometile[data-app="leren"] { background: #f7ebc8; }
+.hometile[data-app="film"] { background: #e8e0f0; }
+.hometile[data-app="sticker"] { background: #f3dfe2; }
+.hometile[data-app="kinderen"] { background: #e3ebdc; }
+.hometile[data-app="beheer"] { background: #e7e5e2; }
+.hometile:hover { filter: brightness(.97); }
+/* Beheer: knoppen bovenaan, één onderdeel tegelijk */
+.tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 1rem; }
+.tabs button { background: #fff; color: var(--navy); border: 1px solid var(--navy); }
+.tabs button[aria-selected="true"] { background: var(--navy); color: #fff; }

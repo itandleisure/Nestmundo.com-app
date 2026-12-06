@@ -7,7 +7,7 @@ import { clearDevice, getDevice, setDevice } from "../../lib/device";
 
 interface Dev { id: string; name: string; last_used_at: string | null; revoked_at: string | null; created_at: string }
 
-export default function Device() {
+export default function Device({ embedded = false }: { embedded?: boolean }) {
   const { family } = useSession();
   const nav = useNavigate();
   const [name, setName] = useState("Tablet");
@@ -39,8 +39,8 @@ export default function Device() {
 
   return (
     <>
-      <TopBar />
-      <div className="wrap" style={{ maxWidth: 620 }}>
+      {!embedded && <TopBar />}
+      <div className={embedded ? "" : "wrap"} style={{ maxWidth: 620 }}>
         <div className="card">
           <h1>Tablet voor de kinderen</h1>
           <p>Zet dit apparaat klaar zodat de kinderen zelf kunnen inloggen met hun plaatjescode. Jij wordt daarna

@@ -1,8 +1,8 @@
+import StarReward from "../../../components/StarReward";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useSession } from "../../../lib/session";
 import { supabase } from "../../../lib/supabase";
-import { STICKERS } from "../../../lib/pictures";
 import { VOICE } from "../../../lib/words";
 import { AGE_LEVELS, memberAgeLevel, type AgeLevel } from "../../../lib/ageLevel";
 import { MAX_LEVEL } from "../../../lib/ageBands";
@@ -158,24 +158,21 @@ export default function Klok() {
       <p style={{ textAlign: "center", marginTop: "1rem" }}>
         <button className="terra" style={{ fontSize: "1.3rem", padding: "1rem 2rem" }} onClick={start}>Start! ⏰</button>
       </p>
-      <p className="muted" style={{ textAlign: "center" }}>Haal er 6 van de {VRAGEN_PER_RONDE} goed en je krijgt een sticker en extra speeltijd.</p>
+      <p className="muted" style={{ textAlign: "center" }}>Elk goed antwoord is een ⭐. Verzamel sterren voor stickers en extra speeltijd!</p>
     </div>
   );
 
   if (i >= vragen.length) {
-    const r = result && typeof result === "object" ? result as { sticker: string | null; minutes_earned: number; level?: number; level_before?: number } : null;
+    const r = result && typeof result === "object" ? result : null;
     const up = r && r.level != null && r.level_before != null && r.level > r.level_before;
     const down = r && r.level != null && r.level_before != null && r.level < r.level_before;
     return (
       <div className="wrap" style={{ textAlign: "center" }}>
         <h1 style={{ marginTop: "1.5rem" }}>{score} van de {vragen.length} goed!</h1>
         {result == null && <p>Even opslaan…</p>}
-        {result === "offline" && <p style={{ fontSize: "1.2rem" }}>Je speelt zonder internet. {score >= 6 ? "Je sticker komt in je stickerboek zodra er weer internet is." : "Probeer het nog een keer voor een sticker!"}</p>}
+        {result === "offline" && <p style={{ fontSize: "1.2rem" }}>Je speelt zonder internet. {"Je sterren komen in je stickerboek zodra er weer internet is."}</p>}
         {result === "error" && <div className="error">Opslaan lukte niet. Probeer het later nog eens.</div>}
-        {r && (r.sticker ? <>
-          <div style={{ fontSize: "6rem" }}>{STICKERS[r.sticker] ?? "⭐"}</div>
-          <p style={{ fontSize: "1.3rem" }}>Je hebt een nieuwe sticker!{r.minutes_earned > 0 ? ` En ${r.minutes_earned} minuten extra speeltijd.` : " (Je hebt vandaag al het maximum aan speeltijd verdiend.)"}</p>
-        </> : <p style={{ fontSize: "1.2rem" }}>Bijna! Haal er 6 goed voor een sticker.</p>)}
+        {r && <StarReward r={r} correct={scoreRef.current} />}
         {up && <p className="ok" style={{ display: "inline-block" }}>🚀 Knap! Volgende keer wordt het iets moeilijker.</p>}
         {down && <p className="muted">Volgende keer wordt het iets makkelijker.</p>}
         <div className="row" style={{ justifyContent: "center", marginTop: "1rem" }}>

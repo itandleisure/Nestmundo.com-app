@@ -73,3 +73,14 @@ const PREVIEW_KEY = "nestmundo.preview";
 export const getPreviewId = () => sessionStorage.getItem(PREVIEW_KEY);
 export const startPreview = (memberId: string) => sessionStorage.setItem(PREVIEW_KEY, memberId);
 export const stopPreview = () => sessionStorage.removeItem(PREVIEW_KEY);
+
+// "Zelf spelen": een ouder speelt zelf, in een gekozen leeftijdsgroep. Er wordt niets opgeslagen.
+const SELF = "zelf:";
+const SELF_BAND_KEY = "nestmundo.zelf.band";
+export const lastSelfBand = () => localStorage.getItem(SELF_BAND_KEY) ?? "10-12";
+export const startSelfPlay = (band: string = lastSelfBand()) => {
+  localStorage.setItem(SELF_BAND_KEY, band);
+  sessionStorage.setItem(PREVIEW_KEY, SELF + band);
+};
+export const selfPlayBand = () => { const v = getPreviewId(); return v?.startsWith(SELF) ? v.slice(SELF.length) : null; };
+export const isSelfPlay = () => selfPlayBand() !== null;

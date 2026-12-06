@@ -5,7 +5,7 @@ import { errText, supabase, type Member } from "../../lib/supabase";
 
 interface Channel { id: string; channel_id: string; title: string; thumbnail_url: string | null; member_ids: string[] | null }
 
-export default function Channels() {
+export default function Channels({ embedded = false }: { embedded?: boolean }) {
   const { family, session } = useSession();
   const [list, setList] = useState<Channel[]>([]);
   const [kids, setKids] = useState<Member[]>([]);
@@ -75,8 +75,8 @@ export default function Channels() {
 
   return (
     <>
-      <TopBar />
-      <div className="wrap">
+      {!embedded && <TopBar />}
+      <div className={embedded ? "" : "wrap"}>
         <h1>YouTube-kanalen</h1>
         <p className="muted">Kinderen zien alleen filmpjes van de kanalen die jij hier kiest. Ze worden afgespeeld in de
           officiële YouTube-speler. Advertenties en het YouTube-logo worden niet afgedekt.</p>
