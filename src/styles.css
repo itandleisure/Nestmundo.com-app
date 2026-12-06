@@ -107,6 +107,18 @@ th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--lijn);
 .hometile[data-app="sticker"] { background: #f3dfe2; }
 .hometile[data-app="kinderen"] { background: #e3ebdc; }
 .hometile[data-app="beheer"] { background: #e7e5e2; }
+.hometile[data-app="kaart"] { background: #dcefe6; }
+/* Inspiratiekaart */
+.kaart { height: 62vh; min-height: 320px; border-radius: 16px; border: 1px solid var(--lijn); z-index: 0; }
+@media (max-width: 520px) { .kaartpagina .kaart { margin: 0 -1rem; border-radius: 0; border-left: 0; border-right: 0; } }
+.kaart-osm { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; margin: .4rem 0; }
+.kaart-osm input { width: auto; }
+.kaartkaartje { margin-top: .75rem; }
+.soortknoppen { display: flex; gap: .4rem; overflow-x: auto; padding: .25rem 0 .5rem; scrollbar-width: thin; }
+.soortknoppen .chip { flex: none; white-space: nowrap; }
+.kaartpin { background: none; border: 0; }
+.kaartpin span { display: flex; align-items: center; justify-content: center; border-radius: 50%;
+  border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
 .hometile:hover { filter: brightness(.97); }
 /* Beheer: knoppen bovenaan, één onderdeel tegelijk */
 .tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 1rem; }

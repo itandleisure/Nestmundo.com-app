@@ -15,6 +15,16 @@ voor spelletjes en filmpjes.
 - **Spelletjes**: Memory, Ballonnen prikken en Tanden poetsen (volgt de leeftijdsgroep van het kind, met niveau 1-5; werkt zonder internet).
 - **Filmpjes**: alleen YouTube-kanalen die ouders kiezen, in de officiële speler (youtube-nocookie.com).
   Logo en advertenties van YouTube worden niet afgedekt.
+- **Inspiratiekaart** (`/kaart`, tegel op het ouderscherm en bij opa/oma; niet voor kinderen): één gedeelde kaart met
+  leuke plekken van alle gezinnen, per soort een eigen pictogram (speeltuin, pretpark, dierentuin, zwembad, strand,
+  restaurant met speelhoek …). Soortknoppen om te filteren, Kaart of Lijst (op afstand als je "Bij mij in de buurt" tikt),
+  👍 duimpjes, Route, en per plek foto's. Plek toevoegen: tik op de kaart, 📍 Waar ik nu sta of plak een kaartlink, en vink
+  aan dat het een openbare plek is (geen woonhuis). Andere gezinnen zien niet wie een plek of duimpje gaf. Eén melding is
+  genoeg om een plek van een gezin te verbergen; plekken van Nestmundo zelf gaan naar de beheerder. Startplekken rond
+  Málaga (pretparken, dierenparken, restaurants met speelhoek) staan in de migratie zonder speld: de app zoekt ze één keer
+  op naam op (OpenStreetMap) en een beheerder die de kaart opent zet de speld vast. Speeltuinen uit OpenStreetMap komen
+  er vanzelf bij als je ver inzoomt (aan/uit onder de kaart). Kaarttegels: OpenStreetMap; voor grotere aantallen een
+  eigen aanbieder instellen met `VITE_KAART_TEGELS` en `VITE_KAART_BRON`. Je locatie blijft op het toestel.
 - **Foto's bij plekken op de inspiratiekaart** (`/plek/<plek-ref>`): ouders en opa/oma zien eerst een waarschuwing
   (andere gezinnen zien de foto, geen kinderen of mensen herkenbaar, geen kentekens of huisnummers) en kunnen pas plaatsen
   na het vinkje "Ik heb gecontroleerd dat er niemand herkenbaar op staat". Gezichten worden op het toestel zelf gevonden
