@@ -6,6 +6,7 @@ import PictureCodeInput from "../../components/PictureCodeInput";
 import { errText, supabase, type Member, type PlaytimeStatus } from "../../lib/supabase";
 import { STICKERS } from "../../lib/pictures";
 import AgeBandPicker from "../../components/AgeBandPicker";
+import ProfielEdit from "../../components/ProfielEdit";
 import { bandInfo, type AgeBand } from "../../lib/ageBands";
 
 interface Settings {
@@ -19,7 +20,7 @@ const BONUS_CHOICES = [0, 5, 10, 15, 20, 25, 30, 45, 60];
 interface Section { section: "games" | "videos" | "learn"; enabled: boolean; daily_limit_minutes: number | null }
 const SECTION_LABEL = { learn: "📚 Leren", games: "🎮 Spelletjes", videos: "📺 Filmpjes" };
 
-export default function ChildSettings({ memberId, embedded = false }: { memberId?: string; embedded?: boolean }) {
+export default function ChildSettings({ memberId, embedded = false, onChanged }: { memberId?: string; embedded?: boolean; onChanged?: () => void }) {
   const params = useParams();
   const id = memberId ?? params.id ?? "";
   const nav = useNavigate();
@@ -34,7 +35,7 @@ export default function ChildSettings({ memberId, embedded = false }: { memberId
 
   async function load() {
     const [{ data: m }, { data: cs }, { data: ss }, { data: st }, { data: stk }] = await Promise.all([
-      supabase.from("family_members").select("id, family_id, user_id, role, display_name, avatar, birth_year, age_band, last_seen_at").eq("id", id).single(),
+      supabase.from("family_members").select("id, family_id, user_id, role, display_name, avatar, birth_year, age_band, last_seen_at, home_sections, learn_subjects").eq("id", id).single(),
       supabase.from("child_settings").select("*").eq("member_id", id).single(),
       supabase.from("section_settings").select("*").eq("member_id", id),
       supabase.rpc("playtime_status", { p_member_id: id }),
@@ -177,6 +178,8 @@ export default function ChildSettings({ memberId, embedded = false }: { memberId
           {stickers.length === 0 ? <p className="muted">Nog geen stickers verdiend.</p> :
             <div className="stickers">{stickers.map((x, i) => <div key={i} className="sticker got">{STICKERS[x.sticker_key] ?? "⭐"}</div>)}</div>}
         </div>
+
+        <ProfielEdit key={kid.id} member={kid} title="Naam en plaatje" onSaved={() => { load(); onChanged?.(); }} />
 
         <div className="card">
           <h2>Plaatjescode wijzigen</h2>

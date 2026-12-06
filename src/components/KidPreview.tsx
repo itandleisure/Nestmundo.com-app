@@ -21,7 +21,7 @@ export default function KidPreview({ children }: { children: ReactNode }) {
       return;
     }
     supabase.from("family_members")
-      .select("id, family_id, user_id, role, display_name, avatar, birth_year, age_band, last_seen_at")
+      .select("id, family_id, user_id, role, display_name, avatar, birth_year, age_band, last_seen_at, home_sections, learn_subjects")
       .eq("id", id).eq("role", "child").maybeSingle()
       .then(({ data }) => setKid((data as Member) ?? null));
   }, [id, selfBand, ctx.member]);

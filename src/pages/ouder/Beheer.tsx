@@ -5,6 +5,9 @@ import TopBar from "../../components/TopBar";
 import { useSession } from "../../lib/session";
 import { supabase, type Member } from "../../lib/supabase";
 import ChildSettings from "./ChildSettings";
+import ProfielEdit from "../../components/ProfielEdit";
+import Vinkjes from "../../components/Vinkjes";
+import { HOME_SECTIONS, LEARN_SUBJECTS } from "../../lib/sections";
 import Leerstof from "./Leerstof";
 import Channels from "./Channels";
 import Invite from "./Invite";
@@ -25,7 +28,7 @@ const ROLE = { owner: "hoofdouder", parent: "ouder", grandparent: "opa/oma", chi
 
 // Beheer voor ouders: knoppen bovenaan, één onderdeel tegelijk. De laatst gekozen knop wordt onthouden.
 export default function Beheer() {
-  const { family } = useSession();
+  const { family, member: me, reload } = useSession();
   const [params, setParams] = useSearchParams();
   const [members, setMembers] = useState<Member[]>([]);
   const [tab, setTab] = useState<Tab>(() => {
@@ -37,25 +40,38 @@ export default function Beheer() {
   const load = useCallback(async () => {
     if (!family) return;
     const { data } = await supabase.from("family_members")
-      .select("id, family_id, user_id, role, display_name, avatar, birth_year, age_band, last_seen_at")
+      .select("id, family_id, user_id, role, display_name, avatar, birth_year, age_band, last_seen_at, home_sections, learn_subjects")
       .eq("family_id", family.id).order("created_at");
     setMembers((data as Member[]) ?? []);
   }, [family]);
   useEffect(() => { load(); }, [load]);
 
   const kids = members.filter((m) => m.role === "child");
-  const kidId = params.get("kind") && kids.some((k) => k.id === params.get("kind")) ? params.get("kind")! : kids[0]?.id;
+  const meRow = members.find((m) => m.id === me?.id);
+  // Personen in de keuzelijst: jijzelf en de kinderen.
+  const people = [...(meRow ? [meRow] : []), ...kids];
+  const kidId = params.get("kind") && people.some((k) => k.id === params.get("kind")) ? params.get("kind")! : (kids[0]?.id ?? meRow?.id);
   const kid = kids.find((k) => k.id === kidId);
+  const isMe = !!meRow && kidId === meRow.id;
+  const saved = () => { load(); reload(); };
   const choose = (t: Tab) => { setTab(t); localStorage.setItem(TAB_KEY, t); };
   const pickKid = (id: string) => setParams({ kind: id }, { replace: true });
 
-  const kidPicker = kids.length > 1 && (
-    <div className="row" style={{ marginBottom: ".75rem" }}>
-      {kids.map((k) => (
-        <button key={k.id} className={`chip ${k.id === kidId ? "on" : ""}`} onClick={() => pickKid(k.id)}>{k.avatar} {k.display_name}</button>
+  const kidPicker = (
+    <div className="row" style={{ marginBottom: ".75rem", flexWrap: "wrap" }}>
+      {people.map((k) => (
+        <button key={k.id} className={`chip ${k.id === kidId ? "on" : ""}`} onClick={() => pickKid(k.id)}>
+          {k.avatar} {k.display_name}{k.id === meRow?.id ? " (ik)" : ""}</button>
       ))}
     </div>
   );
+  const mijnProfiel = meRow && <>
+    <ProfielEdit key={`p-${meRow.id}`} member={meRow} title="🙂 Mijn profiel" onSaved={saved} />
+    <Vinkjes key={`h-${meRow.id}`} member={meRow} column="home_sections" items={HOME_SECTIONS} onSaved={saved}
+      title="Mijn startscherm" uitleg="Welke tegels wil je zelf op je startscherm zien?" />
+    <Vinkjes key={`l-${meRow.id}`} member={meRow} column="learn_subjects" items={LEARN_SUBJECTS} onSaved={saved}
+      title="Mijn vakken in Leren" uitleg="Welke vakken wil je zelf zien als je gaat leren?" />
+  </>;
   const noKids = <div className="card"><p>Je hebt nog geen kinderen toegevoegd.</p><Link className="btn" to="/kind-toevoegen">➕ Kind toevoegen</Link></div>;
 
   return (
@@ -70,10 +86,13 @@ export default function Beheer() {
           ))}
         </nav>
 
-        {tab === "speeltijd" && (kid ? <>{kidPicker}<ChildSettings key={kid.id} memberId={kid.id} embedded /></> : noKids)}
-        {tab === "leerstof" && (kid ? <>{kidPicker}<Leerstof key={kid.id} kid={kid} onChanged={load} /></> : noKids)}
+        {(tab === "speeltijd" || tab === "leerstof") && kidPicker}
+        {(tab === "speeltijd" || tab === "leerstof") && isMe && mijnProfiel}
+        {tab === "speeltijd" && !isMe && (kid ? <ChildSettings key={kid.id} memberId={kid.id} embedded onChanged={load} /> : noKids)}
+        {tab === "leerstof" && !isMe && (kid ? <Leerstof key={kid.id} kid={kid} onChanged={load} /> : noKids)}
         {tab === "filmpjes" && <Channels embedded />}
         {tab === "gezin" && <>
+          {mijnProfiel}
           <div className="card">
             <h2>Gezinsleden</h2>
             {members.map((m) => (

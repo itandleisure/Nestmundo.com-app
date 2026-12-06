@@ -6,6 +6,7 @@ import { startPreview, startSelfPlay, useSession } from "../../lib/session";
 import { supabase, type Member, type PlaytimeStatus } from "../../lib/supabase";
 import { getDevice } from "../../lib/device";
 import { GemeldeFotosMelding } from "./MijnPlekFotos";
+import { isOn } from "../../lib/sections";
 
 // Startscherm voor ouders: zelf spelen, leren en filmpjes kijken, de kinderen van vandaag, en Beheer.
 export default function ParentHome() {
@@ -18,7 +19,7 @@ export default function ParentHome() {
     if (!family) return;
     (async () => {
       const { data } = await supabase.from("family_members")
-        .select("id, family_id, user_id, role, display_name, avatar, birth_year, age_band, last_seen_at")
+        .select("id, family_id, user_id, role, display_name, avatar, birth_year, age_band, last_seen_at, home_sections, learn_subjects")
         .eq("family_id", family.id).eq("role", "child").order("created_at");
       const list = (data as Member[]) ?? [];
       setKids(list);
@@ -40,10 +41,10 @@ export default function ParentHome() {
         <GemeldeFotosMelding />
         <h1>Hoi {member?.display_name}!</h1>
         <div className="hometiles">
-          <button className="hometile" data-app="spel" onClick={self("/kind/spelletjes")}><span className="icon">🎮</span>Spelletjes</button>
-          <button className="hometile" data-app="leren" onClick={self("/kind/leren")}><span className="icon">📚</span>Leren</button>
-          <button className="hometile" data-app="film" onClick={self("/kind/filmpjes")}><span className="icon">📺</span>Filmpjes</button>
-          <button className="hometile" data-app="sticker" onClick={self("/kind/stickers")}><span className="icon">⭐</span>Stickerboek</button>
+          {isOn(member?.home_sections, "games") && <button className="hometile" data-app="spel" onClick={self("/kind/spelletjes")}><span className="icon">🎮</span>Spelletjes</button>}
+          {isOn(member?.home_sections, "learn") && <button className="hometile" data-app="leren" onClick={self("/kind/leren")}><span className="icon">📚</span>Leren</button>}
+          {isOn(member?.home_sections, "videos") && <button className="hometile" data-app="film" onClick={self("/kind/filmpjes")}><span className="icon">📺</span>Filmpjes</button>}
+          {isOn(member?.home_sections, "stickers") && <button className="hometile" data-app="sticker" onClick={self("/kind/stickers")}><span className="icon">⭐</span>Stickerboek</button>}
           <Link className="hometile" data-app="kinderen" to="/kind-toevoegen"><span className="icon">➕</span>Kind toevoegen</Link>
           <Link className="hometile" data-app="beheer" to="/beheer"><span className="icon">⚙️</span>Beheer</Link>
         </div>
