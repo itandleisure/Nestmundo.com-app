@@ -172,7 +172,7 @@ export default function Brush({ lang = "nl", band = "6-7", startLevel = 1, onRou
   }, []);
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
-  function toSvg(e: React.PointerEvent) {
+  function toSvg(e: { clientX: number; clientY: number }) {
     const m = svg.current?.getScreenCTM();
     if (!m) return null;
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
@@ -232,10 +232,10 @@ export default function Brush({ lang = "nl", band = "6-7", startLevel = 1, onRou
     redraw();
   }
 
-  const onDown = (e: React.PointerEvent<SVGSVGElement>) => {
+  // Gemeenschappelijk voor muis, pen en vinger.
+  function start(e: { clientX: number; clientY: number }) {
     if (done) return;
     sounds.unlock();
-    e.currentTarget.setPointerCapture(e.pointerId);
     down.current = true;
     setStarted(true);
     setStartedAt((v) => v ?? Date.now());
@@ -243,19 +243,54 @@ export default function Brush({ lang = "nl", band = "6-7", startLevel = 1, onRou
     const p = toSvg(e);
     last.current = p;
     setBrushAt(p);
-  };
-  const onMove = (e: React.PointerEvent<SVGSVGElement>) => {
+  }
+  function move(e: { clientX: number; clientY: number }, show: boolean) {
     if (done) return;
     const p = toSvg(e);
     if (!p) return;
-    if (e.pointerType === "mouse" || down.current) setBrushAt(p);
+    if (show || down.current) setBrushAt(p);
     if (down.current) rub(p);
-  };
-  const onUp = () => {
+  }
+  function end() {
     down.current = false;
     last.current = null;
+  }
+
+  // Muis en pen via pointer events. Vingers gaan via touch events (hieronder): Safari op iPhone/iPad
+  // breekt pointer events op een SVG anders af om te scrollen, waardoor de borstel na een tikje stopt.
+  const onDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (e.pointerType === "touch") return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    start(e);
   };
-  const onLeave = (e: React.PointerEvent) => { if (e.pointerType === "mouse") setBrushAt(null); onUp(); };
+  const onMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (e.pointerType === "touch") return;
+    move(e, e.pointerType === "mouse");
+  };
+  const onUp = (e: React.PointerEvent) => { if (e.pointerType !== "touch") end(); };
+  const onLeave = (e: React.PointerEvent) => { if (e.pointerType === "mouse") { setBrushAt(null); end(); } };
+
+  const touch = useRef({ start, move, end });
+  touch.current = { start, move, end };
+  const stage = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    const opts = { passive: false } as AddEventListenerOptions;
+    const ts = (e: TouchEvent) => { e.preventDefault(); touch.current.start(e.touches[0]); };
+    const tm = (e: TouchEvent) => { e.preventDefault(); touch.current.move(e.touches[0], true); };
+    const te = (e: TouchEvent) => { if (e.touches.length === 0) touch.current.end(); };
+    el.addEventListener("touchstart", ts, opts);
+    el.addEventListener("touchmove", tm, opts);
+    el.addEventListener("touchend", te);
+    el.addEventListener("touchcancel", te);
+    return () => {
+      el.removeEventListener("touchstart", ts);
+      el.removeEventListener("touchmove", tm);
+      el.removeEventListener("touchend", te);
+      el.removeEventListener("touchcancel", te);
+    };
+  }, []);
 
   // klok en terugkomende aanslag (vanaf 8 jaar)
   useEffect(() => {
@@ -311,7 +346,7 @@ export default function Brush({ lang = "nl", band = "6-7", startLevel = 1, onRou
         <span style={{ width: `${progress * 100}%` }} />
         <b>🦷</b>
       </div>
-      <div className="brush-stage">
+      <div className="brush-stage" ref={stage}>
         <svg ref={svg} viewBox="0 0 400 440" className={done ? "" : "brushing"}
           onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onPointerLeave={onLeave}
           role="img" aria-label={done ? t.doneTitle : t.hint}>
