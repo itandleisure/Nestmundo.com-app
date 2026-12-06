@@ -35,3 +35,16 @@
 .tj-getal.goed { color: var(--groen); background: var(--groenbg); }
 .tj-getal.te { color: var(--rood); background: #fdecea; }
 .br-fout { animation: pz-flash .5s; }
+.dh-svg { cursor: pointer; }
+.vb-kleur { animation: vb-in .8s ease-out; }
+@keyframes vb-in { from { opacity: 0; } }
+.vb-flits { animation: pz-flash .5s 3; }
+.vs-platen { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin: .5rem 0; }
+.vs-svg { width: 100%; height: auto; display: block; border-radius: 14px; border: 3px solid var(--navy); cursor: pointer;
+  user-select: none; -webkit-user-select: none; }
+.vs-flits { animation: vb-in .4s 3 alternate; }
+.vs-mis { animation: vb-in .3s reverse; }
+.vs-teller { letter-spacing: .1em; }
+@media (max-width: 640px) { .vs-platen { grid-template-columns: 1fr; } }
+.vb-svg { cursor: pointer; }
+.pz-game:has(.vs-platen) { max-width: 900px; }

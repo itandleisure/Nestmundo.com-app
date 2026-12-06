@@ -73,3 +73,14 @@ denkpuzzels hieronder. Alle puzzels zijn eigen versies met een eigen naam en ont
 
 Sudoku, Cijferkamers en Zon en Maan hebben altijd precies één oplossing. Tentjes en Eilandbruggen keuren elke
 oplossing goed die aan de regels voldoet.
+
+### Kijk- en tekenpuzzels
+
+| Puzzel | 3-5 | 6-7 | 8-9 | 10-12 |
+| --- | --- | --- | --- | --- |
+| **Doolhof** (`spel-doolhof`) | 3x3-5x5, dier naar zijn eten | 6x6-10x10 | 10x10-14x14, vanaf niveau 3 eerst de sleutel | 15x15-23x23 met sleutel en extra wegen |
+| **Verbind de stippen** (`spel-verbind`) | 5-10 stippen, getallen worden voorgelezen | 10-20 stippen | 16-28, vanaf niveau 3 in sprongen van 2, 5 of 10 | 22-40, sprongen van 3 t/m 9, vanaf niveau 4 terugtellen |
+| **Zoek de verschillen** (`spel-verschillen`) | 3 verschillen: iets weg of iets anders | 4-6, ook gespiegeld en groter/kleiner | 6-8, ook andere kleur | 8-12, ook een klein stukje verschoven |
+
+De doolhoven, tekeningen (eigen figuren in `verbind.ts`) en plaatjes (park, strand, boerderij, ruimte) worden elke keer
+nieuw samengesteld. Het niveau gaat omhoog bij weinig omwegen, fouten of tips.

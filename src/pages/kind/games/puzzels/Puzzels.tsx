@@ -7,6 +7,9 @@ import Kamers from "./Kamers";
 import ZonMaan from "./ZonMaan";
 import Tentjes from "./Tentjes";
 import Bruggen from "./Bruggen";
+import Doolhof from "./Doolhof";
+import Verbind from "./Verbind";
+import Verschillen from "./Verschillen";
 import { tx } from "./Kader";
 import "./puzzels.css";
 
@@ -20,6 +23,9 @@ const PUZZELS = [
   { id: "zonmaan", emoji: "🌗", naam: { nl: "Zon en Maan", en: "Sun and Moon", es: "Sol y Luna" }, C: ZonMaan },
   { id: "tentjes", emoji: "⛺", naam: { nl: "Tentjes", en: "Tents", es: "Tiendas" }, C: Tentjes },
   { id: "bruggen", emoji: "🌉", naam: { nl: "Eilandbruggen", en: "Island bridges", es: "Puentes" }, C: Bruggen },
+  { id: "doolhof", emoji: "🌀", naam: { nl: "Doolhof", en: "Maze", es: "Laberinto" }, C: Doolhof },
+  { id: "verbind", emoji: "✏️", naam: { nl: "Verbind de stippen", en: "Connect the dots", es: "Une los puntos" }, C: Verbind },
+  { id: "verschillen", emoji: "🔍", naam: { nl: "Zoek de verschillen", en: "Spot the difference", es: "Busca las diferencias" }, C: Verschillen },
 ] as const;
 type PuzzelId = (typeof PUZZELS)[number]["id"];
 
