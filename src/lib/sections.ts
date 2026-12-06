@@ -4,6 +4,7 @@ export const HOME_SECTIONS = [
   { id: "learn", label: "📚 Leren" },
   { id: "videos", label: "📺 Filmpjes" },
   { id: "stickers", label: "⭐ Stickerboek" },
+  { id: "kaart", label: "🗺️ Inspiratiekaart" },
 ] as const;
 
 export const LEARN_SUBJECTS = [

@@ -45,6 +45,7 @@ export default function ParentHome() {
           {isOn(member?.home_sections, "learn") && <button className="hometile" data-app="leren" onClick={self("/kind/leren")}><span className="icon">📚</span>Leren</button>}
           {isOn(member?.home_sections, "videos") && <button className="hometile" data-app="film" onClick={self("/kind/filmpjes")}><span className="icon">📺</span>Filmpjes</button>}
           {isOn(member?.home_sections, "stickers") && <button className="hometile" data-app="sticker" onClick={self("/kind/stickers")}><span className="icon">⭐</span>Stickerboek</button>}
+          {isOn(member?.home_sections, "kaart") && <Link className="hometile" data-app="kaart" to="/kaart"><span className="icon">🗺️</span>Inspiratiekaart</Link>}
           <Link className="hometile" data-app="kinderen" to="/kind-toevoegen"><span className="icon">➕</span>Kind toevoegen</Link>
           <Link className="hometile" data-app="beheer" to="/beheer"><span className="icon">⚙️</span>Beheer</Link>
         </div>

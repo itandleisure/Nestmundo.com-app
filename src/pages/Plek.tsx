@@ -1,21 +1,133 @@
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { useCallback, useEffect, useState } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import TopBar from "../components/TopBar";
 import PlekFotos from "../components/plekfoto/PlekFotos";
+import { useSession } from "../lib/session";
+import { errText, supabase } from "../lib/supabase";
+import { routeLink, veiligeLink, type KaartPlek } from "../lib/kaart";
+import { PlekKop } from "./ouder/Inspiratiekaart";
 
-// Eén plek van de inspiratiekaart. De kaart zelf linkt hiernaartoe met
-// /plek/<plek-ref>?naam=<naam van de plek>, bijvoorbeeld /plek/osm:node%2F123?naam=Speeltuin%20Parque%20Sur.
+const REDENEN = [
+  { id: "prive", tekst: "Het is een woonhuis of privéadres" },
+  { id: "klopt_niet", tekst: "De plek bestaat niet (meer) of staat op de verkeerde plek" },
+  { id: "ongepast", tekst: "Niet geschikt voor kinderen of ongepaste tekst" },
+  { id: "anders", tekst: "Iets anders" },
+];
+
+// Eén plek van de inspiratiekaart: gegevens, duimpje, route en foto's.
+// Adres: /plek/<plek-ref>?naam=<naam>. plek-ref is "plek:<id>" (eigen plek) of "osm:node/123" (OpenStreetMap).
 export default function Plek() {
   const { ref = "" } = useParams();
   const [q] = useSearchParams();
-  const naam = q.get("naam") || "Plek op de kaart";
+  const nav = useNavigate();
+  const { member } = useSession();
+  const eigenId = ref.startsWith("plek:") ? ref.slice(5) : null;
+  const [plek, setPlek] = useState<KaartPlek | null>(null);
+  const [err, setErr] = useState("");
+  const [melding, setMelding] = useState("");
+  const [melden, setMelden] = useState(false);
+  const volwassen = !!member && member.role !== "child";
+
+  const laad = useCallback(async () => {
+    if (!eigenId) return;
+    const { data, error } = await supabase.rpc("kaart_plek", { p_id: eigenId });
+    if (error) setErr(errText(error));
+    setPlek(((data as KaartPlek[]) ?? [])[0] ?? null);
+  }, [eigenId]);
+  useEffect(() => { laad(); }, [laad]);
+
+  const naam = plek?.naam || q.get("naam") || "Plek op de kaart";
+
+  async function duim() {
+    if (!plek) return;
+    const { error } = await supabase.rpc("plek_duim", { p_id: plek.id });
+    if (error) return setErr(errText(error));
+    laad();
+  }
+
+  async function verwijder() {
+    if (!plek || !confirm("Deze plek van de kaart halen? De foto's erbij verdwijnen ook.")) return;
+    const { data, error } = await supabase.rpc("plek_verwijderen", { p_id: plek.id });
+    if (error) return setErr(errText(error));
+    const bestanden = (data as string[]) ?? [];
+    if (bestanden.length) await supabase.storage.from("plek-fotos").remove(bestanden);
+    nav("/kaart", { replace: true });
+  }
+
+  const info = plek ? veiligeLink(plek.info_link) : "";
+
   return (
     <>
       <TopBar />
       <div className="wrap">
-        <p><Link to="/">← Terug</Link></p>
-        <h1>{naam}</h1>
+        <p><Link to={volwassen ? "/kaart" : "/"}>← Terug</Link></p>
+        {plek ? <PlekKop p={plek} /> : <h1>{naam}</h1>}
+        {!eigenId && <p className="muted">Speeltuin uit OpenStreetMap.</p>}
+        {err && <div className="error">{err}</div>}
+        {melding && <div className="ok">{melding}</div>}
+        {plek && volwassen && (
+          <div className="row" style={{ gap: ".5rem", flexWrap: "wrap", margin: ".75rem 0" }}>
+            {plek.status === "zichtbaar" && <button className={plek.mijn_duim ? "terra" : "secondary"} onClick={duim}>👍 {plek.mijn_duim ? "Leuk gevonden" : "Leuk!"}{plek.duimpjes ? ` (${plek.duimpjes})` : ""}</button>}
+            {plek.lat != null && <a className="btn secondary" href={routeLink(plek.lat, plek.lng!)} target="_blank" rel="noreferrer">🧭 Route</a>}
+            {info && <a className="btn secondary" href={info} target="_blank" rel="noreferrer">🔗 Website</a>}
+            {plek.van_ons && <Link className="btn secondary" to={`/kaart?bewerk=${plek.id}`}>✏️ Aanpassen</Link>}
+            {plek.van_ons && <button className="secondary" onClick={verwijder}>Verwijderen</button>}
+            {!plek.van_ons && <button className="link" onClick={() => { setMelding(""); setMelden(true); }}>🚩 Plek melden</button>}
+          </div>
+        )}
+        {eigenId && !plek && !err && <p className="muted">Even laden…</p>}
+        <h2>Foto's</h2>
         <PlekFotos plekRef={ref} />
+        {melden && plek && (
+          <MeldPlek plek={plek} sluit={() => setMelden(false)} gemeld={() => {
+            setMelden(false);
+            setMelding(plek.van_nestmundo
+              ? "Bedankt voor je melding. Iemand van Nestmundo bekijkt deze plek."
+              : "Bedankt voor je melding. De plek is meteen van de kaart gehaald en wordt bekeken.");
+            laad();
+          }} />
+        )}
       </div>
     </>
+  );
+}
+
+function MeldPlek({ plek, sluit, gemeld }: { plek: KaartPlek; sluit: () => void; gemeld: () => void }) {
+  const [reden, setReden] = useState("");
+  const [toelichting, setToelichting] = useState("");
+  const [err, setErr] = useState("");
+  const [bezig, setBezig] = useState(false);
+
+  async function verstuur() {
+    if (!reden) return setErr("Kies waarom je deze plek meldt.");
+    setBezig(true);
+    const { error } = await supabase.rpc("meld_plek", { p_id: plek.id, p_reden: reden, p_toelichting: toelichting || null });
+    setBezig(false);
+    if (error) return setErr(errText(error));
+    gemeld();
+  }
+
+  return (
+    <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="meldplek-titel">
+      <div className="card">
+        <h2 id="meldplek-titel">Plek melden</h2>
+        <p className="muted">{plek.van_nestmundo
+          ? "Iemand van Nestmundo bekijkt je melding."
+          : "De plek verdwijnt meteen van de kaart. Het gezin dat hem plaatste of iemand van Nestmundo bekijkt hem daarna."} Niemand ziet wie meldde.</p>
+        {REDENEN.map((r) => (
+          <label key={r.id} className="plekfoto-vinkje">
+            <input type="radio" name="reden" value={r.id} checked={reden === r.id} onChange={() => setReden(r.id)} />
+            <span>{r.tekst}</span>
+          </label>
+        ))}
+        <label htmlFor="mp-toel">Toelichting (niet verplicht)</label>
+        <textarea id="mp-toel" maxLength={300} value={toelichting} onChange={(e) => setToelichting(e.target.value)} style={{ minHeight: 70 }} />
+        {err && <div className="error">{err}</div>}
+        <div className="row" style={{ marginTop: ".75rem" }}>
+          <button className="terra" disabled={bezig} onClick={verstuur}>Plek melden</button>
+          <button className="secondary" onClick={sluit}>Annuleren</button>
+        </div>
+      </div>
+    </div>
   );
 }
