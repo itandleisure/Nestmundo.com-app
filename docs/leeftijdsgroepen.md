@@ -56,3 +56,20 @@ niveau bij met `record_game_level` (subject `spel-sudoku` en `spel-woordzoeker`)
 Binnen de groep maakt het niveau het iets moeilijker (meer lege vakjes, groter rooster). Niveau omhoog bij een foutloze
 puzzel zonder tips, omlaag bij veel fouten of tips. De woordzoeker heeft vijf thema's (dieren, eten en drinken, strand
 en zee, op reis, natuur en weer) in Nederlands, Spaans en Engels; het kind kiest zelf de taal.
+
+## Puzzels
+
+Onder Spelletjes staat de tegel **Puzzels** (`src/pages/kind/games/puzzels/Puzzels.tsx`) met Sudoku, Woordzoeker en de
+denkpuzzels hieronder. Alle puzzels zijn eigen versies met een eigen naam en ontwerp, worden op het apparaat gemaakt
+(offline, zonder reclame) en hebben elk een eigen niveau via `record_game_level` (`spel-kamers`, `spel-zonmaan`,
+`spel-tentjes`, `spel-bruggen`). Kleuters krijgen stippen of plaatjes in plaats van cijfers en de uitleg wordt voorgelezen.
+
+| Puzzel | 3-5 | 6-7 | 8-9 | 10-12 |
+| --- | --- | --- | --- | --- |
+| **Cijferkamers** (kamers met 1 t/m grootte, gelijke cijfers raken elkaar niet) | 4x2-4x3 met stippen | 4x4 | 5x5 | 6x6-7x7, controleren met een knop |
+| **Zon en Maan** (nooit drie op een rij, evenveel zon als maan) | 4x4 | 4x4-6x6 | 6x6 | 8x8-10x10, ook geen gelijke rijen |
+| **Tentjes** (bij elke boom een tent, tenten raken niet) | 4x4 zonder getallen | 5x5 met getallen | 6x6-7x7 | 8x8-9x9 |
+| **Eilandbruggen** (bruggen volgens het getal, alles verbonden) | 4x4, stippen, enkele bruggen | 5x5 | 7x7 | 8x8-9x9 |
+
+Sudoku, Cijferkamers en Zon en Maan hebben altijd precies één oplossing. Tentjes en Eilandbruggen keuren elke
+oplossing goed die aan de regels voldoet.

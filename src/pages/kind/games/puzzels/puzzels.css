@@ -1,0 +1,37 @@
+/* Denkpuzzels: eigen Nestmundo-ontwerp, grote vakjes voor kinderhanden op een tablet. */
+.pz-game { max-width: 600px; margin: 0 auto; }
+.pz-top { justify-content: space-between; }
+.pz-top h1 { margin: 0; }
+.pz-level { font-size: 1.2rem; color: var(--terra); letter-spacing: .05em; }
+.pz-dim { color: var(--lijn); }
+.pz-done { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; font-size: 1.15rem; }
+.pz-tools { justify-content: center; margin: .5rem 0; }
+.pz-board { display: grid; width: min(92vw, 520px); margin: .5rem auto 1rem; background: #fff; border: 4px solid var(--navy);
+  border-radius: 18px; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.pz-cell { position: relative; aspect-ratio: 1; min-width: 0; padding: 0; border-radius: 0; background: #fff; color: var(--navy);
+  font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.pz-cell.given { color: var(--ink); }
+.pz-cell.bad { background: #fdecea !important; color: var(--rood); }
+.pz-cell.sel { box-shadow: inset 0 0 0 3px var(--terra); }
+.pz-cell.flash { animation: pz-flash .5s 3; }
+@keyframes pz-flash { 50% { background: #ffd54a; } }
+.pz-pad { display: grid; gap: .5rem; width: min(92vw, 520px); margin: 0 auto .75rem; }
+.pz-pad button { background: #fff; color: var(--navy); border: 2px solid var(--navy); border-radius: 16px; font-size: 1.8rem; padding: .5rem 0; }
+.pz-menu .tile { min-height: 150px; }
+.pz-menu .tile small { font-weight: 500; font-size: .85rem; color: var(--zacht); }
+.pz-svg { display: block; width: min(92vw, 520px); height: auto; margin: .5rem auto 1rem; touch-action: none; user-select: none; }
+@media (prefers-reduced-motion: reduce) { .pz-cell.flash { animation: none; } }
+.pz-stippen { display: inline-grid; grid-template-columns: repeat(2, auto); gap: .18em; }
+.pz-stippen i { width: .32em; height: .32em; border-radius: 50%; background: currentColor; display: block; }
+.pz-kamermaat { position: absolute; bottom: 2px; right: 4px; font-size: .7rem; color: var(--zacht); font-weight: 500; }
+.zm-cell { background: #fff; }
+.zm-cell.given { background: #f2ede4; }
+.tj-board { background: #e8f2ea; }
+.tj-cell { background: #f4faf2; border-right: 1px solid #d6e6d2; border-bottom: 1px solid #d6e6d2; }
+.tj-cell:disabled { opacity: 1; cursor: default; background: #e3f0dc; }
+.tj-gras { width: 22%; height: 22%; border-radius: 50%; background: #8cc084; display: block; }
+.tj-getal { display: flex; align-items: center; justify-content: center; height: 100%; aspect-ratio: 1; font-weight: 800;
+  font-size: 1.2rem; color: var(--navy); background: #fff; }
+.tj-getal.goed { color: var(--groen); background: var(--groenbg); }
+.tj-getal.te { color: var(--rood); background: #fdecea; }
+.br-fout { animation: pz-flash .5s; }

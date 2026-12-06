@@ -1,0 +1,57 @@
+import { useState } from "react";
+import type { AgeLevel } from "../../../../lib/ageLevel";
+import { useGameLevel } from "../../../../lib/gameLevel";
+import Sudoku from "../sudoku/Sudoku";
+import Woordzoeker from "../woordzoeker/Woordzoeker";
+import Kamers from "./Kamers";
+import ZonMaan from "./ZonMaan";
+import Tentjes from "./Tentjes";
+import Bruggen from "./Bruggen";
+import { tx } from "./Kader";
+import "./puzzels.css";
+
+// Alle puzzels bij elkaar. Elke puzzel heeft een eigen niveau (1-5) binnen de leeftijdsgroep van het kind,
+// bijgehouden in learn_levels met subject "spel-<puzzel>".
+
+const PUZZELS = [
+  { id: "sudoku", emoji: "🔢", naam: { nl: "Sudoku", en: "Sudoku", es: "Sudoku" }, C: Sudoku },
+  { id: "woordzoeker", emoji: "🔎", naam: { nl: "Woordzoeker", en: "Word search", es: "Sopa de letras" }, C: Woordzoeker },
+  { id: "kamers", emoji: "🧱", naam: { nl: "Cijferkamers", en: "Number rooms", es: "Habitaciones" }, C: Kamers },
+  { id: "zonmaan", emoji: "🌗", naam: { nl: "Zon en Maan", en: "Sun and Moon", es: "Sol y Luna" }, C: ZonMaan },
+  { id: "tentjes", emoji: "⛺", naam: { nl: "Tentjes", en: "Tents", es: "Tiendas" }, C: Tentjes },
+  { id: "bruggen", emoji: "🌉", naam: { nl: "Eilandbruggen", en: "Island bridges", es: "Puentes" }, C: Bruggen },
+] as const;
+type PuzzelId = (typeof PUZZELS)[number]["id"];
+
+export default function Puzzels({ memberId, lang = "nl", band, onKeuze }: {
+  memberId?: string; lang?: string; band: AgeLevel; onKeuze?: (gekozen: boolean) => void;
+}) {
+  const [keuze, setKeuze] = useState<PuzzelId | null>(null);
+  const kies = (id: PuzzelId | null) => { setKeuze(id); onKeuze?.(id !== null); };
+  if (!keuze) {
+    return (
+      <div className="pz-menu">
+        <h1>🧩 {tx(lang, { nl: "Puzzels", en: "Puzzles", es: "Puzles" })}</h1>
+        <div className="tiles">
+          {PUZZELS.map((p) => (
+            <button key={p.id} className="tile" onClick={() => kies(p.id)}><span className="big-emoji">{p.emoji}</span>{tx(lang, p.naam)}</button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+  const p = PUZZELS.find((x) => x.id === keuze)!;
+  return (
+    <>
+      <button className="link" onClick={() => kies(null)} style={{ marginBottom: ".5rem" }}>← {tx(lang, { nl: "Andere puzzels", en: "Other puzzles", es: "Otros puzles" })}</button>
+      <Speel key={p.id} id={p.id} C={p.C} memberId={memberId} lang={lang} band={band} />
+    </>
+  );
+}
+
+function Speel({ id, C, memberId, lang, band }: {
+  id: string; C: (typeof PUZZELS)[number]["C"]; memberId?: string; lang: string; band: AgeLevel;
+}) {
+  const [level, save] = useGameLevel(memberId, `spel-${id}`);
+  return <C lang={lang} band={band} startLevel={level} onRound={save} />;
+}

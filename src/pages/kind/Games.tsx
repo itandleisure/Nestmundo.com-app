@@ -6,8 +6,7 @@ import TimeUp from "../../components/TimeUp";
 import Brush from "./games/Brush";
 import VliegUit from "./games/vlieguit/VliegUit";
 import Kiezels from "./games/kiezels/Kiezels";
-import Sudoku from "./games/sudoku/Sudoku";
-import Woordzoeker from "./games/woordzoeker/Woordzoeker";
+import Puzzels from "./games/puzzels/Puzzels";
 import { memberAgeLevel } from "../../lib/ageLevel";
 import { useGameLevel } from "../../lib/gameLevel";
 
@@ -80,11 +79,9 @@ function Balloons() {
 
 export default function Games() {
   const { member, family } = useSession();
-  const [game, setGame] = useState<"memory" | "ballonnen" | "poetsen" | "vlieguit" | "kiezels" | "sudoku" | "woordzoeker" | null>(null);
+  const [game, setGame] = useState<"memory" | "ballonnen" | "poetsen" | "vlieguit" | "kiezels" | "puzzels" | null>(null);
   // Niveau binnen de leeftijdsgroep (1-5) per spel, uit learn_levels (subject "spel-...").
   const [brushLevel, saveBrushLevel] = useGameLevel(member?.id, "spel-poetsen");
-  const [sudokuLevel, saveSudokuLevel] = useGameLevel(member?.id, "spel-sudoku");
-  const [zoekerLevel, saveZoekerLevel] = useGameLevel(member?.id, "spel-woordzoeker");
   const remaining = usePlaytimeMeter(member?.id, "games", game !== null);
   return (
     <div className="wrap">
@@ -100,8 +97,7 @@ export default function Games() {
           <button className="tile" onClick={() => setGame("poetsen")}><span className="big-emoji">🪥</span>Tanden poetsen</button>
           <button className="tile" onClick={() => setGame("vlieguit")}><span className="big-emoji">🪺</span>Vlieg Uit!</button>
           <button className="tile" onClick={() => setGame("kiezels")}><span className="big-emoji">🪨</span>Kiezels</button>
-          <button className="tile" onClick={() => setGame("sudoku")}><span className="big-emoji">🔢</span>Sudoku</button>
-          <button className="tile" onClick={() => setGame("woordzoeker")}><span className="big-emoji">🔎</span>Woordzoeker</button>
+          <button className="tile" onClick={() => setGame("puzzels")}><span className="big-emoji">🧩</span>Puzzels</button>
         </div>
         <p className="muted" style={{ marginTop: "1rem" }}>Spelletjes kosten speeltijd. Het racespel en meer spelletjes komen later.</p>
       </>}
@@ -110,8 +106,7 @@ export default function Games() {
       {game === "poetsen" && <Brush lang={family?.language} band={memberAgeLevel(member)} startLevel={brushLevel} onRound={saveBrushLevel} />}
       {game === "vlieguit" && <VliegUit standaardLeeftijd={memberAgeLevel(member)} />}
       {game === "kiezels" && <Kiezels standaardLeeftijd={memberAgeLevel(member)} />}
-      {game === "sudoku" && <Sudoku lang={family?.language} band={memberAgeLevel(member)} startLevel={sudokuLevel} onRound={saveSudokuLevel} />}
-      {game === "woordzoeker" && <Woordzoeker lang={family?.language} band={memberAgeLevel(member)} startLevel={zoekerLevel} onRound={saveZoekerLevel} />}
+      {game === "puzzels" && <Puzzels memberId={member?.id} lang={family?.language} band={memberAgeLevel(member)} />}
       {game && remaining === 0 && <TimeUp />}
     </div>
   );
