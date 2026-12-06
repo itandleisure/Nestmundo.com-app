@@ -4,6 +4,7 @@ import TopBar from "../../components/TopBar";
 import { useSession } from "../../lib/session";
 import { supabase, type Member, type PlaytimeStatus } from "../../lib/supabase";
 import { getDevice } from "../../lib/device";
+import { GemeldeFotosMelding } from "./MijnPlekFotos";
 
 export default function ParentHome() {
   const { family } = useSession();
@@ -35,6 +36,7 @@ export default function ParentHome() {
       <TopBar />
       <div className="wrap">
         <h1>Vandaag</h1>
+        <GemeldeFotosMelding />
         <div className="grid" style={{ marginBottom: "1rem" }}>
           {kids.map((k) => {
             const st = status[k.id];

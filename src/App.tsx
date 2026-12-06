@@ -21,6 +21,8 @@ import Games from "./pages/kind/Games";
 import Videos from "./pages/kind/Videos";
 import Kassa from "./pages/kind/kassa/Kassa";
 import Klok from "./pages/kind/klok/Klok";
+import Plek from "./pages/Plek";
+import MijnPlekFotos from "./pages/ouder/MijnPlekFotos";
 
 function Loading() {
   return <div className="wrap"><p className="muted">Even laden…</p></div>;
@@ -47,6 +49,22 @@ function ParentOnly({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+// Ingelogd gezinslid (ouder, opa/oma of kind).
+function MemberOnly({ children }: { children: React.ReactNode }) {
+  const { loading, session, member } = useSession();
+  if (loading) return <Loading />;
+  if (!session || !member) return <Navigate to="/" replace />;
+  return <>{children}</>;
+}
+
+// Ouder of opa/oma.
+function AdultOnly({ children }: { children: React.ReactNode }) {
+  const { loading, session, member } = useSession();
+  if (loading) return <Loading />;
+  if (!session || !member || member.role === "child") return <Navigate to="/" replace />;
+  return <>{children}</>;
+}
+
 function ChildOnly({ children }: { children: React.ReactNode }) {
   const { loading, session, member } = useSession();
   if (loading) return <Loading />;
@@ -68,6 +86,8 @@ export default function App() {
       <Route path="/uitnodigen" element={<ParentOnly><Invite /></ParentOnly>} />
       <Route path="/tablet" element={<ParentOnly><Device /></ParentOnly>} />
       <Route path="/hulp" element={<ParentOnly><Support /></ParentOnly>} />
+      <Route path="/plek/:ref" element={<MemberOnly><Plek /></MemberOnly>} />
+      <Route path="/plekfotos" element={<AdultOnly><MijnPlekFotos /></AdultOnly>} />
       <Route path="/kinderen" element={<div className="kid"><KidPicker /></div>} />
       <Route path="/kind" element={<ChildOnly><KidHome /></ChildOnly>} />
       <Route path="/kind/leren" element={<ChildOnly><Learn /></ChildOnly>} />

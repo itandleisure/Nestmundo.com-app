@@ -5,3 +5,4 @@ dist
 .vercel
 supabase/.temp
 tsconfig.tsbuildinfo
+public/gezichten/vision_wasm_internal.*

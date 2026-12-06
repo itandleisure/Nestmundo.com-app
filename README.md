@@ -15,6 +15,13 @@ voor spelletjes en filmpjes.
 - **Spelletjes**: Memory, Ballonnen prikken en Tanden poetsen (volgt de leeftijdsgroep van het kind, met niveau 1-5; werkt zonder internet).
 - **Filmpjes**: alleen YouTube-kanalen die ouders kiezen, in de officiële speler (youtube-nocookie.com).
   Logo en advertenties van YouTube worden niet afgedekt.
+- **Foto's bij plekken op de inspiratiekaart** (`/plek/<plek-ref>`): ouders en opa/oma zien eerst een waarschuwing
+  (andere gezinnen zien de foto, geen kinderen of mensen herkenbaar, geen kentekens of huisnummers) en kunnen pas plaatsen
+  na het vinkje "Ik heb gecontroleerd dat er niemand herkenbaar op staat". Gezichten worden op het toestel zelf gevonden
+  en vervaagd (MediaPipe-model in `public/gezichten/`, niets gaat naar een externe dienst), je kunt zelf extra stukjes
+  vervagen, en GPS- en toestelgegevens verdwijnen omdat de foto opnieuw wordt opgeslagen. Andere gezinnen zien niet wie
+  de foto plaatste. Eén melding is genoeg om een foto te verbergen; het gezin kan hem één keer terugzetten, daarna
+  beslist de beheerder. Overzicht voor het gezin: `/plekfotos`.
 - **Hulp en vragen**: supporttickets, beantwoord vanuit het beheer.
 
 Privacy: alleen het e-mailadres van ouders is verplicht. Van kinderen bewaren we een naam of bijnaam,
