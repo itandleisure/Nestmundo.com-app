@@ -1,0 +1,218 @@
+import { useEffect, useMemo, useState } from "react";
+import { COMPUTER_SPELERS, KLEUREN, KLEUR_INFO, type Leeftijd } from "../spelbasis/shared";
+import Opzet, { type Instellingen } from "../spelbasis/Opzet";
+import { bedenkBeurt, computerBeurt, controleer, legBeurt, nieuwSpel, orden, pakSteen, regelsVoor, type Rij, type Staat, type Steen } from "./engine";
+import "../spelbasis/spellen.css";
+
+export function regelTekst(l: Leeftijd): string[] {
+  const r = regelsVoor(l);
+  const lijst = [
+    `Je krijgt ${r.stenenPerSpeler} stenen met de cijfers 1 tot en met ${r.hoogsteGetal}.`,
+    "Rijtje: zelfde kleur, cijfers op volgorde, minstens 3. Bijvoorbeeld 🌊 4 5 6.",
+    "Groepje: zelfde cijfer, allemaal een andere kleur, minstens 3. Bijvoorbeeld 7 7 7.",
+  ];
+  if (r.kameleons) lijst.push("🦎 De Kameleon mag voor elke steen invallen.");
+  if (r.minimumEerste > 0) lijst.push(`De eerste keer leg je samen minstens ${r.minimumEerste} punten.`);
+  lijst.push("Daarna mag je alles op tafel verschuiven, als het aan het eind maar klopt.");
+  lijst.push("Tik op stenen om ze te kiezen, en dan op de plek waar ze heen moeten.");
+  lijst.push("Kun je niks? Pak een steen. Wie als eerste geen stenen meer heeft, wint!");
+  return lijst;
+}
+
+export function SteenView(props: { steen: Steen; gekozen?: boolean; tip?: boolean; onClick?: () => void }) {
+  const s = props.steen;
+  const info = s.kleur ? KLEUR_INFO[s.kleur] : null;
+  return (
+    <button
+      className={`kz-steen ${props.gekozen ? "kz-gekozen" : ""} ${props.tip ? "kz-tip" : ""} ${info ? "" : "kz-kameleon"}`}
+      style={info ? { color: info.kleur } : undefined}
+      onClick={props.onClick}
+      disabled={!props.onClick}
+      aria-label={info ? `${info.naam} ${s.getal}` : "Kameleon"}
+      aria-pressed={props.gekozen}
+    >
+      {info ? <><b>{s.getal}</b><small>{info.icoon}</small></> : <b>🦎</b>}
+    </button>
+  );
+}
+
+function Spel({ inst, onStop }: { inst: Instellingen; onStop: () => void }) {
+  const regels = regelsVoor(inst.leeftijd);
+  const maak = () =>
+    nieuwSpel(
+      [{ naam: "Jij", icoon: "🙂", mens: true }, ...COMPUTER_SPELERS.slice(0, inst.tegenstanders).map((c) => ({ ...c, mens: false }))],
+      regels,
+    );
+  const [staat, setStaat] = useState<Staat>(maak);
+  // Werkversie van de tafel en het rekje tijdens jouw beurt.
+  const [tafel, setTafel] = useState<Rij[]>(staat.tafel);
+  const [rek, setRek] = useState<Steen[]>(staat.spelers[0].rek);
+  const [gekozen, setGekozen] = useState<number[]>([]);
+  const [fout, setFout] = useState<string | null>(null);
+  const [tips, setTips] = useState<number[]>([]);
+  const [sorteer, setSorteer] = useState<"kleur" | "getal">("kleur");
+
+  const aanDeBeurt = staat.spelers[staat.beurt];
+  const mijnBeurt = aanDeBeurt.mens && staat.winnaar === null;
+  const ik = staat.spelers[0];
+
+  // Bij elke nieuwe spelstand: werkversie gelijkzetten.
+  useEffect(() => {
+    setTafel(staat.tafel); setRek(staat.spelers[0].rek); setGekozen([]); setFout(null); setTips([]);
+  }, [staat]);
+
+  useEffect(() => {
+    if (staat.winnaar !== null || aanDeBeurt.mens) return;
+    const t = setTimeout(() => setStaat((s) => computerBeurt(s)), 1300);
+    return () => clearTimeout(t);
+  }, [staat, aanDeBeurt.mens]);
+
+  const veranderd = rek.length !== ik.rek.length || tafel.length !== staat.tafel.length
+    || tafel.some((t, i) => t.length !== staat.tafel[i]?.length);
+  const vanRek = useMemo(() => new Set(ik.rek.map((x) => x.id)), [ik.rek]);
+  const vasteIds = useMemo(() => new Set(staat.tafel.flat().map((x) => x.id)), [staat.tafel]);
+
+  function kies(x: Steen) {
+    if (!mijnBeurt) return;
+    if (!ik.uitgekomen && vasteIds.has(x.id)) {
+      setFout("Eerst zelf uitkomen met je eigen stenen. Daarna mag je ook stenen op tafel verschuiven.");
+      return;
+    }
+    setFout(null);
+    setGekozen((g) => (g.includes(x.id) ? g.filter((i) => i !== x.id) : [...g, x.id]));
+  }
+
+  // Haalt de gekozen stenen weg van waar ze nu liggen.
+  function pakGekozen(): { stenen: Steen[]; tafel: Rij[]; rek: Steen[] } {
+    const alle = [...rek, ...tafel.flat()];
+    const stenen = gekozen.map((id) => alle.find((x) => x.id === id)!).filter(Boolean);
+    return {
+      stenen,
+      tafel: tafel.map((t) => t.filter((x) => !gekozen.includes(x.id))),
+      rek: rek.filter((x) => !gekozen.includes(x.id)),
+    };
+  }
+
+  function naarRij(i: number | "nieuw") {
+    if (!gekozen.length) return;
+    const p = pakGekozen();
+    let nieuw = p.tafel;
+    if (i === "nieuw") nieuw = [...nieuw, p.stenen];
+    else nieuw = nieuw.map((t, j) => (j === i ? [...t, ...p.stenen] : t));
+    setTafel(nieuw.filter((t) => t.length > 0)); setRek(p.rek); setGekozen([]); setTips([]);
+  }
+
+  function naarRek() {
+    const p = pakGekozen();
+    if (p.stenen.some((x) => !vanRek.has(x.id))) {
+      setFout("Stenen die al op tafel lagen, blijven op tafel.");
+      return;
+    }
+    setTafel(p.tafel.filter((t) => t.length > 0)); setRek([...p.rek, ...p.stenen]); setGekozen([]);
+  }
+
+  function terugzetten() {
+    setTafel(staat.tafel); setRek(ik.rek); setGekozen([]); setFout(null);
+  }
+
+  function klaar() {
+    const probleem = controleer(staat, tafel, rek);
+    if (probleem) { setFout(probleem); return; }
+    setStaat(legBeurt(staat, tafel, rek));
+  }
+
+  function tip() {
+    const plan = bedenkBeurt({ ...staat, tafel: staat.tafel }, "gewoon");
+    if (!plan) { setFout("Ik zie niks om te leggen. Pak maar een steen!"); return; }
+    setFout(null);
+    setTips(ik.rek.filter((x) => !plan.rek.some((y) => y.id === x.id)).map((x) => x.id));
+  }
+
+  const rekGesorteerd = [...rek].sort((a, b) => {
+    const ka = a.kleur ? KLEUREN.indexOf(a.kleur) : 9;
+    const kb = b.kleur ? KLEUREN.indexOf(b.kleur) : 9;
+    return sorteer === "kleur" ? ka - kb || a.getal - b.getal : (a.getal || 99) - (b.getal || 99) || ka - kb;
+  });
+
+  return (
+    <div className="kz">
+      <div className="nm-tegenstanders">
+        {staat.spelers.slice(1).map((p, i) => (
+          <div key={i} className={`nm-tegenstander ${staat.beurt === i + 1 ? "aan" : ""}`}>
+            <span className="big-emoji">{p.icoon}</span>
+            <div><strong>{p.naam}</strong><div className="muted">{p.rek.length} stenen</div></div>
+          </div>
+        ))}
+        <div className="nm-tegenstander"><span className="big-emoji">🫙</span><div><strong>Pot</strong><div className="muted">{staat.pot.length} stenen</div></div></div>
+      </div>
+
+      <div className="kz-tafel">
+        {tafel.length === 0 && <p className="muted" style={{ margin: "auto" }}>De tafel is nog leeg.</p>}
+        {tafel.map((t, i) => {
+          const o = orden(t, regels.hoogsteGetal);
+          const stenen = o ? o.stenen : t;
+          return (
+            <div key={i} className={`kz-rij ${o ? "" : "kz-fout"}`}>
+              {stenen.map((x) => (
+                <SteenView key={x.id} steen={x} gekozen={gekozen.includes(x.id)} onClick={mijnBeurt ? () => kies(x) : undefined} />
+              ))}
+              {mijnBeurt && gekozen.length > 0 && (ik.uitgekomen || !vasteIds.has(t[0].id)) && (
+                <button className="kz-hier" onClick={() => naarRij(i)} aria-label="Leg hier">＋</button>
+              )}
+            </div>
+          );
+        })}
+        {mijnBeurt && gekozen.length > 0 && (
+          <button className="kz-rij kz-nieuw" onClick={() => naarRij("nieuw")}>＋ Nieuw rijtje of groepje</button>
+        )}
+      </div>
+
+      <p className="nm-melding" aria-live="polite">
+        {staat.winnaar === null ? (mijnBeurt ? (ik.uitgekomen ? "Jij bent aan de beurt!" : regels.minimumEerste
+          ? `Jij bent aan de beurt! De eerste keer minstens ${regels.minimumEerste} punten.` : "Jij bent aan de beurt!")
+          : `${aanDeBeurt.icoon} ${aanDeBeurt.naam} denkt na…`) : ""}
+        <br /><span className="muted">{staat.melding}</span>
+      </p>
+      {fout && <div className="error">{fout}</div>}
+
+      <div className="kz-rek">
+        {rekGesorteerd.map((x) => (
+          <SteenView key={x.id} steen={x} gekozen={gekozen.includes(x.id)} tip={tips.includes(x.id)} onClick={mijnBeurt ? () => kies(x) : undefined} />
+        ))}
+      </div>
+
+      <div className="row" style={{ justifyContent: "center", marginTop: ".8rem" }}>
+        <button className="secondary" onClick={() => setSorteer(sorteer === "kleur" ? "getal" : "kleur")}>
+          Sorteer op {sorteer === "kleur" ? "cijfer" : "kleur"}
+        </button>
+        {mijnBeurt && gekozen.some((id) => vanRek.has(id) && !rek.some((x) => x.id === id)) && (
+          <button className="secondary" onClick={naarRek}>Terug in mijn rekje</button>
+        )}
+        {mijnBeurt && veranderd && <button className="secondary" onClick={terugzetten}>↩ Terugzetten</button>}
+        {mijnBeurt && regels.hulp && !veranderd && <button className="secondary" onClick={tip}>💡 Tip</button>}
+        {mijnBeurt && !veranderd && <button onClick={() => setStaat(pakSteen(staat))}>{staat.pot.length ? "Pak een steen" : "Pas"}</button>}
+        {mijnBeurt && veranderd && <button className="terra" onClick={klaar}>✓ Klaar</button>}
+      </div>
+
+      {staat.winnaar !== null && (
+        <div className="overlay">
+          <div className="card" style={{ textAlign: "center" }}>
+            <div className="big-emoji">{staat.winnaar === 0 ? "🎉" : staat.spelers[staat.winnaar].icoon}</div>
+            <h2>{staat.winnaar === 0 ? "Gewonnen! Al je kiezels liggen op tafel." : `${staat.spelers[staat.winnaar].naam} wint dit keer`}</h2>
+            <p className="muted">{staat.melding}</p>
+            <div className="row" style={{ justifyContent: "center" }}>
+              <button className="terra" onClick={() => setStaat(maak())}>Nog een keer</button>
+              <button className="secondary" onClick={onStop}>Andere instellingen</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function Kiezels({ standaardLeeftijd }: { standaardLeeftijd: Leeftijd }) {
+  const [inst, setInst] = useState<Instellingen | null>(null);
+  if (!inst) return <Opzet titel="Kiezels" icoon="🪨" regels={regelTekst} standaardLeeftijd={standaardLeeftijd} onStart={setInst} />;
+  return <Spel inst={inst} onStop={() => setInst(null)} />;
+}

@@ -1,0 +1,161 @@
+import { useEffect, useState } from "react";
+import { COMPUTER_SPELERS, KLEUREN, KLEUR_INFO, type Kleur, type Leeftijd } from "../spelbasis/shared";
+import Opzet, { type Instellingen } from "../spelbasis/Opzet";
+import { ACTIE_INFO, bovenste, computerZet, doeZet, nieuwSpel, pastOp, regelsVoor, type Kaart, type Staat } from "./engine";
+import "../spelbasis/spellen.css";
+
+export function regelTekst(l: Leeftijd): string[] {
+  const r = regelsVoor(l);
+  const lijst = [
+    "Leg een kaart met dezelfde kleur of hetzelfde cijfer op de stapel.",
+    "Past er niets? Tik op de stapel en pak een kaart.",
+  ];
+  for (const a of r.acties) lijst.push(`${ACTIE_INFO[a].icoon} ${ACTIE_INFO[a].naam}: ${ACTIE_INFO[a].uitleg}`);
+  if (r.tjilpRegel) lijst.push("🐣 Nog 2 kaarten? Tik op \"Tjilp!\" voordat je legt. Vergeten = 1 kaart pakken.");
+  lijst.push("Wie als eerste alle kaarten kwijt is, vliegt uit en wint!");
+  return lijst;
+}
+
+export function KaartView(props: { kaart: Kaart; licht?: boolean; dof?: boolean; onClick?: () => void; klein?: boolean }) {
+  const k = props.kaart;
+  const info = k.kleur ? KLEUR_INFO[k.kleur] : null;
+  const midden = k.soort === "getal" ? info!.icoon : ACTIE_INFO[k.soort].icoon;
+  const hoek = k.soort === "getal" ? String(k.waarde) : "";
+  const naam = k.soort === "getal" ? `${info!.naam} ${k.waarde}` : `${ACTIE_INFO[k.soort].naam}${info ? ` ${info.naam}` : ""}`;
+  return (
+    <button
+      className={`vu-kaart ${k.soort === "regenboog" ? "vu-regenboog" : ""} ${props.licht ? "vu-licht" : ""} ${props.dof ? "vu-dof" : ""} ${props.klein ? "vu-klein" : ""}`}
+      style={info ? { background: info.kleur } : undefined}
+      onClick={props.onClick}
+      disabled={!props.onClick}
+      aria-label={naam}
+    >
+      <span className="vu-hoek">{hoek}</span>
+      <span className="vu-midden">
+        {k.soort === "getal" ? <><b>{k.waarde}</b><small>{midden}</small></> : <b className="vu-actie">{midden}</b>}
+      </span>
+      <span className="vu-hoek vu-onder">{hoek}</span>
+    </button>
+  );
+}
+
+function Spel({ inst, onStop }: { inst: Instellingen; onStop: () => void }) {
+  const regels = regelsVoor(inst.leeftijd);
+  const maak = () =>
+    nieuwSpel(
+      [{ naam: "Jij", icoon: "🙂", mens: true }, ...COMPUTER_SPELERS.slice(0, inst.tegenstanders).map((c) => ({ ...c, mens: false }))],
+      regels,
+    );
+  const [staat, setStaat] = useState<Staat>(maak);
+  const [kiesKleurVoor, setKiesKleurVoor] = useState<number | null>(null);
+  const [tjilp, setTjilp] = useState(false);
+
+  const aanDeBeurt = staat.spelers[staat.beurt];
+  const mijnBeurt = aanDeBeurt.mens && staat.winnaar === null;
+  const ik = staat.spelers[0];
+
+  // Computerspelers doen hun zet na een korte pauze, zodat je kunt zien wat er gebeurt.
+  useEffect(() => {
+    if (staat.winnaar !== null || aanDeBeurt.mens) return;
+    const t = setTimeout(() => setStaat((s) => doeZet(s, computerZet(s, regels.niveau))), 1100);
+    return () => clearTimeout(t);
+  }, [staat, aanDeBeurt.mens, regels.niveau]);
+
+  useEffect(() => { if (!mijnBeurt) setTjilp(false); }, [mijnBeurt]);
+
+  function leg(k: Kaart, kleur?: Kleur) {
+    if (!mijnBeurt || !pastOp(staat, k)) return;
+    if (k.soort === "regenboog" && !kleur) { setKiesKleurVoor(k.id); return; }
+    setKiesKleurVoor(null);
+    setStaat(doeZet(staat, { type: "leg", kaartId: k.id, kleur, tjilp }));
+    setTjilp(false);
+  }
+
+  const kanIets = ik.hand.some((k) => pastOp(staat, k));
+  const top = bovenste(staat);
+  const gesorteerd = [...ik.hand].sort((a, b) =>
+    (a.kleur ? KLEUREN.indexOf(a.kleur) : 9) - (b.kleur ? KLEUREN.indexOf(b.kleur) : 9) || a.waarde - b.waarde || a.soort.localeCompare(b.soort));
+
+  return (
+    <div className="vu">
+      <div className="nm-tegenstanders">
+        {staat.spelers.slice(1).map((p, i) => (
+          <div key={i} className={`nm-tegenstander ${staat.beurt === i + 1 ? "aan" : ""}`}>
+            <span className="big-emoji">{p.icoon}</span>
+            <div><strong>{p.naam}</strong><div className="vu-ruggen" aria-label={`${p.hand.length} kaarten`}>
+              {Array.from({ length: Math.min(p.hand.length, 10) }, (_, j) => <i key={j} />)}
+              <span>{p.hand.length}</span>
+            </div></div>
+          </div>
+        ))}
+      </div>
+
+      <div className="vu-tafel">
+        <button className={`vu-kaart vu-rug ${mijnBeurt && !staat.getrokken && !kanIets ? "vu-licht" : ""}`}
+          onClick={() => mijnBeurt && setStaat(doeZet(staat, { type: "pak" }))} disabled={!mijnBeurt || staat.getrokken} aria-label="Pak een kaart">
+          <span className="vu-midden"><b className="vu-actie">🪺</b></span>
+        </button>
+        <KaartView kaart={top} />
+        <div className="vu-kleur" style={{ background: KLEUR_INFO[staat.kleur].kleur }} title="Deze kleur is aan de beurt">
+          {KLEUR_INFO[staat.kleur].icoon}
+        </div>
+      </div>
+
+      <p className="nm-melding" aria-live="polite">
+        {staat.winnaar === null ? (mijnBeurt ? (staat.getrokken ? "Leg de nieuwe kaart, of tik op Pas." : "Jij bent aan de beurt!") : `${aanDeBeurt.icoon} ${aanDeBeurt.naam} denkt na…`) : ""}
+        <br /><span className="muted">{staat.melding}</span>
+      </p>
+
+      <div className="vu-hand">
+        {gesorteerd.map((k) => {
+          const past = pastOp(staat, k);
+          return <KaartView key={k.id} kaart={k} licht={mijnBeurt && regels.hulp && past} dof={mijnBeurt && regels.hulp && !past}
+            onClick={mijnBeurt && past ? () => leg(k) : undefined} />;
+        })}
+      </div>
+
+      <div className="row" style={{ justifyContent: "center", marginTop: ".8rem" }}>
+        {mijnBeurt && staat.getrokken && <button className="secondary" onClick={() => setStaat(doeZet(staat, { type: "pas" }))}>Pas</button>}
+        {mijnBeurt && regels.tjilpRegel && ik.hand.length === 2 && (
+          <button className={tjilp ? "terra" : "secondary"} onClick={() => setTjilp(true)}>🐣 Tjilp!</button>
+        )}
+      </div>
+
+      {kiesKleurVoor !== null && (
+        <div className="overlay">
+          <div className="card" style={{ textAlign: "center" }}>
+            <h2>🌈 Kies een kleur</h2>
+            <div className="row" style={{ justifyContent: "center" }}>
+              {KLEUREN.map((c) => (
+                <button key={c} className="nm-kleurknop" style={{ background: KLEUR_INFO[c].kleur }}
+                  onClick={() => leg(ik.hand.find((k) => k.id === kiesKleurVoor)!, c)}>
+                  <span>{KLEUR_INFO[c].icoon}</span>{KLEUR_INFO[c].naam}
+                </button>
+              ))}
+            </div>
+            <button className="link" onClick={() => setKiesKleurVoor(null)}>Toch niet</button>
+          </div>
+        </div>
+      )}
+
+      {staat.winnaar !== null && (
+        <div className="overlay">
+          <div className="card" style={{ textAlign: "center" }}>
+            <div className="big-emoji">{staat.winnaar === 0 ? "🎉" : staat.spelers[staat.winnaar].icoon}</div>
+            <h2>{staat.winnaar === 0 ? "Jij vliegt uit! Gewonnen!" : `${staat.spelers[staat.winnaar].naam} wint dit keer`}</h2>
+            <div className="row" style={{ justifyContent: "center" }}>
+              <button className="terra" onClick={() => setStaat(maak())}>Nog een keer</button>
+              <button className="secondary" onClick={onStop}>Andere instellingen</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function VliegUit({ standaardLeeftijd }: { standaardLeeftijd: Leeftijd }) {
+  const [inst, setInst] = useState<Instellingen | null>(null);
+  if (!inst) return <Opzet titel="Vlieg Uit!" icoon="🪺" regels={regelTekst} standaardLeeftijd={standaardLeeftijd} onStart={setInst} />;
+  return <Spel inst={inst} onStop={() => setInst(null)} />;
+}
