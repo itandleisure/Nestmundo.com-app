@@ -22,3 +22,6 @@ export const STICKERS: Record<string, string> = {
   vlinder: "🦋", schildpad: "🐢", eenhoorn: "🦄", vuurtoren: "🗼", ananas: "🍍", robot: "🤖",
   uil: "🦉", walvis: "🐳", paddenstoel: "🍄", kameel: "🐫",
 };
+
+// Plaatjes voor volwassenen (ouders, opa en oma). Ze mogen ook een dierenplaatje kiezen.
+export const ADULT_AVATARS = ["🧑", "👩", "👨", "🧔", "👵", "👴", "🧑‍🦰", "👩‍🦱", "🧑‍🦳", "😎", "🤓", "🦸"];

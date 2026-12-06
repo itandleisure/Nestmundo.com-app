@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { isSelfPlay, useSession } from "../../lib/session";
+import { isOn } from "../../lib/sections";
 import { supabase } from "../../lib/supabase";
 import StarReward, { type Reward } from "../../components/StarReward";
 import { LANG_NAME, speak } from "../../lib/words";
@@ -80,18 +81,20 @@ export default function Learn() {
     }, ok ? 600 : 1200);
   }
 
+  const on = (id: string) => isOn(member?.learn_subjects, id);
+
   if (!subject) return (
     <div className="wrap">
       <p><Link to="/kind">← Terug</Link></p>
       <h1>📚 Wat wil je leren?</h1>
       <div className="tiles">
-        <button className="tile" onClick={() => start("woordjes")}><span className="big-emoji">🗣️</span>{LANG_NAME[lang]} woordjes
-          <span className="muted">{"⭐".repeat(levels[key("woordjes")] ?? 1)}</span></button>
-        <button className="tile" onClick={() => start("sommen")}><span className="big-emoji">🧮</span>{band === "3-5" ? "Tellen" : "Sommen"}
-          <span className="muted">{"⭐".repeat(levels[key("sommen")] ?? 1)}</span></button>
-        <Link className="tile" to="/kind/leren/klok"><span className="big-emoji">🕐</span>Klokkijken
-          <span className="muted">{"⭐".repeat(levels[`klok-${band}`] ?? 1)}</span></Link>
-        <Link className="tile" to="/kind/leren/kassa"><span className="big-emoji">🛒</span>Winkeltje spelen</Link>
+        {on("woordjes") && <button className="tile" onClick={() => start("woordjes")}><span className="big-emoji">🗣️</span>{LANG_NAME[lang]} woordjes
+          <span className="muted">{"⭐".repeat(levels[key("woordjes")] ?? 1)}</span></button>}
+        {on("sommen") && <button className="tile" onClick={() => start("sommen")}><span className="big-emoji">🧮</span>{band === "3-5" ? "Tellen" : "Sommen"}
+          <span className="muted">{"⭐".repeat(levels[key("sommen")] ?? 1)}</span></button>}
+        {on("klok") && <Link className="tile" to="/kind/leren/klok"><span className="big-emoji">🕐</span>Klokkijken
+          <span className="muted">{"⭐".repeat(levels[`klok-${band}`] ?? 1)}</span></Link>}
+        {on("kassa") && <Link className="tile" to="/kind/leren/kassa"><span className="big-emoji">🛒</span>Winkeltje spelen</Link>}
       </div>
       <p className="muted" style={{ marginTop: "1rem" }}>Elk goed antwoord is een ⭐. Verzamel sterren voor stickers en extra speeltijd!</p>
     </div>

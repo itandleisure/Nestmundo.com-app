@@ -36,7 +36,7 @@ export default function Onboarding() {
   async function loadKids() {
     if (!family) return;
     const { data } = await supabase.from("family_members")
-      .select("id, family_id, user_id, role, display_name, avatar, birth_year, age_band, last_seen_at")
+      .select("id, family_id, user_id, role, display_name, avatar, birth_year, age_band, last_seen_at, home_sections, learn_subjects")
       .eq("family_id", family.id).eq("role", "child").order("created_at");
     setKids((data as Member[]) ?? []);
   }

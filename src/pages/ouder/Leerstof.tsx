@@ -5,6 +5,8 @@ import AgeBandPicker from "../../components/AgeBandPicker";
 import { bandInfo, MAX_LEVEL, type AgeBand } from "../../lib/ageBands";
 import { memberAgeLevel } from "../../lib/ageLevel";
 import { LANG_NAME } from "../../lib/words";
+import Vinkjes from "../../components/Vinkjes";
+import { LEARN_SUBJECTS } from "../../lib/sections";
 
 const GAMES: Record<string, string> = {
   "spel-poetsen": "🪥 Tandenpoetsen", "spel-sudoku": "🔢 Sudoku", "spel-woordzoeker": "🔎 Woordzoeker",
@@ -52,6 +54,8 @@ export default function Leerstof({ kid, onChanged }: { kid: Member; onChanged: (
 
   return (
     <>
+      <Vinkjes key={`l-${kid.id}`} member={kid} column="learn_subjects" items={LEARN_SUBJECTS} onSaved={onChanged}
+        title="Vakken aan of uit" uitleg={`Welke vakken ziet ${kid.display_name} in Leren? Zet bijvoorbeeld alleen Taal aan als je wilt dat ${kid.display_name} nu alleen woordjes oefent.`} />
       <div className="card">
         <h2>Niveau per vak</h2>
         <p className="muted">Het niveau gaat vanzelf omhoog als {kid.display_name} bijna alles goed heeft, en omlaag als het te moeilijk is.
