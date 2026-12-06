@@ -80,6 +80,8 @@ export default function Learn() {
           <span className="muted">{"⭐".repeat(levels[key("woordjes")] ?? 1)}</span></button>
         <button className="tile" onClick={() => start("sommen")}><span className="big-emoji">🧮</span>{band === "3-5" ? "Tellen" : "Sommen"}
           <span className="muted">{"⭐".repeat(levels[key("sommen")] ?? 1)}</span></button>
+        <Link className="tile" to="/kind/leren/klok"><span className="big-emoji">🕐</span>Klokkijken
+          <span className="muted">{"⭐".repeat(levels[`klok-${band}`] ?? 1)}</span></Link>
         <Link className="tile" to="/kind/leren/kassa"><span className="big-emoji">🛒</span>Winkeltje spelen</Link>
       </div>
       <p className="muted" style={{ marginTop: "1rem" }}>Haal er genoeg goed en je krijgt een sticker en extra speeltijd!</p>

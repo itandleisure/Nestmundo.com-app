@@ -40,6 +40,24 @@ Uitslag via `record_learning` met subject `kassa-<groep>` (bijv. `kassa-8-9`), d
 zoals bij sommen en woordjes. Offline gespeelde diensten worden op het apparaat bewaard (alleen kind-id en score)
 en doorgestuurd zodra er weer internet is.
 
+## Klokkijken
+
+Onder Leren (`src/pages/kind/klok/`). Uitslag via `record_learning` met subject `klok-<groep>` (bijv. `klok-6-7`), dus
+sticker, speeltijd en niveau 1-5 werken zoals bij sommen en woordjes. Het kind kiest zelf de taal met de vlaggetjes
+(Nederlands, Spaans of Engels): de tijden worden in die taal gezegd en voorgelezen ("half vier", "las tres y media",
+"half past three"). Alle vragen worden op het apparaat gemaakt; offline gespeelde rondes gaan via dezelfde wachtrij als
+het Kassaspel naar de server zodra er weer internet is.
+
+| Groep | Niveau 1-2 | Niveau 3-4 | Niveau 5 |
+| --- | --- | --- | --- |
+| **3-5** | Kies de klok bij een heel uur (voorgelezen, 2-3 klokjes) en dagritme met plaatjes (ochtend, middag, avond, nacht) | Kleine wijzer zelf zetten op hele uren, halve uren herkennen | Halve uren herkennen en zetten |
+| **6-7** | Hele uren, daarna ook halve uren lezen en kiezen | Wijzers slepen op hele en halve uren, dan kwart over en kwart voor | Kwartieren en de digitale klok koppelen |
+| **8-9** | Kwartieren, daarna per 5 minuten en van wijzerklok naar digitaal | Per 5 minuten zetten en zeggen, daarna per minuut | Per minuut en "hoe laat is het over een kwartier?" |
+| **10-12** | 24-uursklok ("kwart over drie 's middags" = 15:15), daarna tijdsduur in hele en halve uren | Hoe lang duurt het, hoe laat kom je aan, minuten omrekenen naar uren | Rekenen over middernacht heen |
+
+Foute antwoorden zijn fouten die kinderen echt maken: wijzers verwisseld, "half drie" in plaats van "half vier",
+kwart over en kwart voor omgedraaid, of tijd aftrekken alsof een uur 100 minuten heeft.
+
 ## Sudoku en Woordzoeker
 
 Onder Spelletjes. Beide maken elke keer een nieuwe puzzel op het apparaat (offline, zonder reclame) en houden het
