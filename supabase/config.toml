@@ -1,0 +1,13 @@
+project_id = "pnudjevqmhnqdcarcuor"
+
+[functions.child-login]
+# Kinderen zijn nog niet ingelogd; de functie controleert zelf apparaat en code.
+verify_jwt = false
+
+[functions.youtube-lookup]
+verify_jwt = true
+
+# Alleen voor de lokale testomgeving; in productie staat dit standaard al aan.
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
