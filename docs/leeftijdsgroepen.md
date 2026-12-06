@@ -28,3 +28,6 @@ Als ouders de groep wijzigen, begint het niveau weer bij 1.
 - Code: `src/lib/ageBands.ts` (groepen en omschrijving), `src/lib/ageLevel.ts` (`memberAgeLevel(member)` voor spelletjes),
   `src/lib/questions.ts` (sommen en woordjes per groep en niveau).
 - Nieuwe spelletjes krijgen de groep via `memberAgeLevel(member)` en sluiten daarop aan.
+- Spelletjes houden hun niveau bij met `record_game_level(p_member_id, p_subject, p_result)`:
+  `p_subject` begint met `spel-` (bijv. `spel-poetsen`), `p_result` is `up`, `same` of `down`.
+  Dit geeft géén sticker of speeltijd: alleen leren (`record_learning`) levert speeltijd op.
