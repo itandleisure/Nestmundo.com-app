@@ -1,10 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase, type PlaytimeStatus } from "./supabase";
+import { isSelfPlay } from "./session";
+
+// Bij "Zelf spelen" (ouder speelt zelf) is er geen speeltijdgrens en wordt niets opgeslagen.
+const DAY = 24 * 3600;
+const free = { enabled: true, daily_limit_minutes: null, used_seconds: 0, remaining_seconds: DAY };
+export const freeStatus = (): PlaytimeStatus => ({
+  day: "", base_minutes: 0, earned_minutes: 0, max_earn_minutes: 0, bonus_minutes: 0, total_minutes: 0,
+  used_seconds: 0, remaining_seconds: null as unknown as number, youtube_kids_mode: true,
+  sections: { games: free, videos: free, learn: free },
+});
 
 export function usePlaytimeStatus(memberId?: string) {
   const [status, setStatus] = useState<PlaytimeStatus | null>(null);
   const refresh = useCallback(async () => {
     if (!memberId) return;
+    if (isSelfPlay()) { setStatus(freeStatus()); return; }
     const { data } = await supabase.rpc("playtime_status", { p_member_id: memberId });
     if (data) setStatus(data as PlaytimeStatus);
   }, [memberId]);
@@ -21,7 +32,7 @@ export function usePlaytimeMeter(memberId: string | undefined, section: "games" 
   const last = useRef(Date.now());
 
   const report = useCallback(async () => {
-    if (!memberId) return;
+    if (!memberId || isSelfPlay()) return;
     const now = Date.now();
     const secs = Math.round((now - last.current) / 1000);
     last.current = now;
@@ -33,7 +44,7 @@ export function usePlaytimeMeter(memberId: string | undefined, section: "games" 
   }, [memberId, section]);
 
   useEffect(() => {
-    if (!memberId || !active) return;
+    if (!memberId || !active || isSelfPlay()) return;
     last.current = Date.now();
     supabase.rpc("playtime_status", { p_member_id: memberId }).then(({ data }) => {
       const st = data as PlaytimeStatus | null;

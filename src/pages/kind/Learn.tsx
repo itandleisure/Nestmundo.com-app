@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { useSession } from "../../lib/session";
+import { isSelfPlay, useSession } from "../../lib/session";
 import { supabase } from "../../lib/supabase";
-import { STICKERS } from "../../lib/pictures";
+import StarReward, { type Reward } from "../../components/StarReward";
 import { LANG_NAME, speak } from "../../lib/words";
 import { bandInfo, MAX_LEVEL } from "../../lib/ageBands";
 import { passMark, sumQuestions, wordQuestions } from "../../lib/questions";
 
 type Subject = "woordjes" | "sommen";
-interface Result { sticker: string | null; minutes_earned: number; level: number; level_before: number }
+type Result = Reward & { level: number; level_before: number };
 
 export default function Learn() {
   const { member, family } = useSession();
@@ -58,6 +58,15 @@ export default function Learn() {
     setTimeout(async () => {
       setPicked(null);
       if (i + 1 < questions.length) { setI(i + 1); return; }
+      if (isSelfPlay()) { // zelf spelen: niveau alleen op het scherm, niets opslaan
+        const before = level;
+        const pct = newScore / questions.length;
+        const after = Math.min(MAX_LEVEL, Math.max(1, before + (pct >= 0.9 ? 1 : pct < 0.5 ? -1 : 0)));
+        setResult({ sticker: null, minutes_earned: 0, level: after, level_before: before });
+        setLevels((l) => ({ ...l, [key(subject!)]: after }));
+        setI(questions.length);
+        return;
+      }
       const { data, error } = await supabase.rpc("record_learning", {
         p_member_id: member!.id, p_subject: key(subject!), p_correct: newScore, p_total: questions.length,
       });
@@ -84,7 +93,7 @@ export default function Learn() {
           <span className="muted">{"⭐".repeat(levels[`klok-${band}`] ?? 1)}</span></Link>
         <Link className="tile" to="/kind/leren/kassa"><span className="big-emoji">🛒</span>Winkeltje spelen</Link>
       </div>
-      <p className="muted" style={{ marginTop: "1rem" }}>Haal er genoeg goed en je krijgt een sticker en extra speeltijd!</p>
+      <p className="muted" style={{ marginTop: "1rem" }}>Elk goed antwoord is een ⭐. Verzamel sterren voor stickers en extra speeltijd!</p>
     </div>
   );
 
@@ -94,10 +103,7 @@ export default function Learn() {
     return (
       <div className="wrap" style={{ textAlign: "center" }}>
         <h1 style={{ marginTop: "1.5rem" }}>{score} van de {questions.length} goed!</h1>
-        {result?.sticker ? <>
-          <div style={{ fontSize: "6rem" }}>{STICKERS[result.sticker] ?? "⭐"}</div>
-          <p style={{ fontSize: "1.3rem" }}>Je hebt een nieuwe sticker!{result.minutes_earned > 0 ? ` En ${result.minutes_earned} minuten extra speeltijd.` : " (Je hebt vandaag al het maximum aan speeltijd verdiend.)"}</p>
-        </> : !err && <p style={{ fontSize: "1.2rem" }}>Bijna! Haal er {passMark(questions.length)} goed voor een sticker.</p>}
+        {result && <StarReward r={result} correct={score} />}
         {up && <p className="ok" style={{ display: "inline-block" }}>🚀 Knap! Volgende keer wordt het iets moeilijker.</p>}
         {down && <p className="muted">Volgende keer wordt het iets makkelijker.</p>}
         {err && <div className="error">{err}</div>}

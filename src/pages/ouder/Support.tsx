@@ -6,7 +6,7 @@ interface Ticket { id: string; subject: string; status: string; updated_at: stri
 interface Msg { id: string; body: string; from_staff: boolean; created_at: string }
 const STATUS: Record<string, string> = { open: "Wacht op antwoord", answered: "Beantwoord", closed: "Gesloten" };
 
-export default function Support() {
+export default function Support({ embedded = false }: { embedded?: boolean }) {
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [open, setOpen] = useState<Ticket | null>(null);
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -43,8 +43,8 @@ export default function Support() {
 
   return (
     <>
-      <TopBar />
-      <div className="wrap" style={{ maxWidth: 700 }}>
+      {!embedded && <TopBar />}
+      <div className={embedded ? "" : "wrap"} style={{ maxWidth: 700 }}>
         <h1>Hulp en vragen</h1>
         {open ? <div className="card">
           <button className="link" onClick={() => setOpen(null)}>← Alle vragen</button>

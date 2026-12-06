@@ -1,7 +1,7 @@
+import StarReward from "../../../components/StarReward";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useSession } from "../../../lib/session";
-import { STICKERS } from "../../../lib/pictures";
 import { VOICE } from "../../../lib/words";
 import { euro } from "./products";
 import { AGE_LEVELS } from "../../../lib/ageLevel";
@@ -179,7 +179,7 @@ export default function Kassa() {
       <p style={{ textAlign: "center", marginTop: "1.2rem" }}>
         <button className="terra" style={{ fontSize: "1.3rem", padding: "1rem 2rem" }} onClick={start}>Kassa open! 🛒</button>
       </p>
-      <p className="muted" style={{ textAlign: "center" }}>Help 6 van de 8 klanten goed en je krijgt een sticker en extra speeltijd.</p>
+      <p className="muted" style={{ textAlign: "center" }}>Elke goed geholpen klant is een ⭐. Verzamel sterren voor stickers en extra speeltijd!</p>
     </div>
   );
 
@@ -187,12 +187,9 @@ export default function Kassa() {
     <div className="wrap" style={{ textAlign: "center" }}>
       <h1 style={{ marginTop: "1.5rem" }}>Winkel dicht! {score} van de {CUSTOMERS} klanten goed geholpen.</h1>
       {result == null && <p>Even opslaan…</p>}
-      {result === "offline" && <p style={{ fontSize: "1.2rem" }}>Je speelt zonder internet. {score >= 6 ? "Je sticker komt in je stickerboek zodra er weer internet is." : "Probeer het nog een keer voor een sticker!"}</p>}
+      {result === "offline" && <p style={{ fontSize: "1.2rem" }}>Je speelt zonder internet. {"Je sterren komen in je stickerboek zodra er weer internet is."}</p>}
       {result === "error" && <div className="error">Opslaan lukte niet. Probeer het later nog eens.</div>}
-      {result && typeof result === "object" && (result.sticker ? <>
-        <div style={{ fontSize: "6rem" }}>{STICKERS[result.sticker] ?? "⭐"}</div>
-        <p style={{ fontSize: "1.3rem" }}>Je hebt een nieuwe sticker!{result.minutes_earned > 0 ? ` En ${result.minutes_earned} minuten extra speeltijd.` : " (Je hebt vandaag al het maximum aan speeltijd verdiend.)"}</p>
-      </> : <p style={{ fontSize: "1.2rem" }}>Bijna! Probeer het nog een keer voor een sticker.</p>)}
+      {result && typeof result === "object" && <StarReward r={result} correct={score} />}
       <div className="row" style={{ justifyContent: "center", marginTop: "1rem" }}>
         <button className="terra" onClick={start}>Nog een dienst</button>
         <button className="secondary" onClick={() => setPlaying(false)}>Ander niveau</button>

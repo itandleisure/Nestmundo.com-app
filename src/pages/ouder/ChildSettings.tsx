@@ -8,12 +8,20 @@ import { STICKERS } from "../../lib/pictures";
 import AgeBandPicker from "../../components/AgeBandPicker";
 import { bandInfo, type AgeBand } from "../../lib/ageBands";
 
-interface Settings { daily_base_minutes: number; max_earn_minutes: number; minutes_per_sticker: number; youtube_kids_mode: boolean }
+interface Settings {
+  daily_base_minutes: number; max_earn_minutes: number; minutes_per_sticker: number; youtube_kids_mode: boolean;
+  stars_per_sticker: number; stickers_per_book: number; book_bonus_minutes: number;
+  stars: number; stickers_in_book: number; books_full: number;
+}
+const STAR_CHOICES = [3, 5, 8, 10, 15, 20, 25, 30];
+const BOOK_CHOICES = [2, 4, 6, 8, 9, 10, 12, 14, 16];
+const BONUS_CHOICES = [0, 5, 10, 15, 20, 25, 30, 45, 60];
 interface Section { section: "games" | "videos" | "learn"; enabled: boolean; daily_limit_minutes: number | null }
 const SECTION_LABEL = { learn: "📚 Leren", games: "🎮 Spelletjes", videos: "📺 Filmpjes" };
 
-export default function ChildSettings() {
-  const { id = "" } = useParams();
+export default function ChildSettings({ memberId, embedded = false }: { memberId?: string; embedded?: boolean }) {
+  const params = useParams();
+  const id = memberId ?? params.id ?? "";
   const nav = useNavigate();
   const [kid, setKid] = useState<Member | null>(null);
   const [s, setS] = useState<Settings | null>(null);
@@ -45,6 +53,7 @@ export default function ChildSettings() {
     const { error } = await supabase.from("child_settings").update({
       daily_base_minutes: s.daily_base_minutes, max_earn_minutes: s.max_earn_minutes,
       minutes_per_sticker: s.minutes_per_sticker, youtube_kids_mode: s.youtube_kids_mode,
+      stars_per_sticker: s.stars_per_sticker, stickers_per_book: s.stickers_per_book, book_bonus_minutes: s.book_bonus_minutes,
     }).eq("member_id", id);
     if (error) return setErr(errText(error));
     for (const sec of sections) {
@@ -85,13 +94,13 @@ export default function ChildSettings() {
     nav("/");
   }
 
-  if (!kid || !s) return <><TopBar /><div className="wrap"><p className="muted">Even laden…</p></div></>;
+  if (!kid || !s) return <>{!embedded && <TopBar />}<div className={embedded ? "" : "wrap"}><p className="muted">Even laden…</p></div></>;
   const num = (v: string) => Math.max(0, Math.min(600, Number(v) || 0));
 
   return (
     <>
-      <TopBar />
-      <div className="wrap">
+      {!embedded && <TopBar />}
+      <div className={embedded ? "" : "wrap"}>
         <div className="row" style={{ justifyContent: "space-between" }}>
           <h1>{kid.avatar} {kid.display_name}</h1>
           <button className="secondary" onClick={() => { startPreview(kid.id); nav("/kind"); }}>👀 Bekijk als kind</button>
@@ -107,13 +116,30 @@ export default function ChildSettings() {
         </div>}
 
         <div className="card">
-          <h2>Speeltijd instellen</h2>
+          <h2>Speeltijd en stickerboek instellen</h2>
           <label htmlFor="base">Speeltijd per dag zonder leren (minuten)</label>
           <input id="base" type="number" value={s.daily_base_minutes} onChange={(e) => setS({ ...s, daily_base_minutes: num(e.target.value) })} />
           <label htmlFor="earn">Maximaal te verdienen met leren per dag (minuten)</label>
           <input id="earn" type="number" value={s.max_earn_minutes} onChange={(e) => setS({ ...s, max_earn_minutes: num(e.target.value) })} />
-          <label htmlFor="per">Minuten per sticker</label>
+
+          <h3 style={{ marginTop: "1.25rem" }}>⭐ Stickerboek</h3>
+          <p className="muted">Elk goed antwoord in Leren is een ster. Met genoeg sterren krijgt {kid.display_name} een sticker,
+            en een vol stickerboek geeft extra speeltijd. Alles samen nooit meer dan het maximum hierboven.</p>
+          <label htmlFor="stars">Een sticker na</label>
+          <select id="stars" value={s.stars_per_sticker} onChange={(e) => setS({ ...s, stars_per_sticker: Number(e.target.value) })}>
+            {STAR_CHOICES.map((n) => <option key={n} value={n}>{n} goede antwoorden</option>)}
+          </select>
+          <label htmlFor="book">Stickerboek vol na</label>
+          <select id="book" value={s.stickers_per_book} onChange={(e) => setS({ ...s, stickers_per_book: Number(e.target.value) })}>
+            {BOOK_CHOICES.map((n) => <option key={n} value={n}>{n} stickers</option>)}
+          </select>
+          <label htmlFor="bonus">Extra speeltijd voor een vol stickerboek</label>
+          <select id="bonus" value={s.book_bonus_minutes} onChange={(e) => setS({ ...s, book_bonus_minutes: Number(e.target.value) })}>
+            {BONUS_CHOICES.map((n) => <option key={n} value={n}>{n} minuten</option>)}
+          </select>
+          <label htmlFor="per">Extra speeltijd per sticker (minuten)</label>
           <input id="per" type="number" value={s.minutes_per_sticker} onChange={(e) => setS({ ...s, minutes_per_sticker: Math.min(60, num(e.target.value)) })} />
+          <p className="muted">Dus {s.stars_per_sticker * s.stickers_per_book} goede antwoorden voor een vol boek.</p>
 
           <h3 style={{ marginTop: "1.25rem" }}>Per onderdeel</h3>
           <table><thead><tr><th>Onderdeel</th><th>Aan</th><th>Maximum per dag</th></tr></thead><tbody>
@@ -137,15 +163,17 @@ export default function ChildSettings() {
           <button style={{ marginTop: "1rem" }} onClick={save}>Opslaan</button>
         </div>
 
-        <div className="card">
+        {!embedded && <div className="card">
           <h2>Leeftijdsgroep</h2>
           <p className="muted">Bepaalt welke oefeningen en spelletjes {kid.display_name} krijgt. Binnen de groep gaat het niveau
             vanzelf omhoog of omlaag. Als je de groep wijzigt, begint het niveau opnieuw.</p>
           <AgeBandPicker value={(kid.age_band ?? "6-7") as AgeBand} onChange={setBand} />
-        </div>
+        </div>}
 
         <div className="card">
           <h2>Stickerboek</h2>
+          <p>Nu: {s.stickers_in_book} van {s.stickers_per_book} stickers in dit boek, {s.stars} van {s.stars_per_sticker} sterren
+            naar de volgende sticker{s.books_full ? `, al ${s.books_full} ${s.books_full === 1 ? "boek" : "boeken"} vol` : ""}.</p>
           {stickers.length === 0 ? <p className="muted">Nog geen stickers verdiend.</p> :
             <div className="stickers">{stickers.map((x, i) => <div key={i} className="sticker got">{STICKERS[x.sticker_key] ?? "⭐"}</div>)}</div>}
         </div>

@@ -1,3 +1,4 @@
+import Beheer from "./pages/ouder/Beheer";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { getPreviewId, useSession } from "./lib/session";
 import KidPreview from "./components/KidPreview";
@@ -86,6 +87,7 @@ export default function App() {
       <Route path="/welkom" element={<ParentOnly><Onboarding /></ParentOnly>} />
       <Route path="/kind-toevoegen" element={<ParentOnly><AddChild /></ParentOnly>} />
       <Route path="/kinderen/:id" element={<ParentOnly><ChildSettings /></ParentOnly>} />
+      <Route path="/beheer" element={<ParentOnly><Beheer /></ParentOnly>} />
       <Route path="/kanalen" element={<ParentOnly><Channels /></ParentOnly>} />
       <Route path="/uitnodigen" element={<ParentOnly><Invite /></ParentOnly>} />
       <Route path="/tablet" element={<ParentOnly><Device /></ParentOnly>} />

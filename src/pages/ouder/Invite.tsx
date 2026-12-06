@@ -3,7 +3,7 @@ import TopBar from "../../components/TopBar";
 import { useSession } from "../../lib/session";
 import { errText, supabase } from "../../lib/supabase";
 
-export default function Invite() {
+export default function Invite({ embedded = false }: { embedded?: boolean }) {
   const { family } = useSession();
   const [role, setRole] = useState<"parent" | "grandparent">("grandparent");
   const [name, setName] = useState("");
@@ -21,8 +21,8 @@ export default function Invite() {
 
   return (
     <>
-      <TopBar />
-      <div className="wrap" style={{ maxWidth: 620 }}>
+      {!embedded && <TopBar />}
+      <div className={embedded ? "" : "wrap"} style={{ maxWidth: 620 }}>
         <form className="card" onSubmit={create}>
           <h1>Iemand uitnodigen</h1>
           <label>Wie nodig je uit?</label>

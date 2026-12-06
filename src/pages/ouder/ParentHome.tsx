@@ -1,15 +1,16 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import TopBar from "../../components/TopBar";
-import { startPreview, useSession } from "../../lib/session";
+import { startPreview, startSelfPlay, useSession } from "../../lib/session";
 import { supabase, type Member, type PlaytimeStatus } from "../../lib/supabase";
 import { getDevice } from "../../lib/device";
 import { GemeldeFotosMelding } from "./MijnPlekFotos";
 
+// Startscherm voor ouders: zelf spelen, leren en filmpjes kijken, de kinderen van vandaag, en Beheer.
 export default function ParentHome() {
-  const { family } = useSession();
+  const { family, member } = useSession();
   const nav = useNavigate();
-  const [members, setMembers] = useState<Member[]>([]);
+  const [kids, setKids] = useState<Member[]>([]);
   const [status, setStatus] = useState<Record<string, PlaytimeStatus>>({});
 
   useEffect(() => {
@@ -17,10 +18,10 @@ export default function ParentHome() {
     (async () => {
       const { data } = await supabase.from("family_members")
         .select("id, family_id, user_id, role, display_name, avatar, birth_year, age_band, last_seen_at")
-        .eq("family_id", family.id).order("created_at");
+        .eq("family_id", family.id).eq("role", "child").order("created_at");
       const list = (data as Member[]) ?? [];
-      setMembers(list);
-      const entries = await Promise.all(list.filter((m) => m.role === "child").map(async (k) => {
+      setKids(list);
+      const entries = await Promise.all(list.map(async (k) => {
         const { data: st } = await supabase.rpc("playtime_status", { p_member_id: k.id });
         return [k.id, st as PlaytimeStatus] as const;
       }));
@@ -28,58 +29,49 @@ export default function ParentHome() {
     })();
   }, [family]);
 
-  const kids = members.filter((m) => m.role === "child");
-  const others = members.filter((m) => m.role !== "child");
   const device = getDevice();
+  const self = (path: string) => () => { startSelfPlay(); nav(path); };
 
   return (
     <>
       <TopBar />
       <div className="wrap">
-        <h1>Vandaag</h1>
         <GemeldeFotosMelding />
-        <div className="grid" style={{ marginBottom: "1rem" }}>
-          {kids.map((k) => {
-            const st = status[k.id];
-            return (
-              <div key={k.id} className="card" style={{ margin: 0 }}>
-                <Link to={`/kinderen/${k.id}`} style={{ textDecoration: "none", color: "inherit" }}>
-                  <div className="big-emoji">{k.avatar}</div>
-                  <h3>{k.display_name}</h3>
-                  {st ? <p className="muted">
-                    Speeltijd: {Math.round(st.used_seconds / 60)} van {st.total_minutes} min<br />
-                    Verdiend met leren: {st.earned_minutes} min
-                  </p> : <p className="muted">…</p>}
-                </Link>
-                <button className="secondary" style={{ marginTop: ".25rem" }}
-                  onClick={() => { startPreview(k.id); nav("/kind"); }}>👀 Bekijk als kind</button>
-              </div>
-            );
-          })}
-          <Link to="/kind-toevoegen" className="card" style={{ textDecoration: "none", margin: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <span>➕ Kind toevoegen</span>
-          </Link>
+        <h1>Hoi {member?.display_name}!</h1>
+        <div className="hometiles">
+          <button className="hometile" data-app="spel" onClick={self("/kind/spelletjes")}><span className="icon">🎮</span>Spelletjes</button>
+          <button className="hometile" data-app="leren" onClick={self("/kind/leren")}><span className="icon">📚</span>Leren</button>
+          <button className="hometile" data-app="film" onClick={self("/kind/filmpjes")}><span className="icon">📺</span>Filmpjes</button>
+          <button className="hometile" data-app="sticker" onClick={self("/kind/stickers")}><span className="icon">⭐</span>Stickerboek</button>
+          <Link className="hometile" data-app="kinderen" to="/kind-toevoegen"><span className="icon">➕</span>Kind toevoegen</Link>
+          <Link className="hometile" data-app="beheer" to="/beheer"><span className="icon">⚙️</span>Beheer</Link>
         </div>
 
-        <div className="card">
-          <h2>Instellen</h2>
-          <div className="row">
-            <Link className="btn secondary" to="/kanalen">📺 YouTube-kanalen</Link>
-            <Link className="btn secondary" to="/tablet">📱 Tablet voor de kinderen</Link>
-            <Link className="btn secondary" to="/uitnodigen">✉️ Ouder of opa/oma uitnodigen</Link>
-            <Link className="btn secondary" to="/hulp">💬 Hulp en vragen</Link>
+        {kids.length > 0 && <>
+          <h2>Kinderen vandaag</h2>
+          <div className="grid" style={{ marginBottom: "1rem" }}>
+            {kids.map((k) => {
+              const st = status[k.id];
+              return (
+                <div key={k.id} className="card" style={{ margin: 0 }}>
+                  <Link to={`/beheer?kind=${k.id}`} style={{ textDecoration: "none", color: "inherit" }}>
+                    <div className="big-emoji">{k.avatar}</div>
+                    <h3>{k.display_name}</h3>
+                    {st ? <p className="muted">
+                      Speeltijd: {Math.round(st.used_seconds / 60)} van {st.total_minutes} min<br />
+                      Verdiend met leren: {st.earned_minutes} min
+                    </p> : <p className="muted">…</p>}
+                  </Link>
+                  <button className="secondary" style={{ marginTop: ".25rem" }}
+                    onClick={() => { startPreview(k.id); nav("/kind"); }}>👀 Bekijk als kind</button>
+                </div>
+              );
+            })}
           </div>
-          {device && <p className="muted" style={{ marginTop: ".75rem" }}>
-            Dit apparaat is ingesteld voor de kinderen. <Link to="/kinderen">Naar het kinderscherm</Link></p>}
-        </div>
+        </>}
 
-        <div className="card">
-          <h2>Gezinsleden</h2>
-          {others.map((m) => (
-            <p key={m.id}>{m.avatar} {m.display_name} <span className="muted">
-              ({m.role === "owner" ? "hoofdouder" : m.role === "parent" ? "ouder" : "opa/oma"})</span></p>
-          ))}
-        </div>
+        {device && <p className="muted">
+          Dit apparaat is ingesteld voor de kinderen. <Link to="/kinderen">Naar het kinderscherm</Link></p>}
       </div>
     </>
   );
