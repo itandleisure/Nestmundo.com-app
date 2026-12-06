@@ -49,3 +49,9 @@ een plaatje en optioneel het geboortejaar. Geen locatie.
 npm install
 npm run dev
 ```
+
+## Versienummers
+Onderaan het ouderscherm en in Beheer staat "Nestmundo · versie N · Zoek naar updates" en het nummer per onderdeel.
+Bij elke wijziging die live gaat: in `src/version.ts` `APP_VERSIE` met 1 ophogen, plus het nummer van elk onderdeel dat veranderd is.
+Bij het bouwen komt dit in `/version.json`. De app kijkt bij openen en bij terugkomen (hooguit eens per 10 minuten) of er een hoger
+nummer is en herlaadt dan één keer via `?v=<nummer>`, zodat een telefoon niet de oude pagina uit zijn geheugen pakt.
