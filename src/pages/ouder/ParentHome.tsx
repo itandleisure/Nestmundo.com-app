@@ -1,3 +1,4 @@
+import Versie from "../../components/Versie";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import TopBar from "../../components/TopBar";
@@ -72,6 +73,7 @@ export default function ParentHome() {
 
         {device && <p className="muted">
           Dit apparaat is ingesteld voor de kinderen. <Link to="/kinderen">Naar het kinderscherm</Link></p>}
+        <Versie />
       </div>
     </>
   );

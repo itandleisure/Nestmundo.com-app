@@ -1,3 +1,4 @@
+import Versie from "../../components/Versie";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import TopBar from "../../components/TopBar";
@@ -84,6 +85,7 @@ export default function Beheer() {
         </>}
         {tab === "tablet" && <Device embedded />}
         {tab === "hulp" && <Support embedded />}
+        <Versie />
       </div>
     </>
   );
