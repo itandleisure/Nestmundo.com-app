@@ -31,3 +31,11 @@ Als ouders de groep wijzigen, begint het niveau weer bij 1.
 - Spelletjes houden hun niveau bij met `record_game_level(p_member_id, p_subject, p_result)`:
   `p_subject` begint met `spel-` (bijv. `spel-poetsen`), `p_result` is `up`, `same` of `down`.
   Dit geeft géén sticker of speeltijd: alleen leren (`record_learning`) levert speeltijd op.
+
+## Kassaspel (Winkeltje spelen)
+
+Onder Leren. Per groep: **3-5** scannen, tellen en één munt per product; **6-7** hele euro's, betalen en wisselgeld;
+**8-9** prijzen met centen; **10-12** aanbiedingen, korting, budget en "wat is voordeliger".
+Uitslag via `record_learning` met subject `kassa-<groep>` (bijv. `kassa-8-9`), dus sticker, speeltijd en niveau 1-5 werken
+zoals bij sommen en woordjes. Offline gespeelde diensten worden op het apparaat bewaard (alleen kind-id en score)
+en doorgestuurd zodra er weer internet is.

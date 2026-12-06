@@ -19,6 +19,7 @@ import Learn from "./pages/kind/Learn";
 import StickerBook from "./pages/kind/StickerBook";
 import Games from "./pages/kind/Games";
 import Videos from "./pages/kind/Videos";
+import Kassa from "./pages/kind/kassa/Kassa";
 
 function Loading() {
   return <div className="wrap"><p className="muted">Even laden…</p></div>;
@@ -69,6 +70,7 @@ export default function App() {
       <Route path="/kinderen" element={<div className="kid"><KidPicker /></div>} />
       <Route path="/kind" element={<ChildOnly><KidHome /></ChildOnly>} />
       <Route path="/kind/leren" element={<ChildOnly><Learn /></ChildOnly>} />
+      <Route path="/kind/leren/kassa" element={<ChildOnly><Kassa /></ChildOnly>} />
       <Route path="/kind/stickers" element={<ChildOnly><StickerBook /></ChildOnly>} />
       <Route path="/kind/spelletjes" element={<ChildOnly><Games /></ChildOnly>} />
       <Route path="/kind/filmpjes" element={<ChildOnly><Videos /></ChildOnly>} />

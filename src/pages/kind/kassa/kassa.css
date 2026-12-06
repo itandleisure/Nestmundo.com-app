@@ -1,0 +1,70 @@
+/* Kassaspel: eigen stijl, alleen binnen .kassa en de startpagina. */
+.kassa-gekozen { border-color: var(--terra) !important; background: var(--terrabg) !important; box-shadow: 0 0 0 3px var(--terra); }
+
+.kassa-toonbank { display: flex; gap: .8rem; align-items: stretch; margin: .5rem 0 .8rem; }
+.kassa-klant { font-size: 4rem; line-height: 1; display: flex; align-items: flex-end; animation: kassa-binnen .6s ease-out; }
+@keyframes kassa-binnen { from { transform: translateX(-40px); opacity: 0 } to { transform: none; opacity: 1 } }
+.kassa-scherm { flex: 1; min-height: 5.5rem; background: #12312a; color: #9ff5c9; border-radius: 12px; padding: .6rem .8rem;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 1rem; border: 4px solid #3b4652; }
+.kassa-regel { display: flex; justify-content: space-between; gap: .5rem; }
+.kassa-regel em { color: #ffd479; font-style: normal; font-size: .85rem; }
+
+.kassa-band-wrap { position: relative; display: flex; align-items: center; }
+.kassa-band { flex: 1; display: flex; gap: .6rem; align-items: center; min-height: 112px; padding: .7rem 1rem;
+  border-radius: 14px 0 0 14px; border: 5px solid #59616b; border-right: 0;
+  background: repeating-linear-gradient(90deg, #2d333b 0 26px, #3a414a 26px 52px); overflow: hidden; }
+.kassa-band.loopt { animation: kassa-band 1.2s linear infinite; }
+@keyframes kassa-band { from { background-position: 0 0 } to { background-position: -52px 0 } }
+.kassa-product { position: relative; font-size: 3rem; width: 84px; height: 84px; padding: 0; border-radius: 16px;
+  background: #fff; border: 3px solid #d9d2c8; color: var(--ink); animation: kassa-aanvoer .9s ease-out both; }
+.kassa-product:not(:disabled):hover { transform: translateY(-3px); }
+.kassa-product.gescand { animation: kassa-weg .5s ease-in forwards; }
+.kassa-product:disabled { opacity: 1; }
+@keyframes kassa-aanvoer { from { transform: translateX(110vw) } to { transform: none } }
+@keyframes kassa-weg { to { transform: translateX(-140px) scale(.4); opacity: 0 } }
+.kassa-prijs { position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); font-size: .8rem; font-weight: 700;
+  background: #ffd479; color: #3b2b00; border-radius: 999px; padding: 0 .45rem; white-space: nowrap; }
+.kassa-scanner { width: 46px; align-self: stretch; background: #59616b; border-radius: 0 14px 14px 0; display: flex;
+  align-items: center; justify-content: center; }
+.kassa-scanner span { width: 6px; height: 70%; border-radius: 3px; background: #ff4d4d; box-shadow: 0 0 12px 3px #ff4d4d;
+  animation: kassa-laser 1s ease-in-out infinite alternate; }
+@keyframes kassa-laser { from { opacity: .4 } to { opacity: 1 } }
+
+.kassa-uitleg { text-align: center; font-size: 1.2rem; margin-top: .8rem; }
+.kassa-taak { background: #fff; border: 1px solid var(--lijn); border-radius: 16px; padding: 1rem; margin-top: 1rem; }
+.kassa-vraag { font-size: 1.3rem; font-weight: 600; display: flex; gap: .6rem; align-items: flex-start; }
+.kassa-luister { flex: none; background: var(--terrabg); color: var(--ink); padding: .4rem .6rem; font-size: 1.2rem; }
+.kassa-optie { background: #fff; color: var(--ink); border: 2px solid var(--lijn); font-size: 1.8rem !important; }
+
+.kassa-la { min-height: 84px; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; justify-content: center;
+  background: #efe8dc; border: 3px dashed #c9bda9; border-radius: 14px; padding: .5rem; }
+.kassa-som { text-align: center; font-size: 1.2rem; margin: .5rem 0; }
+.geld-rij { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; margin-top: .6rem; }
+.geld-knop { background: none; padding: 0; border-radius: 0; color: inherit; }
+.geld { display: inline-flex; align-items: center; justify-content: center; font-weight: 800; user-select: none; }
+.munt { width: 58px; height: 58px; border-radius: 50%; font-size: .95rem; box-shadow: inset 0 0 0 4px rgba(0,0,0,.12), 0 2px 0 rgba(0,0,0,.2); }
+.munt.koper { background: radial-gradient(circle at 35% 30%, #f2b48a, #b8683e); color: #4a2210; width: 50px; height: 50px; }
+.munt.goud { background: radial-gradient(circle at 35% 30%, #fff0a8, #d4a72c); color: #4a3a05; }
+.munt.goud.m200 { width: 64px; height: 64px; box-shadow: inset 0 0 0 7px #c9ccd1, 0 2px 0 rgba(0,0,0,.2); }
+.munt.m5, .munt.m10 { width: 44px; height: 44px; font-size: .8rem; }
+.briefje { width: 96px; height: 54px; border-radius: 8px; color: #fff; font-size: 1.1rem;
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,.35), 0 2px 0 rgba(0,0,0,.2); }
+.briefje.m500 { background: linear-gradient(135deg, #8d9aa6, #5d6c79); }
+.briefje.m1000 { background: linear-gradient(135deg, #e06a5a, #a6382c); }
+.briefje.m2000 { background: linear-gradient(135deg, #5b8fd6, #2c5aa0); }
+
+@media (max-width: 520px) {
+  .kassa-product { width: 64px; height: 64px; font-size: 2.3rem; }
+  .kassa-klant { font-size: 3rem; }
+  .kassa-band { padding: .6rem; gap: .4rem; }
+}
+
+.kassa-tas { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; min-height: 3.4rem; margin-top: .5rem;
+  padding: .3rem .6rem; background: #fff; border: 1px solid var(--lijn); border-radius: 14px; font-size: 2.2rem; }
+.kassa-tas-icoon { opacity: .6; margin-right: .3rem; }
+.kassa-in-tas { animation: kassa-plof .35s ease-out; }
+@keyframes kassa-plof { from { transform: scale(.2) } to { transform: none } }
+
+.kassa-niveaus { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .7rem; }
+.kassa-niveaus .tile { padding: .8rem .5rem; min-height: 0; }
+.kassa-niveaus .big-emoji { font-size: 2.4rem; }
