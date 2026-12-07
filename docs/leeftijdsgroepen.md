@@ -96,7 +96,7 @@ oplossing goed die aan de regels voldoet.
 
 | Puzzel | 3-5 | 6-7 | 8-9 | 10-12 |
 | --- | --- | --- | --- | --- |
-| **Doolhof** (`spel-doolhof`) | 3x3-5x5, dier naar zijn eten | 6x6-10x10 | 10x10-14x14, vanaf niveau 3 eerst de sleutel | 15x15-23x23 met sleutel en extra wegen |
+| **Doolhof** (`spel-doolhof`) | 3x3-5x5, dier naar zijn eten | 6x6-10x10 | 10x10-14x14 met extra wegen, vanaf niveau 3 sleutel onderweg | 13x13-21x21, sleutel op een zijweg zonder heen-en-terug, veel extra wegen, inzoomen met kaartje |
 | **Verbind de stippen** (`spel-verbind`) | 5-10 stippen, getallen worden voorgelezen | 10-20 stippen | 16-28, vanaf niveau 3 in sprongen van 2, 5 of 10 | 22-40, sprongen van 3 t/m 9, vanaf niveau 4 terugtellen |
 | **Zoek de verschillen** (`spel-verschillen`) | 3 verschillen: iets weg of iets anders | 4-6, ook gespiegeld en groter/kleiner | 6-8, ook andere kleur | 8-12, ook een klein stukje verschoven |
 
