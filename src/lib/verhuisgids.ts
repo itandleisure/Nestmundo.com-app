@@ -59,6 +59,13 @@ export const STAPPEN: Stap[] = [
     bron: { naam: "Spaanse politie (sede)", url: "https://sede.policia.gob.es/portalCiudadano/_es/tramites_extranjeria_tramite_certificadoregistro_ciudadanoue.php" },
   },
   {
+    id: "akten", fase: "voor", dag: -120, titel: "Gezinspapieren regelen",
+    kort: "Geboorte- en huwelijksakten, meertalig",
+    uitleg: "Spaanse instanties vragen vaak om bewijs dat jullie een gezin zijn, bijvoorbeeld bij de inschrijving bij de gemeente, school en zorg. Vraag bij je gemeente een meertalig uittreksel van de geboorteakten van de kinderen en, als jullie getrouwd zijn, van de huwelijksakte. Zo'n uittreksel is ook in het Spaans en Engels leesbaar, dan hoef je meestal niets te laten vertalen.",
+    tip: "Hebben jullie kinderen maar zijn jullie niet getrouwd? In Nederland is dat allemaal prima geregeld, maar in het buitenland is het minder gewoon en moet je vaak meer uitleggen en bewijzen. Sommige ouders trouwen daarom vlak voor vertrek nog even simpel op het gemeentehuis, puur voor de formaliteit. Met een huwelijksakte (in het Spaans of Engels) gaan inschrijven bij de gemeente en andere zaken een stuk makkelijker.",
+    bron: { naam: "rijksoverheid.nl", url: "https://www.rijksoverheid.nl/" },
+  },
+  {
     id: "zorg-regelen", fase: "voor", dag: -90, titel: "Zorgverzekering in Spanje regelen",
     kort: "Begin 3 maanden van tevoren",
     uitleg: "Ga je in Spanje werken, dan val je meestal onder de Spaanse Seguridad Social. Anders heb je een private verzekering nodig (ook voor de inschrijving als EU-burger). Met een Nederlands pensioen of uitkering loopt het via het CAK.",
