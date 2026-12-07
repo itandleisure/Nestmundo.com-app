@@ -11,7 +11,7 @@ import Kiezels from "./games/kiezels/Kiezels";
 import Puzzels from "./games/puzzels/Puzzels";
 import Pixels from "./games/pixels/Pixels";
 import { memberAgeLevel } from "../../lib/ageLevel";
-import { useGameLevel } from "../../lib/gameLevel";
+import { telSpelStart, useGameLevel } from "../../lib/gameLevel";
 import { SPELLEN, zichtbareSpellen, type SpelId } from "../../lib/games";
 
 const EMOJI = ["🐶", "🐱", "🦊", "🐸", "🐵", "🦄", "🐙", "🐢", "🐳", "🦋", "🍓", "🚀",
@@ -103,7 +103,7 @@ export default function Games() {
         <h1>🎮 Spelletjes</h1>
         <div className="tiles">
           {SPELLEN.filter((sp) => zichtbaar.includes(sp.id)).map((sp) => (
-            <button key={sp.id} className="tile" onClick={() => setGame(sp.id)}><span className="big-emoji">{sp.emoji}</span>{sp.naam}</button>
+            <button key={sp.id} className="tile" onClick={() => { setGame(sp.id); telSpelStart(member?.id, sp.id); }}><span className="big-emoji">{sp.emoji}</span>{sp.naam}</button>
           ))}
         </div>
         <p className="muted" style={{ marginTop: "1rem" }}>Spelletjes kosten speeltijd. Het racespel en meer spelletjes komen later.</p>

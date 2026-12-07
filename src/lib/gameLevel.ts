@@ -26,3 +26,10 @@ export function useGameLevel(memberId: string | undefined, subject: string): [nu
   }, [memberId, subject]);
   return [level, save];
 }
+
+// Anonieme telling voor de beheerstatistieken: "een kind in leeftijdsgroep X opende spel Y".
+// Er wordt niet opgeslagen welk kind of gezin. Zonder internet of bij zelf spelen: niets.
+export function telSpelStart(memberId: string | undefined, spel: string) {
+  if (!memberId || isSelfPlay() || !navigator.onLine) return;
+  supabase.rpc("tel_spel_start", { p_member_id: memberId, p_spel: spel }).then(() => {}, () => {});
+}
