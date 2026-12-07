@@ -1,0 +1,99 @@
+/* Tekenen: voortekenen, foto maken en de tekening die tot leven komt. */
+.les-tekening { width: 100%; max-width: 420px; display: block; margin: 0 auto; border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.08); background: #fff; }
+.les-tekening.klein { max-width: none; box-shadow: none; border: 1px solid var(--lijn); }
+.teken-lijn { stroke-dasharray: 1; stroke-dashoffset: 1; animation: teken-lijn 1s ease-in-out forwards; }
+.teken-vlak { opacity: 0; animation: teken-vlak .4s ease forwards; }
+@keyframes teken-lijn { to { stroke-dashoffset: 0; } }
+@keyframes teken-vlak { to { opacity: 1; } }
+
+.les-kop { display: flex; align-items: center; gap: .6rem; }
+.les-zeg { font-size: 1.25rem; font-weight: 600; text-align: center; margin: .8rem auto; max-width: 30rem; }
+.les-knoppen { display: flex; gap: .75rem; justify-content: center; flex-wrap: wrap; margin: 1rem 0; }
+.les-knoppen button, .les-knoppen .btn { font-size: 1.15rem; padding: .85rem 1.4rem; }
+.les-wacht { font-size: 1.1rem; text-align: center; color: var(--zacht); }
+.teken-potlood { display: inline-block; animation: potlood 0.6s ease-in-out infinite alternate; }
+@keyframes potlood { from { transform: rotate(-12deg) translateX(-4px); } to { transform: rotate(8deg) translateX(4px); } }
+
+.les-tegel .les-tekening { max-width: 120px; }
+.tekening-grid { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.tekening-kaart { background: #fff; border: 1px solid var(--lijn); border-radius: 14px; padding: .5rem; text-align: center;
+  cursor: pointer; font: inherit; color: inherit; display: flex; flex-direction: column; gap: .3rem; }
+.tekening-kaart img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: var(--sand); }
+.tekening-status { font-size: .85rem; color: var(--zacht); }
+.vergelijk { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; align-items: start; }
+.vergelijk img { width: 100%; border-radius: 10px; border: 1px solid var(--lijn); display: block; }
+.vergelijk figcaption { font-size: .85rem; color: var(--zacht); text-align: center; margin-top: .25rem; }
+.vergelijk figure { margin: 0; }
+
+/* Scènes */
+.scene { position: relative; width: 100%; max-width: 640px; aspect-ratio: 4 / 3; margin: 0 auto; overflow: hidden;
+  border-radius: 18px; box-shadow: 0 4px 18px rgba(0,0,0,.15); }
+.scene img { pointer-events: none; user-select: none; }
+.sc-hoofd { position: absolute; width: 38%; height: 46%; z-index: 3; }
+.sc-hoofd .sc-draai { width: 100%; height: 100%; }
+.sc-hoofd img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 3px 3px rgba(0,0,0,.2)); }
+.sc-draai { animation: sc-draai 16s steps(1) infinite; }
+@keyframes sc-draai { 0% { transform: scaleX(1); } 50% { transform: scaleX(-1); } }
+@keyframes sc-heen { 0% { left: -4%; } 50% { left: 64%; } 100% { left: -4%; } }
+
+.sc-zee { background: linear-gradient(#7fd3f5, #2e86c1 70%, #1b4f72); }
+.sc-zwem { top: 28%; animation: sc-heen 16s ease-in-out infinite, sc-golf 4s ease-in-out infinite alternate; }
+@keyframes sc-golf { from { top: 22%; } to { top: 36%; } }
+.sc-wiebel { animation: sc-wiebel 1.1s ease-in-out infinite alternate; }
+@keyframes sc-wiebel { from { transform: rotate(-4deg) scaleY(.97); } to { transform: rotate(4deg) scaleY(1.03); } }
+.sc-zand { position: absolute; left: 0; right: 0; bottom: 0; height: 12%; background: #f3d9a4; border-radius: 50% 50% 0 0 / 30% 30% 0 0; z-index: 2; }
+.sc-wier { position: absolute; bottom: 4%; height: 38%; z-index: 2; transform-origin: bottom center; animation: sc-wier 3s ease-in-out infinite alternate; }
+@keyframes sc-wier { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+.sc-bel { position: absolute; bottom: -20px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(255,255,255,.8);
+  z-index: 4; animation: sc-bel 6s linear infinite; }
+@keyframes sc-bel { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translateY(-560px) translateX(10px); opacity: 0; } }
+.sc-visje { position: absolute; left: -15%; z-index: 1; animation: sc-oversteek 18s linear infinite; }
+@keyframes sc-oversteek { from { left: -15%; } to { left: 110%; } }
+
+.sc-bos { background: linear-gradient(#bfe6ff, #e8f7ff 60%); }
+.sc-gras { position: absolute; left: 0; right: 0; bottom: 0; height: 24%; background: linear-gradient(#7cc96b, #4e9f3d); z-index: 1; }
+.sc-boom { position: absolute; bottom: 18%; z-index: 0; }
+.sc-loop { bottom: 6%; height: 60%; animation: sc-heen 16s linear infinite; }
+.sc-hobbel { object-position: bottom; animation: sc-hobbel .7s ease-in-out infinite alternate; transform-origin: bottom center; }
+@keyframes sc-hobbel { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-6%) rotate(3deg); } }
+.sc-vlinder { position: absolute; top: 30%; font-size: 1.5rem; z-index: 4; animation: sc-fladder 6s ease-in-out infinite; }
+@keyframes sc-fladder { 0% { transform: translate(0, 0); } 25% { transform: translate(40px, -30px); } 50% { transform: translate(80px, 10px); }
+  75% { transform: translate(30px, 30px); } 100% { transform: translate(0, 0); } }
+
+.sc-zon { position: absolute; top: 4%; right: 4%; width: 18%; z-index: 0; }
+.sc-stralen { transform-origin: 50px 50px; animation: sc-draaien 20s linear infinite; }
+@keyframes sc-draaien { to { transform: rotate(360deg); } }
+.sc-wolk { position: absolute; left: -30%; z-index: 0; animation: sc-oversteek 40s linear infinite; opacity: .95; }
+.sc-vogeltje { position: absolute; left: -10%; z-index: 2; animation: sc-oversteek 16s linear infinite; }
+.sc-vleugels { transform-origin: 20px 10px; animation: sc-flap-v .35s ease-in-out infinite alternate; }
+@keyframes sc-flap-v { from { transform: scaleY(1); } to { transform: scaleY(.25); } }
+
+.sc-tuin { background: linear-gradient(#9ad7ff, #dff3ff 65%); }
+.sc-huis { position: absolute; left: 29%; width: 42%; height: 62%; bottom: 8%; z-index: 2; }
+.sc-huis img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; display: block; filter: drop-shadow(0 3px 3px rgba(0,0,0,.2)); }
+.sc-adem { animation: sc-adem 2.4s ease-in-out infinite alternate; transform-origin: bottom center; }
+@keyframes sc-adem { from { transform: scale(1, 1); } to { transform: scale(1.02, .98); } }
+.sc-rook { position: absolute; top: 2%; left: 66%; width: 16px; height: 16px; border-radius: 50%; background: rgba(200,200,200,.9);
+  animation: sc-rook 3.6s ease-out infinite; opacity: 0; }
+@keyframes sc-rook { 0% { transform: translate(0, 0) scale(.6); opacity: .9; } 100% { transform: translate(24px, -90px) scale(2.4); opacity: 0; } }
+.sc-bloem { position: absolute; bottom: 4%; width: 6%; z-index: 3; transform-origin: bottom center; animation: sc-wier 2.2s ease-in-out infinite alternate; }
+
+.sc-lucht { background: linear-gradient(#5dade2, #d6eaf8); }
+.sc-vlieg { animation: sc-heen 14s ease-in-out infinite, sc-golf-lucht 3s ease-in-out infinite alternate; }
+.sc-vlieg .sc-draai { animation-duration: 14s; }
+@keyframes sc-golf-lucht { from { top: 15%; } to { top: 45%; } }
+.sc-flap { animation: sc-flap .4s ease-in-out infinite alternate; }
+@keyframes sc-flap { from { transform: scaleY(1) rotate(-3deg); } to { transform: scaleY(.9) rotate(3deg); } }
+
+.sc-schilderij { background: #6b4f2a; padding: 4%; }
+.sc-doek { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 4px; box-shadow: inset 0 0 0 4px #c9a86a;
+  animation: sc-licht 8s ease-in-out infinite alternate; }
+@keyframes sc-licht { from { filter: brightness(1) saturate(1); } to { filter: brightness(1.08) saturate(1.25); } }
+.sc-glinster { position: absolute; top: 55%; font-size: 1.3rem; animation: sc-glinster 3s ease-in-out infinite; opacity: 0; }
+@keyframes sc-glinster { 50% { opacity: 1; transform: scale(1.3); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene *, .scene *::before { animation-duration: 0s !important; animation-iteration-count: 1 !important; }
+  .teken-lijn { animation-duration: .01s; }
+}
