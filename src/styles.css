@@ -195,3 +195,12 @@ th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--lijn);
 .game-feedback-tekst { font-size: 1.15rem; line-height: 1.35; }
 .game-feedback-titel { display: block; font-size: 1.4rem; }
 @keyframes game-plop { from { transform: scale(.85); opacity: 0 } to { transform: none; opacity: 1 } }
+
+/* Filmpjes: lijst met video's van een kanaal */
+.vidlist { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); }
+.vidlist.shorts { grid-template-columns: repeat(auto-fill, minmax(min(130px, 45%), 1fr)); }
+.vid { display: flex; flex-direction: column; align-items: stretch; gap: .4rem; padding: 0; background: #fff; color: var(--ink);
+  border: 1px solid var(--lijn); border-radius: 14px; overflow: hidden; text-align: left; font-weight: 600; min-width: 0; }
+.vid img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #ddd; }
+.vidlist.shorts .vid img { aspect-ratio: 9/16; }
+.vid span { padding: 0 .6rem .6rem; font-size: .95rem; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

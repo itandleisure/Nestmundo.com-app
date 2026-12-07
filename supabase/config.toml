@@ -11,3 +11,6 @@ verify_jwt = true
 [auth.mfa.totp]
 enroll_enabled = true
 verify_enabled = true
+
+[functions.youtube-videos]
+verify_jwt = true

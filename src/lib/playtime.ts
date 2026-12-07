@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase, type PlaytimeStatus } from "./supabase";
-import { isSelfPlay } from "./session";
+import { getPreviewId, isSelfPlay } from "./session";
 
 // Bij "Zelf spelen" (ouder speelt zelf) is er geen speeltijdgrens en wordt niets opgeslagen.
 const DAY = 24 * 3600;
@@ -25,6 +25,26 @@ export function usePlaytimeStatus(memberId?: string) {
   return { status, setStatus, refresh };
 }
 
+// "Bekijk als kind": de server slaat niets op, dus houden we het verbruik hier (in dit tabblad) bij,
+// zodat de klok doorloopt als je van kanaal of spel wisselt.
+const previewKey = (memberId: string, section: string) => `nm.meekijk.${memberId}.${section}`;
+const previewUsed = (memberId: string, section: string) =>
+  getPreviewId() && !isSelfPlay() ? Number(sessionStorage.getItem(previewKey(memberId, section)) ?? 0) : 0;
+function addPreviewUsed(memberId: string, section: string, secs: number) {
+  if (!getPreviewId() || isSelfPlay() || secs <= 0) return;
+  sessionStorage.setItem(previewKey(memberId, section), String(previewUsed(memberId, section) + secs));
+}
+
+// Resterende tijd voor dit onderdeel, min wat er tijdens het meekijken al is gebruikt
+// (per onderdeel én van de totale speeltijd, die spelletjes en filmpjes delen).
+function leftFor(st: PlaytimeStatus, memberId: string, section: "games" | "videos") {
+  const own = previewUsed(memberId, section);
+  const all = previewUsed(memberId, "games") + previewUsed(memberId, "videos");
+  const sec = (st.sections[section]?.remaining_seconds ?? 0) - own;
+  const total = st.remaining_seconds == null ? sec : st.remaining_seconds - all;
+  return Math.max(Math.min(sec, total), 0);
+}
+
 // Houdt de speeltijd bij zolang een spel of filmpje open staat.
 // Meldt elke 30 seconden het verbruik aan de server.
 export function usePlaytimeMeter(memberId: string | undefined, section: "games" | "videos", active = true) {
@@ -36,11 +56,12 @@ export function usePlaytimeMeter(memberId: string | undefined, section: "games" 
     const now = Date.now();
     const secs = Math.round((now - last.current) / 1000);
     last.current = now;
+    addPreviewUsed(memberId, section, secs);
     const { data } = secs > 0
       ? await supabase.rpc("use_playtime", { p_member_id: memberId, p_section: section, p_seconds: Math.min(secs, 300) })
       : await supabase.rpc("playtime_status", { p_member_id: memberId });
     const st = data as PlaytimeStatus | null;
-    if (st) setRemaining(st.sections[section]?.remaining_seconds ?? 0);
+    if (st) setRemaining(leftFor(st, memberId, section));
   }, [memberId, section]);
 
   useEffect(() => {
@@ -48,7 +69,7 @@ export function usePlaytimeMeter(memberId: string | undefined, section: "games" 
     last.current = Date.now();
     supabase.rpc("playtime_status", { p_member_id: memberId }).then(({ data }) => {
       const st = data as PlaytimeStatus | null;
-      if (st) setRemaining(st.sections[section]?.remaining_seconds ?? 0);
+      if (st) setRemaining(leftFor(st, memberId, section));
     });
     const t = setInterval(report, 30_000);
     const tick = setInterval(() => setRemaining((r) => (r == null ? r : Math.max(r - 1, 0))), 1000);
