@@ -118,7 +118,11 @@ export default function PlekFotoToevoegen({ plekRef, onGeplaatst }: Props) {
     const r = canvas.current.getBoundingClientRect();
     const px = ((e.clientX - r.left) / r.width) * bw.bron.width;
     const py = ((e.clientY - r.top) / r.height) * bw.bron.height;
-    zetHuidig({ ...bw, vlakken: [...bw.vlakken, zelfVlak(bw.bron, px, py)] });
+    // Tik je op een smiley, dan gaat die weg (bijv. als er geen gezicht stond). Anders komt er een bij.
+    let raak = -1;
+    bw.vlakken.forEach((v, i) => { if (((px - v.x) / v.rx) ** 2 + ((py - v.y) / v.ry) ** 2 <= 1) raak = i; });
+    if (raak >= 0) zetHuidig({ ...bw, vlakken: bw.vlakken.filter((_, i) => i !== raak) });
+    else zetHuidig({ ...bw, vlakken: [...bw.vlakken, zelfVlak(bw.bron, px, py)] });
   }
 
   function ongedaan() {
@@ -231,17 +235,17 @@ export default function PlekFotoToevoegen({ plekRef, onGeplaatst }: Props) {
         <>
           {fotos.length > 1 && <p className="muted" style={{ margin: ".4rem 0 0" }}>Foto {huidig + 1} van {fotos.length}</p>}
           <div className="plekfoto-voorbeeld">
-            <canvas ref={canvas} onPointerUp={tik} aria-label="Voorbeeld van je foto. Tik op een stukje om het af te dekken." />
+            <canvas ref={canvas} onPointerUp={tik} aria-label="Voorbeeld van je foto. Tik op een stukje om het af te dekken, of op een smiley om hem weg te halen." />
           </div>
           {!bw.herkenningGelukt ? (
             <p className="error">Automatisch afdekken lukte niet op dit toestel. Tik zelf op elk gezicht om het af te dekken.</p>
           ) : auto > 0 ? (
-            <p className="ok">We hebben {auto === 1 ? "1 gezicht" : `${auto} gezichten`} afgedekt. Kijk zelf nog even goed.</p>
+            <p className="ok">We hebben {auto === 1 ? "1 gezicht" : `${auto} gezichten`} afgedekt. Staat er een smiley waar geen gezicht is? Tik erop om hem weg te halen.</p>
           ) : (
             <p className="muted">We zagen geen gezichten. Kijk zelf nog even goed, mensen ver weg vinden we niet altijd.</p>
           )}
           <p className="muted">
-            Tik op de foto om een stukje extra af te dekken, zoals een persoon, kenteken of naambordje.
+            Tik op de foto om een stukje extra af te dekken, zoals een persoon, kenteken of naambordje. Tik op een smiley om hem weg te halen.
             Locatie- en toestelgegevens halen we automatisch uit de foto.
           </p>
           <div className="row" style={{ flexWrap: "wrap", gap: ".5rem" }}>
