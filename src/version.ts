@@ -1,12 +1,12 @@
 // Versienummers van de app en per onderdeel (onderaan het ouderscherm en in Beheer).
 // Bij elke wijziging die live gaat: APP_VERSIE met 1 ophogen, en het nummer van elk onderdeel
 // dat veranderd is. Bij het bouwen komt dit ook in /version.json, zodat open apps zien dat er een nieuwe versie is.
-export const APP_VERSIE = 13;
+export const APP_VERSIE = 14;
 
 export const ONDERDELEN: Record<string, number> = {
   Leren: 6,
   Spelletjes: 4,
-  Filmpjes: 3,
+  Filmpjes: 4,
   Stickerboek: 2,
   Beheer: 5,
   Hulp: 2,
