@@ -74,7 +74,7 @@ export default function MijnPlekFotos() {
                 <>
                   <p>Zichtbaar voor andere gezinnen</p>
                   <p className="muted">Geplaatst op {new Date(f.created_at).toLocaleDateString("nl-NL")}
-                    {f.gezichten_vervaagd > 0 && ` · ${f.gezichten_vervaagd} gezicht(en) automatisch vervaagd`}</p>
+                    {f.gezichten_vervaagd > 0 && ` · ${f.gezichten_vervaagd} gezicht(en) automatisch afgedekt`}</p>
                   <button className="secondary" onClick={() => verwijder(f)}>Verwijderen</button>
                 </>
               )}

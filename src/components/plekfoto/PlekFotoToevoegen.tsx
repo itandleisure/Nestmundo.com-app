@@ -14,7 +14,7 @@ export function FotoWaarschuwing() {
         <li>Zet geen kinderen of andere mensen herkenbaar in beeld, ook je eigen kinderen niet.</li>
         <li>Laat geen kentekens, huisnummers of naambordjes zien.</li>
       </ul>
-      <p>🙂 Staat er toch iemand op? Na het kiezen zoekt de app op je eigen telefoon naar gezichten en vervaagt die automatisch. Je ziet elke foto eerst en kunt zelf nog meer vervagen voordat je hem plaatst. De app vindt niet altijd elk gezicht, dus kijk zelf ook goed.</p>
+      <p>🙂 Staat er toch iemand op? Na het kiezen zoekt de app op je eigen telefoon naar gezichten en dekt die automatisch helemaal af met een smiley. Je ziet elke foto eerst en kunt zelf nog meer afdekken voordat je hem plaatst. De originele foto blijft op je telefoon en wordt nergens bewaard. De app vindt niet altijd elk gezicht, dus kijk zelf ook goed.</p>
     </div>
   );
 }
@@ -28,7 +28,7 @@ const MAX_PER_KEER = 10;
 
 interface Gekozen { id: string; bw: Bewerking; bekeken: boolean; duim: string }
 
-// Een klein plaatje van de bewerkte foto (met vervaging) voor de strook bovenaan.
+// Een klein plaatje van de bewerkte foto (met afgedekte stukjes) voor de strook bovenaan.
 function duimVan(bw: Bewerking) {
   const c = document.createElement("canvas");
   tekenBewerkt(bw, c);
@@ -40,7 +40,7 @@ function duimVan(bw: Bewerking) {
   return k.toDataURL("image/jpeg", 0.7);
 }
 
-// Eén of meer foto's tegelijk kiezen. Elke foto krijgt automatisch vervaagde gezichten
+// Eén of meer foto's tegelijk kiezen. Elke foto krijgt automatisch afgedekte gezichten
 // (op het eigen toestel) en je bekijkt ze één voor één voordat je ze samen plaatst.
 export default function PlekFotoToevoegen({ plekRef, onGeplaatst }: Props) {
   const { family, member } = useSession();
@@ -231,21 +231,21 @@ export default function PlekFotoToevoegen({ plekRef, onGeplaatst }: Props) {
         <>
           {fotos.length > 1 && <p className="muted" style={{ margin: ".4rem 0 0" }}>Foto {huidig + 1} van {fotos.length}</p>}
           <div className="plekfoto-voorbeeld">
-            <canvas ref={canvas} onPointerUp={tik} aria-label="Voorbeeld van je foto. Tik op een stukje om het te vervagen." />
+            <canvas ref={canvas} onPointerUp={tik} aria-label="Voorbeeld van je foto. Tik op een stukje om het af te dekken." />
           </div>
           {!bw.herkenningGelukt ? (
-            <p className="error">Automatisch vervagen lukte niet op dit toestel. Tik zelf op elk gezicht om het te vervagen.</p>
+            <p className="error">Automatisch afdekken lukte niet op dit toestel. Tik zelf op elk gezicht om het af te dekken.</p>
           ) : auto > 0 ? (
-            <p className="ok">We hebben {auto === 1 ? "1 gezicht" : `${auto} gezichten`} vervaagd. Kijk zelf nog even goed.</p>
+            <p className="ok">We hebben {auto === 1 ? "1 gezicht" : `${auto} gezichten`} afgedekt. Kijk zelf nog even goed.</p>
           ) : (
             <p className="muted">We zagen geen gezichten. Kijk zelf nog even goed, mensen ver weg vinden we niet altijd.</p>
           )}
           <p className="muted">
-            Tik op de foto om een stukje extra te vervagen, zoals een persoon, kenteken of naambordje.
+            Tik op de foto om een stukje extra af te dekken, zoals een persoon, kenteken of naambordje.
             Locatie- en toestelgegevens halen we automatisch uit de foto.
           </p>
           <div className="row" style={{ flexWrap: "wrap", gap: ".5rem" }}>
-            {zelf > 0 && <button className="secondary" onClick={ongedaan}>Laatste vervaging terugdraaien</button>}
+            {zelf > 0 && <button className="secondary" onClick={ongedaan}>Laatste afdekking terugdraaien</button>}
             {huidig < fotos.length - 1 && <button onClick={() => kijk(huidig + 1)}>Volgende foto →</button>}
             <button className="secondary" onClick={haalWeg}>Deze foto niet plaatsen</button>
             {fotos.length < MAX_PER_KEER && !bezig && <button className="secondary" onClick={() => kiezer.current?.click()}>＋ Meer foto's</button>}

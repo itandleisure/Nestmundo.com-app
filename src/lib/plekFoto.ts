@@ -1,7 +1,7 @@
 // Foto's voor de inspiratiekaart klaarmaken, helemaal op het eigen toestel:
 // 1. verkleinen tot maximaal 1600 pixels,
 // 2. gezichten zoeken (MediaPipe, draait in de browser; model en code komen van onze eigen site),
-// 3. gezichten en zelf aangetikte stukjes vervagen,
+// 3. gezichten en zelf aangetikte stukjes volledig afdekken (smiley-sticker, niet vervagen),
 // 4. opnieuw opslaan als JPEG. Omdat de foto opnieuw getekend wordt, verdwijnen alle
 //    EXIF-gegevens zoals GPS-locatie, datum en toestel vanzelf.
 // De originele foto verlaat het toestel nooit.
@@ -110,7 +110,7 @@ export async function zoekGezichten(foto: HTMLCanvasElement): Promise<Vlak[]> {
   const uniek: Box[] = [];
   for (const b of gevonden) if (!uniek.some((u) => overlap(u, b) > 0.4)) uniek.push(b);
 
-  // Ruim vervagen: ook haar, oren en kin.
+  // Ruim afdekken: ook haar, oren en kin.
   return uniek.map((b) => ({
     x: b.x + b.w / 2,
     y: b.y + b.h / 2 - b.h * 0.1,
@@ -127,36 +127,43 @@ export function zelfVlak(foto: HTMLCanvasElement, px: number, py: number): Vlak 
 }
 
 // ---------------------------------------------------------------
-// Vervagen en opslaan
+// Afdekken en opslaan
 // ---------------------------------------------------------------
 
-// Tekent de foto met alle vlakken vervaagd. Werkt in elke browser (ook Safari): het stukje
-// wordt sterk verkleind en weer vergroot, waardoor er geen herkenbare details overblijven.
+// Tekent de foto met alle vlakken volledig afgedekt door een smiley-sticker.
+// Bewust geen vervaging: van vervaagde gezichten kan AI soms weer iets herkenbaars maken.
+// Onder een dicht vlak staat geen informatie meer, dus daar valt niets terug te halen.
 export function tekenBewerkt(b: Bewerking, doel: HTMLCanvasElement) {
   const { bron, vlakken } = b;
   doel.width = bron.width;
   doel.height = bron.height;
   const ctx = doel.getContext("2d")!;
   ctx.drawImage(bron, 0, 0);
-  const klein = document.createElement("canvas");
   for (const v of vlakken) {
-    const x0 = Math.max(0, Math.floor(v.x - v.rx)), y0 = Math.max(0, Math.floor(v.y - v.ry));
-    const x1 = Math.min(bron.width, Math.ceil(v.x + v.rx)), y1 = Math.min(bron.height, Math.ceil(v.y + v.ry));
-    const w = x1 - x0, h = y1 - y0;
-    if (w < 2 || h < 2) continue;
-    // Ongeveer 6 blokjes over de breedte: genoeg om de plek te zien, te weinig voor een gezicht.
-    klein.width = Math.max(2, Math.round(6 * w / Math.max(w, h)));
-    klein.height = Math.max(2, Math.round(6 * h / Math.max(w, h)));
-    const kc = klein.getContext("2d")!;
-    kc.imageSmoothingEnabled = true;
-    kc.drawImage(bron, x0, y0, w, h, 0, 0, klein.width, klein.height);
+    if (v.rx < 2 || v.ry < 2) continue;
+    const s = Math.min(v.rx, v.ry);
     ctx.save();
+    // Dicht vlak (geen doorschijnendheid).
+    ctx.globalAlpha = 1;
     ctx.beginPath();
     ctx.ellipse(v.x, v.y, v.rx, v.ry, 0, 0, Math.PI * 2);
-    ctx.clip();
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(klein, 0, 0, klein.width, klein.height, x0, y0, w, h);
+    ctx.fillStyle = "#f6c945";
+    ctx.fill();
+    ctx.lineWidth = Math.max(2, s * 0.06);
+    ctx.strokeStyle = "#d9a21b";
+    ctx.stroke();
+    // Ogen en mond.
+    ctx.fillStyle = ctx.strokeStyle = "#3b2f1e";
+    for (const dx of [-0.35, 0.35]) {
+      ctx.beginPath();
+      ctx.ellipse(v.x + dx * s, v.y - 0.22 * s, 0.09 * s, 0.13 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.lineWidth = Math.max(2, s * 0.08);
+    ctx.lineCap = "round";
+    ctx.arc(v.x, v.y + 0.02 * s, 0.45 * s, 0.2 * Math.PI, 0.8 * Math.PI);
+    ctx.stroke();
     ctx.restore();
   }
 }
