@@ -10,6 +10,7 @@ export interface KaartPlek {
   duimpjes: number; mijn_duim: boolean; fotos: number; created_at: string;
   reacties?: number;
   prijs?: "gratis" | "betaald" | null;
+  kenmerken?: string[];
 }
 
 // Speeltuin, minigolf of bowling uit OpenStreetMap (niet in onze database; foto's en tips erbij kan wel via plek_ref "osm:...").
@@ -18,7 +19,8 @@ export interface OsmPlek { ref: string; naam: string; soort: "Speeltuin" | "Mini
 // Eén legenda voor de hele kaart. Nieuwe soort? Ook toevoegen in de check van public.plekken.soort.
 export const SOORTEN = [
   { id: "Speeltuin", icoon: "🛝", kleur: "#2e7d32" },
-  { id: "Binnen spelen", kort: "Binnen", icoon: "🤸", kleur: "#00897b" },
+  { id: "Indoor speelparadijs", kort: "Speelparadijs", icoon: "🤸", kleur: "#00897b" },
+  { id: "Trampolinepark", kort: "Trampoline", icoon: "🦘", kleur: "#d81b60" },
   { id: "Pretpark", icoon: "🎢", kleur: "#8e24aa" },
   { id: "Minigolf", icoon: "⛳", kleur: "#43a047" },
   { id: "Bowling", icoon: "🎳", kleur: "#5e35b1" },
@@ -30,7 +32,7 @@ export const SOORTEN = [
   { id: "Wandelen", icoon: "🥾", kleur: "#8d6e63" },
   { id: "Museum", icoon: "🏛️", kleur: "#3949ab" },
   { id: "Cultuur", icoon: "🏰", kleur: "#c2185b" },
-  { id: "Restaurant met speelhoek", kort: "Eten + spelen", icoon: "🧸", kleur: "#f06292" },
+  { id: "Kindvriendelijk restaurant", kort: "Kindvr. eten", icoon: "🧸", kleur: "#f06292" },
   { id: "Restaurant", icoon: "🍽️", kleur: "#c4502b" },
   { id: "Overig", icoon: "📍", kleur: "#546e7a" },
 ] as const;
@@ -42,8 +44,36 @@ export const soortKort = (s: Soort) => ("kort" in s ? s.kort : s.id);
 // Cultuur en Overig: weten we niet, die tonen we alleen bij "Alles".
 export type Prijs = "gratis" | "betaald";
 const GRATIS_SOORTEN = ["Speeltuin", "Strand", "Natuur", "Wandelen"];
-const BETAALD_SOORTEN = ["Pretpark", "Dieren", "Zwembad", "Minigolf", "Bowling", "Klimbos", "Binnen spelen", "Museum",
-  "Restaurant met speelhoek", "Restaurant"];
+const BETAALD_SOORTEN = ["Pretpark", "Dieren", "Zwembad", "Minigolf", "Bowling", "Klimbos", "Indoor speelparadijs",
+  "Trampolinepark", "Museum", "Kindvriendelijk restaurant", "Restaurant"];
+// Oude namen van soorten (bewaarde filters).
+export const OUDE_SOORT: Record<string, string> = {
+  Midgetgolf: "Minigolf", "Binnen spelen": "Indoor speelparadijs", "Restaurant met speelhoek": "Kindvriendelijk restaurant",
+};
+
+// Kenmerken (badges) naast de soort; hiermee deel je bv. stranden verder op. Zelfde lijst als in public.schone_kenmerken.
+export const KENMERKEN = [
+  { id: "kinderen", icoon: "🧒", tekst: "Speciaal voor kinderen" },
+  { id: "kinderfeestjes", icoon: "🎉", tekst: "Kinderfeestjes" },
+  { id: "regen", icoon: "🌧️", tekst: "Ook bij regen" },
+  { id: "speelplek", icoon: "🛝", tekst: "Speelplek erbij" },
+  { id: "ondiep", icoon: "🌊", tekst: "Rustig, ondiep water" },
+  { id: "schaduw", icoon: "🌳", tekst: "Veel schaduw" },
+] as const;
+export const kenmerkVan = (id: string) => KENMERKEN.find((k) => k.id === id);
+
+// Leeftijdsgroepen van Nestmundo. Een plek past als de leeftijden elkaar overlappen.
+export const LEEFTIJDSGROEPEN = [
+  { id: "3-5", min: 3, max: 5, tekst: "3–5 jaar" },
+  { id: "6-7", min: 6, max: 7, tekst: "6–7 jaar" },
+  { id: "8-9", min: 8, max: 9, tekst: "8–9 jaar" },
+  { id: "10-12", min: 10, max: 12, tekst: "10–12 jaar" },
+] as const;
+export function pastBijLeeftijd(p: { leeftijd_min: number | null; leeftijd_max: number | null }, groepId: string) {
+  const g = LEEFTIJDSGROEPEN.find((x) => x.id === groepId);
+  if (!g) return true;
+  return (p.leeftijd_min == null || p.leeftijd_min <= g.max) && (p.leeftijd_max == null || p.leeftijd_max >= g.min);
+}
 export function standaardPrijs(soort: string): Prijs | null {
   if (GRATIS_SOORTEN.includes(soort)) return "gratis";
   if (BETAALD_SOORTEN.includes(soort)) return "betaald";
