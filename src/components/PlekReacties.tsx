@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSession } from "../lib/session";
 import { errText, supabase } from "../lib/supabase";
+import { bewaarUitje, isNetwerkFout, leesUitje, metLimiet } from "../lib/offline";
 
 interface Reactie {
   id: string; tekst: string; created_at: string; van_ons: boolean; status: string; mag_terugzetten: boolean;
@@ -22,7 +23,9 @@ const datum = (s: string) => new Date(s).toLocaleDateString("nl-NL", { day: "num
 
 // Eigen gezinsnotitie: alleen jullie gezin ziet hem.
 export function PlekNotitie({ plekRef }: { plekRef: string }) {
-  const { family } = useSession();
+  const { family, session } = useSession();
+  const uid = session?.user.id ?? "";
+  const [offline, setOffline] = useState(false);
   const [tekst, setTekst] = useState("");
   const [bewaard, setBewaard] = useState("");
   const [status, setStatus] = useState("");
@@ -30,11 +33,18 @@ export function PlekNotitie({ plekRef }: { plekRef: string }) {
 
   useEffect(() => {
     if (!family) return;
-    supabase.rpc("mijn_plek_notitie", { p_family_id: family.id, p_plek_ref: plekRef }).then(({ data }) => {
+    metLimiet(supabase.rpc("mijn_plek_notitie", { p_family_id: family.id, p_plek_ref: plekRef })).then(({ data, error }) => {
+      if (error && isNetwerkFout(error)) {
+        // Geen internet: de notitie van de vorige keer tonen (alleen lezen).
+        const t = (uid && leesUitje<string>(uid, "notities", plekRef)?.data) || "";
+        setOffline(true); setTekst(t); setBewaard(t);
+        return;
+      }
       const t = ((data as { tekst: string }[]) ?? [])[0]?.tekst ?? "";
-      setTekst(t); setBewaard(t);
+      setOffline(false); setTekst(t); setBewaard(t);
+      if (!error && uid) bewaarUitje(uid, "notities", plekRef, t);
     });
-  }, [family, plekRef]);
+  }, [family, plekRef, uid]);
 
   async function bewaar() {
     if (!family) return;
@@ -42,6 +52,7 @@ export function PlekNotitie({ plekRef }: { plekRef: string }) {
     const { error } = await supabase.rpc("bewaar_plek_notitie", { p_family_id: family.id, p_plek_ref: plekRef, p_tekst: tekst });
     if (error) return setErr(errText(error));
     setBewaard(tekst.trim());
+    if (uid) bewaarUitje(uid, "notities", plekRef, tekst.trim());
     setStatus(tekst.trim() ? "Notitie bewaard." : "Notitie weggehaald.");
   }
 
@@ -49,8 +60,9 @@ export function PlekNotitie({ plekRef }: { plekRef: string }) {
     <div className="card">
       <h2 style={{ marginTop: 0 }}>📝 Onze notitie</h2>
       <p className="muted" style={{ marginTop: 0 }}>Alleen jullie gezin ziet dit. Handig voor "hier parkeren" of "neem waterschoenen mee".</p>
-      <textarea value={tekst} maxLength={2000} onChange={(e) => { setTekst(e.target.value); setStatus(""); }}
+      <textarea value={tekst} maxLength={2000} onChange={(e) => { setTekst(e.target.value); setStatus(""); }} readOnly={offline}
         style={{ minHeight: 80 }} aria-label="Notitie voor ons gezin" />
+      {offline && <p className="muted" style={{ margin: ".2rem 0 0" }}>Zonder internet kun je de notitie lezen, maar niet aanpassen.</p>}
       {err && <div className="error">{err}</div>}
       {status && <div className="ok">{status}</div>}
       {tekst.trim() !== bewaard && <button style={{ marginTop: ".5rem" }} onClick={bewaar}>Bewaren</button>}
@@ -60,7 +72,9 @@ export function PlekNotitie({ plekRef }: { plekRef: string }) {
 
 // Reacties voor alle gezinnen, zonder namen.
 export function PlekReacties({ plekRef }: { plekRef: string }) {
-  const { family, member } = useSession();
+  const { family, member, session } = useSession();
+  const uid = session?.user.id ?? "";
+  const [offlineSinds, setOfflineSinds] = useState<string | null>(null);
   const taal = (member?.language || family?.language || "nl").slice(0, 2);
   const [origineel, setOrigineel] = useState<Set<string>>(new Set());
   const [lijst, setLijst] = useState<Reactie[]>([]);
@@ -71,16 +85,30 @@ export function PlekReacties({ plekRef }: { plekRef: string }) {
   const [bezig, setBezig] = useState(false);
 
   const laad = useCallback(async (vertaal = true) => {
-    const { data } = await supabase.rpc("plek_reacties_bij", { p_plek_ref: plekRef, p_taal: taal });
+    const { data, error } = await metLimiet(supabase.rpc("plek_reacties_bij", { p_plek_ref: plekRef, p_taal: taal }));
+    if (error && isNetwerkFout(error)) {
+      // Geen internet: de tips van de vorige keer dat dit uitje open stond.
+      const oud = uid ? leesUitje<Reactie[]>(uid, "tips", plekRef) : null;
+      setOfflineSinds(oud?.tijd ?? "");
+      setLijst(oud?.data ?? []);
+      return;
+    }
     const l = (data as Reactie[]) ?? [];
     setLijst(l);
+    setOfflineSinds(null);
+    if (!error && uid) bewaarUitje(uid, "tips", plekRef, l);
     // Tips in een andere (of nog onbekende) taal één keer laten vertalen, daarna opnieuw laden.
     if (vertaal && l.some((r) => r.status === "zichtbaar" && !r.vertaling && r.taal !== taal)) {
       const { data: v, error } = await supabase.functions.invoke("vertaal-tips", { body: { plek_ref: plekRef, taal } });
       if (!error && (v as { vertaald?: number })?.vertaald) laad(false);
     }
-  }, [plekRef, taal]);
+  }, [plekRef, taal, uid]);
   useEffect(() => { laad(); }, [laad]);
+  useEffect(() => {
+    const opnieuw = () => laad();
+    window.addEventListener("online", opnieuw);
+    return () => window.removeEventListener("online", opnieuw);
+  }, [laad]);
 
   async function plaats() {
     if (!family || !tekst.trim()) return;
@@ -107,7 +135,10 @@ export function PlekReacties({ plekRef }: { plekRef: string }) {
     <div className="card">
       <h2 style={{ marginTop: 0 }}>💬 Tips van gezinnen</h2>
       {melding && <div className="ok">{melding}</div>}
-      {lijst.length === 0 && <p className="muted">Nog geen tips. Wat moeten andere gezinnen weten?</p>}
+      {offlineSinds !== null && <p className="muted">📴 Geen internet. {offlineSinds
+        ? "Je ziet de tips van de laatste keer dat je dit uitje opende."
+        : "Open dit uitje een keer met internet, dan zie je de tips daarna ook zonder internet."}</p>}
+      {lijst.length === 0 && offlineSinds === null && <p className="muted">Nog geen tips. Wat moeten andere gezinnen weten?</p>}
       {lijst.map((r) => (
         <div key={r.id} className="reactie">
           <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{r.vertaling && !origineel.has(r.id) ? r.vertaling : r.tekst}</p>
@@ -122,10 +153,10 @@ export function PlekReacties({ plekRef }: { plekRef: string }) {
           )}
           <p className="muted" style={{ margin: ".2rem 0 0" }}>
             {r.van_ons ? "Jullie" : "Een gezin"} · {datum(r.created_at)}
-            {" · "}
+            {offlineSinds === null && <>{" · "}
             {r.van_ons
               ? <button className="link" onClick={() => weg(r)}>Verwijderen</button>
-              : <button className="link" onClick={() => { setMelding(""); setMelden(r); }}>🚩 Melden</button>}
+              : <button className="link" onClick={() => { setMelding(""); setMelden(r); }}>🚩 Melden</button>}</>}
           </p>
           {r.status === "verborgen" && <p className="error" style={{ margin: ".3rem 0" }}>
             Verborgen na een melding. Alleen jullie zien hem nu.
@@ -133,12 +164,14 @@ export function PlekReacties({ plekRef }: { plekRef: string }) {
           </p>}
         </div>
       ))}
+      {offlineSinds === null && <>
       <label htmlFor="reactie-nieuw" style={{ marginTop: ".75rem", display: "block" }}>Tip voor andere gezinnen</label>
       <textarea id="reactie-nieuw" value={tekst} maxLength={500} onChange={(e) => setTekst(e.target.value)}
         style={{ minHeight: 70 }} placeholder="Bijv. veel schaduw, ijsjes bij de ingang, in augustus erg druk" />
       <p className="muted" style={{ margin: ".2rem 0" }}>Andere gezinnen zien je naam niet. Zet er geen namen of telefoonnummers in. Gezinnen met een andere taal zien je tip automatisch vertaald.</p>
       {err && <div className="error">{err}</div>}
       <button disabled={bezig || !tekst.trim()} onClick={plaats}>Plaatsen</button>
+      </>}
 
       {melden && <MeldReactie reactie={melden} sluit={() => setMelden(null)} gemeld={() => {
         setMelden(null);

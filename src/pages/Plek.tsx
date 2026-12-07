@@ -6,6 +6,7 @@ import { PlekNotitie, PlekReacties } from "../components/PlekReacties";
 import { useSession } from "../lib/session";
 import { errText, supabase } from "../lib/supabase";
 import { routeLink, veiligeLink, zoekLink, type KaartPlek } from "../lib/kaart";
+import { isNetwerkFout, leesOffline, metLimiet } from "../lib/offline";
 import { PlekKop } from "./ouder/Uitjes";
 
 const REDENEN = [
@@ -21,7 +22,9 @@ export default function Plek() {
   const { ref = "" } = useParams();
   const [q] = useSearchParams();
   const nav = useNavigate();
-  const { member } = useSession();
+  const { member, session } = useSession();
+  const uid = session?.user.id ?? "";
+  const [offline, setOffline] = useState(false);
   const eigenId = ref.startsWith("plek:") ? ref.slice(5) : null;
   const [plek, setPlek] = useState<KaartPlek | null>(null);
   const [err, setErr] = useState("");
@@ -31,11 +34,25 @@ export default function Plek() {
 
   const laad = useCallback(async () => {
     if (!eigenId) return;
-    const { data, error } = await supabase.rpc("kaart_plek", { p_id: eigenId });
-    if (error) setErr(errText(error));
+    const { data, error } = await metLimiet(supabase.rpc("kaart_plek", { p_id: eigenId }));
+    if (error && isNetwerkFout(error)) {
+      // Geen internet: het uitje uit de lijst die op dit toestel staat.
+      setOffline(true);
+      const oud = uid ? leesOffline<KaartPlek[]>(uid, "uitjes")?.data.find((p) => p.id === eigenId) : undefined;
+      if (oud) setPlek(oud);
+      else setErr("Geen internet. Open Uitjes een keer met internet, dan staat dit uitje daarna ook op je telefoon.");
+      return;
+    }
+    setOffline(false);
+    setErr(error ? errText(error) : "");
     setPlek(((data as KaartPlek[]) ?? [])[0] ?? null);
-  }, [eigenId]);
+  }, [eigenId, uid]);
   useEffect(() => { laad(); }, [laad]);
+  useEffect(() => {
+    const opnieuw = () => laad();
+    window.addEventListener("online", opnieuw);
+    return () => window.removeEventListener("online", opnieuw);
+  }, [laad]);
 
   const naam = plek?.naam || q.get("naam") || "Plek op de kaart";
 
@@ -69,21 +86,21 @@ export default function Plek() {
         {melding && <div className="ok">{melding}</div>}
         {plek && volwassen && (
           <div className="row" style={{ gap: ".5rem", flexWrap: "wrap", margin: ".75rem 0" }}>
-            {plek.status === "zichtbaar" && <button className={plek.mijn_duim ? "terra" : "secondary"} onClick={duim}>👍 {plek.mijn_duim ? "Leuk gevonden" : "Leuk!"}{plek.duimpjes ? ` (${plek.duimpjes})` : ""}</button>}
+            {plek.status === "zichtbaar" && !offline && <button className={plek.mijn_duim ? "terra" : "secondary"} onClick={duim}>👍 {plek.mijn_duim ? "Leuk gevonden" : "Leuk!"}{plek.duimpjes ? ` (${plek.duimpjes})` : ""}</button>}
             {plek.lat != null && <a className="btn secondary" href={routeLink(plek.lat, plek.lng!)} target="_blank" rel="noreferrer">🧭 Route</a>}
             {info
               ? <a className="btn secondary" href={info} target="_blank" rel="noreferrer">🌐 Website</a>
               : <a className="btn secondary" href={zoekLink(plek.naam, plek.plaats)} target="_blank" rel="noreferrer">🔎 Info zoeken</a>}
-            {plek.van_ons && <Link className="btn secondary" to={`/uitjes?bewerk=${plek.id}`}>✏️ Aanpassen</Link>}
-            {plek.van_ons && <button className="secondary" onClick={verwijder}>Verwijderen</button>}
-            {!plek.van_ons && <button className="link" onClick={() => { setMelding(""); setMelden(true); }}>🚩 Plek melden</button>}
+            {plek.van_ons && !offline && <Link className="btn secondary" to={`/uitjes?bewerk=${plek.id}`}>✏️ Aanpassen</Link>}
+            {plek.van_ons && !offline && <button className="secondary" onClick={verwijder}>Verwijderen</button>}
+            {!plek.van_ons && !offline && <button className="link" onClick={() => { setMelding(""); setMelden(true); }}>🚩 Plek melden</button>}
           </div>
         )}
         {eigenId && !plek && !err && <p className="muted">Even laden…</p>}
         {volwassen && <PlekNotitie plekRef={ref} />}
         {volwassen && <PlekReacties plekRef={ref} />}
         <h2>Foto's</h2>
-        <PlekFotos plekRef={ref} />
+        {offline ? <p className="muted">📴 Foto's zie je weer als je internet hebt.</p> : <PlekFotos plekRef={ref} />}
         {melden && plek && (
           <MeldPlek plek={plek} sluit={() => setMelden(false)} gemeld={() => {
             setMelden(false);
