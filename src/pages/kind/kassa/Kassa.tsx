@@ -1,5 +1,6 @@
 import { learnLang } from "../../../lib/lang";
 import StarReward from "../../../components/StarReward";
+import { Feedback, GameHeader } from "../../../components/GameUi";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useSession } from "../../../lib/session";
@@ -16,12 +17,20 @@ const CUSTOMERS = 8;
 // Uitspreken zonder de vorige zin af te breken, zodat "De klant vraagt:" en het Spaanse woord achter elkaar komen.
 function say(text: string, lang: string, cancel = false) {
   if (!("speechSynthesis" in window)) return;
-  if (cancel) speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
+  const u = new SpeechSynthesisUtterance(text.replace(/\p{Extended_Pictographic}/gu, "").replace(/[«»]/g, ""));
   u.lang = VOICE[lang] ?? "nl-NL";
   u.rate = 0.9;
-  speechSynthesis.speak(u);
+  // iOS Safari slaat een zin soms over als die direct na cancel() komt: dan even wachten.
+  // Zinnen die daarna komen wachten mee, zodat de volgorde klopt.
+  if (cancel && (speechSynthesis.speaking || speechSynthesis.pending)) {
+    speechSynthesis.cancel();
+    resumeAt = Date.now() + 120;
+  }
+  const wait = resumeAt - Date.now();
+  if (wait > 0) setTimeout(() => speechSynthesis.speak(u), wait);
+  else speechSynthesis.speak(u);
 }
+let resumeAt = 0;
 
 // Kleine geluidjes, in de app zelf gemaakt (geen bestanden of internet nodig).
 let audio: AudioContext | null = null;
@@ -48,13 +57,13 @@ function Money({ cents }: { cents: number }) {
   return <span className={`geld ${note ? "briefje" : cents >= 100 ? "munt goud" : "munt koper"} m${cents}`}>{label}</span>;
 }
 
-function MoneyPad({ denoms, showSum, onDone }: { denoms: number[]; showSum: boolean; onDone: (total: number, pieces: number[]) => void }) {
+function MoneyPad({ denoms, showSum, icons, onDone }: { denoms: number[]; showSum: boolean; icons: boolean; onDone: (total: number, pieces: number[]) => void }) {
   const [tray, setTray] = useState<number[]>([]);
   const total = tray.reduce((s, x) => s + x, 0);
   return (
     <div>
       <div className="kassa-la" aria-label="Kassalade">
-        {tray.length === 0 && <span className="muted">Tik op het geld hieronder</span>}
+        {tray.length === 0 && <span className="muted">{icons ? "👇 🪙" : "Tik op het geld hieronder"}</span>}
         {tray.map((c, i) => (
           <button key={i} className="geld-knop" aria-label={`haal ${euro(c)} weg`} onClick={() => { setTray(tray.filter((_, j) => j !== i)); tone([440], 0.05); }}>
             <Money cents={c} />
@@ -70,8 +79,8 @@ function MoneyPad({ denoms, showSum, onDone }: { denoms: number[]; showSum: bool
         ))}
       </div>
       <div className="row" style={{ justifyContent: "center", marginTop: ".8rem" }}>
-        <button className="secondary" onClick={() => setTray([])} disabled={!tray.length}>Opnieuw</button>
-        <button className="terra" onClick={() => onDone(total, tray)} disabled={!tray.length}>Klaar ✓</button>
+        <button className={`secondary ${icons ? "kassa-icoon-knop" : ""}`} aria-label="Opnieuw" onClick={() => setTray([])} disabled={!tray.length}>{icons ? "↩️" : "Opnieuw"}</button>
+        <button className={`terra ${icons ? "kassa-icoon-knop" : ""}`} aria-label="Klaar" onClick={() => onDone(total, tray)} disabled={!tray.length}>{icons ? "✔️" : "Klaar ✓"}</button>
       </div>
     </div>
   );
@@ -144,6 +153,8 @@ export default function Kassa() {
   }
 
   function answer(ok: boolean) {
+    if (!cust) return;
+    const t = cust.task;
     setRight(ok);
     setPhase("feedback");
     if (ok) {
@@ -153,13 +164,17 @@ export default function Kassa() {
     } else {
       oops();
       const a = adapt.current; a.streak = 0; a.boost = a.boost > 0 ? 0 : -1;
-      say("Bijna! Kijk maar.", "nl", true);
+      say("Bijna!", "nl", true);
     }
+    // De uitleg wordt altijd voorgelezen, want de jongste kinderen kunnen nog niet lezen.
+    say(t.sayExplain ?? t.explain, "nl");
+    if (t.kind === "word" && t.sayLearn) say(t.sayLearn, lang);
   }
 
   async function next() {
     if (n + 1 < CUSTOMERS) { setN(n + 1); nextCustomer(); return; }
     setN(CUSTOMERS);
+    say(`De winkel is dicht! Je hebt ${score} van de ${CUSTOMERS} klanten goed geholpen.`, "nl", true);
     setResult(await recordShift({ member_id: member!.id, subject: subject(level), correct: score, total: CUSTOMERS }));
   }
 
@@ -192,9 +207,9 @@ export default function Kassa() {
       {result === "error" && <div className="error">Opslaan lukte niet. Probeer het later nog eens.</div>}
       {result && typeof result === "object" && <StarReward r={result} correct={score} />}
       <div className="row" style={{ justifyContent: "center", marginTop: "1rem" }}>
-        <button className="terra" onClick={start}>Nog een dienst</button>
+        <button className="terra" onClick={start} aria-label="Nog een dienst">{level === 0 ? "🔁" : "Nog een dienst"}</button>
         <button className="secondary" onClick={() => setPlaying(false)}>Ander niveau</button>
-        <Link className="btn secondary" to="/kind">Klaar</Link>
+        <Link className="btn secondary" to="/kind" aria-label="Klaar">{level === 0 ? "🏠" : "Klaar"}</Link>
       </div>
     </div>
   );
@@ -206,11 +221,7 @@ export default function Kassa() {
 
   return (
     <div className="wrap kassa">
-      <div className="row" style={{ justifyContent: "space-between" }}>
-        <button className="link" onClick={() => setPlaying(false)}>← Stoppen</button>
-        <span className="muted">Klant {n + 1} van {CUSTOMERS}</span>
-      </div>
-      <div className="steps">{Array.from({ length: CUSTOMERS }, (_, j) => <span key={j} className={j < n ? "on" : ""} />)}</div>
+      <GameHeader onStop={() => setPlaying(false)} step={n} total={CUSTOMERS} right={<span aria-hidden>🛒 {n + 1}/{CUSTOMERS}</span>} />
 
       <div className="kassa-toonbank">
         <div className="kassa-klant" aria-hidden>{cust.face}</div>
@@ -256,22 +267,27 @@ export default function Kassa() {
             </div>
           )}
           {phase === "task" && t.target != null && (
-            <MoneyPad key={n} denoms={info.money} showSum={info.showSum} onDone={(total) => answer(total === t.target)} />
+            <MoneyPad key={n} denoms={info.money} showSum={info.showSum} icons={level === 0} onDone={(total) => answer(total === t.target)} />
           )}
           {phase === "feedback" && (
             <div style={{ textAlign: "center" }}>
-              <div className={right ? "ok" : "error"} style={{ fontSize: "1.2rem" }}>
-                {right ? "Goed zo! 🎉 " : "Bijna! "}{t.explain}
-                {t.correct && !right && <> Het goede antwoord: <strong>{t.correct}</strong></>}
-              </div>
+              {level === 0
+                ? <Feedback good={right}>{t.correct && <span className="kassa-feedback-groot">{t.correct}</span>}</Feedback>
+                : <Feedback good={right} title={right ? "Goed zo!" : "Bijna!"}>
+                    {t.explain}{t.correct && !right && <> Het goede antwoord is <strong>{t.correct}</strong>.</>}
+                  </Feedback>}
               {!right && t.target != null && (
                 <div className="geld-rij" style={{ justifyContent: "center" }}>
                   {splitMoney(t.target, info.money).map((c, i) => <Money key={i} cents={c} />)}
                 </div>
               )}
-              <button className="terra" style={{ marginTop: ".8rem", fontSize: "1.2rem" }} onClick={next}>
-                {n + 1 < CUSTOMERS ? "Volgende klant ▶" : "Winkel sluiten 🔒"}
-              </button>
+              {level === 0
+                ? <button className="terra kassa-volgende" onClick={next} aria-label={n + 1 < CUSTOMERS ? "Volgende klant" : "Winkel sluiten"}>
+                    {n + 1 < CUSTOMERS ? "▶" : "🔒"}
+                  </button>
+                : <button className="terra" style={{ marginTop: ".8rem", fontSize: "1.2rem" }} onClick={next}>
+                    {n + 1 < CUSTOMERS ? "Volgende klant ▶" : "Winkel sluiten 🔒"}
+                  </button>}
             </div>
           )}
         </div>

@@ -44,6 +44,7 @@ export interface Task {
   correct?: string;      // juiste keuze
   target?: number;       // bedrag in centen dat het kind moet neerleggen
   explain: string;       // uitleg na het antwoord
+  sayExplain?: string;   // uitleg om voor te lezen (anders explain)
 }
 
 export interface Customer { face: string; lines: Line[]; task: Task }
@@ -102,7 +103,7 @@ export function makeCustomer(level: Level, lang: string, boost = 0, kind?: TaskK
       const n = lines.length;
       task = { kind: k, text: "Hoeveel boodschappen heeft de klant?", say: "Hoeveel boodschappen heeft de klant?",
         options: [n, ...shuffle([1, 2, 3, 4, 5, 6].filter((x) => x !== n)).slice(0, 3)].sort((a, b) => a - b).map(String),
-        correct: String(n), explain: `Het waren er ${n}.` };
+        correct: String(n), explain: `Het waren er ${n}.`, sayExplain: `Het waren er ${n}.` };
       break;
     }
     case "word": {
@@ -113,7 +114,8 @@ export function makeCustomer(level: Level, lang: string, boost = 0, kind?: TaskK
       const name = productName(want, lang);
       task = { kind: k, text: `De klant vraagt: «${name}». Welke is dat?`, say: "De klant vraagt:", sayLearn: name,
         options: shuffle([want, ...others]).map((p) => p.emoji), correct: want.emoji,
-        explain: `«${name}» is ${want.nl === name ? "" : "in het Nederlands: "}${want.nl} ${want.emoji}` };
+        explain: `«${name}» is ${want.nl === name ? "" : "in het Nederlands: "}${want.nl} ${want.emoji}`,
+        sayExplain: `Dat is ${want.nl === name ? "" : "in het Nederlands: "}${want.nl}.` };
       break;
     }
     case "coinPerItem": {
@@ -127,7 +129,7 @@ export function makeCustomer(level: Level, lang: string, boost = 0, kind?: TaskK
       const total = sum(lines);
       task = { kind: k, text: `Alles samen kost ${fmt(total, mode)}. Leg precies dat bedrag in de kassa.`,
         say: `Alles samen kost ${sayEuro(total)}. Leg precies dat bedrag in de kassa.`, target: total,
-        explain: `Het was precies ${fmt(total, mode)}.` };
+        explain: `Het was precies ${fmt(total, mode)}.`, sayExplain: `Het was precies ${sayEuro(total)}.` };
       break;
     }
     case "total": {
@@ -135,7 +137,7 @@ export function makeCustomer(level: Level, lang: string, boost = 0, kind?: TaskK
       const step = mode === "whole" ? 100 : pick([5, 10, 50, 100]);
       task = { kind: k, text: "Hoeveel kost alles samen?", say: "Hoeveel kost alles samen?",
         options: numberOptions(total, step, mode), correct: fmt(total, mode),
-        explain: `${lines.map((l) => fmt(l.price, mode)).join(" + ")} = ${fmt(total, mode)}` };
+        explain: `${lines.map((l) => fmt(l.price, mode)).join(" + ")} = ${fmt(total, mode)}`, sayExplain: `Alles samen is ${sayEuro(total)}.` };
       break;
     }
     case "change": {
@@ -145,7 +147,7 @@ export function makeCustomer(level: Level, lang: string, boost = 0, kind?: TaskK
       const back = paid - total;
       task = { kind: k, text: `Het kost ${fmt(total, mode)}. De klant betaalt met ${fmt(paid, mode)}. Geef het wisselgeld terug.`,
         say: `Het kost ${sayEuro(total)}. De klant betaalt met ${sayEuro(paid)}. Geef het wisselgeld terug.`, target: back,
-        explain: `${fmt(paid, mode)} − ${fmt(total, mode)} = ${fmt(back, mode)} terug.` };
+        explain: `${fmt(paid, mode)} − ${fmt(total, mode)} = ${fmt(back, mode)} terug.`, sayExplain: `Je geeft ${sayEuro(back)} terug.` };
       break;
     }
     case "offer": {

@@ -1,3 +1,4 @@
+import { Feedback, GameHeader } from "../../../components/GameUi";
 import StarReward from "../../../components/StarReward";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -191,11 +192,8 @@ export default function Klok() {
 
   return (
     <div className="wrap klok">
-      <div className="row" style={{ justifyContent: "space-between" }}>
-        <button className="link" onClick={() => { window.clearTimeout(timer.current); setVragen(null); }}>← Stoppen</button>
-        <span className="muted" title="Niveau">{"⭐".repeat(niveau)}{"☆".repeat(MAX_LEVEL - niveau)}</span>
-      </div>
-      <div className="steps">{vragen.map((_, j) => <span key={j} className={j < i ? "on" : ""} />)}</div>
+      <GameHeader onStop={() => { window.clearTimeout(timer.current); setVragen(null); }} step={i} total={vragen.length}
+        right={<span title="Niveau">{"⭐".repeat(niveau)}{"☆".repeat(MAX_LEVEL - niveau)}</span>} />
 
       <p className="klok-vraag">
         <button className="klok-luister" aria-label="Nog een keer horen" onClick={() => say(v.zeg, taal)}>🔊</button>
@@ -238,9 +236,7 @@ export default function Klok() {
 
       {klaar && (
         <div style={{ textAlign: "center" }}>
-          <div className={goed ? "ok" : "error"} style={{ fontSize: "1.2rem" }}>
-            {goed ? `${GOED[taal][0]} 🎉 ` : `${BIJNA[taal]} `}<strong>{v.uitleg}</strong>
-          </div>
+          <Feedback good={goed} title={goed ? GOED[taal][0] : BIJNA[taal]}>{v.uitleg}</Feedback>
           {!goed && <button className="terra" style={{ marginTop: ".6rem", fontSize: "1.2rem" }} onClick={volgende}>
             {i + 1 < vragen.length ? "Volgende ▶" : "Klaar 🏁"}</button>}
         </div>

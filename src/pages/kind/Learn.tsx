@@ -1,4 +1,5 @@
 import { learnLang } from "../../lib/lang";
+import { GameHeader } from "../../components/GameUi";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { isSelfPlay, useSession } from "../../lib/session";
@@ -123,11 +124,8 @@ export default function Learn() {
   const reverse = !q.say && subject === "woordjes";
   return (
     <div className="wrap">
-      <div className="row" style={{ justifyContent: "space-between" }}>
-        <button className="link" onClick={() => setSubject(null)}>← Stoppen</button>
-        <span className="muted" title="Niveau">{"⭐".repeat(level)}{"☆".repeat(MAX_LEVEL - level)}</span>
-      </div>
-      <div className="steps" style={{ marginTop: ".5rem" }}>{questions.map((_, j) => <span key={j} className={j < i ? "on" : ""} />)}</div>
+      <GameHeader onStop={() => setSubject(null)} step={i} total={questions.length}
+        right={<span title="Niveau">{"⭐".repeat(level)}{"☆".repeat(MAX_LEVEL - level)}</span>} />
       <div style={{ textAlign: "center" }}>
         {subject === "woordjes" && q.say ? <>
           <p>Welk plaatje hoort bij dit woord?</p>
