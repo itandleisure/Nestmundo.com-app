@@ -6,7 +6,7 @@ import { useSession } from "../../lib/session";
 import { errText, supabase } from "../../lib/supabase";
 
 interface MijnFoto {
-  id: string; plek_ref: string; bestand: string; status: "zichtbaar" | "verborgen"; created_at: string;
+  id: string; plek_ref: string; bestand: string; status: "zichtbaar" | "verborgen" | "controle"; created_at: string;
   gezichten_vervaagd: number; redenen: string[]; mag_terugzetten: boolean;
 }
 
@@ -70,11 +70,18 @@ export default function MijnPlekFotos() {
                     {f.mag_terugzetten && <button className="secondary" onClick={() => terugzetten(f)}>Terugzetten</button>}
                   </div>
                 </>
+              ) : f.status === "controle" ? (
+                <>
+                  <p><strong>Wacht op controle door Nestmundo</strong></p>
+                  <p className="muted">Misschien staat er nog een gezicht zonder smiley op. Nestmundo bekijkt de foto en zet hem daarna online.
+                    Na 14 dagen zonder controle verdwijnt hij vanzelf.</p>
+                  <button className="secondary" onClick={() => verwijder(f)}>Verwijderen</button>
+                </>
               ) : (
                 <>
                   <p>Zichtbaar voor andere gezinnen</p>
                   <p className="muted">Geplaatst op {new Date(f.created_at).toLocaleDateString("nl-NL")}
-                    {f.gezichten_vervaagd > 0 && ` · ${f.gezichten_vervaagd} gezicht(en) automatisch afgedekt`}</p>
+                    {f.gezichten_vervaagd > 0 && ` · ${f.gezichten_vervaagd} smiley(s)`}</p>
                   <button className="secondary" onClick={() => verwijder(f)}>Verwijderen</button>
                 </>
               )}
