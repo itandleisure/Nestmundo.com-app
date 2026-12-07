@@ -114,3 +114,22 @@ Kruiswoord gebruiken de gedeelde woordenschat (`puzzels/lexicon.ts`: woordzoeker
 | **Kruiswoord** (`spel-kruiswoord`) | 2-3 woorden met plaatje, kies uit drie letters | 3-5 woorden, kies uit drie | 5-10 woorden, typen | 8-13 woorden, omschrijving in een andere taal (vertalen) |
 | **Tegenpolen** (`spel-tegenpolen`) | plaatje kiezen (groot → klein) | woord kiezen | ladder typen, gekleurde kolom vormt een woord | moeilijker woorden, cijfercode (zelfde getal = zelfde letter) |
 | **Cijferleggen** (`spel-cijferleggen`) | 3-4 getallen van 2 cijfers, voorgelezen | 4-6 getallen van 2-3 cijfers | 9-13 getallen van 3-4 cijfers | 13-17 getallen van 3-5 cijfers |
+
+## Pixelnest (kleuren op nummer)
+
+Onder Spelletjes (`src/pages/kind/games/pixels/`). Een eigen variant van kleuren op nummer: 16 eigen plaatjes
+(vogeltje in het nest, vis, raket, uil, ...) die uit vormen worden opgebouwd, zodat elk plaatje op elke grootte kan.
+De zwarte rand staat er al; het kind kleurt de vakjes. Slepen kleurt alleen de vakjes met de gekozen kleur.
+Niveau 1-5 via `record_game_level` met subject `spel-pixels`: weinig foutjes (≤ 3%) = omhoog, meer dan 20% = omlaag.
+
+| Groep | Rastergrootte (niveau 1 → 5) | Wat staat er in de vakjes |
+| --- | --- | --- |
+| **3-5** | 8 → 12 | Kleur op kleur: een zachte tint en een vormpje (● ▲ ■ ★). Kleurnaam wordt voorgelezen. Plaatje is vooraf te zien. |
+| **6-7** | 12 → 20 | Cijfers, of **Rekenkleuren**: op de potjes staan sommen tot 20, in de vakjes de uitkomst. |
+| **8-9** | 16 → 28 | Rekenkleuren met tafels (later ook delen), plaatjes krijgen schaduw (meer kleuren). |
+| **10-12** | 24 → 40 | Delen, kwadraten, procenten, optellen tot 100; altijd met schaduw. |
+
+Vanaf 6 jaar is het plaatje een verrassing tot het af is. Extra's zonder reclame: 🔍 laat zien waar de kleur nog moet,
+🪣 verfemmer vult een heel vlak (1 bij de start, +1 per 40 goede vakjes, max 3), zoomen en schuiven voor grote rasters.
+Eigen foto of tekening (vanaf 6 jaar): wordt op het apparaat omgezet naar een raster met 6-10 kleuren. De foto zelf wordt
+niet verstuurd en niet bewaard; alleen het kleine raster staat in de browser (max 6). Voortgang staat ook alleen op het apparaat.
