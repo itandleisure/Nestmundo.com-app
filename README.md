@@ -45,6 +45,12 @@ voor spelletjes en filmpjes.
   vervagen, en GPS- en toestelgegevens verdwijnen omdat de foto opnieuw wordt opgeslagen. Andere gezinnen zien niet wie
   de foto plaatste. Eén melding is genoeg om een foto te verbergen; het gezin kan hem één keer terugzetten, daarna
   beslist de beheerder. Overzicht voor het gezin: `/plekfotos`.
+- **Verhuisgids** (`/verhuisgids`, ook `/checklist`; kaart met voortgang bovenaan het ouderscherm en een tegel; alleen ouders):
+  emigratie-checklist Nederland → Spanje in drie fases (Voor vertrek, Eerste maanden, Jaar 1-2) op een tijdlijn. Ouders vullen
+  (ongeveer) hun vertrekdatum in; dan staat bij elke stap wanneer hij aan de beurt is en wat "Binnenkort" is. Per stap: uitleg,
+  link naar de officiële bron, "Hier ben ik mee bezig" en een vinkje "Klaar". Bovenaan staat waar het gezin mee bezig is.
+  De stappen staan in `src/lib/verhuisgids.ts` (met de datum van laatste controle); in de database (`verhuisgids`) staat alleen
+  per gezin de vertrekdatum en welke stappen bezig/klaar zijn. Werkt zonder internet met de laatst bewaarde stand.
 - **Hulp en vragen**: supporttickets, beantwoord vanuit het beheer.
 
 Privacy: alleen het e-mailadres van ouders is verplicht. Van kinderen bewaren we een naam of bijnaam,

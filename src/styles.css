@@ -109,6 +109,36 @@ th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--lijn);
 .hometile[data-app="beheer"] { background: #e7e5e2; }
 .hometile[data-app="kaart"] { background: #dcefe6; }
 .hometile[data-app="teken"] { background: #fde2cf; }
+.hometile[data-app="gids"] { background: #dbe7f3; }
+/* Verhuisgids (emigratie-checklist) */
+.vg-kaart { display: block; text-decoration: none; color: inherit; margin-top: .75rem; }
+.vg-kop { display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.vg-titel { font-weight: 700; font-size: 1.15rem; }
+.vg-teller { background: var(--groenbg); color: var(--groen); font-weight: 600; font-size: .85rem; padding: .2rem .6rem; border-radius: 8px; }
+.vg-balk { height: 8px; border-radius: 4px; background: #ecebe8; margin-top: .6rem; overflow: hidden; }
+.vg-balk span { display: block; height: 100%; background: #12b886; border-radius: 4px; transition: width .3s; }
+.vg-bezig ul { margin: .4rem 0 0; padding-left: 1.2rem; }
+.vg-tabs { display: flex; gap: .25rem; background: #ecebe6; border-radius: 12px; padding: .25rem; margin: .5rem 0; }
+.vg-tabs button { flex: 1; background: none; color: var(--zacht); border-radius: 9px; padding: .55rem .3rem; font-size: .92rem; flex-direction: column; gap: 0; }
+.vg-tabs button span { font-size: .75rem; font-weight: 500; }
+.vg-tabs button.on { background: #fff; color: var(--navy); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.vg-lijn { position: relative; padding-left: 1.4rem; }
+.vg-lijn::before { content: ""; position: absolute; left: .4rem; top: .5rem; bottom: .5rem; width: 3px; background: #dcd8d2; border-radius: 2px; }
+.vg-stap { position: relative; }
+.vg-punt { position: absolute; left: -1.25rem; top: 1.3rem; width: 12px; height: 12px; border-radius: 50%; background: #d6d3cf; }
+.vg-stap.klaar .vg-punt { background: #12b886; }
+.vg-stap.bezig .vg-punt { background: var(--terra); }
+.vg-stapkaart { margin-bottom: .7rem; padding: .8rem; }
+.vg-rij { display: flex; align-items: center; gap: .7rem; }
+.vg-vink { flex: none; width: 34px; height: 34px; padding: 0; border-radius: 9px; background: #fff; border: 2px solid #cfcac3; color: #fff; font-size: 1.1rem; }
+.vg-vink.aan { background: #12b886; border-color: #12b886; }
+.vg-tekst { flex: 1; min-width: 0; background: none; color: var(--ink); padding: 0; border-radius: 0; flex-direction: column; align-items: flex-start; gap: .1rem; text-align: left; font-weight: 400; }
+.vg-tekst strong { font-size: 1.02rem; }
+.vg-stap.klaar .vg-tekst strong { color: var(--zacht); }
+.vg-label { flex: none; font-size: .8rem; font-weight: 600; padding: .2rem .55rem; border-radius: 8px; background: #edf1f6; color: var(--navy); }
+.vg-label.laat { background: var(--terrabg); color: #a44c26; }
+.vg-label.bezig { background: #fff3d6; color: #8a5a00; }
+.vg-meer { border-top: 1px solid var(--lijn); margin-top: .7rem; padding-top: .6rem; }
 /* Inspiratiekaart */
 .kaart { height: 62vh; min-height: 320px; border-radius: 16px; border: 1px solid var(--lijn); z-index: 0; }
 @media (max-width: 520px) { .kaartpagina .kaart { margin: 0 -1rem; border-radius: 0; border-left: 0; border-right: 0; } }
