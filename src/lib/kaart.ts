@@ -11,15 +11,16 @@ export interface KaartPlek {
   reacties?: number;
 }
 
-// Speeltuin of midgetgolf uit OpenStreetMap (niet in onze database; foto's en tips erbij kan wel via plek_ref "osm:...").
-export interface OsmPlek { ref: string; naam: string; soort: "Speeltuin" | "Midgetgolf"; lat: number; lng: number }
+// Speeltuin, minigolf of bowling uit OpenStreetMap (niet in onze database; foto's en tips erbij kan wel via plek_ref "osm:...").
+export interface OsmPlek { ref: string; naam: string; soort: "Speeltuin" | "Minigolf" | "Bowling"; lat: number; lng: number }
 
 // Eén legenda voor de hele kaart. Nieuwe soort? Ook toevoegen in de check van public.plekken.soort.
 export const SOORTEN = [
   { id: "Speeltuin", icoon: "🛝", kleur: "#2e7d32" },
   { id: "Binnen spelen", kort: "Binnen", icoon: "🤸", kleur: "#00897b" },
   { id: "Pretpark", icoon: "🎢", kleur: "#8e24aa" },
-  { id: "Midgetgolf", icoon: "⛳", kleur: "#43a047" },
+  { id: "Minigolf", icoon: "⛳", kleur: "#43a047" },
+  { id: "Bowling", icoon: "🎳", kleur: "#5e35b1" },
   { id: "Dieren", kort: "Dierentuin", icoon: "🦒", kleur: "#ef6c00" },
   { id: "Zwembad", icoon: "🏊", kleur: "#0277bd" },
   { id: "Strand", icoon: "🏖️", kleur: "#e0a100" },
@@ -104,14 +105,14 @@ export function bewaarGevonden(id: string, ll: [number, number] | null) {
   localStorage.setItem(ZOEK_KEY, JSON.stringify(g));
 }
 
-// Speeltuinen en midgetgolfbanen uit OpenStreetMap in het kaartvak (alleen als je ver genoeg ingezoomd bent).
+// Speeltuinen, minigolf- en bowlingbanen uit OpenStreetMap in het kaartvak (alleen als je ver genoeg ingezoomd bent).
 const osmCache = new Map<string, OsmPlek[]>();
 export async function osmPlekken(s: number, w: number, n: number, e: number): Promise<OsmPlek[]> {
   const r = (x: number) => x.toFixed(2);
   const sleutel = [r(s), r(w), r(n), r(e)].join(",");
   const bekend = osmCache.get(sleutel);
   if (bekend) return bekend;
-  const q = `[out:json][timeout:15];(nwr["leisure"="playground"](${sleutel});nwr["leisure"="miniature_golf"](${sleutel}););out center 400;`;
+  const q = `[out:json][timeout:15];(nwr["leisure"="playground"](${sleutel});nwr["leisure"="miniature_golf"](${sleutel});nwr["leisure"="bowling_alley"](${sleutel}););out center 400;`;
   const res = await fetch("https://overpass-api.de/api/interpreter", {
     method: "POST", body: new URLSearchParams({ data: q }),
   });
@@ -120,11 +121,11 @@ export async function osmPlekken(s: number, w: number, n: number, e: number): Pr
   const lijst: OsmPlek[] = (d.elements ?? []).map((el: {
     type: string; id: number; lat?: number; lon?: number; center?: { lat: number; lon: number }; tags?: Record<string, string>;
   }) => {
-    const golf = el.tags?.leisure === "miniature_golf";
+    const soort = el.tags?.leisure === "miniature_golf" ? "Minigolf" : el.tags?.leisure === "bowling_alley" ? "Bowling" : "Speeltuin";
     return {
       ref: `osm:${el.type}/${el.id}`,
-      naam: el.tags?.name || (golf ? "Midgetgolf" : "Speeltuin"),
-      soort: golf ? "Midgetgolf" : "Speeltuin",
+      naam: el.tags?.name || soort,
+      soort,
       lat: el.lat ?? el.center?.lat ?? 0,
       lng: el.lon ?? el.center?.lon ?? 0,
     } as OsmPlek;
