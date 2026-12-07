@@ -9,6 +9,7 @@ import Brush from "./games/Brush";
 import VliegUit from "./games/vlieguit/VliegUit";
 import Kiezels from "./games/kiezels/Kiezels";
 import Puzzels from "./games/puzzels/Puzzels";
+import Pixels from "./games/pixels/Pixels";
 import { memberAgeLevel } from "../../lib/ageLevel";
 import { useGameLevel } from "../../lib/gameLevel";
 import { SPELLEN, zichtbareSpellen, type SpelId } from "../../lib/games";
@@ -113,6 +114,7 @@ export default function Games() {
       {game === "vlieguit" && <VliegUit standaardLeeftijd={memberAgeLevel(member)} onSluit={() => setGame(null)} />}
       {game === "kiezels" && <Kiezels standaardLeeftijd={memberAgeLevel(member)} onSluit={() => setGame(null)} />}
       {game === "puzzels" && <Puzzels memberId={member?.id} lang={homeLang(member, family)} band={memberAgeLevel(member)} />}
+      {game === "pixels" && <Pixels memberId={member?.id} band={memberAgeLevel(member)} lang={homeLang(member, family)} />}
       {game && remaining === 0 && <TimeUp />}
     </div>
   );

@@ -4,7 +4,7 @@
 import type { Member } from "./supabase";
 import type { AgeLevel } from "./ageLevel";
 
-export type SpelId = "paartjes" | "ballonnen" | "poetsen" | "vlieguit" | "kiezels" | "puzzels";
+export type SpelId = "paartjes" | "ballonnen" | "poetsen" | "vlieguit" | "kiezels" | "puzzels" | "pixels";
 export const ALLE_GROEPEN: AgeLevel[] = ["3-5", "6-7", "8-9", "10-12"];
 
 export const SPELLEN: { id: SpelId; emoji: string; naam: string; groepen: AgeLevel[] }[] = [
@@ -14,6 +14,7 @@ export const SPELLEN: { id: SpelId; emoji: string; naam: string; groepen: AgeLev
   { id: "vlieguit", emoji: "🪺", naam: "Vlieg Uit!", groepen: ALLE_GROEPEN },
   { id: "kiezels", emoji: "🪨", naam: "Kiezels", groepen: ALLE_GROEPEN },
   { id: "puzzels", emoji: "🧩", naam: "Puzzels", groepen: ALLE_GROEPEN },
+  { id: "pixels", emoji: "🎨", naam: "Pixelnest", groepen: ALLE_GROEPEN },
 ];
 
 export const standaardSpellen = (band: AgeLevel): SpelId[] => SPELLEN.filter((s) => s.groepen.includes(band)).map((s) => s.id);
