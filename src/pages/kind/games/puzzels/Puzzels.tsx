@@ -14,7 +14,7 @@ import Rebus from "./Rebus";
 import Kruiswoord from "./Kruiswoord";
 import Tegenpolen from "./Tegenpolen";
 import Cijferleggen from "./Cijferleggen";
-import { tx } from "./Kader";
+import { PuzzelSluiten, tx } from "./Kader";
 import "./puzzels.css";
 
 // Alle puzzels bij elkaar. Elke puzzel heeft een eigen niveau (1-5) binnen de leeftijdsgroep van het kind,
@@ -39,7 +39,7 @@ type PuzzelId = (typeof PUZZELS)[number]["id"];
 
 // Welke puzzels een kind ziet, hangt af van de leeftijdsgroep. Kleuters krijgen alleen puzzels zonder lezen.
 const PER_GROEP: Record<AgeLevel, readonly PuzzelId[] | "alles"> = {
-  "3-5": ["doolhof", "verbind", "verschillen", "tegenpolen"],
+  "3-5": ["doolhof", "verbind", "verschillen", "tegenpolen", "zonmaan"],
   "6-7": ["doolhof", "verbind", "verschillen", "tegenpolen", "sudoku", "woordzoeker", "zonmaan", "tentjes", "rebus"],
   "8-9": "alles",
   "10-12": "alles",
@@ -66,7 +66,9 @@ export default function Puzzels({ memberId, lang = "nl", band, onKeuze }: {
   return (
     <>
       <button className="link" onClick={() => kies(null)} style={{ marginBottom: ".5rem" }}>← {tx(lang, { nl: "Andere puzzels", en: "Other puzzles", es: "Otros puzles" })}</button>
-      <Speel key={p.id} id={p.id} C={p.C} memberId={memberId} lang={lang} band={band} />
+      <PuzzelSluiten.Provider value={() => kies(null)}>
+        <Speel key={p.id} id={p.id} C={p.C} memberId={memberId} lang={lang} band={band} />
+      </PuzzelSluiten.Provider>
     </>
   );
 }

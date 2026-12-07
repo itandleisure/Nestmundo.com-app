@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
 import { MAX_LEVEL } from "../../../../lib/ageBands";
 import type { RoundResult } from "../../../../lib/gameLevel";
 import { speak } from "../../../../lib/words";
@@ -11,7 +11,11 @@ export type Tekst = { nl: string; en: string; es: string };
 export const tx = (lang: string, t: Tekst) => (t as Record<string, string>)[lang] ?? t.nl;
 
 const KLAAR: Tekst = { nl: "Knap gedaan! De puzzel is af!", en: "Well done! The puzzle is finished!", es: "¡Muy bien! ¡El puzle está terminado!" };
-const NIEUW: Tekst = { nl: "Nieuwe puzzel", en: "New puzzle", es: "Nuevo puzle" };
+const NIEUW: Tekst = { nl: "Nog een keer", en: "Play again", es: "Otra vez" };
+const SLUITEN: Tekst = { nl: "Sluiten", en: "Close", es: "Cerrar" };
+
+// Het puzzelmenu geeft hier mee hoe je terugkomt in het menu, voor de knop "Sluiten" op het eindscherm.
+export const PuzzelSluiten = createContext<(() => void) | null>(null);
 const OMHOOG: Tekst = { nl: "Volgende keer een beetje moeilijker!", en: "Next time a bit harder!", es: "¡La próxima vez un poco más difícil!" };
 const OMLAAG: Tekst = { nl: "Volgende keer iets makkelijker.", en: "Next time a bit easier.", es: "La próxima vez un poco más fácil." };
 export const TIP: Tekst = { nl: "💡 Tip", en: "💡 Hint", es: "💡 Pista" };
@@ -40,6 +44,7 @@ export default function Kader({ lang, emoji, titel, lvl, uitleg, voorlezen, klaa
   lang: string; emoji: string; titel: string; lvl: number; uitleg: string; voorlezen: boolean;
   klaar: boolean; result: RoundResult | null; onNieuw: () => void; children: ReactNode; extra?: ReactNode;
 }) {
+  const sluit = useContext(PuzzelSluiten);
   const gezegd = useRef(false);
   useEffect(() => { if (voorlezen && !gezegd.current) { gezegd.current = true; speak(uitleg, lang); } }, [voorlezen, uitleg, lang]);
   useEffect(() => { if (klaar) speak(tx(lang, KLAAR), lang); }, [klaar, lang]);
@@ -64,7 +69,10 @@ export default function Kader({ lang, emoji, titel, lvl, uitleg, voorlezen, klaa
             {result === "up" && lvl < MAX_LEVEL && <div>{tx(lang, OMHOOG)}</div>}
             {result === "down" && lvl > 1 && <div>{tx(lang, OMLAAG)}</div>}
           </div>
-          <button className="terra" onClick={onNieuw}>{tx(lang, NIEUW)}</button>
+          <div className="row pz-done-knoppen">
+            <button className="terra" onClick={onNieuw}>{tx(lang, NIEUW)}</button>
+            {sluit && <button className="secondary" onClick={sluit}>{tx(lang, SLUITEN)}</button>}
+          </div>
         </div>
       )}
     </div>
