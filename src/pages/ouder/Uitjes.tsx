@@ -6,14 +6,15 @@ import TopBar from "../../components/TopBar";
 import { useSession } from "../../lib/session";
 import { errText, supabase } from "../../lib/supabase";
 import {
-  afstandKm, bewaarGevonden, gevondenPlekken, leeftijdTekst, osmPlekken, plekRef, plekUrl, routeLink, zoekLink,
-  SOORTEN, soortKort, soortVan, START, START_ZOOM, TEGELS, TEGELS_BRON, uitKaartLink, veiligeLink,
-  zoekOpNaam, type KaartPlek, type OsmPlek,
+  afstandKm, bewaarGevonden, gevondenPlekken, leeftijdTekst, osmPlekken, plekRef, plekUrl, prijsTekst, prijsVan, routeLink,
+  SOORTEN, soortKort, soortVan, standaardPrijs, START, START_ZOOM, TEGELS, TEGELS_BRON, uitKaartLink, veiligeLink,
+  zoekOpNaam, type KaartPlek, type OsmPlek, type Prijs,
 } from "../../lib/kaart";
 
 const FILTER_KEY = "kaart.filter";
 const WEERGAVE_KEY = "kaart.weergave";
 const OSM_KEY = "kaart.osm";
+const PRIJS_KEY = "kaart.prijs";
 const OSM_ZOOM = 14;
 
 function pin(icoon: string, kleur: string, klein = false) {
@@ -40,6 +41,10 @@ export default function Uitjes() {
       const oud: string[] = JSON.parse(localStorage.getItem(FILTER_KEY) || "[]");
       return new Set(oud.map((id) => id === "Midgetgolf" ? "Minigolf" : id).filter((id) => SOORTEN.some((x) => x.id === id)));
     } catch { return new Set(); }
+  });
+  const [prijs, setPrijs] = useState<Prijs | "">(() => {
+    const v = localStorage.getItem(PRIJS_KEY);
+    return v === "gratis" || v === "betaald" ? v : "";
   });
   const [weergave, setWeergave] = useState<"kaart" | "lijst">(() => localStorage.getItem(WEERGAVE_KEY) === "lijst" ? "lijst" : "kaart");
   const [metOsm, setMetOsm] = useState(() => localStorage.getItem(OSM_KEY) !== "uit");
@@ -97,13 +102,16 @@ export default function Uitjes() {
 
   const telling = useMemo(() => {
     const t: Record<string, number> = {};
-    for (const p of metPlek) if (p.status === "zichtbaar") t[p.soort] = (t[p.soort] ?? 0) + 1;
+    for (const p of metPlek) if (p.status === "zichtbaar" && (!prijs || prijsVan(p) === prijs)) t[p.soort] = (t[p.soort] ?? 0) + 1;
     return t;
-  }, [metPlek]);
+  }, [metPlek, prijs]);
 
-  const zichtbaar = useMemo(() => metPlek.filter((p) => !alleen.size || alleen.has(p.soort)), [metPlek, alleen]);
+  const zichtbaar = useMemo(() => metPlek.filter((p) =>
+    (!alleen.size || alleen.has(p.soort)) && (!prijs || prijsVan(p) === prijs)), [metPlek, alleen, prijs]);
   const OSM_SOORTEN = ["Speeltuin", "Minigolf", "Bowling"];
-  const osmSoorten = metOsm ? OSM_SOORTEN.filter((id) => !alleen.size || alleen.has(id)) : [];
+  const osmSoorten = metOsm
+    ? OSM_SOORTEN.filter((id) => (!alleen.size || alleen.has(id)) && (!prijs || standaardPrijs(id) === prijs))
+    : [];
   const osmAan = osmSoorten.length > 0;
   const osmSleutel = osmSoorten.join(",");
   const [filterOpen, setFilterOpen] = useState(false);
@@ -206,6 +214,7 @@ export default function Uitjes() {
     if (n.has(id)) n.delete(id); else n.add(id);
     zetFilter(n);
   }
+  function zetPrijs(x: Prijs | "") { setPrijs(x); localStorage.setItem(PRIJS_KEY, x); }
   function zetWeergave(w: "kaart" | "lijst") { setWeergave(w); localStorage.setItem(WEERGAVE_KEY, w); }
   function zetOsm(aan: boolean) { setMetOsm(aan); localStorage.setItem(OSM_KEY, aan ? "aan" : "uit"); }
 
@@ -261,6 +270,7 @@ export default function Uitjes() {
 
   const aantalZichtbaar = zichtbaar.filter((p) => p.status === "zichtbaar").length;
   const gekozenSoorten = SOORTEN.filter((s) => alleen.has(s.id));
+  const aantalFilters = alleen.size + (prijs ? 1 : 0);
   const nieuw = () => { setGekozen(null); setFilterOpen(false); setFormOpen(true); zetWeergave("kaart"); };
 
   return (
@@ -276,12 +286,14 @@ export default function Uitjes() {
       </div>
 
       <div className="uitjes-balk">
-        <button className={`uitjes-filterknop ${alleen.size ? "aan" : ""}`} onClick={() => setFilterOpen(true)}>
-          ⚙︎ Filter{alleen.size ? ` · ${alleen.size}` : ""}
+        <button className={`uitjes-filterknop ${aantalFilters ? "aan" : ""}`} onClick={() => setFilterOpen(true)}>
+          ⚙︎ Filter{aantalFilters ? ` · ${aantalFilters}` : ""}
         </button>
         <div className="uitjes-gekozen">
+          {prijs && <button className="chip on" onClick={() => zetPrijs("")} aria-label={`${prijsTekst(prijs)} weghalen`}>
+            {prijs === "gratis" ? "🆓" : "💶"} {prijsTekst(prijs)} ✕</button>}
           {gekozenSoorten.length === 0
-            ? <span className="muted">Alle uitjes</span>
+            ? !prijs && <span className="muted">Alle uitjes</span>
             : <>
               {gekozenSoorten.slice(0, 2).map((s) => (
                 <button key={s.id} className="chip on" onClick={() => wissel(s.id)} aria-label={`${s.id} weghalen`}>{s.icoon} {soortKort(s)} ✕</button>
@@ -308,10 +320,7 @@ export default function Uitjes() {
             <button className="uitjes-sluit" onClick={() => setGekozen(null)} aria-label="Sluiten">✕</button>
             <PlekKop p={g} />
             <div className="uitjes-knoppen">
-              <button onClick={() => nav(plekUrl(plekRef(g.id), g.naam))}>Bekijk{g.fotos ? ` · 📷 ${g.fotos}` : ""}</button>
-              {veiligeLink(g.info_link)
-                ? <a className="btn secondary" href={veiligeLink(g.info_link)} target="_blank" rel="noreferrer">🌐 Website</a>
-                : <a className="btn secondary" href={zoekLink(g.naam, g.plaats)} target="_blank" rel="noreferrer">🔎 Info</a>}
+              <button onClick={() => nav(plekUrl(plekRef(g.id), g.naam))}>Meer info{g.fotos ? ` · 📷 ${g.fotos}` : ""}{g.reacties ? ` · 💬 ${g.reacties}` : ""}</button>
               {g.lat != null && <a className="btn secondary" href={routeLink(g.lat, g.lng!)} target="_blank" rel="noreferrer">🧭 Route</a>}
               {g.status === "zichtbaar" && <button className={g.mijn_duim ? "terra" : "secondary"} onClick={() => duim(g)}>👍 {g.duimpjes || ""}</button>}
               {g.mag_terugzetten && <button className="secondary" onClick={() => terugzetten(g)}>Terugzetten</button>}
@@ -322,12 +331,9 @@ export default function Uitjes() {
           <div className="uitjes-sheet">
             <button className="uitjes-sluit" onClick={() => setGekozen(null)} aria-label="Sluiten">✕</button>
             <h3 style={{ margin: 0 }}>{soortVan(o.soort).icoon} {o.naam}</h3>
-            <p className="muted" style={{ margin: ".2rem 0 .5rem" }}>{o.soort} uit OpenStreetMap</p>
+            <p className="muted" style={{ margin: ".2rem 0 .5rem" }}>{o.soort} · {prijsTekst(standaardPrijs(o.soort))} · uit OpenStreetMap</p>
             <div className="uitjes-knoppen">
-              <button onClick={() => nav(plekUrl(o.ref, o.naam, o.website))}>Bekijk, foto's en tips</button>
-              {o.website
-                ? <a className="btn secondary" href={o.website} target="_blank" rel="noreferrer">🌐 Website</a>
-                : o.naam !== o.soort && <a className="btn secondary" href={zoekLink(o.naam)} target="_blank" rel="noreferrer">🔎 Info</a>}
+              <button onClick={() => nav(plekUrl(o.ref, o.naam, o.website))}>Meer info, foto's en tips</button>
               <a className="btn secondary" href={routeLink(o.lat, o.lng)} target="_blank" rel="noreferrer">🧭 Route</a>
             </div>
           </div>
@@ -375,7 +381,13 @@ export default function Uitjes() {
             <div className="uitjes-greep" />
             <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
               <h2 id="filter-titel" style={{ margin: 0 }}>Wat wil je doen?</h2>
-              {alleen.size > 0 && <button className="link" onClick={() => zetFilter(new Set())}>Alles tonen</button>}
+              {aantalFilters > 0 && <button className="link" onClick={() => { zetFilter(new Set()); zetPrijs(""); }}>Alles tonen</button>}
+            </div>
+            <div className="uitjes-prijs" role="radiogroup" aria-label="Prijs">
+              {([["", "Alles"], ["gratis", "🆓 Gratis"], ["betaald", "💶 Betaald"]] as const).map(([id, tekst]) => (
+                <button key={id || "alles"} role="radio" aria-checked={prijs === id} className={prijs === id ? "aan" : ""}
+                  onClick={() => zetPrijs(id)}>{tekst}</button>
+              ))}
             </div>
             <p className="muted" style={{ margin: ".2rem 0 .75rem" }}>Tik op één of meer soorten.</p>
             <div className="soorttegels">
@@ -387,7 +399,7 @@ export default function Uitjes() {
                     style={{ ["--kleur" as string]: s.kleur }}>
                     <span className="soorttegel-icoon">{s.icoon}</span>
                     <span className="soorttegel-naam">{soortKort(s)}</span>
-                    <span className="soorttegel-aantal">{n ? `${n}` : OSM_SOORTEN.includes(s.id) && metOsm ? "bij inzoomen" : "\u00a0"}</span>
+                    <span className="soorttegel-aantal">{n ? `${n}` : OSM_SOORTEN.includes(s.id) && metOsm && (!prijs || standaardPrijs(s.id) === prijs) ? "bij inzoomen" : "\u00a0"}</span>
                   </button>
                 );
               })}
@@ -398,7 +410,7 @@ export default function Uitjes() {
             </label>
             <div className="uitjes-toonvak">
               <button className="terra uitjes-toon" onClick={() => setFilterOpen(false)}>
-                Toon {alleen.size ? `${aantalZichtbaar} uitje${aantalZichtbaar === 1 ? "" : "s"}` : "alle uitjes"}
+                Toon {aantalFilters ? `${aantalZichtbaar} uitje${aantalZichtbaar === 1 ? "" : "s"}` : "alle uitjes"}
               </button>
             </div>
           </div>
@@ -414,7 +426,7 @@ export function PlekKop({ p, afstand }: { p: KaartPlek; afstand?: number | null 
     <div>
       <h3 style={{ margin: 0 }}>{s.icoon} {p.naam}</h3>
       <p className="muted" style={{ margin: ".2rem 0" }}>
-        {s.id}{p.plaats ? ` · ${p.plaats}` : ""} · {leeftijdTekst(p.leeftijd_min, p.leeftijd_max)}
+        {s.id}{prijsVan(p) ? ` · ${prijsTekst(prijsVan(p))}` : ""}{p.plaats ? ` · ${p.plaats}` : ""} · {leeftijdTekst(p.leeftijd_min, p.leeftijd_max)}
         {afstand != null ? ` · ${afstand.toFixed(1)} km` : ""}
         {p.duimpjes ? ` · 👍 ${p.duimpjes}` : ""}{p.fotos ? ` · 📷 ${p.fotos}` : ""}{p.reacties ? ` · 💬 ${p.reacties}` : ""}
         {p.van_ons ? " · door ons gezet" : ""}
@@ -439,6 +451,8 @@ function PlekForm({ bewerk, pin, setPin, waarBenIk, klaar, annuleer }: {
   const [lmin, setLmin] = useState<string>(bewerk?.leeftijd_min?.toString() ?? "");
   const [lmax, setLmax] = useState<string>(bewerk?.leeftijd_max?.toString() ?? "");
   const [info, setInfo] = useState(bewerk?.info_link ?? "");
+  // "" = laat de app kiezen op soort.
+  const [prijsKeus, setPrijsKeus] = useState<string>(bewerk?.prijs ?? "");
   const [link, setLink] = useState("");
   const [openbaar, setOpenbaar] = useState(!!bewerk);
   const [err, setErr] = useState("");
@@ -471,7 +485,7 @@ function PlekForm({ bewerk, pin, setPin, waarBenIk, klaar, annuleer }: {
     const velden = {
       p_naam: naam.trim(), p_soort: soort, p_plaats: plaats.trim(), p_omschrijving: omschrijving.trim(),
       p_leeftijd_min: lmin === "" ? null : Number(lmin), p_leeftijd_max: lmax === "" ? null : Number(lmax),
-      p_lat: pin[0], p_lng: pin[1], p_info_link: info.trim(),
+      p_lat: pin[0], p_lng: pin[1], p_info_link: info.trim(), p_prijs: prijsKeus || null,
     };
     const { data, error } = bewerk
       ? await supabase.rpc("plek_aanpassen", { p_id: bewerk.id, ...velden })
@@ -491,6 +505,12 @@ function PlekForm({ bewerk, pin, setPin, waarBenIk, klaar, annuleer }: {
       <label htmlFor="pk-soort">Soort</label>
       <select id="pk-soort" value={soort} onChange={(e) => setSoort(e.target.value)}>
         {SOORTEN.map((s) => <option key={s.id} value={s.id}>{s.icoon} {s.id}</option>)}
+      </select>
+      <label htmlFor="pk-prijs">Kost het geld?</label>
+      <select id="pk-prijs" value={prijsKeus} onChange={(e) => setPrijsKeus(e.target.value)}>
+        <option value="">{standaardPrijs(soort) ? `Meestal ${prijsTekst(standaardPrijs(soort)).toLowerCase()} (${soort})` : "Weet ik niet"}</option>
+        <option value="gratis">🆓 Gratis</option>
+        <option value="betaald">💶 Betaald</option>
       </select>
       <label htmlFor="pk-plaats">Plaats</label>
       <input type="text" id="pk-plaats" value={plaats} maxLength={80} onChange={(e) => setPlaats(e.target.value)} placeholder="Dorp of stad" />

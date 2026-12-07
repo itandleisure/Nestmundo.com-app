@@ -213,6 +213,9 @@ th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--lijn);
 .uitjes-wissel { display: flex; background: var(--sand); border-radius: 999px; padding: 3px; }
 .uitjes-wissel button { background: none; color: var(--ink); padding: .4rem .8rem; font-size: .95rem; }
 .uitjes-wissel button[aria-selected="true"] { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+.uitjes-prijs { display: flex; background: var(--sand); border-radius: 999px; padding: 3px; margin: .6rem 0 .2rem; }
+.uitjes-prijs button { flex: 1; background: none; color: var(--ink); padding: .55rem .5rem; font-size: 1rem; }
+.uitjes-prijs button.aan { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.15); font-weight: 600; }
 .uitjes-balk { display: flex; align-items: center; gap: .5rem; padding: .5rem .75rem; background: #fff; border-bottom: 1px solid var(--lijn); }
 .uitjes-filterknop { flex: none; background: #fff; color: var(--navy); border: 1px solid var(--navy); padding: .5rem .9rem; }
 .uitjes-filterknop.aan { background: var(--navy); color: #fff; }
