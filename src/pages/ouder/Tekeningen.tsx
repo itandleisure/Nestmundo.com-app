@@ -70,7 +70,7 @@ function Vergelijk({ t, url }: { t: Tekening; url?: string }) {
     try { const c = await laadCanvas(url); setLevend(les.uitknippen ? knipUit(c) : url); } catch { /* foto niet te laden */ }
   }
   if (levend && les) return <>
-    <Scene soort={les.scene} src={levend} />
+    <Scene soort={les.scene} src={levend} lesId={les.id} />
     <p style={{ textAlign: "center" }}><button className="link" onClick={() => setLevend(null)}>Terug naar de vergelijking</button></p>
   </>;
   return <>
