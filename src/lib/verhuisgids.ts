@@ -1,0 +1,246 @@
+// Verhuisgids: emigratie-checklist Nederland -> Spanje voor ouders.
+// De inhoud staat hier in de app; in de database bewaren we alleen per gezin de vertrekdatum en wat bezig/klaar is.
+// Regels veranderen: pas GECONTROLEERD aan als je de lijst nakijkt, en verwijs altijd naar de officiële bron.
+// Een stap-id nooit hergebruiken voor iets anders (oude vinkjes blijven anders hangen).
+
+export const GECONTROLEERD = "december 2026";
+
+export type Fase = "voor" | "aankomst" | "later";
+export const FASES: { id: Fase; label: string; uitleg: string }[] = [
+  { id: "voor", label: "Voor vertrek", uitleg: "Het half jaar voordat jullie gaan." },
+  { id: "aankomst", label: "Eerste maanden", uitleg: "De eerste drie maanden in Spanje." },
+  { id: "later", label: "Jaar 1-2", uitleg: "Als jullie er eenmaal wonen." },
+];
+
+export type Stap = {
+  id: string;
+  fase: Fase;
+  titel: string;
+  kort: string;
+  uitleg: string;
+  // Dagen ten opzichte van de vertrekdatum (negatief = ervoor). Bepaalt volgorde en "Binnenkort".
+  dag: number;
+  bron?: { naam: string; url: string };
+  // Link naar een onderdeel van de app zelf.
+  app?: { label: string; pad: string };
+};
+
+export const STAPPEN: Stap[] = [
+  // ---------------- Voor vertrek ----------------
+  {
+    id: "id-geldig", fase: "voor", dag: -180, titel: "Paspoorten en ID-kaarten nakijken",
+    kort: "Van iedereen, ook de kinderen",
+    uitleg: "Voor bijna alles in Spanje heb je een geldig paspoort of ID-kaart nodig. Verlengen vanuit Nederland is makkelijker dan straks vanuit het buitenland.",
+    bron: { naam: "rijksoverheid.nl", url: "https://www.rijksoverheid.nl/onderwerpen/paspoort-en-identiteitskaart" },
+  },
+  {
+    id: "school-kiezen", fase: "voor", dag: -180, titel: "School kiezen en aanmelden",
+    kort: "Openbare, concertada, internationale of tweetalige school",
+    uitleg: "Aanmelden voor openbare scholen gaat per regio (comunidad autónoma) en heeft vaste periodes, vaak in het voorjaar. Vraag de school welke papieren ze nodig hebben (meestal empadronamiento en vaccinatieboekje).",
+    bron: { naam: "educacionfpydeportes.gob.es", url: "https://www.educacionfpydeportes.gob.es/" },
+  },
+  {
+    id: "spaans-kinderen", fase: "voor", dag: -180, titel: "Kinderen alvast Spaans laten oefenen",
+    kort: "Zet de leertaal op Spaans",
+    uitleg: "Kies bij elk kind in Beheer Spaans als taal die het leert. Dan oefent het met woordjes, klokkijken en het winkeltje alvast in het Spaans.",
+    app: { label: "Naar Beheer", pad: "/beheer" },
+  },
+  {
+    id: "nie", fase: "voor", dag: -120, titel: "NIE-nummer aanvragen",
+    kort: "Bij het Spaanse consulaat of in Spanje",
+    uitleg: "Het NIE is je Spaanse identificatienummer. Je hebt het nodig voor een huurcontract, bank, nutsvoorzieningen en de auto. Vraag het aan bij het Spaanse consulaat in Nederland, of na aankomst bij de politie (Extranjería).",
+    bron: { naam: "Spaanse politie (sede)", url: "https://sede.policia.gob.es/portalCiudadano/_es/tramites_extranjeria_tramite_certificadoregistro_ciudadanoue.php" },
+  },
+  {
+    id: "zorg-regelen", fase: "voor", dag: -90, titel: "Zorgverzekering in Spanje regelen",
+    kort: "Begin 3 maanden van tevoren",
+    uitleg: "Ga je in Spanje werken, dan val je meestal onder de Spaanse Seguridad Social. Anders heb je een private verzekering nodig (ook voor de inschrijving als EU-burger). Met een Nederlands pensioen of uitkering loopt het via het CAK.",
+    bron: { naam: "hetcak.nl", url: "https://hetcak.nl/zorgverzekering-buitenland/pensioen-uitkering/emigreren" },
+  },
+  {
+    id: "verhuizer", fase: "voor", dag: -90, titel: "Verhuizer boeken",
+    kort: "Vraag 3 offertes en vergelijk",
+    uitleg: "Vraag wat er wel en niet verzekerd is, hoe lang het transport duurt en of ze ook in- en uitpakken.",
+  },
+  {
+    id: "huisdieren", fase: "voor", dag: -60, titel: "Huisdieren klaarmaken voor de reis",
+    kort: "Chip, EU-dierenpaspoort en rabiësprik",
+    uitleg: "Honden, katten en fretten hebben een chip, een EU-dierenpaspoort en een geldige rabiësvaccinatie nodig. De prik moet minstens 21 dagen voor vertrek gezet zijn.",
+    bron: { naam: "nvwa.nl", url: "https://www.nvwa.nl/" },
+  },
+  {
+    id: "leerplicht", fase: "voor", dag: -30, titel: "Kinderen afmelden bij school",
+    kort: "School geeft het door aan de leerplichtambtenaar",
+    uitleg: "Meld de kinderen af bij hun Nederlandse school en vraag een onderwijskundig rapport of uitschrijvingsbewijs. Handig voor de nieuwe school.",
+    bron: { naam: "rijksoverheid.nl", url: "https://www.rijksoverheid.nl/onderwerpen/leerplicht" },
+  },
+  {
+    id: "svb", fase: "voor", dag: -30, titel: "Kinderbijslag: verhuizing doorgeven aan de SVB",
+    kort: "Ook bij pensioen of AOW",
+    uitleg: "Geef je vertrek op tijd door. Of je kinderbijslag houdt, hangt af van waar je werkt en verzekerd bent. De SVB rekent dat voor je uit.",
+    bron: { naam: "svb.nl", url: "https://www.svb.nl/" },
+  },
+  {
+    id: "toeslagen", fase: "voor", dag: -30, titel: "Toeslagen stopzetten",
+    kort: "Zorg-, huur- en kinderopvangtoeslag, kindgebonden budget",
+    uitleg: "Na vertrek heb je meestal geen recht meer op Nederlandse toeslagen. Zet ze per je vertrekdatum stop, dan hoef je later niets terug te betalen.",
+    bron: { naam: "belastingdienst.nl", url: "https://www.belastingdienst.nl/wps/wcm/connect/nl/buitenland/content/emigreren-checklist" },
+  },
+  {
+    id: "zorg-stoppen", fase: "voor", dag: -30, titel: "Nederlandse zorgverzekering stoppen",
+    kort: "Per datum van uitschrijving",
+    uitleg: "Je zorgverzekeraar stopt de verzekering als je je uitschrijft. Zorg dat de Spaanse verzekering dan al loopt, zodat je geen dag onverzekerd bent.",
+    bron: { naam: "hetcak.nl", url: "https://hetcak.nl/zorgverzekering-buitenland/pensioen-uitkering/emigreren" },
+  },
+  {
+    id: "auto-nl", fase: "voor", dag: -30, titel: "Auto: meenemen of verkopen",
+    kort: "Bij meenemen later uitschrijven bij de RDW",
+    uitleg: "Neem je de auto mee, dan schrijf je hem in Spanje in en meld je hem in Nederland af (export). Vraag ook je verzekeraar hoe lang je met Nederlands kenteken gedekt bent.",
+    bron: { naam: "rdw.nl", url: "https://www.rdw.nl/" },
+  },
+  {
+    id: "abonnementen", fase: "voor", dag: -30, titel: "Abonnementen opzeggen",
+    kort: "Energie, internet, telefoon, sport, kranten",
+    uitleg: "Let op opzegtermijnen. Houd een Nederlands telefoonnummer aan als je dat nodig hebt voor bank of DigiD (sms-codes).",
+  },
+  {
+    id: "medisch", fase: "voor", dag: -30, titel: "Medische papieren verzamelen",
+    kort: "Vaccinatieboekjes, recepten, dossier",
+    uitleg: "Vraag bij de huisarts, tandarts en het consultatiebureau een samenvatting van het dossier. Neem vaccinatieboekjes mee: de Spaanse school en kinderarts vragen erom.",
+  },
+  {
+    id: "digid", fase: "voor", dag: -14, titel: "DigiD houden",
+    kort: "Ook vanuit het buitenland nodig",
+    uitleg: "Met DigiD regel je later je Nederlandse belasting, pensioen en kinderbijslag. Zorg dat de DigiD app werkt voordat je vertrekt.",
+    bron: { naam: "digid.nl", url: "https://www.digid.nl/" },
+  },
+  {
+    id: "uitschrijven", fase: "voor", dag: -5, titel: "Uitschrijven bij de gemeente",
+    kort: "Kort voor vertrek, vraag je gemeente naar de termijn",
+    uitleg: "Meld bij je gemeente dat je naar het buitenland verhuist. Bewaar het bewijs van uitschrijving: verschillende instanties vragen erom.",
+    bron: { naam: "belastingdienst.nl", url: "https://www.belastingdienst.nl/wps/wcm/connect/nl/buitenland/content/emigreren-checklist" },
+  },
+
+  // ---------------- Eerste maanden ----------------
+  {
+    id: "empadronamiento", fase: "aankomst", dag: 7, titel: "Inschrijven bij de gemeente (empadronamiento)",
+    kort: "Bij het ayuntamiento van je woonplaats",
+    uitleg: "Met je huurcontract of koopakte en paspoort schrijf je het hele gezin in. Het bewijs (certificado de empadronamiento) heb je nodig voor school, zorg en de auto.",
+  },
+  {
+    id: "bank-es", fase: "aankomst", dag: 14, titel: "Spaanse bankrekening openen",
+    kort: "Meestal met NIE en paspoort",
+    uitleg: "Veel Spaanse rekeningen (huur, school, nutsvoorzieningen) worden automatisch afgeschreven van een Spaanse rekening.",
+  },
+  {
+    id: "school-start", fase: "aankomst", dag: 14, titel: "School: inschrijving afronden",
+    kort: "Uniform, boeken, overblijven (comedor)",
+    uitleg: "Lever de laatste papieren in en vraag naar boekenlijst, uniform, comedor en buitenschoolse activiteiten.",
+  },
+  {
+    id: "buurt", fase: "aankomst", dag: 14, titel: "De buurt leren kennen",
+    kort: "Speeltuinen, zwembaden, parken",
+    uitleg: "Bekijk wat andere gezinnen in de buurt aanraden en zet je eigen favorieten erbij.",
+    app: { label: "Naar Uitjes", pad: "/uitjes" },
+  },
+  {
+    id: "registro-ue", fase: "aankomst", dag: 30, titel: "Registreren als EU-burger",
+    kort: "Certificado de registro, binnen 3 maanden",
+    uitleg: "Blijf je langer dan 3 maanden, dan schrijf je je in bij de Oficina de Extranjería of de politie. Maak snel een afspraak: die zijn vaak weken vol. Je hebt onder meer paspoort, formulier EX-18, betaalde leges en bewijs van werk of voldoende inkomen en zorgverzekering nodig.",
+    bron: { naam: "Spaanse politie (sede)", url: "https://sede.policia.gob.es/portalCiudadano/_es/tramites_extranjeria_tramite_certificadoregistro_ciudadanoue.php" },
+  },
+  {
+    id: "zorg-es", fase: "aankomst", dag: 30, titel: "Zorgkaart en huisarts regelen",
+    kort: "Tarjeta sanitaria bij het centro de salud",
+    uitleg: "Met je inschrijving bij de Seguridad Social (of je private polis) meld je het gezin aan bij het centro de salud in je wijk. Daar krijg je een huisarts en een kinderarts (pediatra).",
+    bron: { naam: "seg-social.es", url: "https://www.seg-social.es/" },
+  },
+  {
+    id: "auto-es", fase: "aankomst", dag: 30, titel: "Auto inschrijven in Spanje",
+    kort: "Binnen 30 dagen na aankomst",
+    uitleg: "Als inwoner mag je niet lang met een buitenlands kenteken rijden. Je hebt onder meer NIE en empadronamiento nodig. De belasting hangt af van de CO2-uitstoot. Een gestoría kan dit voor je doen.",
+    bron: { naam: "agenciatributaria.gob.es", url: "https://sede.agenciatributaria.gob.es/Sede/en_gb/vehiculos-embarcaciones/importar-vehiculo/importar-vehiculo/circular-vehiculo-matricula-extranjera.html" },
+  },
+  {
+    id: "adres-nl", fase: "aankomst", dag: 30, titel: "Spaans adres doorgeven in Nederland",
+    kort: "SVB, Belastingdienst, pensioenfonds, bank",
+    uitleg: "De gemeente geeft je nieuwe adres niet aan iedereen door. Controleer zelf of post van Nederlandse instanties op het goede adres komt.",
+  },
+  {
+    id: "verzekeringen", fase: "aankomst", dag: 45, titel: "Verzekeringen in Spanje afsluiten",
+    kort: "Woning, aansprakelijkheid, auto",
+    uitleg: "Nederlandse verzekeringen dekken vaak niet meer als je in het buitenland woont. Vergelijk Spaanse polissen.",
+  },
+  {
+    id: "gestoria", fase: "aankomst", dag: 60, titel: "Een gestoría of belastingadviseur zoeken",
+    kort: "Voor belasting en papierwerk",
+    uitleg: "Een gestoría helpt met Spaanse formulieren, belasting en de auto. Vraag andere gezinnen wie ze kunnen aanraden.",
+  },
+
+  // ---------------- Jaar 1-2 ----------------
+  {
+    id: "m-formulier", fase: "later", dag: 120, titel: "Nederlandse aangifte over het vertrekjaar",
+    kort: "Het M-formulier",
+    uitleg: "Over het jaar dat je emigreert doe je in Nederland aangifte met het M-formulier (migratie). Je krijgt het vaak vanzelf; anders vraag je het aan.",
+    bron: { naam: "belastingdienst.nl", url: "https://www.belastingdienst.nl/wps/wcm/connect/nl/buitenland/content/emigreren-checklist" },
+  },
+  {
+    id: "nederlands-bijhouden", fase: "later", dag: 120, titel: "Nederlands laten bijhouden",
+    kort: "NTC-lessen of online",
+    uitleg: "Met lessen Nederlandse Taal en Cultuur (NTC) houden kinderen hun Nederlands op peil, zodat terugkeren of studeren in Nederland open blijft.",
+    bron: { naam: "stichtingnob.nl", url: "https://www.stichtingnob.nl/" },
+  },
+  {
+    id: "school-evaluatie", fase: "later", dag: 180, titel: "Hoe gaat het op school?",
+    kort: "Gesprek met de juf of meester",
+    uitleg: "Vraag na een paar maanden hoe het gaat met de taal en de vriendjes. Extra Spaanse les of een taalmaatje kan helpen.",
+  },
+  {
+    id: "renta", fase: "later", dag: 365, titel: "Spaanse belastingaangifte (renta)",
+    kort: "Ieder voorjaar, meestal april tot eind juni",
+    uitleg: "Ben je fiscaal inwoner van Spanje, dan doe je daar jaarlijks aangifte over je wereldinkomen. Bezit in het buitenland boven bepaalde bedragen meld je apart. Laat je hierover adviseren.",
+    bron: { naam: "agenciatributaria.gob.es", url: "https://sede.agenciatributaria.gob.es/" },
+  },
+  {
+    id: "rijbewijs", fase: "later", dag: 365, titel: "Rijbewijs: verlengen in Spanje",
+    kort: "Als je Nederlandse rijbewijs verloopt",
+    uitleg: "Een Nederlands rijbewijs blijft in Spanje geldig. Woon je er, dan verleng of wissel je het in Spanje bij de DGT, zonder nieuw examen. Dat kan lang duren: begin op tijd.",
+    bron: { naam: "nederlandwereldwijd.nl", url: "https://www.nederlandwereldwijd.nl/rijbewijs-buitenland/verlengen-spanje" },
+  },
+  {
+    id: "paspoort-buitenland", fase: "later", dag: 365, titel: "Paspoort verlengen vanuit Spanje",
+    kort: "Via de ambassade of een balie in Nederland",
+    uitleg: "Kijk een half jaar voor het verloopt hoe je het paspoort of de ID-kaart verlengt. Voor kinderen moeten beide ouders toestemming geven.",
+    bron: { naam: "nederlandwereldwijd.nl", url: "https://www.nederlandwereldwijd.nl/" },
+  },
+];
+
+export type StapStatus = "bezig" | "klaar";
+export type Voortgang = Record<string, StapStatus>;
+
+export function datumVanStap(vertrek: string | null, stap: Stap): Date | null {
+  if (!vertrek) return null;
+  const d = new Date(vertrek + "T12:00:00");
+  d.setDate(d.getDate() + stap.dag);
+  return d;
+}
+
+export const dagenTot = (d: Date) => Math.round((d.getTime() - Date.now()) / 86400000);
+
+export function telling(v: Voortgang) {
+  const ids = new Set(STAPPEN.map((s) => s.id));
+  let klaar = 0, bezig = 0;
+  for (const [id, st] of Object.entries(v)) {
+    if (!ids.has(id)) continue;
+    if (st === "klaar") klaar++; else if (st === "bezig") bezig++;
+  }
+  return { klaar, bezig, totaal: STAPPEN.length };
+}
+
+// In welke fase zit het gezin nu, op basis van de vertrekdatum?
+export function huidigeFase(vertrek: string | null): Fase {
+  if (!vertrek) return "voor";
+  const dagen = dagenTot(new Date(vertrek + "T12:00:00"));
+  if (dagen > 0) return "voor";
+  return dagen > -100 ? "aankomst" : "later";
+}

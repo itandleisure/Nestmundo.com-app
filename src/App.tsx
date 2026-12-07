@@ -29,6 +29,7 @@ import Uitjes from "./pages/ouder/Uitjes";
 import Tekenen from "./pages/kind/tekenen/Tekenen";
 import TekenBoek from "./pages/TekenBoek";
 import Tekeningen from "./pages/ouder/Tekeningen";
+import Verhuisgids from "./pages/ouder/Verhuisgids";
 
 function Loading() {
   return <div className="wrap"><p className="muted">Even laden…</p></div>;
@@ -95,6 +96,8 @@ export default function App() {
       <Route path="/kanalen" element={<ParentOnly><Channels /></ParentOnly>} />
       <Route path="/uitnodigen" element={<ParentOnly><Invite /></ParentOnly>} />
       <Route path="/tablet" element={<ParentOnly><Device /></ParentOnly>} />
+      <Route path="/verhuisgids" element={<ParentOnly><Verhuisgids /></ParentOnly>} />
+      <Route path="/checklist" element={<Navigate to="/verhuisgids" replace />} />
       <Route path="/hulp" element={<ParentOnly><Support /></ParentOnly>} />
       <Route path="/plek/:ref" element={<MemberOnly><Plek /></MemberOnly>} />
       <Route path="/uitjes" element={<AdultOnly><Uitjes /></AdultOnly>} />
