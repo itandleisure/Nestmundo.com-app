@@ -74,7 +74,7 @@ export const getPreviewId = () => sessionStorage.getItem(PREVIEW_KEY);
 export const startPreview = (memberId: string) => sessionStorage.setItem(PREVIEW_KEY, memberId);
 export const stopPreview = () => sessionStorage.removeItem(PREVIEW_KEY);
 
-// "Zelf spelen": een ouder speelt zelf, in een gekozen leeftijdsgroep. Er wordt niets opgeslagen.
+// "Zelf spelen": een ouder speelt zelf, in een gekozen leeftijdsgroep. Sterren en stickers van leren worden wel bewaard.
 const SELF = "zelf:";
 const SELF_BAND_KEY = "nestmundo.zelf.band";
 export const lastSelfBand = () => localStorage.getItem(SELF_BAND_KEY) ?? "10-12";

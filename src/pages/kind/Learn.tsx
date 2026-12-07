@@ -2,7 +2,7 @@ import { learnLang } from "../../lib/lang";
 import { GameHeader } from "../../components/GameUi";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { isSelfPlay, useSession } from "../../lib/session";
+import { useSession } from "../../lib/session";
 import { isOn } from "../../lib/sections";
 import { supabase } from "../../lib/supabase";
 import StarReward, { type Reward } from "../../components/StarReward";
@@ -61,15 +61,6 @@ export default function Learn() {
     setTimeout(async () => {
       setPicked(null);
       if (i + 1 < questions.length) { setI(i + 1); return; }
-      if (isSelfPlay()) { // zelf spelen: niveau alleen op het scherm, niets opslaan
-        const before = level;
-        const pct = newScore / questions.length;
-        const after = Math.min(MAX_LEVEL, Math.max(1, before + (pct >= 0.9 ? 1 : pct < 0.5 ? -1 : 0)));
-        setResult({ sticker: null, minutes_earned: 0, level: after, level_before: before });
-        setLevels((l) => ({ ...l, [key(subject!)]: after }));
-        setI(questions.length);
-        return;
-      }
       const { data, error } = await supabase.rpc("record_learning", {
         p_member_id: member!.id, p_subject: key(subject!), p_correct: newScore, p_total: questions.length,
       });

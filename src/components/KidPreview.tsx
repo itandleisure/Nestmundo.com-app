@@ -38,7 +38,7 @@ export default function KidPreview({ children }: { children: ReactNode }) {
             <select value={bandInfo(selfBand).key} aria-label="Leeftijdsgroep" style={{ width: "auto", display: "inline-block", padding: ".2rem .4rem" }}
               onChange={(e) => { startSelfPlay(e.target.value); rerender((n) => n + 1); }}>
               {AGE_BANDS.map((b) => <option key={b.key} value={b.key}>{b.emoji} {b.label}</option>)}
-            </select>. Er wordt niets opgeslagen.</>
+            </select>. Je sterren en stickers worden bewaard.</>
           : <>👀 Je kijkt mee als {kid.avatar} {kid.display_name}. Er wordt niets opgeslagen.</>}</span>
         <button className="secondary" onClick={() => { stopPreview(); nav("/"); }}>Terug naar ouderscherm</button>
       </div>
