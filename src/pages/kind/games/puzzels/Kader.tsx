@@ -70,7 +70,7 @@ export default function Kader({ lang, emoji, titel, lvl, uitleg, voorlezen, klaa
             {result === "down" && lvl > 1 && <div>{tx(lang, OMLAAG)}</div>}
           </div>
           <div className="row pz-done-knoppen">
-            <button className="terra" onClick={onNieuw}>{tx(lang, NIEUW)}</button>
+            <button className="opnieuw" onClick={onNieuw}>{tx(lang, NIEUW)}</button>
             {sluit && <button className="secondary" onClick={sluit}>{tx(lang, SLUITEN)}</button>}
           </div>
         </div>

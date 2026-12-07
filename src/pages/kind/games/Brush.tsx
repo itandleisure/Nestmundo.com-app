@@ -445,7 +445,7 @@ export default function Brush({ lang = "nl", band = "6-7", startLevel = 1, onRou
           <span className="big-emoji">{"⭐".repeat(stars)}</span> <b>{t.doneTitle}</b>
           {cfg.timer != null && <span>⏱️ {seconds}s</span>}
           {result === "up" && lvl < MAX_LEVEL && <span>⬆️ {t.harder}</span>}
-          <button className="terra" onClick={() => again()}>🪥 {t.again}</button>
+          <button className="opnieuw" onClick={() => again()}>🪥 {t.again}</button>
         </div>
       ) : (
         <p className="muted" style={{ textAlign: "center" }}>{t.hint}</p>

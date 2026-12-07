@@ -72,7 +72,7 @@ function Paartjes({ start, memberId, onSluit }: { start: number; memberId?: stri
         <div style={{ fontSize: "3rem" }}>🎉</div>
         <p>Super! Alles gevonden in {moves} beurten.</p>
         <div className="row" style={{ justifyContent: "center" }}>
-          <button className="terra" onClick={reset}>Nog een keer</button>
+          <button className="opnieuw" onClick={reset}>Nog een keer</button>
           <button className="secondary" onClick={onSluit}>Sluiten</button>
         </div>
       </div>}

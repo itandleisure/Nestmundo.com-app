@@ -228,7 +228,7 @@ export default function Sudoku({ lang = "nl", band = "6-7", startLevel = 1, onRo
             {result === "up" && lvl < MAX_LEVEL && <div>{t.up}</div>}
             {result === "down" && lvl > 1 && <div>{t.down}</div>}
           </div>
-          <button className="terra" onClick={() => {
+          <button className="opnieuw" onClick={() => {
             const next = result === "up" ? Math.min(lvl + 1, MAX_LEVEL) : result === "down" ? Math.max(lvl - 1, 1) : lvl;
             setLvl(next); newPuzzle(next);
           }}>{t.again}</button>

@@ -68,7 +68,7 @@ function Bord({ lang, p, onBegin, onKlaar }: { lang: string; p: ZonMaanPuzzel; o
     <>
       <div className="pz-board" style={{ gridTemplateColumns: `repeat(${p.n}, 1fr)`, gap: 3, padding: 3, background: "#dfe7f0" }}>
         {g.map((v, i) => (
-          <button key={i} className={`pz-cell zm-cell ${p.gegeven[i] ? "given" : ""} ${rood.has(i) ? "bad" : ""} ${flits === i ? "flash" : ""}`}
+          <button key={i} className={`pz-cell zm-cell ${["", "zon", "maan"][v]} ${p.gegeven[i] ? "given" : ""} ${rood.has(i) ? "bad" : ""} ${flits === i ? "flash" : ""}`}
             style={{ fontSize: grootte, borderRadius: 10 }} onClick={() => zet(i, (v + 1) % 3)}
             aria-label={["leeg", "zon", "maan"][v]}>
             {BEELD[v]}
