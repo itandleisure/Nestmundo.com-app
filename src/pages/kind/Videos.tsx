@@ -5,7 +5,7 @@ import { supabase } from "../../lib/supabase";
 import { fmtMin, usePlaytimeMeter } from "../../lib/playtime";
 import TimeUp from "../../components/TimeUp";
 
-interface Channel { id: string; channel_id: string; title: string; thumbnail_url: string | null }
+interface Channel { id: string; channel_id: string; title: string; thumbnail_url: string | null; member_ids: string[] }
 
 // Speelt de nieuwste filmpjes van een kanaal af in de officiële YouTube-speler
 // (youtube-nocookie.com). Logo en advertenties van YouTube blijven zichtbaar.
@@ -21,10 +21,12 @@ export default function Videos() {
   const [current, setCurrent] = useState<Channel | null>(null);
   const remaining = usePlaytimeMeter(member?.id, "videos", current !== null);
 
+  // Alleen kanalen die voor deze persoon aan staan (ook als een ouder zelf kijkt of meekijkt als kind).
   useEffect(() => {
-    supabase.from("youtube_channels").select("id, channel_id, title, thumbnail_url").order("title")
-      .then(({ data }) => setChannels((data as Channel[]) ?? []));
-  }, []);
+    if (!member) return;
+    supabase.from("youtube_channels").select("id, channel_id, title, thumbnail_url, member_ids").order("title")
+      .then(({ data }) => setChannels(((data as Channel[]) ?? []).filter((c) => c.member_ids?.includes(member.id))));
+  }, [member?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="wrap">
@@ -34,7 +36,7 @@ export default function Videos() {
       </div>
       {!current && <>
         <h1>📺 Filmpjes</h1>
-        {channels.length === 0 ? <p>Er zijn nog geen kanalen. Vraag papa of mama om kanalen te kiezen.</p> :
+        {channels.length === 0 ? <p>Er staan nog geen kanalen aan. Vraag papa of mama om kanalen aan te zetten.</p> :
           <div className="tiles">
             {channels.map((c) => (
               <button key={c.id} className="tile" onClick={() => setCurrent(c)}>
