@@ -111,9 +111,9 @@ export const STAPPEN: Stap[] = [
     id: "auto-nl", fase: "voor", dag: -30, titel: "Auto: meenemen of verkopen",
     kort: "Bij meenemen later uitschrijven bij de RDW",
     uitleg: "Neem je de auto mee, dan schrijf je hem in Spanje in en meld je hem in Nederland af (export). Vraag ook je verzekeraar hoe lang je met Nederlands kenteken gedekt bent.",
-    tip: "Exporteer je de auto, dan krijg je afhankelijk van het type auto misschien een deel van de BPM terug van de Belastingdienst. Dat kan zomaar een flink bedrag zijn, waardoor het juist interessant wordt om de auto zelf mee te nemen en in Spanje te laten inschrijven. Reken het vooraf uit en kijk bij de Belastingdienst hoe en wanneer je de teruggave aanvraagt: dat moet vóór je de auto in Nederland laat uitschrijven.",
+    tip: "Exporteer je de auto, dan krijg je afhankelijk van het type auto misschien een deel van de BPM terug van de Belastingdienst. Dat kan zomaar een flink bedrag zijn, waardoor het juist interessant wordt om de auto zelf mee te nemen en in Spanje te laten inschrijven. Reken het vooraf uit. De volgorde: eerst de auto bij de RDW op 'export' zetten, dan de BPM terugvragen bij de Belastingdienst, en de auto binnen 13 weken in Spanje laten registreren. Het papierwerk moet precies kloppen, anders word je teruggestuurd. Laat je hierbij helpen door een gestor of fiscalist.",
     hulp: { naam: "Rekenhulp BPM-teruggave bij export (vwe.nl)", url: "https://vwe.nl/bpm-calculator-export/" },
-    bron: { naam: "rdw.nl", url: "https://www.rdw.nl/" },
+    bron: { naam: "belastingdienst.nl", url: "https://www.belastingdienst.nl/wps/wcm/connect/nl/bpm/content/teruggaaf-bpm-export-gebruikt-motorrijtuig" },
   },
   {
     id: "abonnementen", fase: "voor", dag: -30, titel: "Abonnementen opzeggen",
@@ -189,9 +189,10 @@ export const STAPPEN: Stap[] = [
     uitleg: "Nederlandse verzekeringen dekken vaak niet meer als je in het buitenland woont. Vergelijk Spaanse polissen.",
   },
   {
-    id: "gestoria", fase: "aankomst", dag: 60, titel: "Een gestoría of belastingadviseur zoeken",
-    kort: "Voor belasting en papierwerk",
-    uitleg: "Een gestoría helpt met Spaanse formulieren, belasting en de auto. Vraag andere gezinnen wie ze kunnen aanraden.",
+    id: "gestoria", fase: "voor", dag: -90, titel: "Een gestor, fiscalist of notaris zoeken",
+    kort: "Hulp bij papierwerk en belasting",
+    uitleg: "Een gestor (gestoría) helpt met Spaanse formulieren, inschrijvingen en de auto. Een fiscalist met belasting in twee landen, een notaris bij het kopen van een huis. Vraag andere gezinnen wie ze kunnen aanraden.",
+    tip: "Schakel ze vroeg in. In Spanje, en in veel andere landen, is veel bureaucratie en moeten documenten precies goed zijn. Klopt er iets niet, dan word je teruggestuurd en begin je opnieuw. Een goede gestor bespaart je veel tijd en gedoe.",
   },
 
   // ---------------- Jaar 1-2 ----------------
