@@ -41,7 +41,7 @@ export default function Beheer() {
   const load = useCallback(async () => {
     if (!family) return;
     const { data } = await supabase.from("family_members")
-      .select("id, family_id, user_id, role, display_name, avatar, birth_year, age_band, last_seen_at, home_sections, learn_subjects, language, learn_language")
+      .select("id, family_id, user_id, role, display_name, avatar, birth_year, age_band, last_seen_at, home_sections, learn_subjects, games, language, learn_language")
       .eq("family_id", family.id).order("created_at");
     setMembers((data as Member[]) ?? []);
   }, [family]);

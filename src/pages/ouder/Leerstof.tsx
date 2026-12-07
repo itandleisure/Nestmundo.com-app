@@ -7,6 +7,7 @@ import { bandInfo, MAX_LEVEL, type AgeBand } from "../../lib/ageBands";
 import { memberAgeLevel } from "../../lib/ageLevel";
 import { LANG_NAME } from "../../lib/words";
 import Vinkjes from "../../components/Vinkjes";
+import SpelVinkjes from "../../components/SpelVinkjes";
 import { PersoonTalen } from "../../components/Talen";
 import { LEARN_SUBJECTS } from "../../lib/sections";
 
@@ -58,6 +59,7 @@ export default function Leerstof({ kid, onChanged }: { kid: Member; onChanged: (
     <>
       <Vinkjes key={`l-${kid.id}`} member={kid} column="learn_subjects" items={LEARN_SUBJECTS} onSaved={onChanged}
         title="Vakken aan of uit" uitleg={`Welke vakken ziet ${kid.display_name} in Leren? Zet bijvoorbeeld alleen Taal aan als je wilt dat ${kid.display_name} nu alleen woordjes oefent.`} />
+      <SpelVinkjes key={`s-${kid.id}-${kid.age_band}`} kid={kid} onSaved={onChanged} />
       <PersoonTalen key={`t-${kid.id}`} member={kid} family={family} title={`🌍 Talen van ${kid.display_name}`} onSaved={onChanged} />
       <div className="card">
         <h2>Niveau per vak</h2>

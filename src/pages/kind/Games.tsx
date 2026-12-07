@@ -11,6 +11,7 @@ import Kiezels from "./games/kiezels/Kiezels";
 import Puzzels from "./games/puzzels/Puzzels";
 import { memberAgeLevel } from "../../lib/ageLevel";
 import { useGameLevel } from "../../lib/gameLevel";
+import { SPELLEN, zichtbareSpellen, type SpelId } from "../../lib/games";
 
 const EMOJI = ["🐶", "🐱", "🦊", "🐸", "🐵", "🦄", "🐙", "🐢", "🐳", "🦋", "🍓", "🚀",
   "🐼", "🐨", "🦁", "🐯", "🐷", "🐮", "🐔", "🐧", "🦉", "🐝", "🐞", "🦀",
@@ -85,7 +86,9 @@ const BAND_OFFSET: Record<string, number> = { "3-5": 0, "6-7": 1, "8-9": 2, "10-
 
 export default function Games() {
   const { member, family } = useSession();
-  const [game, setGame] = useState<"memory" | "ballonnen" | "poetsen" | "vlieguit" | "kiezels" | "puzzels" | null>(null);
+  const [game, setGame] = useState<SpelId | null>(null);
+  // Alleen de spellen die bij de leeftijdsgroep passen (of die een ouder voor dit kind heeft aangezet).
+  const zichtbaar = zichtbareSpellen(member, memberAgeLevel(member));
   // Niveau binnen de leeftijdsgroep (1-5) per spel, uit learn_levels (subject "spel-...").
   const [brushLevel, saveBrushLevel] = useGameLevel(member?.id, "spel-poetsen");
   const remaining = usePlaytimeMeter(member?.id, "games", game !== null);
@@ -98,16 +101,13 @@ export default function Games() {
       {!game && <>
         <h1>🎮 Spelletjes</h1>
         <div className="tiles">
-          <button className="tile" onClick={() => setGame("memory")}><span className="big-emoji">🃏</span>Paartjes zoeken</button>
-          <button className="tile" onClick={() => setGame("ballonnen")}><span className="big-emoji">🎈</span>Ballonnen prikken</button>
-          <button className="tile" onClick={() => setGame("poetsen")}><span className="big-emoji">🪥</span>Tanden poetsen</button>
-          <button className="tile" onClick={() => setGame("vlieguit")}><span className="big-emoji">🪺</span>Vlieg Uit!</button>
-          <button className="tile" onClick={() => setGame("kiezels")}><span className="big-emoji">🪨</span>Kiezels</button>
-          <button className="tile" onClick={() => setGame("puzzels")}><span className="big-emoji">🧩</span>Puzzels</button>
+          {SPELLEN.filter((sp) => zichtbaar.includes(sp.id)).map((sp) => (
+            <button key={sp.id} className="tile" onClick={() => setGame(sp.id)}><span className="big-emoji">{sp.emoji}</span>{sp.naam}</button>
+          ))}
         </div>
         <p className="muted" style={{ marginTop: "1rem" }}>Spelletjes kosten speeltijd. Het racespel en meer spelletjes komen later.</p>
       </>}
-      {game === "memory" && <Paartjes start={MEMORY_PAIRS[memberAgeLevel(member)] ?? 6} memberId={member?.id} onSluit={() => setGame(null)} />}
+      {game === "paartjes" && <Paartjes start={MEMORY_PAIRS[memberAgeLevel(member)] ?? 6} memberId={member?.id} onSluit={() => setGame(null)} />}
       {game === "ballonnen" && <Ballonnen memberId={member?.id} startOffset={BAND_OFFSET[memberAgeLevel(member)] ?? 0} />}
       {game === "poetsen" && <Brush lang={homeLang(member, family)} band={memberAgeLevel(member)} startLevel={brushLevel} onRound={saveBrushLevel} />}
       {game === "vlieguit" && <VliegUit standaardLeeftijd={memberAgeLevel(member)} onSluit={() => setGame(null)} />}
