@@ -14,6 +14,7 @@ export function FotoWaarschuwing() {
         <li>Zet geen kinderen of andere mensen herkenbaar in beeld, ook je eigen kinderen niet.</li>
         <li>Laat geen kentekens, huisnummers of naambordjes zien.</li>
       </ul>
+      <p>🙂 Staat er toch iemand op? Na het kiezen zoekt de app op je eigen telefoon naar gezichten en vervaagt die automatisch. Je ziet elke foto eerst en kunt zelf nog meer vervagen voordat je hem plaatst. De app vindt niet altijd elk gezicht, dus kijk zelf ook goed.</p>
     </div>
   );
 }
