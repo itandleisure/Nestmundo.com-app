@@ -19,7 +19,7 @@ export default function Channels({ embedded = false }: { embedded?: boolean }) {
     if (!family) return;
     const [{ data }, { data: k }] = await Promise.all([
       supabase.from("youtube_channels").select("id, channel_id, title, thumbnail_url, member_ids").eq("family_id", family.id).order("created_at"),
-      supabase.from("family_members").select("id, family_id, user_id, role, display_name, avatar, birth_year, age_band, last_seen_at, home_sections, learn_subjects, language, learn_language").eq("family_id", family.id).order("role").order("created_at"),
+      supabase.from("family_members").select("id, family_id, user_id, role, display_name, avatar, birth_year, age_band, last_seen_at, home_sections, learn_subjects, games, language, learn_language").eq("family_id", family.id).order("role").order("created_at"),
     ]);
     setList((data as Channel[]) ?? []);
     setPeople(((k as Member[]) ?? []).sort((a, b) => Number(a.role === "child") - Number(b.role === "child")));

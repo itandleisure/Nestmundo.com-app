@@ -27,6 +27,7 @@ export interface Member {
   last_seen_at: string | null;
   home_sections?: string[] | null;
   learn_subjects?: string[] | null;
+  games?: string[] | null;
   language?: string | null;
   learn_language?: string | null;
 }

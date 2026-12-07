@@ -29,7 +29,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
     const { data: m } = await supabase
       .from("family_members")
-      .select("id, family_id, user_id, role, display_name, avatar, birth_year, age_band, last_seen_at, home_sections, learn_subjects, language, learn_language")
+      .select("id, family_id, user_id, role, display_name, avatar, birth_year, age_band, last_seen_at, home_sections, learn_subjects, games, language, learn_language")
       .eq("user_id", s.user.id)
       .maybeSingle();
     setMember((m as Member) ?? null);
