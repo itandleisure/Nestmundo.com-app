@@ -40,6 +40,7 @@ export const STAPPEN: Stap[] = [
     id: "school-kiezen", fase: "voor", dag: -180, titel: "School kiezen en aanmelden",
     kort: "Openbare, concertada, internationale of tweetalige school",
     uitleg: "Aanmelden voor openbare scholen gaat per regio (comunidad autónoma) en heeft vaste periodes, vaak in het voorjaar. Vraag de school welke papieren ze nodig hebben (meestal empadronamiento en vaccinatieboekje).",
+    tip: "Anders dan in Nederland kies je in Spanje niet zomaar elke school. Je kind wordt meestal ingedeeld bij een school in de buurt van jullie adres. Vaak is dat prima, maar wil je een andere school, bijvoorbeeld omdat die beter bekendstaat of handiger ligt, dan regel je dat niet bij de school zelf. Dat gaat via het onderwijskantoor van de provincie (Delegación de Educación) in de provinciehoofdstad. Woon je in de provincie Málaga, dan is dat in de stad Málaga. Begin hier dus op tijd mee.",
     bron: { naam: "educacionfpydeportes.gob.es", url: "https://www.educacionfpydeportes.gob.es/" },
   },
   {
@@ -49,9 +50,10 @@ export const STAPPEN: Stap[] = [
     app: { label: "Naar Beheer", pad: "/beheer" },
   },
   {
-    id: "nie", fase: "voor", dag: -120, titel: "NIE-nummer aanvragen",
-    kort: "Bij het Spaanse consulaat of in Spanje",
-    uitleg: "Het NIE is je Spaanse identificatienummer. Je hebt het nodig voor een huurcontract, bank, nutsvoorzieningen en de auto. Vraag het aan bij het Spaanse consulaat in Nederland, of na aankomst bij de politie (Extranjería).",
+    id: "nie", fase: "voor", dag: -180, titel: "NIE-nummer aanvragen",
+    kort: "Zo vroeg mogelijk, het kost weinig",
+    uitleg: "Het NIE is je Spaanse identificatienummer, een soort BSN. Vraag het aan bij het Spaanse consulaat in Nederland, of na aankomst bij de politie (Extranjería).",
+    tip: "Vraag het NIE zo vroeg mogelijk aan. Dat kan altijd, het kost een klein bedrag en het verplicht je tot niets. Zonder dit nummer kun je in Spanje vaak geen bankrekening openen, geen telefoonabonnement afsluiten en geen gas, water en licht aanvragen. Twijfel je nog tussen landen? Dan kun je ook in meerdere landen alvast zo'n nummer aanvragen.",
     bron: { naam: "Spaanse politie (sede)", url: "https://sede.policia.gob.es/portalCiudadano/_es/tramites_extranjeria_tramite_certificadoregistro_ciudadanoue.php" },
   },
   {
