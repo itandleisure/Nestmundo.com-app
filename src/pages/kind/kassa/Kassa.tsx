@@ -193,7 +193,7 @@ export default function Kassa() {
         ))}
       </div>
       <p style={{ textAlign: "center", marginTop: "1.2rem" }}>
-        <button className="terra" style={{ fontSize: "1.3rem", padding: "1rem 2rem" }} onClick={start}>Kassa open! 🛒</button>
+        <button className="opnieuw" style={{ fontSize: "1.3rem", padding: "1rem 2rem" }} onClick={start}>Kassa open! 🛒</button>
       </p>
       <p className="muted" style={{ textAlign: "center" }}>Elke goed geholpen klant is een ⭐. Verzamel sterren voor stickers en extra speeltijd!</p>
     </div>
@@ -282,10 +282,10 @@ export default function Kassa() {
                 </div>
               )}
               {level === 0
-                ? <button className="terra kassa-volgende" onClick={next} aria-label={n + 1 < CUSTOMERS ? "Volgende klant" : "Winkel sluiten"}>
+                ? <button className="opnieuw kassa-volgende" onClick={next} aria-label={n + 1 < CUSTOMERS ? "Volgende klant" : "Winkel sluiten"}>
                     {n + 1 < CUSTOMERS ? "▶" : "🔒"}
                   </button>
-                : <button className="terra" style={{ marginTop: ".8rem", fontSize: "1.2rem" }} onClick={next}>
+                : <button className="opnieuw" style={{ marginTop: ".8rem", fontSize: "1.2rem" }} onClick={next}>
                     {n + 1 < CUSTOMERS ? "Volgende klant ▶" : "Winkel sluiten 🔒"}
                   </button>}
             </div>
