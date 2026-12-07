@@ -65,7 +65,14 @@ export const STAPPEN: Stap[] = [
   {
     id: "verhuizer", fase: "voor", dag: -90, titel: "Verhuizer boeken",
     kort: "Vraag 3 offertes en vergelijk",
-    uitleg: "Vraag wat er wel en niet verzekerd is, hoe lang het transport duurt en of ze ook in- en uitpakken.",
+    uitleg: "Je kunt een verhuizer uit je eigen woonplaats nemen, of een lokale verhuizer in Spanje. Vraag wat er wel en niet verzekerd is, hoe lang het transport duurt en welke diensten ze bieden.",
+    tip: "Verhuizers hebben vaak meerdere pakketten. Laat je alles doen, dan is dat het duurst. Pak je zelf de dozen goed in en doe je veel voorwerk, dan zijn zij minder tijd kwijt en betaal je vooral nog het vervoer. Vraag andere gezinnen met welke verhuizer ze goede ervaringen hebben en wat het kostte.",
+  },
+  {
+    id: "opruimen", fase: "voor", dag: -120, titel: "Opruimen: wat gaat er mee?",
+    kort: "Verkopen of weggeven is vaak goedkoper dan meenemen",
+    uitleg: "Loop het huis door en kijk per spullen wat je in Spanje echt nodig hebt. Hoe minder er mee gaat, hoe goedkoper de verhuizing.",
+    tip: "Reken het even uit: vervoeren kost vaak meer dan verkopen of weggeven en daar opnieuw kopen. En denk aan de plek waar je gaat wonen. Een bakfiets meenemen naar een bergachtige streek? Daar heb je niks aan.",
   },
   {
     id: "huisdieren", fase: "voor", dag: -60, titel: "Huisdieren klaarmaken voor de reis",
