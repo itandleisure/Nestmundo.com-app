@@ -263,3 +263,7 @@ th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--lijn);
 .memory.heel-veel { grid-template-columns: repeat(8, minmax(0, 1fr)); max-width: 720px; gap: .35rem; }
 .memory.heel-veel button { font-size: 1.4rem; border-radius: 10px; }
 @media (max-width: 520px) { .memory.heel-veel { grid-template-columns: repeat(6, minmax(0, 1fr)); } .memory.heel-veel button { font-size: 1.2rem; } }
+.uitjes-filterkop { font-size: 1rem; margin: .9rem 0 .4rem; }
+.uitjes-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.uitjes-badges { display: flex; flex-wrap: wrap; gap: .3rem; margin: .3rem 0; }
+.uitjes-badge { font-size: .85rem; background: var(--sand); border-radius: 999px; padding: .15rem .55rem; }
