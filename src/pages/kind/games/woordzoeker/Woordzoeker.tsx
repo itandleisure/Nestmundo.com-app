@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { PuzzelSluiten } from "../puzzels/Kader";
 import { speak } from "../../../../lib/words";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import { MAX_LEVEL } from "../../../../lib/ageBands";
@@ -18,7 +19,7 @@ const TEXT: Record<string, Record<string, string>> = {
     howDirs: "De woorden staan kriskras door elkaar: ", dirs2: "naar rechts en naar beneden.", dirs3: "naar rechts, naar beneden en schuin.",
     dirsAll: "ook schuin en achterstevoren.", solHow: "Van de letters die overblijven maak je het oplossingswoord.",
     hint: "💡 Tip", solution: "Oplossing", solTap: "Tik de overgebleven letters aan, van links naar rechts en van boven naar beneden.",
-    show: "Laat zien", found: "gevonden", done: "Super! Alle woorden gevonden!", again: "Nieuwe puzzel", other: "Ander onderwerp",
+    show: "Laat zien", found: "gevonden", done: "Super! Alle woorden gevonden!", again: "Nog een keer", close: "Sluiten", other: "Ander onderwerp",
     up: "Volgende keer een beetje moeilijker!", down: "Volgende keer iets makkelijker.", level: "Niveau",
   },
   en: {
@@ -27,7 +28,7 @@ const TEXT: Record<string, Record<string, string>> = {
     howDirs: "The words go in all sorts of ways: ", dirs2: "to the right and down.", dirs3: "to the right, down and diagonally.",
     dirsAll: "also diagonally and backwards.", solHow: "The letters that are left make the answer word.",
     hint: "💡 Hint", solution: "Answer", solTap: "Tap the leftover letters, from left to right and top to bottom.",
-    show: "Show me", found: "found", done: "Great! You found all the words!", again: "New puzzle", other: "Other topic",
+    show: "Show me", found: "found", done: "Great! You found all the words!", again: "Play again", close: "Close", other: "Other topic",
     up: "Next time a bit harder!", down: "Next time a bit easier.", level: "Level",
   },
   es: {
@@ -36,7 +37,7 @@ const TEXT: Record<string, Record<string, string>> = {
     howDirs: "Las palabras están en todas direcciones: ", dirs2: "hacia la derecha y hacia abajo.", dirs3: "hacia la derecha, hacia abajo y en diagonal.",
     dirsAll: "también en diagonal y al revés.", solHow: "Con las letras que sobran formas la palabra solución.",
     hint: "💡 Pista", solution: "Solución", solTap: "Toca las letras que sobran, de izquierda a derecha y de arriba abajo.",
-    show: "Muéstrame", found: "encontradas", done: "¡Genial! ¡Has encontrado todas las palabras!", again: "Nuevo puzle", other: "Otro tema",
+    show: "Muéstrame", found: "encontradas", done: "¡Genial! ¡Has encontrado todas las palabras!", again: "Otra vez", close: "Cerrar", other: "Otro tema",
     up: "¡La próxima vez un poco más difícil!", down: "La próxima vez un poco más fácil.", level: "Nivel",
   },
 };
@@ -85,6 +86,7 @@ function Spel({ t, ui, taal, thema, band, lvl, setLvl, onRound, onOther }: {
   t: Record<string, string>; ui: string; taal: Taal; thema: Thema; band: AgeLevel; lvl: number; setLvl: (n: number) => void;
   onRound?: (r: RoundResult) => void; onOther: () => void;
 }) {
+  const sluit = useContext(PuzzelSluiten);
   const cfg = useMemo(() => zoekerConfig(band, lvl), [band, lvl]);
   const [z, setZ] = useState<Zoeker>(() => maakZoeker(cfg, thema, taal));
   const [found, setFound] = useState<number[]>([]); // indexen in z.words
@@ -269,6 +271,7 @@ function Spel({ t, ui, taal, thema, band, lvl, setLvl, onRound, onOther }: {
           <button className="terra" onClick={() => newPuzzle(result === "up" ? Math.min(lvl + 1, MAX_LEVEL) : result === "down" ? Math.max(lvl - 1, 1) : lvl)}>
             {t.again}
           </button>
+          {sluit && <button className="secondary" onClick={sluit}>{t.close}</button>}
         </div>
       )}
     </div>

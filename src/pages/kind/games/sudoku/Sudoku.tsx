@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { PuzzelSluiten } from "../puzzels/Kader";
 import { speak } from "../../../../lib/words";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import { MAX_LEVEL } from "../../../../lib/ageBands";
@@ -17,7 +18,7 @@ const TEXT: Record<string, Record<string, string>> = {
     ruleNums: "Elk cijfer maar één keer in elke rij, elke kolom en elk vak.", pick: "Tik op een leeg vakje en kies.",
     mistakes: "Foutjes", hint: "💡 Tip", erase: "Wissen", notes: "✏️ Potlood", check: "Controleer",
     allGood: "Alles klopt tot nu toe!", wrong: "vakjes kloppen nog niet", done: "Knap gedaan! De puzzel is af!",
-    again: "Nieuwe puzzel", up: "Volgende keer een beetje moeilijker!", down: "Volgende keer iets makkelijker.",
+    again: "Nog een keer", close: "Sluiten", up: "Volgende keer een beetje moeilijker!", down: "Volgende keer iets makkelijker.",
     level: "Niveau",
   },
   en: {
@@ -25,20 +26,21 @@ const TEXT: Record<string, Record<string, string>> = {
     ruleNums: "Each number only once in every row, every column and every box.", pick: "Tap an empty square and choose.",
     mistakes: "Mistakes", hint: "💡 Hint", erase: "Erase", notes: "✏️ Pencil", check: "Check",
     allGood: "Everything is correct so far!", wrong: "squares are not right yet", done: "Well done! The puzzle is finished!",
-    again: "New puzzle", up: "Next time a bit harder!", down: "Next time a bit easier.", level: "Level",
+    again: "Play again", close: "Close", up: "Next time a bit harder!", down: "Next time a bit easier.", level: "Level",
   },
   es: {
     title: "Sudoku", rulePics: "Cada dibujo solo una vez en cada fila, cada columna y cada caja.",
     ruleNums: "Cada número solo una vez en cada fila, cada columna y cada caja.", pick: "Toca una casilla vacía y elige.",
     mistakes: "Errores", hint: "💡 Pista", erase: "Borrar", notes: "✏️ Lápiz", check: "Comprobar",
     allGood: "¡Todo correcto hasta ahora!", wrong: "casillas aún no están bien", done: "¡Muy bien! ¡El puzle está terminado!",
-    again: "Nuevo puzle", up: "¡La próxima vez un poco más difícil!", down: "La próxima vez un poco más fácil.", level: "Nivel",
+    again: "Otra vez", close: "Cerrar", up: "¡La próxima vez un poco más difícil!", down: "La próxima vez un poco más fácil.", level: "Nivel",
   },
 };
 
 export default function Sudoku({ lang = "nl", band = "6-7", startLevel = 1, onRound }: {
   lang?: string; band?: AgeLevel; startLevel?: number; onRound?: (r: RoundResult) => void;
 }) {
+  const sluit = useContext(PuzzelSluiten);
   const t = TEXT[lang] ?? TEXT.nl;
   const [lvl, setLvl] = useState(startLevel);
   const cfg: SudokuCfg = useMemo(() => sudokuConfig(band, lvl), [band, lvl]);
@@ -230,6 +232,7 @@ export default function Sudoku({ lang = "nl", band = "6-7", startLevel = 1, onRo
             const next = result === "up" ? Math.min(lvl + 1, MAX_LEVEL) : result === "down" ? Math.max(lvl - 1, 1) : lvl;
             setLvl(next); newPuzzle(next);
           }}>{t.again}</button>
+          {sluit && <button className="secondary" onClick={sluit}>{t.close}</button>}
         </div>
       )}
     </div>
