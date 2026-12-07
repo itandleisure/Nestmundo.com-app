@@ -28,6 +28,8 @@ voor spelletjes en filmpjes.
 - **Notities en tips bij plekken**: op elke plekpagina een eigen gezinsnotitie (alleen jullie gezin ziet hem) en
   "Tips van gezinnen" (max. 500 tekens) die alle gezinnen zien, zonder naam ("Een gezin" of "Jullie"). Eén melding
   verbergt een tip meteen; het gezin mag één keer terugzetten, daarna beslist de beheerder (tabblad in het beheer).
+  Tips worden automatisch vertaald naar de taal van de lezer (serverfunctie `vertaal-tips`, DeepL), met "Toon origineel".
+  Elke tip wordt per taal één keer vertaald en bewaard. Naar DeepL gaat alleen de tekst van de tip.
 - **Foto's bij plekken op de inspiratiekaart** (`/plek/<plek-ref>`): ouders en opa/oma zien eerst een waarschuwing
   (andere gezinnen zien de foto, geen kinderen of mensen herkenbaar, geen kentekens of huisnummers) en kunnen pas plaatsen
   na het vinkje "Ik heb gecontroleerd dat er niemand herkenbaar op staat". Gezichten worden op het toestel zelf gevonden
@@ -54,6 +56,7 @@ een plaatje en optioneel het geboortejaar. Geen locatie.
 | Vercel (omgevingsvariabele) | `VITE_SUPABASE_URL` | `https://pnudjevqmhnqdcarcuor.supabase.co` |
 | Vercel (omgevingsvariabele) | `VITE_SUPABASE_PUBLISHABLE_KEY` | de publishable key (openbaar) |
 | Supabase, Edge Functions, Secrets | `YOUTUBE_API_KEY` | sleutel van de YouTube Data API (optioneel; zonder sleutel plakken ouders de kanaal-link met `/channel/UC…`) |
+| Supabase, Edge Functions, Secrets | `DEEPL_API_KEY` | sleutel van DeepL API Pro (aanbevolen: dan bewaart DeepL de teksten niet; een Free-sleutel eindigt op `:fx` en werkt ook). Zonder sleutel blijven tips onvertaald. |
 | Supabase, Edge Functions, Secrets | `ALLOWED_ORIGINS` | `https://app.nestmundo.com` (optioneel, dit is de standaard) |
 
 ## Lokaal draaien
