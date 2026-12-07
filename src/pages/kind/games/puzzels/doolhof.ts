@@ -1,5 +1,7 @@
 // Doolhof: elke keer een nieuw doolhof (gemaakt met een "graaf-gangen"-methode), groter naarmate het kind ouder is.
 // Vanaf 8-9 jaar (niveau 3) moet je eerst de sleutel pakken voordat de deur opengaat.
+// Bij de oudere groepen zijn er veel extra doorgangen, zodat er echt meerdere wegen zijn,
+// en ligt de sleutel zo dat je niet hetzelfde stuk heen en terug hoeft te lopen.
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import { clampLevel, schud } from "./Kader";
 
@@ -10,8 +12,8 @@ export function doolhofConfig(band: AgeLevel, level: number): DoolhofCfg {
   switch (band) {
     case "3-5": return { w: 3 + Math.floor(l / 2), h: 3 + Math.floor(l / 2), sleutel: false, lussen: 0 };
     case "6-7": return { w: 5 + l, h: 5 + l, sleutel: false, lussen: 0 };
-    case "8-9": return { w: 9 + l, h: 9 + l, sleutel: l >= 2, lussen: 2 };
-    default: return { w: 13 + 2 * l, h: 13 + 2 * l, sleutel: true, lussen: 4 + l };
+    case "8-9": return { w: 9 + l, h: 9 + l, sleutel: l >= 2, lussen: 4 + 2 * l };
+    default: return { w: 13 + 2 * l, h: 13 + 2 * l, sleutel: true, lussen: 10 + 4 * l };
   }
 }
 
@@ -36,6 +38,24 @@ function afstanden(d: { w: number; h: number; open: number[] }, van: number): nu
     for (const y of buren(d, x)) if (dist[y] < 0) { dist[y] = dist[x] + 1; rij.push(y); }
   }
   return dist;
+}
+
+// Voor elk vakje het vorige vakje op de kortste weg vanaf "van".
+function kortsteBoom(d: { w: number; h: number; open: number[] }, van: number): number[] {
+  const vorige = new Array(d.w * d.h).fill(-2);
+  vorige[van] = -1;
+  const rij = [van];
+  while (rij.length) {
+    const x = rij.shift()!;
+    for (const y of buren(d, x)) if (vorige[y] === -2) { vorige[y] = x; rij.push(y); }
+  }
+  return vorige;
+}
+
+function route(vorige: number[], naar: number): number[] {
+  const out: number[] = [];
+  for (let x = naar; x >= 0; x = vorige[x]) out.push(x);
+  return out;
 }
 
 export function maakDoolhof(cfg: DoolhofCfg): Doolhof {
@@ -72,11 +92,21 @@ export function maakDoolhof(cfg: DoolhofCfg): Doolhof {
   let sleutel: number | null = null;
   let kortste = dist[doel];
   if (cfg.sleutel) {
-    // Sleutel op een plek die een flinke omweg is.
+    // Sleutel op een zijweg, maar zo dat je vanaf de sleutel via een ándere gang naar het eten kunt.
+    // Score: lange route, met strafpunten voor elk vakje dat je heen én terug moet lopen.
     const vanDoel = afstanden(d, doel);
-    sleutel = Array.from({ length: w * h }, (_, i) => i).filter((i) => i !== start && i !== doel)
-      .reduce((a, b) => (dist[b] + vanDoel[b] > dist[a] + vanDoel[a] ? b : a));
-    kortste = dist[sleutel] + vanDoel[sleutel];
+    const boomStart = kortsteBoom(d, start), boomDoel = kortsteBoom(d, doel);
+    let beste = -Infinity, k0 = doel;
+    for (let k = 0; k < w * h; k++) {
+      if (k === start || k === doel) continue;
+      const heen = new Set(route(boomStart, k));
+      let dubbel = 0;
+      for (const x of route(boomDoel, k)) if (x !== k && heen.has(x)) dubbel++;
+      const score = dist[k] + vanDoel[k] - 3 * dubbel;
+      if (score > beste) { beste = score; k0 = k; }
+    }
+    sleutel = k0;
+    kortste = dist[k0] + vanDoel[k0];
   }
   return { w, h, open, start, doel, sleutel, kortste };
 }

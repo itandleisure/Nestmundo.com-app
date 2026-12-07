@@ -13,10 +13,20 @@ const UITLEG = {
   es: "Desliza el dedo por los pasillos y lleva al animal hasta su comida.",
 };
 const SLEUTEL = {
-  nl: " Pak eerst de sleutel, anders blijft het slot dicht.",
-  en: " Get the key first, or the lock stays shut.",
-  es: " Primero coge la llave, si no, el candado sigue cerrado.",
+  nl: " Het eten zit op slot 🔒, dus haal onderweg de sleutel 🔑. Er zijn meerdere wegen: zoek de kortste!",
+  en: " The food is locked 🔒, so pick up the key 🔑 on the way. There are several paths: find the shortest!",
+  es: " La comida está bajo llave 🔒, así que recoge la llave 🔑 por el camino. Hay varios caminos: ¡busca el más corto!",
 };
+const ZOOM_IN = { nl: "🔍 Groter", en: "🔍 Zoom in", es: "🔍 Acercar" };
+const ZOOM_UIT = { nl: "🗺️ Hele doolhof", en: "🗺️ Whole maze", es: "🗺️ Todo el laberinto" };
+const ZOOM_KEY = "nm-doolhof-zoom";
+
+// Groot doolhof op een klein scherm: standaard ingezoomd. De keuze van het kind wordt onthouden (alleen op dit toestel).
+function beginZoom(w: number): number {
+  const opgeslagen = Number(localStorage.getItem(ZOOM_KEY));
+  if (opgeslagen >= 1) return w >= 11 ? opgeslagen : 1;
+  return w >= 15 && window.innerWidth < 800 ? 2 : 1;
+}
 
 export default function Doolhof({ lang = "nl", band = "6-7", startLevel = 1, onRound }: {
   lang?: string; band?: AgeLevel; startLevel?: number; onRound?: (r: RoundResult) => void;
@@ -58,6 +68,36 @@ function Bord({ lang, d, wie, doelEmoji, onBegin, onKlaar }: {
   const omlaag = useRef(false);
   const hier = spoor[spoor.length - 1];
   const S = 40, { w, h } = d;
+  const FW = w * S + 8, FH = h * S + 8;
+  const kanZoomen = w >= 11;
+  const [zoom, setZoomState] = useState(() => beginZoom(w));
+  const setZoom = (z: number) => { setZoomState(z); try { localStorage.setItem(ZOOM_KEY, String(z)); } catch { /* geen opslag */ } };
+
+  // Ingezoomd: het beeld loopt mee met het dier (zachtjes schuiven).
+  const doelKijk = (() => {
+    const vw = FW / zoom, vh = FH / zoom;
+    const cx = (hier % w) * S + S / 2, cy = Math.floor(hier / w) * S + S / 2;
+    const x = Math.min(Math.max(cx - vw / 2, -4), FW - 4 - vw), y = Math.min(Math.max(cy - vh / 2, -4), FH - 4 - vh);
+    return { x, y, vw, vh };
+  })();
+  const [kijk, setKijk] = useState(doelKijk);
+  const kijkRef = useRef(kijk);
+  useEffect(() => {
+    const van = kijkRef.current, naar = doelKijk;
+    if (Object.keys(naar).every((k) => Math.abs(van[k as keyof typeof van] - naar[k as keyof typeof naar]) < 0.5)) return;
+    const snel = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const t0 = performance.now(), duur = snel ? 0 : 220;
+    let raf = 0;
+    const stap = (t: number) => {
+      const p = duur ? Math.min(1, (t - t0) / duur) : 1, e = 1 - (1 - p) * (1 - p);
+      const k = { x: van.x + (naar.x - van.x) * e, y: van.y + (naar.y - van.y) * e, vw: van.vw + (naar.vw - van.vw) * e, vh: van.vh + (naar.vh - van.vh) * e };
+      kijkRef.current = k; setKijk(k);
+      if (p < 1) raf = requestAnimationFrame(stap);
+    };
+    raf = requestAnimationFrame(stap);
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doelKijk.x, doelKijk.y, doelKijk.vw, doelKijk.vh]);
 
   function stapNaar(n: number) {
     if (klaar || !buren(d, hier).includes(n)) return false;
@@ -104,9 +144,12 @@ function Bord({ lang, d, wie, doelEmoji, onBegin, onKlaar }: {
     }
   }
 
+  // Vinger-positie omrekenen naar een vakje; werkt ook als er ingezoomd is.
   const vakVan = (e: React.PointerEvent) => {
-    const b = svg.current!.getBoundingClientRect();
-    const c = Math.floor(((e.clientX - b.left) / b.width) * w), r = Math.floor(((e.clientY - b.top) / b.height) * h);
+    const el = svg.current!, m = el.getScreenCTM();
+    if (!m) return null;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    const c = Math.floor(p.x / S), r = Math.floor(p.y / S);
     return r >= 0 && c >= 0 && r < h && c < w ? r * w + c : null;
   };
 
@@ -144,7 +187,7 @@ function Bord({ lang, d, wie, doelEmoji, onBegin, onKlaar }: {
 
   return (
     <>
-      <svg ref={svg} className="pz-svg dh-svg" viewBox={`-4 -4 ${w * S + 8} ${h * S + 8}`}
+      <svg ref={svg} className="pz-svg dh-svg" viewBox={`${kijk.x} ${kijk.y} ${kijk.vw} ${kijk.vh}`}
         onPointerDown={(e) => { omlaag.current = true; (e.currentTarget as Element).setPointerCapture(e.pointerId); const v = vakVan(e); if (v !== null) loopNaar(v); }}
         onPointerMove={(e) => { if (!omlaag.current) return; const v = vakVan(e); if (v !== null && v !== hier) loopNaar(v); }}
         onPointerUp={() => { omlaag.current = false; }} onPointerCancel={() => { omlaag.current = false; }}>
@@ -158,7 +201,21 @@ function Bord({ lang, d, wie, doelEmoji, onBegin, onKlaar }: {
         {em(hier, wie, 0.8)}
       </svg>
       {!klaar && (
-        <div className="row pz-tools">
+        <div className="row pz-tools dh-tools">
+          {kanZoomen && zoom > 1 && (
+            // Kleine kaart van het hele doolhof, zodat je ingezoomd toch ziet waar de sleutel en het eten liggen.
+            <svg className="dh-kaart" viewBox={`-4 -4 ${FW} ${FH}`} onClick={() => setZoom(1)} role="img"
+              aria-label={tx(lang, ZOOM_UIT)}>
+              <rect x="-4" y="-4" width={FW} height={FH} rx="14" fill="#fff" />
+              <path d={muren} stroke="#1f4e79" strokeWidth={8} strokeLinecap="round" fill="none" opacity=".55" />
+              <rect x={kijk.x} y={kijk.y} width={kijk.vw} height={kijk.vh} fill="#c8643b" fillOpacity=".12" stroke="#c8643b" strokeWidth={10} rx="10" />
+              {d.sleutel !== null && !sleutel && em(d.sleutel, "🔑", 2.2)}
+              {em(d.doel, doelEmoji, 2.2)}
+              <circle cx={(hier % w) * S + S / 2} cy={Math.floor(hier / w) * S + S / 2} r={S * 0.9} fill="#c8643b" />
+            </svg>
+          )}
+          {kanZoomen && zoom < 3 && <button className="secondary" onClick={() => setZoom(zoom + 1)}>{tx(lang, ZOOM_IN)}</button>}
+          {kanZoomen && zoom > 1 && <button className="secondary" onClick={() => setZoom(1)}>{tx(lang, ZOOM_UIT)}</button>}
           <button className="secondary" onClick={tip}>{tx(lang, TIP)}</button>
         </div>
       )}

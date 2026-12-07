@@ -35,7 +35,9 @@
 .tj-getal.goed { color: var(--groen); background: var(--groenbg); }
 .tj-getal.te { color: var(--rood); background: #fdecea; }
 .br-fout { animation: pz-flash .5s; }
-.dh-svg { cursor: pointer; }
+.dh-svg { cursor: pointer; width: min(94vw, 600px, 72vh); }
+.dh-tools { align-items: center; flex-wrap: wrap; }
+.dh-kaart { width: 84px; height: 84px; cursor: pointer; border: 2px solid var(--navy); border-radius: 10px; background: #fff; }
 .vb-kleur { animation: vb-in .8s ease-out; }
 @keyframes vb-in { from { opacity: 0; } }
 .vb-flits { animation: pz-flash .5s 3; }
