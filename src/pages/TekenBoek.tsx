@@ -67,7 +67,7 @@ export default function TekenBoek({ kind = false }: { kind?: boolean }) {
       {fout && <div className="error">{fout}</div>}
       {open ? <div className="card" style={{ textAlign: "center" }}>
         <h2>{open.les.emoji} {open.les.naam} van {leden[open.t.member_id]?.display_name}</h2>
-        <Scene soort={open.les.scene} src={open.src} />
+        <Scene soort={open.les.scene} src={open.src} lesId={open.les.id} />
         {open.t.bericht && <p style={{ marginTop: ".75rem", fontSize: "1.1rem" }}>💬 “{open.t.bericht}”</p>}
         <div className="les-knoppen">
           <button className="secondary" onClick={() => setOpen(null)}>← Terug naar het boek</button>

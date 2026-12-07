@@ -110,7 +110,7 @@ export default function Tekenen() {
   if (levend) return (
     <div className="wrap" style={{ textAlign: "center" }}>
       <h1>{levend.les.emoji} {levend.les.klaar}</h1>
-      <Scene soort={levend.les.scene} src={levend.src} />
+      <Scene soort={levend.les.scene} src={levend.src} lesId={levend.les.id} />
       {levend.tekst && <p className="ok" style={{ display: "inline-block", marginTop: "1rem" }}>{levend.tekst}</p>}
       <div className="les-knoppen">
         <button className="terra" onClick={() => setLevend(null)}>🎨 Nog een tekening</button>

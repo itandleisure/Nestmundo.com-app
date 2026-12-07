@@ -63,7 +63,39 @@ function Zon() {
   );
 }
 
-export default function Scene({ soort, src }: { soort: SceneSoort; src: string }) {
+export default function Scene({ soort, src, lesId }: { soort: SceneSoort; src: string; lesId?: string }) {
+  if (soort === "ruimte") return (
+    <div className="scene sc-ruimte">
+      {Array.from({ length: 28 }, (_, i) => <span key={i} className="sc-ster" style={{ left: `${(i * 37) % 100}%`, top: `${(i * 53) % 100}%`, animationDelay: `${(i % 7) * 0.4}s` }} />)}
+      <svg className="sc-planeet" viewBox="0 0 100 60"><ellipse cx="50" cy="30" rx="46" ry="9" fill="none" stroke="#f6c177" strokeWidth="4" /><circle cx="50" cy="30" r="20" fill="#e17055" /><path d="M8 32 Q50 46 92 32" fill="none" stroke="#f6c177" strokeWidth="4" /></svg>
+      <svg className="sc-maan" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#dfe6e9" /><circle cx="22" cy="22" r="5" fill="#b2bec3" /><circle cx="38" cy="36" r="7" fill="#b2bec3" /></svg>
+      <span className="sc-komeet" />
+      <div className="sc-hoofd sc-raket"><img src={src} alt="Jouw tekening" className="sc-tril" /></div>
+    </div>
+  );
+
+  if (soort === "weg") return (
+    <div className="scene sc-weg">
+      <Zon />
+      <Wolk y={8} duur={18} vertraging={-4} />
+      <Wolk y={20} duur={26} vertraging={-14} schaal={0.7} />
+      <div className="sc-heuvels" />
+      {[0, 1, 2].map((i) => <div key={i} className="sc-langs" style={{ animationDelay: `${-i * 2}s` }}><Boom x={0} h={100} kleur={["#2f8f4e", "#27ae60", "#1e8449"][i]} /></div>)}
+      <div className="sc-asfalt"><div className="sc-strepen" /></div>
+      <div className="sc-hoofd sc-rijd"><img src={src} alt="Jouw tekening" className="sc-hobbel-auto" /></div>
+    </div>
+  );
+
+  if (soort === "winter") return (
+    <div className="scene sc-winter">
+      <Wolk y={4} duur={50} vertraging={-10} />
+      <Boom x={4} h={50} kleur="#1e6f4a" /><Boom x={80} h={58} kleur="#1e6f4a" />
+      <div className="sc-sneeuwgrond" />
+      <div className="sc-huis"><img src={src} alt="Jouw tekening" className="sc-adem" /></div>
+      {Array.from({ length: 30 }, (_, i) => <span key={i} className="sc-vlok" style={{ left: `${(i * 31) % 100}%`, animationDelay: `${-(i * 0.7) % 8}s`, animationDuration: `${6 + (i % 5)}s`, fontSize: `${0.6 + (i % 3) * 0.35}rem` }}>❄</span>)}
+    </div>
+  );
+
   if (soort === "zee") return (
     <div className="scene sc-zee">
       {[12, 30, 55, 70, 85].map((x, i) => <span key={x} className="sc-bel" style={{ left: `${x}%`, animationDelay: `${i * 1.3}s`, animationDuration: `${5 + (i % 3)}s` }} />)}
@@ -99,7 +131,7 @@ export default function Scene({ soort, src }: { soort: SceneSoort; src: string }
       <Vogeltje y={20} duur={20} vertraging={-12} />
       <div className="sc-gras" />
       <div className="sc-huis">
-        {[0, 1.2, 2.4].map((d) => <span key={d} className="sc-rook" style={{ animationDelay: `${d}s` }} />)}
+        {lesId === "huis" && [0, 1.2, 2.4].map((d) => <span key={d} className="sc-rook" style={{ animationDelay: `${d}s` }} />)}
         <img src={src} alt="Jouw tekening" className="sc-adem" />
       </div>
       {[5, 14, 24, 74, 84, 93].map((x, i) => <Bloem key={x} x={x} kleur={["#e84393", "#e17055", "#6c5ce7"][i % 3]} vertraging={i * 0.4} />)}

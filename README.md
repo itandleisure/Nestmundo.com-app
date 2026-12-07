@@ -11,8 +11,8 @@ voor spelletjes en filmpjes.
 - **Rollen**: hoofdouder, ouder, kind, opa/oma. Platformrollen: beheerder (en later moderator).
 - **Leren met beloning**: sommen en woordjes (de app spreekt het woord uit, het kind kiest het plaatje).
   Ook klokkijken (NL/ES/EN) en het kassaspel. Bij 6 van de 8 goed: een sticker en extra speeltijd. De beloning wordt op de server berekend.
-- **Tekenen** (Leren → 🎨 Tekenen, telt niet van de speeltijd af): de app tekent stap voor stap voor (vis, beer, huis, vogel;
-  landschap vanaf 8 jaar) en leest voor wat je moet doen; het kind tekent na op papier en drukt op "Klaar". Hoe ouder, hoe meer
+- **Tekenen** (Leren → 🎨 Tekenen, telt niet van de speeltijd af): de app tekent stap voor stap voor (vis, beer, huis, vogel, kat, hond,
+  schildpad, slak, vlinder, raket, auto, sneeuwpop, bloem; dinosaurus en landschap vanaf 8 jaar) en leest voor wat je moet doen; het kind tekent na op papier en drukt op "Klaar". Hoe ouder, hoe meer
   stappen en details. Aan het eind maakt het kind een foto; die wordt op het toestel verkleind en zonder GPS/EXIF opgeslagen in een
   privé opslag en gaat naar de ouders. De tekening komt tot leven: hij wordt losgeknipt van het papier en de vis zwemt in de zee, de
   beer wandelt door het bos, het huis staat in een tuin met rook uit de schoorsteen, de vogel vliegt. Ouders zien bij **Tekeningen**
