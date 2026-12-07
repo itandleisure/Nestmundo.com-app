@@ -36,7 +36,10 @@ export default function Uitjes() {
   const [melding, setMelding] = useState("");
   const [gevonden, setGevonden] = useState(gevondenPlekken);
   const [alleen, setAlleen] = useState<Set<string>>(() => {
-    try { return new Set(JSON.parse(localStorage.getItem(FILTER_KEY) || "[]")); } catch { return new Set(); }
+    try {
+      const oud: string[] = JSON.parse(localStorage.getItem(FILTER_KEY) || "[]");
+      return new Set(oud.map((id) => id === "Midgetgolf" ? "Minigolf" : id).filter((id) => SOORTEN.some((x) => x.id === id)));
+    } catch { return new Set(); }
   });
   const [weergave, setWeergave] = useState<"kaart" | "lijst">(() => localStorage.getItem(WEERGAVE_KEY) === "lijst" ? "lijst" : "kaart");
   const [metOsm, setMetOsm] = useState(() => localStorage.getItem(OSM_KEY) !== "uit");
@@ -99,7 +102,7 @@ export default function Uitjes() {
   }, [metPlek]);
 
   const zichtbaar = useMemo(() => metPlek.filter((p) => !alleen.size || alleen.has(p.soort)), [metPlek, alleen]);
-  const OSM_SOORTEN = ["Speeltuin", "Midgetgolf"];
+  const OSM_SOORTEN = ["Speeltuin", "Minigolf", "Bowling"];
   const osmSoorten = metOsm ? OSM_SOORTEN.filter((id) => !alleen.size || alleen.has(id)) : [];
   const osmAan = osmSoorten.length > 0;
   const osmSleutel = osmSoorten.join(",");
@@ -148,7 +151,7 @@ export default function Uitjes() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [alleen, geladen, Object.keys(gevonden).length]);
 
-  // Speeltuinen en midgetgolf uit OpenStreetMap in het kaartvak.
+  // Speeltuinen, minigolf en bowling uit OpenStreetMap in het kaartvak.
   useEffect(() => {
     const m = kaart.current;
     const g = osmLaag.current;
@@ -160,7 +163,7 @@ export default function Uitjes() {
       timer = setTimeout(async () => {
         g.clearLayers();
         if (!soorten.length) { setOsm([]); setOsmTekst(""); return; }
-        if (m.getZoom() < OSM_ZOOM) { setOsm([]); setOsmTekst("Zoom in voor meer speeltuinen en midgetgolf"); return; }
+        if (m.getZoom() < OSM_ZOOM) { setOsm([]); setOsmTekst("Zoom in voor meer speeltuinen, minigolf en bowling"); return; }
         const b = m.getBounds();
         try {
           const lijst = (await osmPlekken(b.getSouth(), b.getWest(), b.getNorth(), b.getEast()))
@@ -385,7 +388,7 @@ export default function Uitjes() {
             </div>
             <label className="kaart-osm">
               <input type="checkbox" checked={metOsm} onChange={(e) => zetOsm(e.target.checked)} />
-              <span>Ook speeltuinen en midgetgolf uit OpenStreetMap tonen (bij inzoomen)</span>
+              <span>Ook speeltuinen, minigolf en bowling uit OpenStreetMap tonen (bij inzoomen)</span>
             </label>
             <div className="uitjes-toonvak">
               <button className="terra uitjes-toon" onClick={() => setFilterOpen(false)}>
