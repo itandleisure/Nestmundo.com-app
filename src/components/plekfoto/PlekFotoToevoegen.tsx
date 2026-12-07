@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useSession } from "../../lib/session";
 import { errText, supabase } from "../../lib/supabase";
-import { bereidVoor, naarJpeg, tekenBewerkt, zelfVlak, type Bewerking } from "../../lib/plekFoto";
+import { bereidVoor, naarJpeg, openGezichten, tekenBewerkt, tikOpFoto, type Bewerking } from "../../lib/plekFoto";
 
 // De waarschuwing staat bovenaan en blijft in beeld zolang je een foto toevoegt.
 export function FotoWaarschuwing() {
@@ -14,7 +14,7 @@ export function FotoWaarschuwing() {
         <li>Zet geen kinderen of andere mensen herkenbaar in beeld, ook je eigen kinderen niet.</li>
         <li>Laat geen kentekens, huisnummers of naambordjes zien.</li>
       </ul>
-      <p>🙂 Staat er toch iemand op? Na het kiezen zoekt de app op je eigen telefoon naar gezichten en dekt die automatisch helemaal af met een smiley. Je ziet elke foto eerst en kunt zelf nog meer afdekken voordat je hem plaatst. De originele foto blijft op je telefoon en wordt nergens bewaard. De app vindt niet altijd elk gezicht, dus kijk zelf ook goed.</p>
+      <p>🙂 Staat er toch iemand op? Tik op elk gezicht, dan komt er een smiley overheen die het helemaal afdekt. Daarna kijkt de app op je eigen telefoon nog na of er een gezicht gemist is. Zo ja, dan bekijkt Nestmundo die foto eerst voordat hij online komt. De originele foto blijft op je telefoon en wordt nergens bewaard.</p>
     </div>
   );
 }
@@ -40,8 +40,8 @@ function duimVan(bw: Bewerking) {
   return k.toDataURL("image/jpeg", 0.7);
 }
 
-// Eén of meer foto's tegelijk kiezen. Elke foto krijgt automatisch afgedekte gezichten
-// (op het eigen toestel) en je bekijkt ze één voor één voordat je ze samen plaatst.
+// Eén of meer foto's tegelijk kiezen. De ouder zet zelf smileys op gezichten en bekijkt elke foto.
+// Ziet de app (op het eigen toestel) nog een gezicht zonder smiley, dan gaat die foto eerst naar een beheerder.
 export default function PlekFotoToevoegen({ plekRef, onGeplaatst }: Props) {
   const { family, member } = useSession();
   const [open, setOpen] = useState(false);
@@ -52,13 +52,16 @@ export default function PlekFotoToevoegen({ plekRef, onGeplaatst }: Props) {
   const [gecontroleerd, setGecontroleerd] = useState(false);
   const [err, setErr] = useState("");
   const [klaar, setKlaar] = useState(0);
+  const [klaarControle, setKlaarControle] = useState(0);
+  const [twijfelOk, setTwijfelOk] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const kiezer = useRef<HTMLInputElement>(null);
 
   const bw = fotos[huidig]?.bw ?? null;
+  const [aanwijzen, setAanwijzen] = useState(false);
   useEffect(() => {
-    if (bw && canvas.current) tekenBewerkt(bw, canvas.current);
-  }, [bw]);
+    if (bw && canvas.current) tekenBewerkt(bw, canvas.current, aanwijzen ? openGezichten(bw) : []);
+  }, [bw, aanwijzen]);
 
   // Alleen volwassenen plaatsen foto's.
   if (!family || !member || member.role === "child") return null;
@@ -106,6 +109,7 @@ export default function PlekFotoToevoegen({ plekRef, onGeplaatst }: Props) {
   function zetHuidig(bewerkt: Bewerking) {
     setFotos((f) => f.map((x, i) => (i === huidig ? { ...x, bw: bewerkt, duim: duimVan(bewerkt) } : x)));
     setGecontroleerd(false); // na een wijziging opnieuw bevestigen
+    setTwijfelOk(false);
   }
 
   function kijk(i: number) {
@@ -118,11 +122,7 @@ export default function PlekFotoToevoegen({ plekRef, onGeplaatst }: Props) {
     const r = canvas.current.getBoundingClientRect();
     const px = ((e.clientX - r.left) / r.width) * bw.bron.width;
     const py = ((e.clientY - r.top) / r.height) * bw.bron.height;
-    // Tik je op een smiley, dan gaat die weg (bijv. als er geen gezicht stond). Anders komt er een bij.
-    let raak = -1;
-    bw.vlakken.forEach((v, i) => { if (((px - v.x) / v.rx) ** 2 + ((py - v.y) / v.ry) ** 2 <= 1) raak = i; });
-    if (raak >= 0) zetHuidig({ ...bw, vlakken: bw.vlakken.filter((_, i) => i !== raak) });
-    else zetHuidig({ ...bw, vlakken: [...bw.vlakken, zelfVlak(bw.bron, px, py)] });
+    zetHuidig(tikOpFoto(bw, px, py));
   }
 
   function ongedaan() {
@@ -141,11 +141,17 @@ export default function PlekFotoToevoegen({ plekRef, onGeplaatst }: Props) {
 
   const allesBekeken = fotos.length > 0 && fotos.every((f) => f.bekeken);
 
+  // Foto's waarop de app nog een gezicht zonder smiley ziet (of waar nakijken niet lukte).
+  const twijfel = fotos.map((f, i) => ({ i, open: openGezichten(f.bw).length, mislukt: !f.bw.herkenningGelukt }))
+    .filter((x) => x.open > 0 || x.mislukt);
+
   async function plaats() {
     if (!fotos.length || !gecontroleerd || !allesBekeken || !family) return;
+    if (twijfel.some((t) => t.open > 0) && !twijfelOk) return;
     setBezig("plaatsen");
     setErr("");
     let gelukt = 0;
+    let controle = 0;
     const over: Gekozen[] = [];
     for (const [i, f] of fotos.entries()) {
       setVoortgang(`${i + 1} van ${fotos.length}`);
@@ -160,14 +166,17 @@ export default function PlekFotoToevoegen({ plekRef, onGeplaatst }: Props) {
           p_bestand: pad,
           p_breedte: f.bw.bron.width,
           p_hoogte: f.bw.bron.height,
-          p_gezichten_vervaagd: f.bw.vlakken.filter((v) => v.bron === "auto").length,
+          p_gezichten_vervaagd: f.bw.vlakken.length,
           p_niemand_herkenbaar: true,
+          p_open_gezichten: openGezichten(f.bw).length,
+          p_ter_controle: !f.bw.herkenningGelukt || openGezichten(f.bw).length > 0,
         });
         if (error) {
           await supabase.storage.from("plek-fotos").remove([pad]);
           throw error;
         }
         gelukt++;
+        if (!f.bw.herkenningGelukt || openGezichten(f.bw).length > 0) controle++;
       } catch (x) {
         setErr(errText(x));
         over.push(f);
@@ -181,24 +190,26 @@ export default function PlekFotoToevoegen({ plekRef, onGeplaatst }: Props) {
       setFotos(over);
       setHuidig(0);
       setKlaar(gelukt);
+      setKlaarControle(controle);
       return;
     }
     reset();
     setKlaar(gelukt);
+    setKlaarControle(controle);
     setOpen(false);
   }
 
   if (!open) {
     return (
       <div>
-        {klaar > 0 && <div className="ok">Bedankt! {klaar === 1 ? "Je foto staat" : `Je ${klaar} foto's staan`} nu bij deze plek.</div>}
+        {klaar > klaarControle && <div className="ok">Bedankt! {klaar - klaarControle === 1 ? "Je foto staat" : `Je ${klaar - klaarControle} foto's staan`} nu bij deze plek.</div>}
+        {klaarControle > 0 && <div className="ok">{klaarControle === 1 ? "Eén foto wordt" : `${klaarControle} foto's worden`} eerst door Nestmundo bekeken, omdat er misschien nog een gezicht zonder smiley op staat. Daarna {klaarControle === 1 ? "komt hij" : "komen ze"} online.</div>}
         <button onClick={() => { setOpen(true); setKlaar(0); }}>📷 Foto's van deze plek toevoegen</button>
       </div>
     );
   }
 
-  const auto = bw?.vlakken.filter((v) => v.bron === "auto").length ?? 0;
-  const zelf = bw?.vlakken.filter((v) => v.bron === "zelf").length ?? 0;
+  const zelf = bw?.vlakken.length ?? 0;
   const nogTeBekijken = fotos.filter((f) => !f.bekeken).length;
 
   return (
@@ -217,7 +228,7 @@ export default function PlekFotoToevoegen({ plekRef, onGeplaatst }: Props) {
         </>
       )}
 
-      {bezig === "zoeken" && <p className="muted">Even kijken of er gezichten op de foto's staan ({voortgang}). Dat gebeurt alleen op je eigen toestel.</p>}
+      {bezig === "zoeken" && <p className="muted">Foto's klaarzetten ({voortgang}). Dat gebeurt alleen op je eigen toestel.</p>}
 
       {fotos.length > 1 && (
         <div className="plekfoto-strook" role="tablist" aria-label="Gekozen foto's">
@@ -235,21 +246,21 @@ export default function PlekFotoToevoegen({ plekRef, onGeplaatst }: Props) {
         <>
           {fotos.length > 1 && <p className="muted" style={{ margin: ".4rem 0 0" }}>Foto {huidig + 1} van {fotos.length}</p>}
           <div className="plekfoto-voorbeeld">
-            <canvas ref={canvas} onPointerUp={tik} aria-label="Voorbeeld van je foto. Tik op een stukje om het af te dekken, of op een smiley om hem weg te halen." />
+            <canvas ref={canvas} onPointerUp={tik} aria-label="Voorbeeld van je foto. Tik op een gezicht om er een smiley op te zetten, of op een smiley om hem weg te halen." />
           </div>
-          {!bw.herkenningGelukt ? (
-            <p className="error">Automatisch afdekken lukte niet op dit toestel. Tik zelf op elk gezicht om het af te dekken.</p>
-          ) : auto > 0 ? (
-            <p className="ok">We hebben {auto === 1 ? "1 gezicht" : `${auto} gezichten`} afgedekt. Staat er een smiley waar geen gezicht is? Tik erop om hem weg te halen.</p>
-          ) : (
-            <p className="muted">We zagen geen gezichten. Kijk zelf nog even goed, mensen ver weg vinden we niet altijd.</p>
+          <p className="ok" style={{ margin: ".5rem 0" }}>👉 Tik op elk gezicht om er een smiley op te zetten. Tik op een smiley om hem weg te halen.</p>
+          {aanwijzen && openGezichten(bw).length > 0 && (
+            <p className="muted">De rode stippellijn laat zien waar de app nog een gezicht denkt te zien. Tik erop voor een smiley, of plaats de foto toch als er niemand staat.</p>
+          )}
+          {!bw.herkenningGelukt && (
+            <p className="muted">Nakijken op gemiste gezichten lukt niet op dit toestel. Nestmundo bekijkt je foto's daarom eerst voordat ze online komen.</p>
           )}
           <p className="muted">
-            Tik op de foto om een stukje extra af te dekken, zoals een persoon, kenteken of naambordje. Tik op een smiley om hem weg te halen.
+            Ook een kenteken of naambordje kun je zo afdekken.
             Locatie- en toestelgegevens halen we automatisch uit de foto.
           </p>
           <div className="row" style={{ flexWrap: "wrap", gap: ".5rem" }}>
-            {zelf > 0 && <button className="secondary" onClick={ongedaan}>Laatste afdekking terugdraaien</button>}
+            {zelf > 0 && <button className="secondary" onClick={ongedaan}>Laatste smiley weghalen</button>}
             {huidig < fotos.length - 1 && <button onClick={() => kijk(huidig + 1)}>Volgende foto →</button>}
             <button className="secondary" onClick={haalWeg}>Deze foto niet plaatsen</button>
             {fotos.length < MAX_PER_KEER && !bezig && <button className="secondary" onClick={() => kiezer.current?.click()}>＋ Meer foto's</button>}
@@ -266,9 +277,20 @@ export default function PlekFotoToevoegen({ plekRef, onGeplaatst }: Props) {
             </label>
           )}
 
+          {gecontroleerd && allesBekeken && twijfel.some((t) => t.open > 0) && !twijfelOk && (
+            <div className="plekfoto-let-op" role="alert">
+              <strong>Staat er nog een gezicht zonder smiley?</strong>
+              <p>De app ziet misschien nog een gezicht op {twijfel.filter((t) => t.open > 0).map((t) => `foto ${t.i + 1}`).join(", ")}.</p>
+              <div className="row" style={{ flexWrap: "wrap", gap: ".5rem" }}>
+                <button onClick={() => { setAanwijzen(true); kijk(twijfel.find((t) => t.open > 0)!.i); canvas.current?.scrollIntoView({ behavior: "smooth", block: "center" }); }}>Nog even kijken</button>
+                <button className="secondary" onClick={() => setTwijfelOk(true)}>Er staat niemand op, toch plaatsen</button>
+              </div>
+              <p className="muted" style={{ margin: ".4rem 0 0" }}>Plaats je toch, dan bekijkt Nestmundo die foto eerst voordat hij online komt.</p>
+            </div>
+          )}
           {err && <div className="error">{err}</div>}
           <div className="row">
-            <button className="terra" disabled={!gecontroleerd || !allesBekeken || bezig === "plaatsen"} onClick={plaats}>
+            <button className="terra" disabled={!gecontroleerd || !allesBekeken || bezig === "plaatsen" || (twijfel.some((t) => t.open > 0) && !twijfelOk)} onClick={plaats}>
               {bezig === "plaatsen" ? `Bezig met plaatsen (${voortgang})…` : fotos.length === 1 ? "Foto plaatsen" : `${fotos.length} foto's plaatsen`}
             </button>
             <button className="secondary" onClick={() => { reset(); setOpen(false); }}>Annuleren</button>

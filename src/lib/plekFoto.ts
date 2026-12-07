@@ -1,7 +1,8 @@
 // Foto's voor de inspiratiekaart klaarmaken, helemaal op het eigen toestel:
 // 1. verkleinen tot maximaal 1600 pixels,
-// 2. gezichten zoeken (MediaPipe, draait in de browser; model en code komen van onze eigen site),
-// 3. gezichten en zelf aangetikte stukjes volledig afdekken (smiley-sticker, niet vervagen),
+// 2. de ouder zet zelf smileys op gezichten (volledig afgedekt, niet vervaagd),
+// 3. gezichten zoeken (MediaPipe, draait in de browser; model en code komen van onze eigen site) om na te
+//    kijken of er een gezicht zonder smiley is; zo ja, dan bekijkt een beheerder de foto eerst,
 // 4. opnieuw opslaan als JPEG. Omdat de foto opnieuw getekend wordt, verdwijnen alle
 //    EXIF-gegevens zoals GPS-locatie, datum en toestel vanzelf.
 // De originele foto verlaat het toestel nooit.
@@ -15,13 +16,31 @@ export interface Vlak {
   y: number;
   rx: number; // halve breedte/hoogte van de ellips
   ry: number;
-  bron: "auto" | "zelf";
+  bron: "auto" | "zelf"; // auto = gezicht dat de app zag, zelf = smiley van de ouder
 }
 
 export interface Bewerking {
   bron: HTMLCanvasElement; // verkleinde, nog onbewerkte foto (alleen in het geheugen)
-  vlakken: Vlak[];
+  vlakken: Vlak[];          // smileys die de ouder zette
+  gevonden: Vlak[];         // gezichten die de app zag (alleen om na te kijken, niet zelf afgedekt)
   herkenningGelukt: boolean;
+}
+
+const binnen = (v: Vlak, x: number, y: number) => ((x - v.x) / v.rx) ** 2 + ((y - v.y) / v.ry) ** 2 <= 1;
+
+// Gezichten die de app zag, maar waar geen smiley op staat.
+export function openGezichten(b: Bewerking): Vlak[] {
+  return b.gevonden.filter((g) => !b.vlakken.some((v) => binnen(v, g.x, g.y) || binnen(g, v.x, v.y)));
+}
+
+// Tik op de foto: op een smiley = weghalen; op een gezicht dat de app zag = passende smiley; anders een ronde smiley.
+export function tikOpFoto(b: Bewerking, px: number, py: number): Bewerking {
+  let raak = -1;
+  b.vlakken.forEach((v, i) => { if (binnen(v, px, py)) raak = i; });
+  if (raak >= 0) return { ...b, vlakken: b.vlakken.filter((_, i) => i !== raak) };
+  const gezicht = b.gevonden.find((g) => binnen(g, px, py));
+  const nieuw: Vlak = gezicht ? { ...gezicht, bron: "zelf" } : zelfVlak(b.bron, px, py);
+  return { ...b, vlakken: [...b.vlakken, nieuw] };
 }
 
 // Foto inlezen en verkleinen. Draaiing volgens EXIF wordt door de browser toegepast.
@@ -66,7 +85,10 @@ function laadDetector(): Promise<FaceDetector> {
   return detector;
 }
 
-interface Box { x: number; y: number; w: number; h: number }
+interface Box { x: number; y: number; w: number; h: number; score: number }
+
+// Minimale zekerheid voor "hier staat een gezicht". Lager geeft veel vals alarm (knopen, vlaggen, handen).
+const MIN_ZEKER = 0.6;
 
 function overlap(a: Box, b: Box): number {
   const ix = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x));
@@ -99,7 +121,9 @@ export async function zoekGezichten(foto: HTMLCanvasElement): Promise<Vlak[]> {
         for (const d of res.detections) {
           const b = d.boundingBox;
           if (!b) continue;
-          gevonden.push({ x: x0 + b.originX, y: y0 + b.originY, w: b.width, h: b.height });
+          const score = d.categories?.[0]?.score ?? 0;
+          if (score < MIN_ZEKER) continue;
+          gevonden.push({ x: x0 + b.originX, y: y0 + b.originY, w: b.width, h: b.height, score });
         }
       }
     }
@@ -133,7 +157,7 @@ export function zelfVlak(foto: HTMLCanvasElement, px: number, py: number): Vlak 
 // Tekent de foto met alle vlakken volledig afgedekt door een smiley-sticker.
 // Bewust geen vervaging: van vervaagde gezichten kan AI soms weer iets herkenbaars maken.
 // Onder een dicht vlak staat geen informatie meer, dus daar valt niets terug te halen.
-export function tekenBewerkt(b: Bewerking, doel: HTMLCanvasElement) {
+export function tekenBewerkt(b: Bewerking, doel: HTMLCanvasElement, aanwijzen: Vlak[] = []) {
   const { bron, vlakken } = b;
   doel.width = bron.width;
   doel.height = bron.height;
@@ -166,6 +190,18 @@ export function tekenBewerkt(b: Bewerking, doel: HTMLCanvasElement) {
     ctx.stroke();
     ctx.restore();
   }
+  // Alleen in het voorbeeld (nooit in de opgeslagen foto): gestippelde cirkel waar misschien nog een gezicht staat.
+  for (const v of aanwijzen) {
+    const s = Math.min(v.rx, v.ry);
+    ctx.save();
+    ctx.setLineDash([s * 0.25, s * 0.18]);
+    ctx.lineWidth = Math.max(3, s * 0.08);
+    ctx.strokeStyle = "#e0402a";
+    ctx.beginPath();
+    ctx.ellipse(v.x, v.y, v.rx, v.ry, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
 }
 
 // Nieuwe JPEG zonder EXIF/GPS.
@@ -180,10 +216,10 @@ export async function naarJpeg(b: Bewerking): Promise<Blob> {
 export async function bereidVoor(file: File): Promise<Bewerking> {
   const bron = await laadFoto(file);
   try {
-    const vlakken = await zoekGezichten(bron);
-    return { bron, vlakken, herkenningGelukt: true };
+    const gevonden = await zoekGezichten(bron);
+    return { bron, vlakken: [], gevonden, herkenningGelukt: true };
   } catch (e) {
     console.warn("Gezichtsherkenning niet beschikbaar", e);
-    return { bron, vlakken: [], herkenningGelukt: false };
+    return { bron, vlakken: [], gevonden: [], herkenningGelukt: false };
   }
 }
