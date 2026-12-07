@@ -487,7 +487,7 @@ export function PlekKop({ p, afstand }: { p: KaartPlek; afstand?: number | null 
         </div>
       )}
       {p.status === "verborgen" && <p className="error" style={{ margin: ".3rem 0" }}>Verborgen na een melding. Alleen jullie zien hem nu.</p>}
-      {p.omschrijving && <p style={{ margin: ".3rem 0 0" }}>{p.omschrijving}</p>}
+      {p.omschrijving && <p style={{ margin: ".3rem 0 0", whiteSpace: "pre-line" }}>{p.omschrijving}</p>}
     </div>
   );
 }
