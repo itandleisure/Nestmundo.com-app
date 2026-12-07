@@ -7,6 +7,7 @@ import { supabase, type Member, type PlaytimeStatus } from "../../lib/supabase";
 import { getDevice } from "../../lib/device";
 import { GemeldeFotosMelding } from "./MijnPlekFotos";
 import { isOn } from "../../lib/sections";
+import { NieuweTekeningenMelding } from "./Tekeningen";
 
 // Startscherm voor ouders: zelf spelen, leren en filmpjes kijken, de kinderen van vandaag, en Beheer.
 export default function ParentHome() {
@@ -39,6 +40,7 @@ export default function ParentHome() {
       <TopBar />
       <div className="wrap">
         <GemeldeFotosMelding />
+        <NieuweTekeningenMelding />
         <h1>Hoi {member?.display_name}!</h1>
         <div className="hometiles">
           {isOn(member?.home_sections, "games") && <button className="hometile" data-app="spel" onClick={self("/kind/spelletjes")}><span className="icon">🎮</span>Spelletjes</button>}
@@ -46,6 +48,7 @@ export default function ParentHome() {
           {isOn(member?.home_sections, "videos") && <button className="hometile" data-app="film" onClick={self("/kind/filmpjes")}><span className="icon">📺</span>Filmpjes</button>}
           {isOn(member?.home_sections, "stickers") && <button className="hometile" data-app="sticker" onClick={self("/kind/stickers")}><span className="icon">⭐</span>Stickerboek</button>}
           {isOn(member?.home_sections, "kaart") && <Link className="hometile" data-app="kaart" to="/uitjes"><span className="icon">🎡</span>Uitjes</Link>}
+          <Link className="hometile" data-app="teken" to="/tekenboek"><span className="icon">📒</span>Tekenboek</Link>
           <Link className="hometile" data-app="kinderen" to="/kind-toevoegen"><span className="icon">➕</span>Kind toevoegen</Link>
           <Link className="hometile" data-app="beheer" to="/beheer"><span className="icon">⚙️</span>Beheer</Link>
         </div>

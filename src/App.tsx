@@ -26,6 +26,9 @@ import Klok from "./pages/kind/klok/Klok";
 import Plek from "./pages/Plek";
 import MijnPlekFotos from "./pages/ouder/MijnPlekFotos";
 import Uitjes from "./pages/ouder/Uitjes";
+import Tekenen from "./pages/kind/tekenen/Tekenen";
+import TekenBoek from "./pages/TekenBoek";
+import Tekeningen from "./pages/ouder/Tekeningen";
 
 function Loading() {
   return <div className="wrap"><p className="muted">Even laden…</p></div>;
@@ -102,6 +105,10 @@ export default function App() {
       <Route path="/kind/leren" element={<ChildOnly><Learn /></ChildOnly>} />
       <Route path="/kind/leren/kassa" element={<ChildOnly><Kassa /></ChildOnly>} />
       <Route path="/kind/leren/klok" element={<ChildOnly><Klok /></ChildOnly>} />
+      <Route path="/kind/leren/tekenen" element={<ChildOnly><Tekenen /></ChildOnly>} />
+      <Route path="/kind/tekenboek" element={<ChildOnly><TekenBoek kind /></ChildOnly>} />
+      <Route path="/tekenboek" element={<AdultOnly><TekenBoek /></AdultOnly>} />
+      <Route path="/tekeningen" element={<ParentOnly><Tekeningen /></ParentOnly>} />
       <Route path="/kind/stickers" element={<ChildOnly><StickerBook /></ChildOnly>} />
       <Route path="/kind/spelletjes" element={<ChildOnly><Games /></ChildOnly>} />
       <Route path="/kind/filmpjes" element={<ChildOnly><Videos /></ChildOnly>} />

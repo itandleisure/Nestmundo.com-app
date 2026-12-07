@@ -34,6 +34,7 @@ export default function StickerBook() {
     <div className="wrap">
       <p><Link to="/kind">← Terug</Link></p>
       <h1>⭐ Mijn stickerboek</h1>
+      <p><Link className="btn secondary" to="/kind/tekenboek">📒 Ons tekenboek: alle tekeningen van ons gezin</Link></p>
       <p style={{ fontSize: "1.2rem" }}>{book.stickers_in_book} van {book.stickers_per_book} stickers · nog {nog} ⭐ tot je volgende sticker</p>
       <div className="steps" style={{ marginBottom: "1rem" }}>
         {Array.from({ length: book.stars_per_sticker }, (_, i) => <span key={i} className={i < book.stars ? "on" : ""} />)}
