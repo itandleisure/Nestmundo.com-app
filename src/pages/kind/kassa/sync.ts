@@ -1,7 +1,6 @@
 // Uitslagen die offline gespeeld zijn bewaren we kort op dit apparaat (alleen kind-id en score),
 // en sturen we door naar de server zodra er weer internet is. De server bepaalt de beloning.
 import { supabase } from "../../../lib/supabase";
-import { isSelfPlay } from "../../../lib/session";
 import type { Reward } from "../../../components/StarReward";
 
 const KEY = "nm-kassa-wachtrij";
@@ -20,7 +19,6 @@ const isNetworkError = (msg: string) => !navigator.onLine || /fetch|network|load
 export type RecordResult = Reward | "offline" | "error";
 
 export async function recordShift(p: Pending): Promise<RecordResult> {
-  if (isSelfPlay()) return { sticker: null, minutes_earned: 0 }; // zelf spelen: niets opslaan
   if (!navigator.onLine) { save([...load(), p]); return "offline"; }
   const { data, error } = await supabase.rpc("record_learning", {
     p_member_id: p.member_id, p_subject: p.subject, p_correct: p.correct, p_total: p.total,
