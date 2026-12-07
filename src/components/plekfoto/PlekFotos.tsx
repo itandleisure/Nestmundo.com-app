@@ -7,7 +7,6 @@ interface Foto { id: string; bestand: string; breedte: number | null; hoogte: nu
 
 // Logo dat als laag over elke foto staat. Nieuw logo? Alleen dit pad aanpassen; de foto's zelf blijven schoon.
 export const FOTO_LOGO = "/logo-donker.svg";
-export const fotoNummer = (n?: number) => (n ? `NM-${String(n).padStart(6, "0")}` : "");
 // Geen "afbeelding opslaan" via lang drukken of rechts klikken (een screenshot houdt dit niet tegen; daarvoor is het logo).
 const geenOpslaan = { draggable: false, onContextMenu: (e: React.MouseEvent) => e.preventDefault() };
 
@@ -67,7 +66,7 @@ export default function PlekFotos({ plekRef }: { plekRef: string }) {
           {fotos.map((f, i) => (
             <figure key={f.id} className="plekfoto">
               {links[f.bestand] ? (
-                <button className="plekfoto-open" onClick={() => setGroot(i)} aria-label={`Foto ${fotoNummer(f.nummer)} groot bekijken`}>
+                <button className="plekfoto-open" onClick={() => setGroot(i)} aria-label="Foto groot bekijken">
                   <img src={links[f.bestand]} alt="Foto van deze plek" loading="lazy" {...geenOpslaan} />
                   <img src={FOTO_LOGO} alt="" className="plekfoto-logo klein" {...geenOpslaan} />
                 </button>
@@ -106,7 +105,7 @@ export default function PlekFotos({ plekRef }: { plekRef: string }) {
   );
 }
 
-// Schermvullend bekijken, met vegen of pijltjes naar de volgende foto. Logo en fotonummer staan als laag erover.
+// Schermvullend bekijken, met vegen of pijltjes naar de volgende foto. Het logo staat als laag erover.
 function FotoGroot({ fotos, links, start, sluit }: {
   fotos: Foto[]; links: Record<string, string>; start: number; sluit: () => void;
 }) {
@@ -143,7 +142,6 @@ function FotoGroot({ fotos, links, start, sluit }: {
       <div className="fotogroot-vak">
         {links[f.bestand] && <img src={links[f.bestand]} alt="Foto van deze plek" {...geenOpslaan} />}
         <img src={FOTO_LOGO} alt="" className="plekfoto-logo" {...geenOpslaan} />
-        {f.nummer && <span className="fotogroot-nummer">{fotoNummer(f.nummer)}</span>}
       </div>
       {fotos.length > 1 && (
         <div className="fotogroot-balk">
