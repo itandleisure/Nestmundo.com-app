@@ -113,3 +113,4 @@
 .tp-rij.af .tp-vak { color: var(--groen); }
 .tp-rij.fout .tp-vak { color: var(--rood); border-color: var(--rood); }
 .tp-oplossing { text-align: center; font-size: 1.6rem; font-weight: 800; color: var(--terra); letter-spacing: .1em; }
+.pz-done-knoppen { gap: .5rem; flex-wrap: wrap; }
