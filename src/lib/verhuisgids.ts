@@ -20,6 +20,8 @@ export type Stap = {
   uitleg: string;
   // Praktische tip van ouders die het zelf deden; komt opvallend in beeld.
   tip?: string;
+  // Handige externe rekenhulp of tool bij de tip.
+  hulp?: { naam: string; url: string };
   // Dagen ten opzichte van de vertrekdatum (negatief = ervoor). Bepaalt volgorde en "Binnenkort".
   dag: number;
   bron?: { naam: string; url: string };
@@ -109,6 +111,8 @@ export const STAPPEN: Stap[] = [
     id: "auto-nl", fase: "voor", dag: -30, titel: "Auto: meenemen of verkopen",
     kort: "Bij meenemen later uitschrijven bij de RDW",
     uitleg: "Neem je de auto mee, dan schrijf je hem in Spanje in en meld je hem in Nederland af (export). Vraag ook je verzekeraar hoe lang je met Nederlands kenteken gedekt bent.",
+    tip: "Exporteer je de auto, dan krijg je afhankelijk van het type auto misschien een deel van de BPM terug van de Belastingdienst. Dat kan zomaar een flink bedrag zijn, waardoor het juist interessant wordt om de auto zelf mee te nemen en in Spanje te laten inschrijven. Reken het vooraf uit en kijk bij de Belastingdienst hoe en wanneer je de teruggave aanvraagt: dat moet vóór je de auto in Nederland laat uitschrijven.",
+    hulp: { naam: "Rekenhulp BPM-teruggave bij export (vwe.nl)", url: "https://vwe.nl/bpm-calculator-export/" },
     bron: { naam: "rdw.nl", url: "https://www.rdw.nl/" },
   },
   {
