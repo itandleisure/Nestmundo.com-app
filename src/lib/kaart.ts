@@ -9,6 +9,7 @@ export interface KaartPlek {
   van_ons: boolean; van_nestmundo: boolean; status: "zichtbaar" | "verborgen"; mag_terugzetten: boolean;
   duimpjes: number; mijn_duim: boolean; fotos: number; created_at: string;
   reacties?: number;
+  prijs?: "gratis" | "betaald" | null;
 }
 
 // Speeltuin, minigolf of bowling uit OpenStreetMap (niet in onze database; foto's en tips erbij kan wel via plek_ref "osm:...").
@@ -21,6 +22,7 @@ export const SOORTEN = [
   { id: "Pretpark", icoon: "🎢", kleur: "#8e24aa" },
   { id: "Minigolf", icoon: "⛳", kleur: "#43a047" },
   { id: "Bowling", icoon: "🎳", kleur: "#5e35b1" },
+  { id: "Klimbos", kort: "Klimbos", icoon: "🧗", kleur: "#6d4c41" },
   { id: "Dieren", kort: "Dierentuin", icoon: "🦒", kleur: "#ef6c00" },
   { id: "Zwembad", icoon: "🏊", kleur: "#0277bd" },
   { id: "Strand", icoon: "🏖️", kleur: "#e0a100" },
@@ -35,6 +37,20 @@ export const SOORTEN = [
 export type Soort = (typeof SOORTEN)[number];
 export const soortVan = (id: string): Soort => SOORTEN.find((s) => s.id === id) ?? SOORTEN[SOORTEN.length - 1];
 export const soortKort = (s: Soort) => ("kort" in s ? s.kort : s.id);
+
+// Gratis of betaald. Een plek kan het zelf zeggen (prijs); anders kiezen we op soort.
+// Cultuur en Overig: weten we niet, die tonen we alleen bij "Alles".
+export type Prijs = "gratis" | "betaald";
+const GRATIS_SOORTEN = ["Speeltuin", "Strand", "Natuur", "Wandelen"];
+const BETAALD_SOORTEN = ["Pretpark", "Dieren", "Zwembad", "Minigolf", "Bowling", "Klimbos", "Binnen spelen", "Museum",
+  "Restaurant met speelhoek", "Restaurant"];
+export function standaardPrijs(soort: string): Prijs | null {
+  if (GRATIS_SOORTEN.includes(soort)) return "gratis";
+  if (BETAALD_SOORTEN.includes(soort)) return "betaald";
+  return null;
+}
+export const prijsVan = (p: { soort: string; prijs?: Prijs | null }): Prijs | null => p.prijs ?? standaardPrijs(p.soort);
+export const prijsTekst = (x: Prijs | null) => (x === "gratis" ? "Gratis" : x === "betaald" ? "Betaald" : "");
 
 // Startpunt als we nog niets weten: de proefregio rond Málaga.
 export const START: [number, number] = [36.72, -4.42];
