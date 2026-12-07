@@ -12,7 +12,7 @@ export interface KaartPlek {
 }
 
 // Speeltuin, minigolf of bowling uit OpenStreetMap (niet in onze database; foto's en tips erbij kan wel via plek_ref "osm:...").
-export interface OsmPlek { ref: string; naam: string; soort: "Speeltuin" | "Minigolf" | "Bowling"; lat: number; lng: number }
+export interface OsmPlek { ref: string; naam: string; soort: "Speeltuin" | "Minigolf" | "Bowling"; lat: number; lng: number; website: string }
 
 // Eén legenda voor de hele kaart. Nieuwe soort? Ook toevoegen in de check van public.plekken.soort.
 export const SOORTEN = [
@@ -56,7 +56,11 @@ export const veiligeLink = (u: string) => (/^https:\/\/[^\s"'<>]+$/i.test(u.trim
 export const routeLink = (lat: number, lng: number) =>
   `https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(6)},${lng.toFixed(6)}`;
 export const plekRef = (id: string) => `plek:${id}`;
-export const plekUrl = (ref: string, naam: string) => `/plek/${encodeURIComponent(ref)}?naam=${encodeURIComponent(naam)}`;
+export const plekUrl = (ref: string, naam: string, site = "") =>
+  `/plek/${encodeURIComponent(ref)}?naam=${encodeURIComponent(naam)}${site ? `&site=${encodeURIComponent(site)}` : ""}`;
+// Geen eigen website bekend? Dan zoeken we op naam en plaats (DuckDuckGo: volgt je niet).
+export const zoekLink = (naam: string, plaats = "") =>
+  `https://duckduckgo.com/?q=${encodeURIComponent([naam, plaats].filter(Boolean).join(" "))}`;
 
 // Afstand in km (voor de lijst als je locatie bekend is; die locatie blijft op het toestel).
 export function afstandKm(a: [number, number], b: [number, number]) {
@@ -126,6 +130,7 @@ export async function osmPlekken(s: number, w: number, n: number, e: number): Pr
       ref: `osm:${el.type}/${el.id}`,
       naam: el.tags?.name || soort,
       soort,
+      website: veiligeLink((el.tags?.website || el.tags?.["contact:website"] || "").replace(/^http:/, "https:")),
       lat: el.lat ?? el.center?.lat ?? 0,
       lng: el.lon ?? el.center?.lon ?? 0,
     } as OsmPlek;
