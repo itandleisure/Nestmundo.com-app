@@ -1,46 +1,39 @@
 // Zoekt een YouTube-kanaal op aan de hand van een link, @naam of kanaal-id. Alleen voor ingelogde gebruikers.
-// Werkt zonder API-sleutel: we lezen de openbare kanaalpagina (naam, plaatje, kanaal-id).
-// Staat de geheime sleutel YOUTUBE_API_KEY wel ingesteld, dan gebruiken we eerst de officiële API.
+// Alleen via de officiële YouTube Data API (geheime sleutel YOUTUBE_API_KEY in Supabase).
+// We lezen geen YouTube-pagina's uit: dat staat de gebruiksvoorwaarden van YouTube niet toe.
 import { corsHeaders, json } from "../_shared/cors.ts";
 
 const KEY = Deno.env.get("YOUTUBE_API_KEY");
-const KANAAL_ID = /^UC[A-Za-z0-9_-]{22}$/;
-const KOP = {
-  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
-  "Accept-Language": "nl-NL,nl;q=0.9,en;q=0.8",
-  "Cookie": "SOCS=CAI; CONSENT=YES+1", // geen pagina voor cookie-toestemming
-};
+const API = "https://www.googleapis.com/youtube/v3/";
 
 interface Kanaal { channel_id: string; title: string | null; thumbnail_url: string | null; made_for_kids: boolean | null }
 
-const ontsnap = (s: string) => s
-  .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
-  .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
-  .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
-
-// Wat is er geplakt? Een kanaal-id, of een pagina die we kunnen openen.
-function herken(input: string): { id?: string; handle?: string; pagina?: string } {
+// Wat is er geplakt? Een kanaal-id, een @naam, een oude /user/-naam of een andere naam.
+function herken(input: string): { id?: string; handle?: string; user?: string; zoek?: string } {
   const s = input.trim();
   const id = s.match(/(UC[A-Za-z0-9_-]{22})/);
   if (id) return { id: id[1] };
   const handle = s.match(/@([A-Za-z0-9._\-À-ž]{2,100})/);
-  if (handle) return { handle: handle[1], pagina: "https://www.youtube.com/@" + encodeURIComponent(handle[1]) };
-  const pad = s.match(/youtube\.com\/(c|user)\/([A-Za-z0-9._-]{1,100})/);
-  if (pad) return { pagina: `https://www.youtube.com/${pad[1]}/${pad[2]}` };
-  if (/^[A-Za-z0-9._-]{2,100}$/.test(s)) return { handle: s, pagina: "https://www.youtube.com/@" + s };
+  if (handle) return { handle: handle[1] };
+  const user = s.match(/youtube\.com\/user\/([A-Za-z0-9._-]{1,100})/);
+  if (user) return { user: user[1] };
+  const c = s.match(/youtube\.com\/c\/([^/?#]{1,100})/);
+  if (c) return { zoek: decodeURIComponent(c[1]) };
+  if (/^[A-Za-z0-9._-]{2,100}$/.test(s)) return { handle: s };
+  if (s.length >= 2 && !/^https?:/i.test(s)) return { zoek: s.slice(0, 100) };
   return {};
 }
 
-async function viaApi(p: { id?: string; handle?: string }): Promise<Kanaal | null> {
-  if (!KEY || (!p.id && !p.handle)) return null;
-  const url = new URL("https://www.googleapis.com/youtube/v3/channels");
-  url.searchParams.set("part", "snippet,status");
-  url.searchParams.set("key", KEY);
-  if (p.id) url.searchParams.set("id", p.id);
-  else url.searchParams.set("forHandle", "@" + p.handle);
-  const res = await fetch(url).catch(() => null);
-  if (!res?.ok) return null;
-  const ch = (await res.json()).items?.[0];
+async function api(pad: string, params: Record<string, string>) {
+  const url = new URL(API + pad);
+  for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
+  url.searchParams.set("key", KEY!);
+  const r = await fetch(url).catch(() => null);
+  return r?.ok ? await r.json() : null;
+}
+
+async function kanaal(params: Record<string, string>): Promise<Kanaal | null> {
+  const ch = (await api("channels", { part: "snippet,status", ...params }))?.items?.[0];
   if (!ch) return null;
   return {
     channel_id: ch.id, title: ch.snippet?.title ?? null,
@@ -48,34 +41,22 @@ async function viaApi(p: { id?: string; handle?: string }): Promise<Kanaal | nul
   };
 }
 
-async function viaPagina(url: string): Promise<Kanaal | null> {
-  const r = await fetch(url, { headers: KOP, redirect: "follow" }).catch(() => null);
-  if (!r?.ok) return null;
-  const t = await r.text();
-  const id = t.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/channel\/(UC[A-Za-z0-9_-]{22})"/)?.[1]
-    ?? t.match(/<meta itemprop="identifier" content="(UC[A-Za-z0-9_-]{22})"/)?.[1]
-    ?? t.match(/"externalId":"(UC[A-Za-z0-9_-]{22})"/)?.[1]
-    ?? t.match(/"browseId":"(UC[A-Za-z0-9_-]{22})"/)?.[1];
-  if (!id || !KANAAL_ID.test(id)) return null;
-  const naam = t.match(/<meta property="og:title" content="([^"]*)"/)?.[1];
-  const plaatje = t.match(/<meta property="og:image" content="([^"]*)"/)?.[1];
-  const kids = t.match(/"isFamilySafe":(true|false)/)?.[1];
-  return {
-    channel_id: id, title: naam ? ontsnap(naam) : null,
-    thumbnail_url: plaatje ? ontsnap(plaatje).replace(/=s\d+-/, "=s176-") : null,
-    made_for_kids: kids ? kids === "true" : null,
-  };
-}
-
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders(req) });
+  if (!KEY) return json(req, { error: "geen_sleutel" }, 503);
   const { query } = await req.json().catch(() => ({ query: "" }));
   const p = herken(String(query ?? "").slice(0, 300));
-  if (!p.id && !p.handle && !p.pagina) return json(req, { error: "not_found" }, 404);
 
-  const ch = await viaApi(p)
-    ?? (p.pagina ? await viaPagina(p.pagina) : null)
-    ?? (p.id ? await viaPagina("https://www.youtube.com/channel/" + p.id) : null);
+  let ch: Kanaal | null = null;
+  if (p.id) ch = await kanaal({ id: p.id });
+  else if (p.handle) ch = await kanaal({ forHandle: "@" + p.handle });
+  else if (p.user) ch = await kanaal({ forUsername: p.user });
+  if (!ch && (p.zoek || p.handle || p.user)) {
+    // Laatste poging: zoeken op naam (kost meer API-tegoed, alleen als het niet anders lukt).
+    const hit = (await api("search", { part: "snippet", type: "channel", maxResults: "1", q: p.zoek ?? p.handle ?? p.user! }))?.items?.[0];
+    const id = hit?.snippet?.channelId ?? hit?.id?.channelId;
+    if (id) ch = await kanaal({ id });
+  }
   if (!ch) return json(req, { error: "not_found" }, 404);
   return json(req, ch);
 });

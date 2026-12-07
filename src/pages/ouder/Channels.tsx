@@ -51,6 +51,8 @@ export default function Channels({ embedded = false }: { embedded?: boolean }) {
       // Opzoeken lukt niet (bijvoorbeeld nog geen YouTube-sleutel): kanaal-id direct gebruiken.
       const id = query.match(/(UC[A-Za-z0-9_-]{22})/)?.[1];
       if (id) { setNeedTitle(id); return; }
+      const status = (error as { context?: Response } | null)?.context?.status;
+      if (status === 503) { setErr("De YouTube-koppeling is nog niet ingesteld (API-sleutel ontbreekt). Plak voor nu de link met het kanaal-id, youtube.com/channel/UC…"); return; }
       setErr("Kanaal niet gevonden. Plak de link van het kanaal, bijvoorbeeld youtube.com/@naam of youtube.com/channel/UC…");
     } catch (e) {
       setErr(/duplicate/i.test(errText(e)) ? "Dit kanaal staat al in de lijst." : errText(e));
