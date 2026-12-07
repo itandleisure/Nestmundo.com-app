@@ -117,19 +117,24 @@ Kruiswoord gebruiken de gedeelde woordenschat (`puzzels/lexicon.ts`: woordzoeker
 
 ## Pixelnest (kleuren op nummer)
 
-Onder Spelletjes (`src/pages/kind/games/pixels/`). Een eigen variant van kleuren op nummer: 16 eigen plaatjes
-(vogeltje in het nest, vis, raket, uil, ...) die uit vormen worden opgebouwd, zodat elk plaatje op elke grootte kan.
-De zwarte rand staat er al; het kind kleurt de vakjes. Slepen kleurt alleen de vakjes met de gekozen kleur.
+Onder Spelletjes (`src/pages/kind/games/pixels/`). Een eigen variant van kleuren op nummer.
 Niveau 1-5 via `record_game_level` met subject `spel-pixels`: weinig foutjes (≤ 3%) = omhoog, meer dan 20% = omlaag.
 
-| Groep | Rastergrootte (niveau 1 → 5) | Wat staat er in de vakjes |
-| --- | --- | --- |
-| **3-5** | 8 → 12 | Kleur op kleur: een zachte tint en een vormpje (● ▲ ■ ★). Kleurnaam wordt voorgelezen. Plaatje is vooraf te zien. |
-| **6-7** | 12 → 20 | Cijfers, of **Rekenkleuren**: op de potjes staan sommen tot 20, in de vakjes de uitkomst. |
-| **8-9** | 16 → 28 | Rekenkleuren met tafels (later ook delen), plaatjes krijgen schaduw (meer kleuren). |
-| **10-12** | 24 → 40 | Delen, kwadraten, procenten, optellen tot 100; altijd met schaduw. |
+- **3-5**: 16 eenvoudige plaatjes uit vormen (`plaatjes.ts`), 8 tot 12 vakjes breed. Kleur op kleur: een zachte tint en
+  een vormpje (● ▲ ■ ★) in elk vakje, kleurnaam wordt voorgelezen.
+- **6-12**: 11 eigen illustraties (`kunst/*.svg`: draak, astronaut, haai, robot, tijger, dino, papegaai, kasteel,
+  octopus, raceauto, uil). Ze zitten als tekst in de app (werkt offline) en worden op het apparaat omgezet naar vakjes
+  (`illustratie.ts`): k-means op de kleuren, per vakje de meest voorkomende tint, de donkere omlijning staat er al.
 
-Vanaf 6 jaar is het plaatje een verrassing tot het af is. Extra's zonder reclame: 🔍 laat zien waar de kleur nog moet,
-🪣 verfemmer vult een heel vlak (1 bij de start, +1 per 40 goede vakjes, max 3), zoomen en schuiven voor grote rasters.
-Eigen foto of tekening (vanaf 6 jaar): wordt op het apparaat omgezet naar een raster met 6-10 kleuren. De foto zelf wordt
-niet verstuurd en niet bewaard; alleen het kleine raster staat in de browser (max 6). Voortgang staat ook alleen op het apparaat.
+| Groep | Raster (niveau 1 → 5) | Tinten | In de vakjes |
+| --- | --- | --- | --- |
+| **6-7** | 36 → 48 | 9 → 12 | Cijfers, of Rekenkleuren: sommen tot 20 op de potjes |
+| **8-9** | 44 → 60 | 11 → 15 | Rekenkleuren met tafels (later ook delen). Nacht-stijl. |
+| **10-12** | 52 → 64 | 14 → 18 | Delen, kwadraten, procenten, optellen tot 100. Nacht-stijl. |
+
+Nog niet gekleurde vakjes tonen een lichte grijze versie van het plaatje. Vanaf 6 jaar is het plaatje een verrassing
+(alleen grijs te zien) tot het af is. Bediening: één vinger kleurt (slepen kleurt alleen de goede vakjes), twee vingers
+knijpen en schuiven; zijn de vakjes te klein, dan zoomt een tik eerst in. Extra's zonder reclame: 🔍 laat zien waar de
+kleur nog moet, 🪣 verfemmer vult een heel vlak (1 bij de start, +1 per 40 goede vakjes, max 3).
+Eigen foto of tekening (vanaf 6 jaar): wordt op het apparaat omgezet naar 32-48 vakjes met 8-12 kleuren. De foto zelf
+wordt niet verstuurd en niet bewaard; alleen het raster staat in de browser (max 6). Voortgang staat ook alleen op het apparaat.

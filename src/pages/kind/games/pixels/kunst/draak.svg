@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 200 200">
+<defs>
+<linearGradient id="lijf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fe36a"/><stop offset=".45" stop-color="#3fb44a"/><stop offset="1" stop-color="#1f7a3a"/></linearGradient>
+<linearGradient id="buik" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe9a3"/><stop offset="1" stop-color="#f2b84b"/></linearGradient>
+<linearGradient id="vleugel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b38cf0"/><stop offset="1" stop-color="#6a3fbf"/></linearGradient>
+<linearGradient id="lucht" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf8a"/><stop offset="1" stop-color="#ff8f6b"/></linearGradient>
+</defs>
+<rect width="200" height="200" fill="url(#lucht)"/>
+<circle cx="40" cy="48" r="22" fill="#fff4c4"/>
+<path d="M0 170 Q50 150 100 165 T200 160 V200 H0Z" fill="#7a5a8c" stroke="#1d1b26" stroke-width="4"/>
+<g stroke="#1d1b26" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M78 92 L30 40 L42 78 L18 70 L40 104 L22 112 L70 122Z" fill="url(#vleugel)"/>
+<path d="M44 62 L60 100 M34 84 L62 112" fill="none" stroke-width="3"/>
+<path d="M120 150 Q170 160 176 128 Q180 108 164 104 Q176 124 158 138 Q138 146 118 132Z" fill="url(#lijf)"/>
+<path d="M172 108 l10 -6 l-2 12z" fill="#ff6b4a"/>
+<path d="M70 160 Q56 110 92 86 Q118 70 134 96 Q150 124 132 160Z" fill="url(#lijf)"/>
+<path d="M88 156 Q80 118 100 100 Q116 104 120 126 Q122 146 116 156Z" fill="url(#buik)"/>
+<path d="M94 112 H116 M90 126 H120 M90 140 H120" stroke-width="3"/>
+<path d="M96 90 Q88 50 120 40 Q150 34 162 56 Q172 74 150 84 Q132 92 116 92Z" fill="url(#lijf)"/>
+<path d="M150 70 Q170 64 176 74 Q170 84 150 84Z" fill="#3fb44a"/>
+<path d="M112 42 L104 18 L124 36 M132 38 L134 14 L146 40" fill="#f2b84b"/>
+<circle cx="136" cy="58" r="10" fill="#fff"/>
+<circle cx="139" cy="59" r="5" fill="#1d1b26" stroke="none"/>
+<circle cx="141" cy="56" r="1.8" fill="#fff" stroke="none"/>
+<circle cx="168" cy="72" r="1.5" fill="#1d1b26"/>
+<path d="M150 82 Q158 86 168 80" fill="none" stroke-width="3"/>
+<path d="M72 160 Q66 170 80 172 H100 Q104 164 96 158Z M112 158 Q108 170 120 172 H140 Q144 164 134 158Z" fill="#2f9a45"/>
+<path d="M126 104 Q150 108 150 124 Q140 130 128 122" fill="#3fb44a"/>
+<path d="M98 88 l-10 -8 l14 2 M92 100 l-12 -6 l14 0 M88 116 l-12 -2 l12 -6" fill="#f2b84b" stroke-width="3"/>
+</g>
+</svg>

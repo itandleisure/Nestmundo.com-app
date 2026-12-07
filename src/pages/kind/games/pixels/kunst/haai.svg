@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 200 200">
+<defs>
+<linearGradient id="zee" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fd3e8"/><stop offset=".6" stop-color="#1b7fbf"/><stop offset="1" stop-color="#18509a"/></linearGradient>
+<linearGradient id="rug" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9bccf"/><stop offset=".6" stop-color="#5f7894"/><stop offset="1" stop-color="#3a4d66"/></linearGradient>
+<linearGradient id="buik" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9d6e3"/></linearGradient>
+</defs>
+<rect width="200" height="200" fill="url(#zee)"/>
+<path d="M30 0 L60 0 L20 200 L0 200Z M110 0 L130 0 L90 200 L70 200Z" fill="#7fe3f2" opacity=".35"/>
+<g stroke="#0b1530" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M0 200 V176 Q30 166 50 178 Q70 160 100 176 Q130 164 160 178 Q180 170 200 176 V200Z" fill="#e8c77a"/>
+<path d="M30 176 Q24 150 34 136 Q40 156 44 176Z M150 178 Q156 140 168 132 Q166 160 160 178Z" fill="#3fae5a"/>
+<path d="M150 92 L196 60 L186 100 L196 140 L150 110Z" fill="url(#rug)"/>
+<path d="M92 72 L104 30 L128 74Z" fill="url(#rug)"/>
+<path d="M14 100 Q40 66 100 68 Q150 70 162 100 Q150 128 100 132 Q40 132 14 100Z" fill="url(#rug)"/>
+<path d="M20 106 Q50 112 100 112 Q140 112 158 106 Q146 126 100 130 Q46 130 20 106Z" fill="url(#buik)"/>
+<path d="M84 118 L104 150 L110 118Z" fill="url(#rug)"/>
+<path d="M30 108 Q50 118 70 108" fill="#a3324a"/>
+<path d="M36 110 l4 5 l4 -4 l4 5 l4 -4 l4 5 l4 -4 l4 4" fill="none" stroke="#fff" stroke-width="2.5"/>
+<circle cx="46" cy="90" r="6" fill="#0b1530"/>
+<circle cx="47.5" cy="88.5" r="2" fill="#fff" stroke="none"/>
+<path d="M66 86 Q68 96 66 104 M74 86 Q76 96 74 104 M82 86 Q84 96 82 104" fill="none" stroke-width="3"/>
+<circle cx="20" cy="60" r="6" fill="#bff3fb"/><circle cx="30" cy="38" r="4" fill="#bff3fb"/><circle cx="16" cy="22" r="3" fill="#bff3fb"/>
+</g>
+</svg>

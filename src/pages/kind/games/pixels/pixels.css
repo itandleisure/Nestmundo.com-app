@@ -22,6 +22,7 @@
 .px-gereedschap .chip:disabled { opacity: .4; }
 .px-hint { background: var(--terrabg); border-radius: 10px; padding: .5rem .8rem; margin: .3rem 0; }
 .px-houder { display: flex; justify-content: center; overflow: hidden; margin: .4rem 0; }
+.px-houder canvas { touch-action: none; }
 .px-houder.px-zoom { display: block; overflow: auto; max-height: 64vh; border: 1px solid var(--lijn); border-radius: 12px;
   background: #fff; overscroll-behavior: contain; }
 .px-houder > div { position: relative; width: max-content; }
@@ -54,3 +55,38 @@
 }
 .px-klaar { text-align: center; margin-top: 1rem; }
 @media (prefers-reduced-motion: reduce) { .px-leeft canvas, .px-sterren span { animation: none; } }
+
+.px-uitleg { color: var(--zacht); font-size: .95rem; }
+.px-duim-leeg { background: #eceae6; animation: px-puls 1.2s ease-in-out infinite; }
+@keyframes px-puls { 50% { opacity: .5; } }
+.px-tegel:disabled { cursor: wait; }
+
+/* Nacht-stijl voor 8-12 jaar: donker speelveld met felle accenten. */
+.px-nacht { background: radial-gradient(circle at 20% 0%, #26306b 0%, #0f1530 60%); color: #e8ecff;
+  border-radius: 22px; padding: 1rem; margin: 0 -.25rem; }
+.px-nacht h1 { color: #fff; letter-spacing: .02em; }
+.px-nacht .px-uitleg { color: #aab3d9; }
+.px-nacht .link { color: #7cf5e0; }
+.px-nacht .chip { background: #1b2348; border-color: #34408a; color: #e8ecff; }
+.px-nacht .chip.on { background: #2be0c4; border-color: #2be0c4; color: #0f1530; }
+.px-nacht .px-tegel { background: #1b2348; border-color: #2c3766; color: #e8ecff; }
+.px-nacht .px-tegel:hover, .px-nacht .px-tegel:focus-visible { border-color: #2be0c4; box-shadow: 0 0 0 3px rgba(43, 224, 196, .25); }
+.px-nacht .px-duim-leeg { background: #2c3766; }
+.px-nacht .px-voortgang { background: #2c3766; }
+.px-nacht .px-voortgang span { background: linear-gradient(90deg, #2be0c4, #7cf5a0); }
+.px-nacht .px-potjes { background: #0f1530; }
+.px-nacht .px-potje.px-aan { border-color: #fff; box-shadow: 0 0 14px rgba(124, 245, 224, .7); }
+.px-nacht .px-hint { background: #26306b; color: #e8ecff; }
+.px-nacht .px-houder.px-zoom { border-color: #2c3766; }
+.px-nacht .ok { background: #16304a; color: #b8ffe9; }
+.px-nacht .secondary { background: transparent; color: #e8ecff; border-color: #aab3d9; }
+.px-nacht .px-foto { border-color: #34408a; }
+
+/* Telefoon: verfpotjes in één rij om door te vegen, zodat het plaatje zichtbaar blijft. */
+@media (max-width: 600px) {
+  .px-potjes { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; padding: .5rem .4rem; gap: .45rem; }
+  .px-potje { flex: none; width: 2.9rem; height: 2.9rem; font-size: 1.1rem; }
+  .px-potje.px-som { min-width: 2.9rem; padding: 0 .6rem; font-size: .95rem; }
+  .px-potje.px-aan { transform: scale(1.08); }
+  .px-houder.px-zoom { max-height: 58vh; }
+}
