@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import TopBar from "../components/TopBar";
 import PlekFotos from "../components/plekfoto/PlekFotos";
+import { PlekNotitie, PlekReacties } from "../components/PlekReacties";
 import { useSession } from "../lib/session";
 import { errText, supabase } from "../lib/supabase";
 import { routeLink, veiligeLink, type KaartPlek } from "../lib/kaart";
@@ -76,6 +77,8 @@ export default function Plek() {
           </div>
         )}
         {eigenId && !plek && !err && <p className="muted">Even laden…</p>}
+        {volwassen && <PlekNotitie plekRef={ref} />}
+        {volwassen && <PlekReacties plekRef={ref} />}
         <h2>Foto's</h2>
         <PlekFotos plekRef={ref} />
         {melden && plek && (
