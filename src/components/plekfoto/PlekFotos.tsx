@@ -3,7 +3,13 @@ import { useSession } from "../../lib/session";
 import { errText, supabase } from "../../lib/supabase";
 import PlekFotoToevoegen from "./PlekFotoToevoegen";
 
-interface Foto { id: string; bestand: string; breedte: number | null; hoogte: number | null; created_at: string; van_ons: boolean }
+interface Foto { id: string; bestand: string; breedte: number | null; hoogte: number | null; created_at: string; van_ons: boolean; nummer?: number }
+
+// Logo dat als laag over elke foto staat. Nieuw logo? Alleen dit pad aanpassen; de foto's zelf blijven schoon.
+export const FOTO_LOGO = "/logo-donker.svg";
+export const fotoNummer = (n?: number) => (n ? `NM-${String(n).padStart(6, "0")}` : "");
+// Geen "afbeelding opslaan" via lang drukken of rechts klikken (een screenshot houdt dit niet tegen; daarvoor is het logo).
+const geenOpslaan = { draggable: false, onContextMenu: (e: React.MouseEvent) => e.preventDefault() };
 
 export const REDENEN: { id: string; tekst: string }[] = [
   { id: "kind", tekst: "Er staat een kind herkenbaar op" },
@@ -12,10 +18,10 @@ export const REDENEN: { id: string; tekst: string }[] = [
   { id: "anders", tekst: "Iets anders" },
 ];
 
-// Ondertekende links: de foto's staan in een privé opslag en zijn alleen via de app te zien.
+// Ondertekende links (10 minuten geldig): de foto's staan in een privé opslag en zijn alleen via de app te zien.
 export async function fotoLinks(paden: string[]): Promise<Record<string, string>> {
   if (!paden.length) return {};
-  const { data } = await supabase.storage.from("plek-fotos").createSignedUrls(paden, 3600);
+  const { data } = await supabase.storage.from("plek-fotos").createSignedUrls(paden, 600);
   const uit: Record<string, string> = {};
   for (const d of data ?? []) if (d.path && d.signedUrl) uit[d.path] = d.signedUrl;
   return uit;
@@ -28,9 +34,12 @@ export default function PlekFotos({ plekRef }: { plekRef: string }) {
   const [links, setLinks] = useState<Record<string, string>>({});
   const [melden, setMelden] = useState<Foto | null>(null);
   const [melding, setMelding] = useState("");
+  const [fout, setFout] = useState("");
+  const [groot, setGroot] = useState<number | null>(null);
 
   const laad = useCallback(async () => {
-    const { data } = await supabase.rpc("plek_fotos_bij", { p_plek_ref: plekRef });
+    const { data, error } = await supabase.rpc("plek_fotos_bij", { p_plek_ref: plekRef });
+    setFout(error ? errText(error) : "");
     const lijst = (data as Foto[]) ?? [];
     setFotos(lijst);
     setLinks(await fotoLinks(lijst.map((f) => f.bestand)));
@@ -50,13 +59,19 @@ export default function PlekFotos({ plekRef }: { plekRef: string }) {
   return (
     <div>
       {melding && <div className="ok">{melding}</div>}
+      {fout && <div className="error">{fout}</div>}
       {fotos.length === 0 ? (
         <p className="muted">Nog geen foto's van deze plek.</p>
       ) : (
         <div className="plekfoto-raster">
-          {fotos.map((f) => (
+          {fotos.map((f, i) => (
             <figure key={f.id} className="plekfoto">
-              {links[f.bestand] ? <img src={links[f.bestand]} alt="Foto van deze plek" loading="lazy" /> : <div className="plekfoto-leeg" />}
+              {links[f.bestand] ? (
+                <button className="plekfoto-open" onClick={() => setGroot(i)} aria-label={`Foto ${fotoNummer(f.nummer)} groot bekijken`}>
+                  <img src={links[f.bestand]} alt="Foto van deze plek" loading="lazy" {...geenOpslaan} />
+                  <img src={FOTO_LOGO} alt="" className="plekfoto-logo klein" {...geenOpslaan} />
+                </button>
+              ) : <div className="plekfoto-leeg" />}
               {volwassen && (
                 <figcaption>
                   {f.van_ons
@@ -71,6 +86,10 @@ export default function PlekFotos({ plekRef }: { plekRef: string }) {
 
       <div style={{ marginTop: "1rem" }}><PlekFotoToevoegen plekRef={plekRef} onGeplaatst={laad} /></div>
 
+      {groot != null && fotos[groot] && (
+        <FotoGroot fotos={fotos} links={links} start={groot} sluit={() => setGroot(null)} />
+      )}
+
       {melden && (
         <MeldVenster
           foto={melden}
@@ -82,6 +101,56 @@ export default function PlekFotos({ plekRef }: { plekRef: string }) {
             laad();
           }}
         />
+      )}
+    </div>
+  );
+}
+
+// Schermvullend bekijken, met vegen of pijltjes naar de volgende foto. Logo en fotonummer staan als laag erover.
+function FotoGroot({ fotos, links, start, sluit }: {
+  fotos: Foto[]; links: Record<string, string>; start: number; sluit: () => void;
+}) {
+  const [i, setI] = useState(start);
+  const [veegStart, setVeegStart] = useState<number | null>(null);
+  const f = fotos[i];
+  const vorige = () => setI((x) => (x > 0 ? x - 1 : x));
+  const volgende = () => setI((x) => (x < fotos.length - 1 ? x + 1 : x));
+
+  useEffect(() => {
+    const toets = (e: KeyboardEvent) => {
+      if (e.key === "Escape") sluit();
+      if (e.key === "ArrowLeft") setI((x) => (x > 0 ? x - 1 : x));
+      if (e.key === "ArrowRight") setI((x) => (x < fotos.length - 1 ? x + 1 : x));
+    };
+    window.addEventListener("keydown", toets);
+    const oud = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", toets); document.body.style.overflow = oud; };
+  }, [sluit, fotos.length]);
+
+  return (
+    <div className="fotogroot" role="dialog" aria-modal="true" aria-label="Foto groot bekijken"
+      onTouchStart={(e) => setVeegStart(e.touches[0].clientX)}
+      onTouchEnd={(e) => {
+        if (veegStart == null) return;
+        const dx = e.changedTouches[0].clientX - veegStart;
+        if (dx > 50) vorige();
+        if (dx < -50) volgende();
+        setVeegStart(null);
+      }}
+      onClick={(e) => { if (e.target === e.currentTarget) sluit(); }}>
+      <button className="fotogroot-sluit" onClick={sluit} aria-label="Sluiten">✕</button>
+      <div className="fotogroot-vak">
+        {links[f.bestand] && <img src={links[f.bestand]} alt="Foto van deze plek" {...geenOpslaan} />}
+        <img src={FOTO_LOGO} alt="" className="plekfoto-logo" {...geenOpslaan} />
+        {f.nummer && <span className="fotogroot-nummer">{fotoNummer(f.nummer)}</span>}
+      </div>
+      {fotos.length > 1 && (
+        <div className="fotogroot-balk">
+          <button className="fotogroot-pijl" onClick={vorige} disabled={i === 0} aria-label="Vorige foto">‹</button>
+          <span>{i + 1} / {fotos.length}</span>
+          <button className="fotogroot-pijl" onClick={volgende} disabled={i === fotos.length - 1} aria-label="Volgende foto">›</button>
+        </div>
       )}
     </div>
   );
