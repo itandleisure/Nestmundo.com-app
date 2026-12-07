@@ -84,6 +84,7 @@ export const STAPPEN: Stap[] = [
     id: "leerplicht", fase: "voor", dag: -30, titel: "Kinderen afmelden bij school",
     kort: "School geeft het door aan de leerplichtambtenaar",
     uitleg: "Meld de kinderen af bij hun Nederlandse school en vraag een onderwijskundig rapport of uitschrijvingsbewijs. Handig voor de nieuwe school.",
+    tip: "Gaan jullie maar een tijdje weg, bijvoorbeeld een paar maanden? Ook dan meld je het. Leg de leerplichtambtenaar uit naar welk land je gaat, voor hoe lang en dat je kind daar naar school gaat. Hoe soepel dat gaat, verschilt per gemeente en per ambtenaar. Neem dus op tijd contact op en zorg dat je het op papier hebt.",
     bron: { naam: "rijksoverheid.nl", url: "https://www.rijksoverheid.nl/onderwerpen/leerplicht" },
   },
   {
