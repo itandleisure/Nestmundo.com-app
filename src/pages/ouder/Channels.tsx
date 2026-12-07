@@ -3,12 +3,12 @@ import TopBar from "../../components/TopBar";
 import { useSession } from "../../lib/session";
 import { errText, supabase, type Member } from "../../lib/supabase";
 
-interface Channel { id: string; channel_id: string; title: string; thumbnail_url: string | null; member_ids: string[] | null }
+interface Channel { id: string; channel_id: string; title: string; thumbnail_url: string | null; member_ids: string[] }
 
 export default function Channels({ embedded = false }: { embedded?: boolean }) {
   const { family, session } = useSession();
   const [list, setList] = useState<Channel[]>([]);
-  const [kids, setKids] = useState<Member[]>([]);
+  const [people, setPeople] = useState<Member[]>([]);
   const [query, setQuery] = useState("");
   const [manualTitle, setManualTitle] = useState("");
   const [needTitle, setNeedTitle] = useState<string | null>(null);
@@ -19,16 +19,16 @@ export default function Channels({ embedded = false }: { embedded?: boolean }) {
     if (!family) return;
     const [{ data }, { data: k }] = await Promise.all([
       supabase.from("youtube_channels").select("id, channel_id, title, thumbnail_url, member_ids").eq("family_id", family.id).order("created_at"),
-      supabase.from("family_members").select("id, family_id, user_id, role, display_name, avatar, birth_year, age_band, last_seen_at, home_sections, learn_subjects, language, learn_language").eq("family_id", family.id).eq("role", "child"),
+      supabase.from("family_members").select("id, family_id, user_id, role, display_name, avatar, birth_year, age_band, last_seen_at, home_sections, learn_subjects, language, learn_language").eq("family_id", family.id).order("role").order("created_at"),
     ]);
     setList((data as Channel[]) ?? []);
-    setKids((k as Member[]) ?? []);
+    setPeople(((k as Member[]) ?? []).sort((a, b) => Number(a.role === "child") - Number(b.role === "child")));
   }
   useEffect(() => { load(); }, [family?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function insert(channel_id: string, title: string, thumbnail_url: string | null) {
     const { error } = await supabase.from("youtube_channels").insert({
-      family_id: family!.id, channel_id, title, thumbnail_url, added_by: session!.user.id,
+      family_id: family!.id, channel_id, title, thumbnail_url, added_by: session!.user.id, member_ids: [],
     });
     if (error) throw error;
     setQuery(""); setManualTitle(""); setNeedTitle(null);
@@ -59,11 +59,9 @@ export default function Channels({ embedded = false }: { embedded?: boolean }) {
     }
   }
 
-  async function toggleKid(c: Channel, kidId: string) {
-    const all = kids.map((k) => k.id);
-    const current = c.member_ids ?? all;
-    const next = current.includes(kidId) ? current.filter((x) => x !== kidId) : [...current, kidId];
-    const member_ids = next.length === all.length ? null : next;
+  async function toggle(c: Channel, id: string) {
+    const member_ids = c.member_ids.includes(id) ? c.member_ids.filter((x) => x !== id) : [...c.member_ids, id];
+    setList((l) => l.map((x) => (x.id === c.id ? { ...x, member_ids } : x)));
     await supabase.from("youtube_channels").update({ member_ids }).eq("id", c.id);
     load();
   }
@@ -78,7 +76,7 @@ export default function Channels({ embedded = false }: { embedded?: boolean }) {
       {!embedded && <TopBar />}
       <div className={embedded ? "" : "wrap"}>
         <h1>YouTube-kanalen</h1>
-        <p className="muted">Kinderen zien alleen filmpjes van de kanalen die jij hier kiest. Ze worden afgespeeld in de
+        <p className="muted">Een nieuw kanaal staat eerst voor niemand aan. Tik bij het kanaal op de namen voor wie het aan moet staan, ook voor jezelf. Ze worden afgespeeld in de
           officiële YouTube-speler. Advertenties en het YouTube-logo worden niet afgedekt.</p>
         <form className="card" onSubmit={add}>
           <label htmlFor="q">Link of naam van het kanaal</label>
@@ -99,13 +97,14 @@ export default function Channels({ embedded = false }: { embedded?: boolean }) {
               <h3 style={{ margin: 0, flex: 1 }}>{c.title}</h3>
               <button className="link" onClick={() => remove(c)}>Verwijderen</button>
             </div>
-            {kids.length > 1 && <div className="row" style={{ marginTop: ".5rem" }}>
-              <span className="muted">Voor:</span>
-              {kids.map((k) => (
-                <button key={k.id} className={`chip ${!c.member_ids || c.member_ids.includes(k.id) ? "on" : ""}`}
-                  onClick={() => toggleKid(c, k.id)}>{k.avatar} {k.display_name}</button>
+            <div className="row" style={{ marginTop: ".5rem", flexWrap: "wrap" }}>
+              <span className="muted">Aan voor:</span>
+              {people.map((p) => (
+                <button key={p.id} className={`chip ${c.member_ids.includes(p.id) ? "on" : ""}`} aria-pressed={c.member_ids.includes(p.id)}
+                  onClick={() => toggle(c, p.id)}>{p.avatar} {p.display_name}{p.user_id === session?.user.id ? " (ik)" : ""}</button>
               ))}
-            </div>}
+            </div>
+            {c.member_ids.length === 0 && <p className="muted" style={{ margin: ".4rem 0 0" }}>Staat nog voor niemand aan. Tik op een naam om het aan te zetten.</p>}
           </div>
         ))}
       </div>
