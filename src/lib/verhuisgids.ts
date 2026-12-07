@@ -155,6 +155,7 @@ export const STAPPEN: Stap[] = [
     id: "bank-es", fase: "aankomst", dag: 14, titel: "Spaanse bankrekening openen",
     kort: "Meestal met NIE en paspoort",
     uitleg: "Veel Spaanse rekeningen (huur, school, nutsvoorzieningen) worden automatisch afgeschreven van een Spaanse rekening.",
+    tip: "Ben je nog geen resident, dan betaal je bij veel Spaanse banken maandkosten voor de rekening. Zodra je resident bent, laat je de rekening omzetten naar een residentenrekening en vallen die kosten meestal weg. Lever je bewijs van inschrijving dus meteen in bij de bank.",
   },
   {
     id: "school-start", fase: "aankomst", dag: 14, titel: "School: inschrijving afronden",
@@ -195,6 +196,12 @@ export const STAPPEN: Stap[] = [
     kort: "Woning, aansprakelijkheid, auto",
     uitleg: "Nederlandse verzekeringen dekken vaak niet meer als je in het buitenland woont. Vergelijk Spaanse polissen.",
     tip: "Een Spaanse autoverzekering betaal je meestal in één keer voor het hele jaar. Afhankelijk van dekking en eigen risico ben je zo een paar honderd euro kwijt (vaak 300 tot 600 euro), maar dan ben je ook een jaar klaar. Houd er rekening mee en zet de verlengdatum in je agenda. Neem je een hypotheek? Dan bieden banken vaak korting op de rente als je er een levensverzekering en een inboedelverzekering bij afsluit. Reken even na of die korting opweegt tegen wat de verzekeringen kosten.",
+  },
+  {
+    id: "hypotheek", fase: "later", dag: 90, titel: "Huis kopen: hypotheek regelen",
+    kort: "Als jullie in Spanje een huis willen kopen",
+    uitleg: "Een Spaanse hypotheek kun je zelf aanvragen bij een bank of via een hypotheekadviseur (bróker). Banken zoals CaixaBank en Bankinter hebben er een eigen online portaal voor. Laat het koopcontract altijd nakijken, bijvoorbeeld door een notaris of advocaat.",
+    tip: "Kom je vanuit Nederland, dan leent een Spaanse bank vaak maximaal zo'n 70% van de woningwaarde: de rest moet je zelf inbrengen, plus de koopkosten. Bij een hypotheek moet je meestal ook klant worden bij die bank, omdat de maandlasten van die rekening afgaan. Vraag ook naar korting op de rente als je er verzekeringen bij afsluit, en reken na of dat loont.",
   },
   {
     id: "gestoria", fase: "voor", dag: -90, titel: "Een gestor, fiscalist of notaris zoeken",
