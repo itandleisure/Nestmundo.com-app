@@ -6,7 +6,7 @@ import TopBar from "../../components/TopBar";
 import { useSession } from "../../lib/session";
 import { errText, supabase } from "../../lib/supabase";
 import {
-  afstandKm, bewaarGevonden, KENMERKEN, kenmerkVan, LEEFTIJDSGROEPEN, OUDE_SOORT, pastBijLeeftijd, gevondenPlekken, leeftijdTekst, osmPlekken, plekRef, plekUrl, prijsTekst, prijsVan, routeLink,
+  afstandKm, bewaarGevonden, KENMERKEN, kenmerkVan, LEEFTIJDSGROEPEN, ookSoorten, OUDE_SOORT, pastBijLeeftijd, gevondenPlekken, leeftijdTekst, osmPlekken, plekRef, plekUrl, prijsTekst, prijsVan, routeLink,
   SOORTEN, soortKort, soortVan, standaardPrijs, START, START_ZOOM, TEGELS, TEGELS_BRON, uitKaartLink, veiligeLink,
   zoekOpNaam, type KaartPlek, type OsmPlek, type Prijs,
 } from "../../lib/kaart";
@@ -120,12 +120,15 @@ export default function Uitjes() {
 
   const telling = useMemo(() => {
     const t: Record<string, number> = {};
-    for (const p of metPlek) if (p.status === "zichtbaar" && pastExtra(p)) t[p.soort] = (t[p.soort] ?? 0) + 1;
+    for (const p of metPlek) {
+      if (p.status !== "zichtbaar" || !pastExtra(p)) continue;
+      for (const s of new Set([p.soort, ...ookSoorten(p)])) t[s] = (t[s] ?? 0) + 1;
+    }
     return t;
   }, [metPlek, pastExtra]);
 
   const zichtbaar = useMemo(() => metPlek.filter((p) =>
-    (!alleen.size || alleen.has(p.soort)) && pastExtra(p)), [metPlek, alleen, pastExtra]);
+    (!alleen.size || alleen.has(p.soort) || ookSoorten(p).some((s) => alleen.has(s))) && pastExtra(p)), [metPlek, alleen, pastExtra]);
   const OSM_SOORTEN = ["Speeltuin", "Minigolf", "Bowling"];
   const osmSoorten = metOsm && !kenmerken.size
     ? OSM_SOORTEN.filter((id) => (!alleen.size || alleen.has(id)) && (!prijs || standaardPrijs(id) === prijs))

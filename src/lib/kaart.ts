@@ -22,10 +22,15 @@ export const SOORTEN = [
   { id: "Indoor speelparadijs", kort: "Speelparadijs", icoon: "🤸", kleur: "#00897b" },
   { id: "Trampolinepark", kort: "Trampoline", icoon: "🦘", kleur: "#d81b60" },
   { id: "Pretpark", icoon: "🎢", kleur: "#8e24aa" },
+  { id: "Waterpark", icoon: "💦", kleur: "#039be5" },
   { id: "Minigolf", icoon: "⛳", kleur: "#43a047" },
   { id: "Bowling", icoon: "🎳", kleur: "#5e35b1" },
   { id: "Klimbos", kort: "Klimbos", icoon: "🧗", kleur: "#6d4c41" },
+  { id: "Klimhal", icoon: "🪨", kleur: "#795548" },
+  { id: "Skatepark", icoon: "🛹", kleur: "#455a64" },
+  { id: "IJsbaan", icoon: "⛸️", kleur: "#4fc3f7" },
   { id: "Dieren", kort: "Dierentuin", icoon: "🦒", kleur: "#ef6c00" },
+  { id: "Kinderboerderij", icoon: "🐐", kleur: "#9e9d24" },
   { id: "Zwembad", icoon: "🏊", kleur: "#0277bd" },
   { id: "Strand", icoon: "🏖️", kleur: "#e0a100" },
   { id: "Natuur", icoon: "🌳", kleur: "#689f38" },
@@ -43,8 +48,8 @@ export const soortKort = (s: Soort) => ("kort" in s ? s.kort : s.id);
 // Gratis of betaald. Een plek kan het zelf zeggen (prijs); anders kiezen we op soort.
 // Cultuur en Overig: weten we niet, die tonen we alleen bij "Alles".
 export type Prijs = "gratis" | "betaald";
-const GRATIS_SOORTEN = ["Speeltuin", "Strand", "Natuur", "Wandelen"];
-const BETAALD_SOORTEN = ["Pretpark", "Dieren", "Zwembad", "Minigolf", "Bowling", "Klimbos", "Indoor speelparadijs",
+const GRATIS_SOORTEN = ["Speeltuin", "Skatepark", "Strand", "Natuur", "Wandelen"];
+const BETAALD_SOORTEN = ["Pretpark", "Waterpark", "Dieren", "Zwembad", "Minigolf", "Bowling", "Klimbos", "Klimhal", "IJsbaan", "Indoor speelparadijs",
   "Trampolinepark", "Museum", "Kindvriendelijk restaurant", "Restaurant"];
 // Oude namen van soorten (bewaarde filters).
 export const OUDE_SOORT: Record<string, string> = {
@@ -59,7 +64,12 @@ export const KENMERKEN = [
   { id: "speelplek", icoon: "🛝", tekst: "Speelplek erbij" },
   { id: "ondiep", icoon: "🌊", tekst: "Rustig, ondiep water" },
   { id: "schaduw", icoon: "🌳", tekst: "Veel schaduw" },
+  { id: "skatepark", icoon: "🛹", tekst: "Skatepark erbij" },
 ] as const;
+// Een kenmerk dat ook als soort telt: een speeltuin met "Skatepark erbij" komt ook bij het filter Skatepark.
+const KENMERK_ALS_SOORT: Record<string, string> = { skatepark: "Skatepark" };
+export const ookSoorten = (p: { kenmerken?: string[] }) =>
+  (p.kenmerken ?? []).map((k) => KENMERK_ALS_SOORT[k]).filter(Boolean);
 export const kenmerkVan = (id: string) => KENMERKEN.find((k) => k.id === id);
 
 // Leeftijdsgroepen van Nestmundo. Een plek past als de leeftijden elkaar overlappen.
