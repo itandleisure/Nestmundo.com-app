@@ -31,7 +31,7 @@ export default function KidPreview({ children }: { children: ReactNode }) {
 
   return (
     <SessionCtx.Provider value={{ ...ctx, member: kid, preview: true }}>
-      <div style={{ background: "var(--navy)", color: "#fff", padding: ".5rem 1rem", display: "flex",
+      <div className="preview-bar" style={{ background: "var(--navy)", color: "#fff", display: "flex",
         justifyContent: "space-between", alignItems: "center", gap: ".5rem", flexWrap: "wrap" }}>
         <span>{selfBand !== null
           ? <>🎮 Je speelt zelf, niveau{" "}

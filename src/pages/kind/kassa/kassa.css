@@ -68,3 +68,8 @@
 .kassa-niveaus { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .7rem; }
 .kassa-niveaus .tile { padding: .8rem .5rem; min-height: 0; }
 .kassa-niveaus .big-emoji { font-size: 2.4rem; }
+
+/* Knoppen zonder tekst voor kinderen die nog niet lezen */
+.kassa-volgende { margin-top: .8rem; width: 96px; height: 96px; border-radius: 50%; font-size: 2.8rem; padding: 0; }
+.kassa-icoon-knop { font-size: 1.8rem; padding: .5rem 1.4rem; }
+.kassa-feedback-groot { font-size: 2.6rem; line-height: 1; }
