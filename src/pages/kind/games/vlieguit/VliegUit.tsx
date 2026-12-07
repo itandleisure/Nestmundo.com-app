@@ -144,7 +144,7 @@ function Spel({ inst, onSluit }: { inst: Instellingen; onSluit: () => void }) {
             <div className="big-emoji">{staat.winnaar === 0 ? "🎉" : staat.spelers[staat.winnaar].icoon}</div>
             <h2>{staat.winnaar === 0 ? "Jij vliegt uit! Gewonnen!" : `${staat.spelers[staat.winnaar].naam} wint dit keer`}</h2>
             <div className="row" style={{ justifyContent: "center" }}>
-              <button className="terra" onClick={() => setStaat(maak())}>Nog een keer</button>
+              <button className="opnieuw" onClick={() => setStaat(maak())}>Nog een keer</button>
               <button className="secondary" onClick={onSluit}>Sluiten</button>
             </div>
           </div>

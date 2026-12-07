@@ -268,7 +268,7 @@ function Spel({ t, ui, taal, thema, band, lvl, setLvl, onRound, onOther }: {
             {result === "up" && lvl < MAX_LEVEL && <div>{t.up}</div>}
             {result === "down" && lvl > 1 && <div>{t.down}</div>}
           </div>
-          <button className="terra" onClick={() => newPuzzle(result === "up" ? Math.min(lvl + 1, MAX_LEVEL) : result === "down" ? Math.max(lvl - 1, 1) : lvl)}>
+          <button className="opnieuw" onClick={() => newPuzzle(result === "up" ? Math.min(lvl + 1, MAX_LEVEL) : result === "down" ? Math.max(lvl - 1, 1) : lvl)}>
             {t.again}
           </button>
           {sluit && <button className="secondary" onClick={sluit}>{t.close}</button>}

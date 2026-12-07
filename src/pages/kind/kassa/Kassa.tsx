@@ -207,7 +207,7 @@ export default function Kassa() {
       {result === "error" && <div className="error">Opslaan lukte niet. Probeer het later nog eens.</div>}
       {result && typeof result === "object" && <StarReward r={result} correct={score} />}
       <div className="row" style={{ justifyContent: "center", marginTop: "1rem" }}>
-        <button className="terra" onClick={start} aria-label="Nog een dienst">{level === 0 ? "🔁" : "Nog een dienst"}</button>
+        <button className="opnieuw" onClick={start} aria-label="Nog een dienst">{level === 0 ? "🔁" : "Nog een dienst"}</button>
         <button className="secondary" onClick={() => setPlaying(false)}>Ander niveau</button>
         <Link className="btn secondary" to="/kind" aria-label="Klaar">{level === 0 ? "🏠" : "Klaar"}</Link>
       </div>

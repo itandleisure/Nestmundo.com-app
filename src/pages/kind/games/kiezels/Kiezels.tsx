@@ -201,7 +201,7 @@ function Spel({ inst, onSluit }: { inst: Instellingen; onSluit: () => void }) {
             <h2>{staat.winnaar === 0 ? "Gewonnen! Al je kiezels liggen op tafel." : `${staat.spelers[staat.winnaar].naam} wint dit keer`}</h2>
             <p className="muted">{staat.melding}</p>
             <div className="row" style={{ justifyContent: "center" }}>
-              <button className="terra" onClick={() => setStaat(maak())}>Nog een keer</button>
+              <button className="opnieuw" onClick={() => setStaat(maak())}>Nog een keer</button>
               <button className="secondary" onClick={onSluit}>Sluiten</button>
             </div>
           </div>

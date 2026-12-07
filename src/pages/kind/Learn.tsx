@@ -105,7 +105,7 @@ export default function Learn() {
         {down && <p className="muted">Volgende keer wordt het iets makkelijker.</p>}
         {err && <div className="error">{err}</div>}
         <div className="row" style={{ justifyContent: "center", marginTop: "1rem" }}>
-          <button className="terra" onClick={() => start(subject)}>Nog een keer</button>
+          <button className="opnieuw" onClick={() => start(subject)}>Nog een keer</button>
           <Link className="btn secondary" to="/kind">Klaar</Link>
         </div>
       </div>

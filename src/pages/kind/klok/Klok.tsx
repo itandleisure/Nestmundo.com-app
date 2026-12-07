@@ -177,7 +177,7 @@ export default function Klok() {
         {up && <p className="ok" style={{ display: "inline-block" }}>🚀 Knap! Volgende keer wordt het iets moeilijker.</p>}
         {down && <p className="muted">Volgende keer wordt het iets makkelijker.</p>}
         <div className="row" style={{ justifyContent: "center", marginTop: "1rem" }}>
-          <button className="terra" onClick={start}>Nog een keer</button>
+          <button className="opnieuw" onClick={start}>Nog een keer</button>
           <button className="secondary" onClick={() => setVragen(null)}>Andere klok</button>
           <Link className="btn secondary" to="/kind">Klaar</Link>
         </div>

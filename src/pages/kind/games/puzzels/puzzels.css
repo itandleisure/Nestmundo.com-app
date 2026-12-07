@@ -121,3 +121,9 @@
 @keyframes vb-vervaag { to { opacity: .12; } }
 @keyframes vb-plaatje { from { opacity: 0; transform: scale(.4) rotate(-8deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
 @media (prefers-reduced-motion: reduce) { .vb-weg, .vb-lijn-weg { animation: none; opacity: .12; } .vb-plaatje { animation: none; opacity: 1; } }
+/* Zon en Maan: duidelijk verschillende kleuren (zon licht en warm, maan donkerblauw) */
+.zm-cell.zon { background: #ffd23f; }
+.zm-cell.maan { background: #1f2f5c; }
+.zm-cell.given { box-shadow: inset 0 0 0 4px rgba(29, 36, 48, .28); }
+.zm-cell.zon.given { background: #f5b700; }
+.zm-cell.maan.given { background: #14203f; box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .35); }
