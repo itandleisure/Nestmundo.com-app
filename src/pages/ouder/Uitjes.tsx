@@ -6,9 +6,9 @@ import TopBar from "../../components/TopBar";
 import { useSession } from "../../lib/session";
 import { errText, supabase } from "../../lib/supabase";
 import {
-  afstandKm, bewaarGevonden, gevondenPlekken, leeftijdTekst, osmSpeeltuinen, plekRef, plekUrl, routeLink,
+  afstandKm, bewaarGevonden, gevondenPlekken, leeftijdTekst, osmPlekken, plekRef, plekUrl, routeLink,
   SOORTEN, soortKort, soortVan, START, START_ZOOM, TEGELS, TEGELS_BRON, uitKaartLink, veiligeLink,
-  zoekOpNaam, type KaartPlek, type OsmSpeeltuin,
+  zoekOpNaam, type KaartPlek, type OsmPlek,
 } from "../../lib/kaart";
 
 const FILTER_KEY = "kaart.filter";
@@ -25,8 +25,9 @@ function pin(icoon: string, kleur: string, klein = false) {
   });
 }
 
-// Inspiratiekaart voor ouders en opa/oma: leuke plekken van alle gezinnen op één kaart.
-export default function Inspiratiekaart() {
+// Uitjes voor ouders en opa/oma: leuke plekken van alle gezinnen op één kaart.
+// Mobile first: de kaart vult het scherm, filteren gaat via de knop Filter (venster met grote tegels).
+export default function Uitjes() {
   const nav = useNavigate();
   const [q, setQ] = useSearchParams();
   const [plekken, setPlekken] = useState<KaartPlek[]>([]);
@@ -39,9 +40,9 @@ export default function Inspiratiekaart() {
   });
   const [weergave, setWeergave] = useState<"kaart" | "lijst">(() => localStorage.getItem(WEERGAVE_KEY) === "lijst" ? "lijst" : "kaart");
   const [metOsm, setMetOsm] = useState(() => localStorage.getItem(OSM_KEY) !== "uit");
-  const [osm, setOsm] = useState<OsmSpeeltuin[]>([]);
+  const [osm, setOsm] = useState<OsmPlek[]>([]);
   const [osmTekst, setOsmTekst] = useState("");
-  const [gekozen, setGekozen] = useState<{ plek?: KaartPlek; osm?: OsmSpeeltuin } | null>(null);
+  const [gekozen, setGekozen] = useState<{ plek?: KaartPlek; osm?: OsmPlek } | null>(null);
   const [ikHier, setIkHier] = useState<[number, number] | null>(null);
   const bewerkId = q.get("bewerk");
   const [formOpen, setFormOpen] = useState(q.get("nieuw") === "1" || !!bewerkId);
@@ -98,7 +99,11 @@ export default function Inspiratiekaart() {
   }, [metPlek]);
 
   const zichtbaar = useMemo(() => metPlek.filter((p) => !alleen.size || alleen.has(p.soort)), [metPlek, alleen]);
-  const osmAan = metOsm && (!alleen.size || alleen.has("Speeltuin"));
+  const OSM_SOORTEN = ["Speeltuin", "Midgetgolf"];
+  const osmSoorten = metOsm ? OSM_SOORTEN.filter((id) => !alleen.size || alleen.has(id)) : [];
+  const osmAan = osmSoorten.length > 0;
+  const osmSleutel = osmSoorten.join(",");
+  const [filterOpen, setFilterOpen] = useState(false);
 
   // Kaart één keer aanmaken.
   useEffect(() => {
@@ -143,37 +148,39 @@ export default function Inspiratiekaart() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [alleen, geladen, Object.keys(gevonden).length]);
 
-  // Speeltuinen uit OpenStreetMap in het kaartvak.
+  // Speeltuinen en midgetgolf uit OpenStreetMap in het kaartvak.
   useEffect(() => {
     const m = kaart.current;
     const g = osmLaag.current;
     if (!m || !g) return;
+    const soorten = osmSleutel ? osmSleutel.split(",") : [];
     let timer: ReturnType<typeof setTimeout> | undefined;
     const ververs = () => {
       clearTimeout(timer);
       timer = setTimeout(async () => {
         g.clearLayers();
-        if (!osmAan) { setOsm([]); setOsmTekst(""); return; }
-        if (m.getZoom() < OSM_ZOOM) { setOsm([]); setOsmTekst("Zoom verder in om speeltuinen uit OpenStreetMap te zien."); return; }
+        if (!soorten.length) { setOsm([]); setOsmTekst(""); return; }
+        if (m.getZoom() < OSM_ZOOM) { setOsm([]); setOsmTekst("Zoom in voor meer speeltuinen en midgetgolf"); return; }
         const b = m.getBounds();
         try {
-          const lijst = await osmSpeeltuinen(b.getSouth(), b.getWest(), b.getNorth(), b.getEast());
+          const lijst = (await osmPlekken(b.getSouth(), b.getWest(), b.getNorth(), b.getEast()))
+            .filter((o) => soorten.includes(o.soort));
           setOsm(lijst);
-          setOsmTekst(lijst.length ? `${lijst.length} speeltuinen uit OpenStreetMap in beeld.` : "Geen speeltuinen uit OpenStreetMap in beeld.");
-          const s = soortVan("Speeltuin");
+          setOsmTekst(lijst.length ? `${lijst.length} uit OpenStreetMap in beeld.` : "Niets uit OpenStreetMap in beeld.");
           for (const o of lijst) {
-            L.marker([o.lat, o.lng], { icon: pin(s.icoon, "#81a784", true), title: o.naam })
+            const s = soortVan(o.soort);
+            L.marker([o.lat, o.lng], { icon: pin(s.icoon, s.kleur + "bb", true), title: o.naam })
               .on("click", () => setGekozen({ osm: o })).addTo(g);
           }
         } catch {
-          setOsmTekst("Speeltuinen uit OpenStreetMap lukten even niet.");
+          setOsmTekst("OpenStreetMap lukte even niet.");
         }
       }, 500);
     };
     ververs();
     m.on("moveend", ververs);
     return () => { clearTimeout(timer); m.off("moveend", ververs); };
-  }, [osmAan]);
+  }, [osmSleutel]);
 
   // Speld voor een nieuwe of aangepaste plek (versleepbaar).
   useEffect(() => {
@@ -249,102 +256,146 @@ export default function Inspiratiekaart() {
   const g = gekozen?.plek;
   const o = gekozen?.osm;
 
-  return (
-    <>
-      <TopBar />
-      <div className="wrap kaartpagina">
-        <p><Link to="/">← Terug</Link></p>
-        <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
-          <h1 style={{ margin: 0 }}>🗺️ Inspiratiekaart</h1>
-          {!formOpen && <button className="terra" onClick={() => { setGekozen(null); setFormOpen(true); zetWeergave("kaart"); }}>＋ Plek</button>}
-        </div>
-        <p className="muted">Leuke plekken met kinderen, gedeeld door gezinnen. Niemand ziet wie een plek plaatste.</p>
+  const aantalZichtbaar = zichtbaar.filter((p) => p.status === "zichtbaar").length;
+  const gekozenSoorten = SOORTEN.filter((s) => alleen.has(s.id));
+  const nieuw = () => { setGekozen(null); setFilterOpen(false); setFormOpen(true); zetWeergave("kaart"); };
 
-        {err && <div className="error" onClick={() => setErr("")}>{err}</div>}
-        {melding && <div className="ok" onClick={() => setMelding("")}>{melding}</div>}
+  return (
+    <div className="uitjes">
+      <TopBar />
+      <div className="uitjes-kop">
+        <Link to="/" className="uitjes-terug" aria-label="Terug">←</Link>
+        <h1>Uitjes</h1>
+        <div className="uitjes-wissel" role="tablist">
+          <button role="tab" aria-selected={weergave === "kaart"} onClick={() => zetWeergave("kaart")}>🗺️ Kaart</button>
+          <button role="tab" aria-selected={weergave === "lijst"} onClick={() => zetWeergave("lijst")}>☰ Lijst</button>
+        </div>
+      </div>
+
+      <div className="uitjes-balk">
+        <button className={`uitjes-filterknop ${alleen.size ? "aan" : ""}`} onClick={() => setFilterOpen(true)}>
+          ⚙︎ Filter{alleen.size ? ` · ${alleen.size}` : ""}
+        </button>
+        <div className="uitjes-gekozen">
+          {gekozenSoorten.length === 0
+            ? <span className="muted">Alle uitjes</span>
+            : <>
+              {gekozenSoorten.slice(0, 2).map((s) => (
+                <button key={s.id} className="chip on" onClick={() => wissel(s.id)} aria-label={`${s.id} weghalen`}>{s.icoon} {soortKort(s)} ✕</button>
+              ))}
+              {gekozenSoorten.length > 2 && <button className="chip" onClick={() => setFilterOpen(true)}>+{gekozenSoorten.length - 2}</button>}
+            </>}
+        </div>
+      </div>
+
+      {err && <div className="error uitjes-melding" onClick={() => setErr("")}>{err}</div>}
+      {melding && <div className="ok uitjes-melding" onClick={() => setMelding("")}>{melding}</div>}
+
+      <div className="uitjes-kaartvak" style={{ display: weergave === "kaart" ? "block" : "none" }}>
+        <div ref={kaartDiv} className="kaart" />
+        {formOpen && <div className="uitjes-tip">Tik op de kaart waar het is. Je kunt de speld verslepen.</div>}
+        {osmAan && osmTekst && !formOpen && !gekozen && <div className="uitjes-tip zacht">{osmTekst}</div>}
+        {!formOpen && <>
+          <button className="uitjes-fab links" onClick={() => waarBenIk()} aria-label="Bij mij in de buurt" title="Bij mij in de buurt">📍</button>
+          <button className="uitjes-fab terra" onClick={nieuw}>＋ Uitje</button>
+        </>}
+
+        {g && !formOpen && (
+          <div className="uitjes-sheet">
+            <button className="uitjes-sluit" onClick={() => setGekozen(null)} aria-label="Sluiten">✕</button>
+            <PlekKop p={g} />
+            <div className="uitjes-knoppen">
+              <button onClick={() => nav(plekUrl(plekRef(g.id), g.naam))}>Bekijk{g.fotos ? ` · 📷 ${g.fotos}` : ""}</button>
+              {g.lat != null && <a className="btn secondary" href={routeLink(g.lat, g.lng!)} target="_blank" rel="noreferrer">🧭 Route</a>}
+              {g.status === "zichtbaar" && <button className={g.mijn_duim ? "terra" : "secondary"} onClick={() => duim(g)}>👍 {g.duimpjes || ""}</button>}
+              {g.mag_terugzetten && <button className="secondary" onClick={() => terugzetten(g)}>Terugzetten</button>}
+            </div>
+          </div>
+        )}
+        {o && !formOpen && (
+          <div className="uitjes-sheet">
+            <button className="uitjes-sluit" onClick={() => setGekozen(null)} aria-label="Sluiten">✕</button>
+            <h3 style={{ margin: 0 }}>{soortVan(o.soort).icoon} {o.naam}</h3>
+            <p className="muted" style={{ margin: ".2rem 0 .5rem" }}>{o.soort} uit OpenStreetMap</p>
+            <div className="uitjes-knoppen">
+              <button onClick={() => nav(plekUrl(o.ref, o.naam))}>Bekijk, foto's en tips</button>
+              <a className="btn secondary" href={routeLink(o.lat, o.lng)} target="_blank" rel="noreferrer">🧭 Route</a>
+            </div>
+          </div>
+        )}
 
         {formOpen && (
-          <PlekForm key={bewerk?.id ?? "nieuw"} bewerk={bewerk} pin={nieuwePin} setPin={(ll) => { setNieuwePin(ll); if (ll) kaart.current?.setView(ll, Math.max(kaart.current.getZoom(), 15)); }}
-            waarBenIk={() => waarBenIk((ll) => setNieuwePin(ll))}
-            klaar={(id, tekst) => { sluitForm(); setMelding(tekst); laad(); if (id) setGekozen(null); }}
-            annuleer={sluitForm} />
-        )}
-
-        <div className="soortknoppen" role="group" aria-label="Soorten plekken">
-          <button className={`chip ${alleen.size ? "" : "on"}`} onClick={() => zetFilter(new Set())}>Alles</button>
-          {SOORTEN.filter((s) => telling[s.id] || alleen.has(s.id) || (s.id === "Speeltuin" && metOsm)).map((s) => (
-            <button key={s.id} className={`chip ${alleen.has(s.id) ? "on" : ""}`} onClick={() => wissel(s.id)}>
-              <span>{s.icoon}</span>{soortKort(s)}{telling[s.id] ? <span className="muted">{telling[s.id]}</span> : null}
-            </button>
-          ))}
-        </div>
-
-        <div className="row" style={{ gap: ".5rem", alignItems: "center", flexWrap: "wrap", margin: ".25rem 0 .5rem" }}>
-          <div className="tabs" style={{ margin: 0 }}>
-            <button aria-selected={weergave === "kaart"} onClick={() => zetWeergave("kaart")}>Kaart</button>
-            <button aria-selected={weergave === "lijst"} onClick={() => zetWeergave("lijst")}>Lijst</button>
+          <div className="uitjes-sheet hoog">
+            <PlekForm key={bewerk?.id ?? "nieuw"} bewerk={bewerk} pin={nieuwePin} setPin={(ll) => { setNieuwePin(ll); if (ll) kaart.current?.setView(ll, Math.max(kaart.current.getZoom(), 15)); }}
+              waarBenIk={() => waarBenIk((ll) => setNieuwePin(ll))}
+              klaar={(id, tekst) => { sluitForm(); setMelding(tekst); laad(); if (id) setGekozen(null); }}
+              annuleer={sluitForm} />
           </div>
-          <button className="secondary" onClick={() => waarBenIk()}>📍 Bij mij in de buurt</button>
-        </div>
+        )}
+      </div>
 
-        <div style={{ display: weergave === "kaart" ? "block" : "none" }}>
-          {formOpen && <p className="ok" style={{ margin: "0 0 .5rem" }}>Tik op de kaart waar de plek is. Je kunt de speld daarna verslepen.</p>}
-          <div ref={kaartDiv} className="kaart" />
-          <label className="kaart-osm">
-            <input type="checkbox" checked={metOsm} onChange={(e) => zetOsm(e.target.checked)} />
-            <span>Ook speeltuinen uit OpenStreetMap tonen</span>
-          </label>
-          {osmAan && osmTekst && <p className="muted" style={{ margin: "0 0 .5rem" }}>{osmTekst}</p>}
-
-          {g && (
-            <div className="card kaartkaartje">
-              <PlekKop p={g} />
-              <div className="row" style={{ gap: ".5rem", flexWrap: "wrap", marginTop: ".5rem" }}>
-                <button onClick={() => nav(plekUrl(plekRef(g.id), g.naam))}>Bekijk{g.fotos ? ` (${g.fotos} foto's)` : ""}</button>
-                {g.lat != null && <a className="btn secondary" href={routeLink(g.lat, g.lng!)} target="_blank" rel="noreferrer">🧭 Route</a>}
-                {g.status === "zichtbaar" && <button className={g.mijn_duim ? "terra" : "secondary"} onClick={() => duim(g)}>👍 {g.duimpjes || ""}</button>}
-                {g.mag_terugzetten && <button className="secondary" onClick={() => terugzetten(g)}>Terugzetten</button>}
-              </div>
+      {weergave === "lijst" && (
+        <div className="wrap uitjes-lijst">
+          <div className="row" style={{ gap: ".5rem", flexWrap: "wrap", marginBottom: ".75rem" }}>
+            <button className="secondary" onClick={() => waarBenIk()}>📍 Bij mij in de buurt</button>
+            <button className="terra" onClick={nieuw}>＋ Uitje toevoegen</button>
+          </div>
+          {ikHier && <p className="muted">Gesorteerd op afstand. Je plek blijft op dit toestel.</p>}
+          {geladen && !lijst.length && <p className="muted">Nog geen uitjes van deze soort. Zet de eerste erop met ＋ Uitje.</p>}
+          {lijst.map((p) => (
+            <div key={p.id} className="card" style={{ cursor: "pointer" }} onClick={() => nav(plekUrl(plekRef(p.id), p.naam))}>
+              <PlekKop p={p} afstand={ikHier && p.lat != null ? afstandKm(ikHier, [p.lat, p.lng!]) : null} />
             </div>
-          )}
-          {o && (
-            <div className="card kaartkaartje">
-              <h3 style={{ margin: 0 }}>🛝 {o.naam}</h3>
-              <p className="muted" style={{ margin: ".2rem 0" }}>Speeltuin uit OpenStreetMap</p>
-              <div className="row" style={{ gap: ".5rem", flexWrap: "wrap" }}>
-                <button onClick={() => nav(plekUrl(o.ref, o.naam))}>Bekijk en foto's</button>
-                <a className="btn secondary" href={routeLink(o.lat, o.lng)} target="_blank" rel="noreferrer">🧭 Route</a>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {weergave === "lijst" && (
-          <div>
-            {ikHier && <p className="muted">Gesorteerd op afstand. Je plek blijft op dit toestel.</p>}
-            {geladen && !lijst.length && <p className="muted">Nog geen plekken van deze soort. Zet de eerste erop met ＋ Plek.</p>}
-            {lijst.map((p) => (
-              <div key={p.id} className="card" style={{ cursor: "pointer" }} onClick={() => nav(plekUrl(plekRef(p.id), p.naam))}>
-                <PlekKop p={p} afstand={ikHier && p.lat != null ? afstandKm(ikHier, [p.lat, p.lng!]) : null} />
+          ))}
+          {osmAan && osm.length > 0 && <>
+            <h2>Uit OpenStreetMap</h2>
+            {osm.slice(0, 50).map((x) => (
+              <div key={x.ref} className="card" style={{ cursor: "pointer" }} onClick={() => nav(plekUrl(x.ref, x.naam))}>
+                <h3 style={{ margin: 0 }}>{soortVan(x.soort).icoon} {x.naam}</h3>
+                {ikHier && <p className="muted" style={{ margin: 0 }}>{afstandKm(ikHier, [x.lat, x.lng]).toFixed(1)} km</p>}
               </div>
             ))}
-            {osmAan && osm.length > 0 && <>
-              <h2>Speeltuinen uit OpenStreetMap</h2>
-              {osm.slice(0, 50).map((x) => (
-                <div key={x.ref} className="card" style={{ cursor: "pointer" }} onClick={() => nav(plekUrl(x.ref, x.naam))}>
-                  <h3 style={{ margin: 0 }}>🛝 {x.naam}</h3>
-                  {ikHier && <p className="muted" style={{ margin: 0 }}>{afstandKm(ikHier, [x.lat, x.lng]).toFixed(1)} km</p>}
-                </div>
-              ))}
-            </>}
-          </div>
-        )}
+          </>}
+          <p className="muted" style={{ marginTop: "1rem" }}>Kaart: OpenStreetMap. Je locatie wordt alleen op dit toestel gebruikt en nergens bewaard.</p>
+        </div>
+      )}
 
-        <p className="muted" style={{ marginTop: "1rem" }}>
-          Kaart: OpenStreetMap. Je locatie wordt alleen op dit toestel gebruikt en nergens bewaard.
-        </p>
-      </div>
-    </>
+      {filterOpen && (
+        <div className="uitjes-overlay" onClick={() => setFilterOpen(false)}>
+          <div className="uitjes-filter" role="dialog" aria-modal="true" aria-labelledby="filter-titel" onClick={(e) => e.stopPropagation()}>
+            <div className="uitjes-greep" />
+            <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
+              <h2 id="filter-titel" style={{ margin: 0 }}>Wat wil je doen?</h2>
+              {alleen.size > 0 && <button className="link" onClick={() => zetFilter(new Set())}>Alles tonen</button>}
+            </div>
+            <p className="muted" style={{ margin: ".2rem 0 .75rem" }}>Tik op één of meer soorten.</p>
+            <div className="soorttegels">
+              {SOORTEN.map((s) => {
+                const aan = alleen.has(s.id);
+                const n = telling[s.id] ?? 0;
+                return (
+                  <button key={s.id} className={`soorttegel ${aan ? "aan" : ""}`} aria-pressed={aan} onClick={() => wissel(s.id)}
+                    style={{ ["--kleur" as string]: s.kleur }}>
+                    <span className="soorttegel-icoon">{s.icoon}</span>
+                    <span className="soorttegel-naam">{soortKort(s)}</span>
+                    <span className="soorttegel-aantal">{n ? `${n}` : OSM_SOORTEN.includes(s.id) && metOsm ? "bij inzoomen" : "\u00a0"}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <label className="kaart-osm">
+              <input type="checkbox" checked={metOsm} onChange={(e) => zetOsm(e.target.checked)} />
+              <span>Ook speeltuinen en midgetgolf uit OpenStreetMap tonen (bij inzoomen)</span>
+            </label>
+            <div className="uitjes-toonvak">
+              <button className="terra uitjes-toon" onClick={() => setFilterOpen(false)}>
+                Toon {alleen.size ? `${aantalZichtbaar} uitje${aantalZichtbaar === 1 ? "" : "s"}` : "alle uitjes"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -418,22 +469,22 @@ function PlekForm({ bewerk, pin, setPin, waarBenIk, klaar, annuleer }: {
       : await supabase.rpc("plek_toevoegen", { p_family_id: family!.id, ...velden, p_openbaar_bevestigd: true });
     setBezig(false);
     if (error) return setErr(errText(error));
-    klaar(bewerk ? bewerk.id : (data as string), bewerk ? "De plek is aangepast." : "Bedankt! De plek staat op de kaart voor alle gezinnen.");
+    klaar(bewerk ? bewerk.id : (data as string), bewerk ? "De plek is aangepast." : "Bedankt! Het uitje staat op de kaart voor alle gezinnen.");
   }
 
   return (
     <div className="card">
-      <h2 style={{ marginTop: 0 }}>{bewerk ? "Plek aanpassen" : "Plek toevoegen"}</h2>
+      <h2 style={{ marginTop: 0 }}>{bewerk ? "Uitje aanpassen" : "Uitje toevoegen"}</h2>
       <label htmlFor="pk-link">Kaartlink plakken (niet verplicht)</label>
-      <input id="pk-link" value={link} onChange={(e) => plakLink(e.target.value)} placeholder="Link uit Google Maps of OpenStreetMap" />
+      <input type="text" id="pk-link" value={link} onChange={(e) => plakLink(e.target.value)} placeholder="Link uit Google Maps of OpenStreetMap" />
       <label htmlFor="pk-naam">Naam</label>
-      <input id="pk-naam" value={naam} maxLength={120} onChange={(e) => setNaam(e.target.value)} placeholder="Bijv. Speeltuin Parque Sur" />
+      <input type="text" id="pk-naam" value={naam} maxLength={120} onChange={(e) => setNaam(e.target.value)} placeholder="Bijv. Speeltuin Parque Sur" />
       <label htmlFor="pk-soort">Soort</label>
       <select id="pk-soort" value={soort} onChange={(e) => setSoort(e.target.value)}>
         {SOORTEN.map((s) => <option key={s.id} value={s.id}>{s.icoon} {s.id}</option>)}
       </select>
       <label htmlFor="pk-plaats">Plaats</label>
-      <input id="pk-plaats" value={plaats} maxLength={80} onChange={(e) => setPlaats(e.target.value)} placeholder="Dorp of stad" />
+      <input type="text" id="pk-plaats" value={plaats} maxLength={80} onChange={(e) => setPlaats(e.target.value)} placeholder="Dorp of stad" />
       <label>Leuk voor</label>
       <div className="row" style={{ gap: ".5rem" }}>
         <select value={lmin} onChange={(e) => setLmin(e.target.value)} aria-label="Vanaf leeftijd">
@@ -449,7 +500,7 @@ function PlekForm({ bewerk, pin, setPin, waarBenIk, klaar, annuleer }: {
       <textarea id="pk-oms" value={omschrijving} maxLength={1000} onChange={(e) => setOmschrijving(e.target.value)}
         style={{ minHeight: 70 }} placeholder="Schaduw, toiletten, ijsjes in de buurt, open in de zomer …" />
       <label htmlFor="pk-info">Website (niet verplicht)</label>
-      <input id="pk-info" value={info} onChange={(e) => setInfo(e.target.value)} placeholder="https://" />
+      <input type="text" id="pk-info" value={info} onChange={(e) => setInfo(e.target.value)} placeholder="https://" />
       <p className="muted" style={{ margin: ".6rem 0 .3rem" }}>
         Waar is het? {pin ? <>Speld staat op de kaart ✓</> : <>Tik op de kaart hieronder.</>}
       </p>

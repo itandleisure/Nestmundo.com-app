@@ -6,7 +6,7 @@ import { PlekNotitie, PlekReacties } from "../components/PlekReacties";
 import { useSession } from "../lib/session";
 import { errText, supabase } from "../lib/supabase";
 import { routeLink, veiligeLink, type KaartPlek } from "../lib/kaart";
-import { PlekKop } from "./ouder/Inspiratiekaart";
+import { PlekKop } from "./ouder/Uitjes";
 
 const REDENEN = [
   { id: "prive", tekst: "Het is een woonhuis of privéadres" },
@@ -15,7 +15,7 @@ const REDENEN = [
   { id: "anders", tekst: "Iets anders" },
 ];
 
-// Eén plek van de inspiratiekaart: gegevens, duimpje, route en foto's.
+// Eén plek bij Uitjes: gegevens, duimpje, route en foto's.
 // Adres: /plek/<plek-ref>?naam=<naam>. plek-ref is "plek:<id>" (eigen plek) of "osm:node/123" (OpenStreetMap).
 export default function Plek() {
   const { ref = "" } = useParams();
@@ -52,7 +52,7 @@ export default function Plek() {
     if (error) return setErr(errText(error));
     const bestanden = (data as string[]) ?? [];
     if (bestanden.length) await supabase.storage.from("plek-fotos").remove(bestanden);
-    nav("/kaart", { replace: true });
+    nav("/uitjes", { replace: true });
   }
 
   const info = plek ? veiligeLink(plek.info_link) : "";
@@ -61,9 +61,9 @@ export default function Plek() {
     <>
       <TopBar />
       <div className="wrap">
-        <p><Link to={volwassen ? "/kaart" : "/"}>← Terug</Link></p>
+        <p><Link to={volwassen ? "/uitjes" : "/"}>← Uitjes</Link></p>
         {plek ? <PlekKop p={plek} /> : <h1>{naam}</h1>}
-        {!eigenId && <p className="muted">Speeltuin uit OpenStreetMap.</p>}
+        {!eigenId && <p className="muted">Uit OpenStreetMap.</p>}
         {err && <div className="error">{err}</div>}
         {melding && <div className="ok">{melding}</div>}
         {plek && volwassen && (
@@ -71,7 +71,7 @@ export default function Plek() {
             {plek.status === "zichtbaar" && <button className={plek.mijn_duim ? "terra" : "secondary"} onClick={duim}>👍 {plek.mijn_duim ? "Leuk gevonden" : "Leuk!"}{plek.duimpjes ? ` (${plek.duimpjes})` : ""}</button>}
             {plek.lat != null && <a className="btn secondary" href={routeLink(plek.lat, plek.lng!)} target="_blank" rel="noreferrer">🧭 Route</a>}
             {info && <a className="btn secondary" href={info} target="_blank" rel="noreferrer">🔗 Website</a>}
-            {plek.van_ons && <Link className="btn secondary" to={`/kaart?bewerk=${plek.id}`}>✏️ Aanpassen</Link>}
+            {plek.van_ons && <Link className="btn secondary" to={`/uitjes?bewerk=${plek.id}`}>✏️ Aanpassen</Link>}
             {plek.van_ons && <button className="secondary" onClick={verwijder}>Verwijderen</button>}
             {!plek.van_ons && <button className="link" onClick={() => { setMelding(""); setMelden(true); }}>🚩 Plek melden</button>}
           </div>
