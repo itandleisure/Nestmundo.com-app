@@ -8,6 +8,12 @@ import { startUpdateControle } from "./lib/updates";
 
 startUpdateControle();
 
+// Foto's en afbeeldingen in de app: geen rechtermuisknop-menu (opslaan, openen in nieuw venster, kopiëren)
+// en niet wegslepen naar het bureaublad. Een screenshot houdt dit niet tegen; daarvoor staat het logo op de foto's.
+const isBeeld = (t: EventTarget | null) => t instanceof Element && !!t.closest("img, canvas, picture, .plekfoto, .fotogroot");
+document.addEventListener("contextmenu", (e) => { if (isBeeld(e.target)) e.preventDefault(); });
+document.addEventListener("dragstart", (e) => { if (isBeeld(e.target)) e.preventDefault(); });
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
