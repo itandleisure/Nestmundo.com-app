@@ -204,3 +204,48 @@ th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--lijn);
 .vid img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #ddd; }
 .vidlist.shorts .vid img { aspect-ratio: 9/16; }
 .vid span { padding: 0 .6rem .6rem; font-size: .95rem; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* Uitjes: mobile first. De kaart vult het scherm onder de kopbalk. */
+.uitjes { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+.uitjes-kop { display: flex; align-items: center; gap: .6rem; padding: .5rem .75rem; background: #fff; border-bottom: 1px solid var(--lijn); }
+.uitjes-kop h1 { margin: 0; font-size: 1.3rem; flex: 1; }
+.uitjes-terug { font-size: 1.4rem; text-decoration: none; padding: 0 .3rem; }
+.uitjes-wissel { display: flex; background: var(--sand); border-radius: 999px; padding: 3px; }
+.uitjes-wissel button { background: none; color: var(--ink); padding: .4rem .8rem; font-size: .95rem; }
+.uitjes-wissel button[aria-selected="true"] { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+.uitjes-balk { display: flex; align-items: center; gap: .5rem; padding: .5rem .75rem; background: #fff; border-bottom: 1px solid var(--lijn); }
+.uitjes-filterknop { flex: none; background: #fff; color: var(--navy); border: 1px solid var(--navy); padding: .5rem .9rem; }
+.uitjes-filterknop.aan { background: var(--navy); color: #fff; }
+.uitjes-gekozen { display: flex; gap: .35rem; flex-wrap: nowrap; min-width: 0; overflow: hidden; }
+.uitjes-gekozen .chip { flex: none; white-space: nowrap; }
+.uitjes-gekozen .chip { padding: .3rem .6rem; font-size: .9rem; }
+.uitjes-melding { margin: .5rem .75rem 0; }
+.uitjes-kaartvak { position: relative; flex: 1; min-height: 0; }
+.uitjes-kaartvak .kaart { position: absolute; inset: 0; height: auto; min-height: 0; border: 0; border-radius: 0; }
+.uitjes-lijst { flex: 1; overflow-y: auto; width: 100%; }
+.uitjes-tip { position: absolute; top: .6rem; left: 3.5rem; right: .6rem; margin: 0 auto; width: fit-content; z-index: 500;
+  background: var(--navy); color: #fff; padding: .4rem .8rem; border-radius: 14px; font-size: .85rem; text-align: center; }
+.uitjes-tip.zacht { background: rgba(255,255,255,.92); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+.uitjes-fab { position: absolute; z-index: 500; right: .9rem; bottom: calc(1.2rem + env(safe-area-inset-bottom));
+  box-shadow: 0 3px 10px rgba(0,0,0,.25); padding: .8rem 1.2rem; font-size: 1.05rem; }
+.uitjes-fab.links { left: .9rem; right: auto; background: #fff; color: var(--ink); width: 3.2rem; height: 3.2rem; padding: 0; font-size: 1.3rem; }
+.uitjes-sheet { position: absolute; z-index: 600; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 20px 20px 0 0;
+  padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom)); box-shadow: 0 -4px 16px rgba(0,0,0,.18); max-height: 60%; overflow-y: auto; }
+.uitjes-sheet.hoog { max-height: 58%; }
+.uitjes-sheet .card { border: 0; padding: 0; margin: 0; }
+.uitjes-sluit { position: absolute; top: .5rem; right: .5rem; background: var(--sand); color: var(--ink); width: 2.2rem; height: 2.2rem; padding: 0; }
+.uitjes-knoppen { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .6rem; }
+.uitjes-overlay { position: fixed; inset: 0; z-index: 1000; background: rgba(20,25,35,.45); display: flex; align-items: flex-end; justify-content: center; }
+.uitjes-filter { background: #fff; width: 100%; max-width: 640px; border-radius: 22px 22px 0 0; padding: .6rem 1rem calc(1rem + env(safe-area-inset-bottom));
+  max-height: 88dvh; overflow-y: auto; }
+.uitjes-greep { width: 44px; height: 5px; border-radius: 3px; background: var(--lijn); margin: 0 auto .7rem; }
+.soorttegels { display: grid; grid-template-columns: repeat(3, 1fr); gap: .55rem; }
+@media (min-width: 560px) { .soorttegels { grid-template-columns: repeat(4, 1fr); } }
+.soorttegel { display: flex; flex-direction: column; align-items: center; gap: .1rem; padding: .55rem .3rem; border-radius: 16px;
+  background: var(--sand); color: var(--ink); border: 2px solid transparent; font-weight: 600; min-height: 84px; }
+.soorttegel.aan { background: #fff; border-color: var(--kleur); box-shadow: inset 0 0 0 1px var(--kleur); }
+.soorttegel-icoon { font-size: 1.8rem; line-height: 1.1; }
+.soorttegel-naam { font-size: .88rem; text-align: center; line-height: 1.15; }
+.soorttegel-aantal { font-size: .75rem; color: var(--zacht); font-weight: 500; }
+.uitjes-toonvak { position: sticky; bottom: calc(-1rem - env(safe-area-inset-bottom)); background: #fff; padding: .6rem 0 .2rem; margin-top: .5rem; }
+.uitjes-toon { width: 100%; padding: .85rem; font-size: 1.05rem; }
+@media (min-width: 900px) { .uitjes-sheet { left: 1rem; right: auto; bottom: 1rem; width: 380px; border-radius: 18px; } }

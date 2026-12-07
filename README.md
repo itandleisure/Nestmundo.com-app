@@ -15,14 +15,14 @@ voor spelletjes en filmpjes.
 - **Spelletjes**: Memory, Ballonnen prikken en Tanden poetsen (volgt de leeftijdsgroep van het kind, met niveau 1-5; werkt zonder internet).
 - **Filmpjes**: alleen YouTube-kanalen die ouders kiezen, in de officiële speler (youtube-nocookie.com).
   Logo en advertenties van YouTube worden niet afgedekt.
-- **Inspiratiekaart** (`/kaart`, tegel op het ouderscherm en bij opa/oma; niet voor kinderen): één gedeelde kaart met
+- **Uitjes** (`/uitjes`, vroeger Inspiratiekaart; `/kaart` stuurt door; tegel op het ouderscherm en bij opa/oma; niet voor kinderen): één gedeelde kaart met
   leuke plekken van alle gezinnen, per soort een eigen pictogram (speeltuin, pretpark, dierentuin, zwembad, strand,
-  restaurant met speelhoek …). Soortknoppen om te filteren, Kaart of Lijst (op afstand als je "Bij mij in de buurt" tikt),
+  restaurant met speelhoek, midgetgolf …). Mobile first: de kaart vult het scherm; knop **Filter** opent een venster met grote tegels per soort (meerdere kiezen kan), gekozen soorten staan als chips bovenaan en zijn met ✕ weg te halen. Kaart of Lijst (op afstand als je "Bij mij in de buurt" tikt),
   👍 duimpjes, Route, en per plek foto's. Plek toevoegen: tik op de kaart, 📍 Waar ik nu sta of plak een kaartlink, en vink
   aan dat het een openbare plek is (geen woonhuis). Andere gezinnen zien niet wie een plek of duimpje gaf. Eén melding is
   genoeg om een plek van een gezin te verbergen; plekken van Nestmundo zelf gaan naar de beheerder. Startplekken rond
   Málaga (pretparken, dierenparken, restaurants met speelhoek) staan in de migratie zonder speld: de app zoekt ze één keer
-  op naam op (OpenStreetMap) en een beheerder die de kaart opent zet de speld vast. Speeltuinen uit OpenStreetMap komen
+  op naam op (OpenStreetMap) en een beheerder die de kaart opent zet de speld vast. Speeltuinen en midgetgolfbanen uit OpenStreetMap komen
   er vanzelf bij als je ver inzoomt (aan/uit onder de kaart). Kaarttegels: OpenStreetMap; voor grotere aantallen een
   eigen aanbieder instellen met `VITE_KAART_TEGELS` en `VITE_KAART_BRON`. Je locatie blijft op het toestel.
 - **Notities en tips bij plekken**: op elke plekpagina een eigen gezinsnotitie (alleen jullie gezin ziet hem) en

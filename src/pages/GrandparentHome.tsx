@@ -16,7 +16,7 @@ export default function GrandparentHome() {
             samen spelletjes spelen en berichtjes sturen.</p>
         </div>
         <div className="hometiles">
-          <Link className="hometile" data-app="kaart" to="/kaart"><span className="icon">🗺️</span>Inspiratiekaart</Link>
+          <Link className="hometile" data-app="kaart" to="/uitjes"><span className="icon">🎡</span>Uitjes</Link>
         </div>
       </div>
     </>

@@ -25,7 +25,7 @@ import Kassa from "./pages/kind/kassa/Kassa";
 import Klok from "./pages/kind/klok/Klok";
 import Plek from "./pages/Plek";
 import MijnPlekFotos from "./pages/ouder/MijnPlekFotos";
-import Inspiratiekaart from "./pages/ouder/Inspiratiekaart";
+import Uitjes from "./pages/ouder/Uitjes";
 
 function Loading() {
   return <div className="wrap"><p className="muted">Even laden…</p></div>;
@@ -94,7 +94,8 @@ export default function App() {
       <Route path="/tablet" element={<ParentOnly><Device /></ParentOnly>} />
       <Route path="/hulp" element={<ParentOnly><Support /></ParentOnly>} />
       <Route path="/plek/:ref" element={<MemberOnly><Plek /></MemberOnly>} />
-      <Route path="/kaart" element={<AdultOnly><Inspiratiekaart /></AdultOnly>} />
+      <Route path="/uitjes" element={<AdultOnly><Uitjes /></AdultOnly>} />
+      <Route path="/kaart" element={<Navigate to="/uitjes" replace />} />
       <Route path="/plekfotos" element={<AdultOnly><MijnPlekFotos /></AdultOnly>} />
       <Route path="/kinderen" element={<div className="kid"><KidPicker /></div>} />
       <Route path="/kind" element={<ChildOnly><KidHome /></ChildOnly>} />
