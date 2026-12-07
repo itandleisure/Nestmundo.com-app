@@ -194,6 +194,7 @@ export const STAPPEN: Stap[] = [
     id: "verzekeringen", fase: "aankomst", dag: 45, titel: "Verzekeringen in Spanje afsluiten",
     kort: "Woning, aansprakelijkheid, auto",
     uitleg: "Nederlandse verzekeringen dekken vaak niet meer als je in het buitenland woont. Vergelijk Spaanse polissen.",
+    tip: "Een Spaanse autoverzekering betaal je meestal in één keer voor het hele jaar. Afhankelijk van dekking en eigen risico ben je zo een paar honderd euro kwijt (vaak 300 tot 600 euro), maar dan ben je ook een jaar klaar. Houd er rekening mee en zet de verlengdatum in je agenda. Neem je een hypotheek? Dan bieden banken vaak korting op de rente als je er een levensverzekering en een inboedelverzekering bij afsluit. Reken even na of die korting opweegt tegen wat de verzekeringen kosten.",
   },
   {
     id: "gestoria", fase: "voor", dag: -90, titel: "Een gestor, fiscalist of notaris zoeken",
