@@ -12,12 +12,20 @@ import Puzzels from "./games/puzzels/Puzzels";
 import { memberAgeLevel } from "../../lib/ageLevel";
 import { useGameLevel } from "../../lib/gameLevel";
 
-const EMOJI = ["🐶", "🐱", "🦊", "🐸", "🐵", "🦄", "🐙", "🐢", "🐳", "🦋", "🍓", "🚀"];
+const EMOJI = ["🐶", "🐱", "🦊", "🐸", "🐵", "🦄", "🐙", "🐢", "🐳", "🦋", "🍓", "🚀",
+  "🐼", "🐨", "🦁", "🐯", "🐷", "🐮", "🐔", "🐧", "🦉", "🐝", "🐞", "🦀",
+  "🍎", "🍌", "🍉", "🍒", "🥕", "🌽", "🍕", "🧁", "⚽", "🚗", "🌈", "⭐"];
 
-// Memory: hoe ouder, hoe meer paren.
+// Memory: hoe ouder, hoe meer paren. Het kind kan zelf een ander aantal kiezen (tot 36).
 const MEMORY_PAIRS: Record<string, number> = { "3-5": 4, "6-7": 6, "8-9": 8, "10-12": 10 };
+const PAIR_CHOICES = [3, 4, 6, 8, 10, 12, 18, 24, 36];
+const pairsKey = (id?: string) => `nm.memory.paren.${id ?? "?"}`;
 
-function Memory({ pairs, onSluit }: { pairs: number; onSluit: () => void }) {
+function Memory({ start, memberId, onSluit }: { start: number; memberId?: string; onSluit: () => void }) {
+  const [pairs, setPairs] = useState(() => {
+    const saved = Number(localStorage.getItem(pairsKey(memberId)));
+    return PAIR_CHOICES.includes(saved) ? saved : start;
+  });
   const [cards, setCards] = useState<string[]>([]);
   const [open, setOpen] = useState<number[]>([]);
   const [found, setFound] = useState<Set<string>>(new Set());
@@ -27,7 +35,11 @@ function Memory({ pairs, onSluit }: { pairs: number; onSluit: () => void }) {
     setCards([...pick, ...pick].sort(() => Math.random() - 0.5));
     setOpen([]); setFound(new Set()); setMoves(0);
   };
-  useEffect(reset, []);
+  useEffect(reset, [pairs]); // eslint-disable-line react-hooks/exhaustive-deps
+  function choose(n: number) {
+    localStorage.setItem(pairsKey(memberId), String(n));
+    setPairs(n);
+  }
   function flip(i: number) {
     if (open.length === 2 || open.includes(i) || found.has(cards[i])) return;
     const next = [...open, i];
@@ -43,8 +55,14 @@ function Memory({ pairs, onSluit }: { pairs: number; onSluit: () => void }) {
   const done = found.size === pairs && cards.length > 0;
   return (
     <div>
+      <div className="row memory-keuze" role="group" aria-label="Hoeveel paren?">
+        <span className="muted">Paren:</span>
+        {PAIR_CHOICES.map((n) => (
+          <button key={n} className={`chip ${n === pairs ? "on" : ""}`} aria-pressed={n === pairs} onClick={() => choose(n)}>{n}</button>
+        ))}
+      </div>
       <p>Zoek de paren! Beurten: {moves}</p>
-      <div className="memory">
+      <div className={`memory ${pairs > 18 ? "veel heel-veel" : pairs > 8 ? "veel" : ""}`}>
         {cards.map((c, i) => {
           const show = open.includes(i) || found.has(c);
           return <button key={i} className={show ? "open" : ""} onClick={() => flip(i)} aria-label={show ? c : "kaart"}>{show ? c : ""}</button>;
@@ -89,7 +107,7 @@ export default function Games() {
         </div>
         <p className="muted" style={{ marginTop: "1rem" }}>Spelletjes kosten speeltijd. Het racespel en meer spelletjes komen later.</p>
       </>}
-      {game === "memory" && <Memory pairs={MEMORY_PAIRS[memberAgeLevel(member)] ?? 6} onSluit={() => setGame(null)} />}
+      {game === "memory" && <Memory start={MEMORY_PAIRS[memberAgeLevel(member)] ?? 6} memberId={member?.id} onSluit={() => setGame(null)} />}
       {game === "ballonnen" && <Ballonnen memberId={member?.id} startOffset={BAND_OFFSET[memberAgeLevel(member)] ?? 0} />}
       {game === "poetsen" && <Brush lang={homeLang(member, family)} band={memberAgeLevel(member)} startLevel={brushLevel} onRound={saveBrushLevel} />}
       {game === "vlieguit" && <VliegUit standaardLeeftijd={memberAgeLevel(member)} onSluit={() => setGame(null)} />}

@@ -253,6 +253,16 @@ th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--lijn);
 .uitjes-toonvak { position: sticky; bottom: calc(-1rem - env(safe-area-inset-bottom)); background: #fff; padding: .6rem 0 .2rem; margin-top: .5rem; }
 .uitjes-toon { width: 100%; padding: .85rem; font-size: 1.05rem; }
 @media (min-width: 900px) { .uitjes-sheet { left: 1rem; right: auto; bottom: 1rem; width: 380px; border-radius: 18px; } }
+
+/* Memory: zelf het aantal paren kiezen; bij veel paren kleinere kaarten */
+.memory-keuze { flex-wrap: wrap; gap: .4rem; margin-bottom: .5rem; }
+.memory-keuze .chip { min-width: 2.6rem; justify-content: center; }
+.memory.veel { grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: 600px; gap: .45rem; }
+.memory.veel button { font-size: 1.7rem; border-radius: 12px; }
+@media (max-width: 520px) { .memory.veel { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.memory.heel-veel { grid-template-columns: repeat(8, minmax(0, 1fr)); max-width: 720px; gap: .35rem; }
+.memory.heel-veel button { font-size: 1.4rem; border-radius: 10px; }
+@media (max-width: 520px) { .memory.heel-veel { grid-template-columns: repeat(6, minmax(0, 1fr)); } .memory.heel-veel button { font-size: 1.2rem; } }
 .uitjes-filterkop { font-size: 1rem; margin: .9rem 0 .4rem; }
 .uitjes-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
 .uitjes-badges { display: flex; flex-wrap: wrap; gap: .3rem; margin: .3rem 0; }
