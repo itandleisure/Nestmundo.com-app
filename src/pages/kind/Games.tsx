@@ -16,12 +16,12 @@ const EMOJI = ["🐶", "🐱", "🦊", "🐸", "🐵", "🦄", "🐙", "🐢", "
   "🐼", "🐨", "🦁", "🐯", "🐷", "🐮", "🐔", "🐧", "🦉", "🐝", "🐞", "🦀",
   "🍎", "🍌", "🍉", "🍒", "🥕", "🌽", "🍕", "🧁", "⚽", "🚗", "🌈", "⭐"];
 
-// Memory: hoe ouder, hoe meer paren. Het kind kan zelf een ander aantal kiezen (tot 36).
+// Paartjes zoeken: hoe ouder, hoe meer paren. Het kind kan zelf een ander aantal kiezen (tot 36).
 const MEMORY_PAIRS: Record<string, number> = { "3-5": 4, "6-7": 6, "8-9": 8, "10-12": 10 };
 const PAIR_CHOICES = [3, 4, 6, 8, 10, 12, 18, 24, 36];
 const pairsKey = (id?: string) => `nm.memory.paren.${id ?? "?"}`;
 
-function Memory({ start, memberId, onSluit }: { start: number; memberId?: string; onSluit: () => void }) {
+function Paartjes({ start, memberId, onSluit }: { start: number; memberId?: string; onSluit: () => void }) {
   const [pairs, setPairs] = useState(() => {
     const saved = Number(localStorage.getItem(pairsKey(memberId)));
     return PAIR_CHOICES.includes(saved) ? saved : start;
@@ -98,7 +98,7 @@ export default function Games() {
       {!game && <>
         <h1>🎮 Spelletjes</h1>
         <div className="tiles">
-          <button className="tile" onClick={() => setGame("memory")}><span className="big-emoji">🃏</span>Memory</button>
+          <button className="tile" onClick={() => setGame("memory")}><span className="big-emoji">🃏</span>Paartjes zoeken</button>
           <button className="tile" onClick={() => setGame("ballonnen")}><span className="big-emoji">🎈</span>Ballonnen prikken</button>
           <button className="tile" onClick={() => setGame("poetsen")}><span className="big-emoji">🪥</span>Tanden poetsen</button>
           <button className="tile" onClick={() => setGame("vlieguit")}><span className="big-emoji">🪺</span>Vlieg Uit!</button>
@@ -107,7 +107,7 @@ export default function Games() {
         </div>
         <p className="muted" style={{ marginTop: "1rem" }}>Spelletjes kosten speeltijd. Het racespel en meer spelletjes komen later.</p>
       </>}
-      {game === "memory" && <Memory start={MEMORY_PAIRS[memberAgeLevel(member)] ?? 6} memberId={member?.id} onSluit={() => setGame(null)} />}
+      {game === "memory" && <Paartjes start={MEMORY_PAIRS[memberAgeLevel(member)] ?? 6} memberId={member?.id} onSluit={() => setGame(null)} />}
       {game === "ballonnen" && <Ballonnen memberId={member?.id} startOffset={BAND_OFFSET[memberAgeLevel(member)] ?? 0} />}
       {game === "poetsen" && <Brush lang={homeLang(member, family)} band={memberAgeLevel(member)} startLevel={brushLevel} onRound={saveBrushLevel} />}
       {game === "vlieguit" && <VliegUit standaardLeeftijd={memberAgeLevel(member)} onSluit={() => setGame(null)} />}
