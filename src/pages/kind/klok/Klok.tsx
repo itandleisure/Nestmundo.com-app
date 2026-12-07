@@ -157,7 +157,7 @@ export default function Klok() {
       </div>
       <p className="muted" style={{ textAlign: "center" }}>{GROEPEN[groep].uitleg}</p>
       <p style={{ textAlign: "center", marginTop: "1rem" }}>
-        <button className="terra" style={{ fontSize: "1.3rem", padding: "1rem 2rem" }} onClick={start}>Start! ⏰</button>
+        <button className="opnieuw" style={{ fontSize: "1.3rem", padding: "1rem 2rem" }} onClick={start}>Start! ⏰</button>
       </p>
       <p className="muted" style={{ textAlign: "center" }}>Elk goed antwoord is een ⭐. Verzamel sterren voor stickers en extra speeltijd!</p>
     </div>
@@ -237,7 +237,7 @@ export default function Klok() {
       {klaar && (
         <div style={{ textAlign: "center" }}>
           <Feedback good={goed} title={goed ? GOED[taal][0] : BIJNA[taal]}>{v.uitleg}</Feedback>
-          {!goed && <button className="terra" style={{ marginTop: ".6rem", fontSize: "1.2rem" }} onClick={volgende}>
+          {!goed && <button className="opnieuw" style={{ marginTop: ".6rem", fontSize: "1.2rem" }} onClick={volgende}>
             {i + 1 < vragen.length ? "Volgende ▶" : "Klaar 🏁"}</button>}
         </div>
       )}

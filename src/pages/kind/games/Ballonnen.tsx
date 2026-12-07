@@ -90,7 +90,7 @@ export default function Ballonnen({ memberId, startOffset = 0 }: { memberId?: st
             background: "rgba(255,255,255,.75)", gap: "1rem" }}>
             <div style={{ fontSize: "5rem", animation: "ballon-feest .6s ease-out" }}>🎉</div>
             <div style={{ fontSize: "2rem" }}>{"⭐".repeat(Math.min(lvl, 10))}</div>
-            <button onClick={volgende} aria-label="Volgend level" style={{ fontSize: "2.5rem", padding: ".4rem 1.6rem", borderRadius: 999 }}>▶️</button>
+            <button className="opnieuw" onClick={volgende} aria-label="Volgend level" style={{ fontSize: "2.5rem", padding: ".4rem 1.6rem", borderRadius: 999 }}>▶️</button>
           </div>
         )}
       </div>
