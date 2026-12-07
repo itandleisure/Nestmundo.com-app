@@ -253,3 +253,7 @@ th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--lijn);
 .uitjes-toonvak { position: sticky; bottom: calc(-1rem - env(safe-area-inset-bottom)); background: #fff; padding: .6rem 0 .2rem; margin-top: .5rem; }
 .uitjes-toon { width: 100%; padding: .85rem; font-size: 1.05rem; }
 @media (min-width: 900px) { .uitjes-sheet { left: 1rem; right: auto; bottom: 1rem; width: 380px; border-radius: 18px; } }
+.uitjes-filterkop { font-size: 1rem; margin: .9rem 0 .4rem; }
+.uitjes-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.uitjes-badges { display: flex; flex-wrap: wrap; gap: .3rem; margin: .3rem 0; }
+.uitjes-badge { font-size: .85rem; background: var(--sand); border-radius: 999px; padding: .15rem .55rem; }

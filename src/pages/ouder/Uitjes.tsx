@@ -6,7 +6,7 @@ import TopBar from "../../components/TopBar";
 import { useSession } from "../../lib/session";
 import { errText, supabase } from "../../lib/supabase";
 import {
-  afstandKm, bewaarGevonden, gevondenPlekken, leeftijdTekst, osmPlekken, plekRef, plekUrl, prijsTekst, prijsVan, routeLink,
+  afstandKm, bewaarGevonden, KENMERKEN, kenmerkVan, LEEFTIJDSGROEPEN, OUDE_SOORT, pastBijLeeftijd, gevondenPlekken, leeftijdTekst, osmPlekken, plekRef, plekUrl, prijsTekst, prijsVan, routeLink,
   SOORTEN, soortKort, soortVan, standaardPrijs, START, START_ZOOM, TEGELS, TEGELS_BRON, uitKaartLink, veiligeLink,
   zoekOpNaam, type KaartPlek, type OsmPlek, type Prijs,
 } from "../../lib/kaart";
@@ -15,6 +15,8 @@ const FILTER_KEY = "kaart.filter";
 const WEERGAVE_KEY = "kaart.weergave";
 const OSM_KEY = "kaart.osm";
 const PRIJS_KEY = "kaart.prijs";
+const KENMERK_KEY = "kaart.kenmerken";
+const LEEFTIJD_KEY = "kaart.leeftijd";
 const OSM_ZOOM = 14;
 
 function pin(icoon: string, kleur: string, klein = false) {
@@ -39,12 +41,22 @@ export default function Uitjes() {
   const [alleen, setAlleen] = useState<Set<string>>(() => {
     try {
       const oud: string[] = JSON.parse(localStorage.getItem(FILTER_KEY) || "[]");
-      return new Set(oud.map((id) => id === "Midgetgolf" ? "Minigolf" : id).filter((id) => SOORTEN.some((x) => x.id === id)));
+      return new Set(oud.map((id) => OUDE_SOORT[id] ?? id).filter((id) => SOORTEN.some((x) => x.id === id)));
     } catch { return new Set(); }
   });
   const [prijs, setPrijs] = useState<Prijs | "">(() => {
     const v = localStorage.getItem(PRIJS_KEY);
     return v === "gratis" || v === "betaald" ? v : "";
+  });
+  const [kenmerken, setKenmerken] = useState<Set<string>>(() => {
+    try {
+      const oud: string[] = JSON.parse(localStorage.getItem(KENMERK_KEY) || "[]");
+      return new Set(oud.filter((id) => kenmerkVan(id)));
+    } catch { return new Set(); }
+  });
+  const [leeftijd, setLeeftijd] = useState(() => {
+    const v = localStorage.getItem(LEEFTIJD_KEY) || "";
+    return LEEFTIJDSGROEPEN.some((g) => g.id === v) ? v : "";
   });
   const [weergave, setWeergave] = useState<"kaart" | "lijst">(() => localStorage.getItem(WEERGAVE_KEY) === "lijst" ? "lijst" : "kaart");
   const [metOsm, setMetOsm] = useState(() => localStorage.getItem(OSM_KEY) !== "uit");
@@ -100,16 +112,22 @@ export default function Uitjes() {
     return g ? { ...p, lat: g[0], lng: g[1] } : p;
   }), [plekken, gevonden]);
 
+  // Alle filters behalve de soort (voor de tellers op de tegels).
+  const pastExtra = useCallback((p: KaartPlek) =>
+    (!prijs || prijsVan(p) === prijs)
+    && (!leeftijd || pastBijLeeftijd(p, leeftijd))
+    && [...kenmerken].every((k) => p.kenmerken?.includes(k)), [prijs, leeftijd, kenmerken]);
+
   const telling = useMemo(() => {
     const t: Record<string, number> = {};
-    for (const p of metPlek) if (p.status === "zichtbaar" && (!prijs || prijsVan(p) === prijs)) t[p.soort] = (t[p.soort] ?? 0) + 1;
+    for (const p of metPlek) if (p.status === "zichtbaar" && pastExtra(p)) t[p.soort] = (t[p.soort] ?? 0) + 1;
     return t;
-  }, [metPlek, prijs]);
+  }, [metPlek, pastExtra]);
 
   const zichtbaar = useMemo(() => metPlek.filter((p) =>
-    (!alleen.size || alleen.has(p.soort)) && (!prijs || prijsVan(p) === prijs)), [metPlek, alleen, prijs]);
+    (!alleen.size || alleen.has(p.soort)) && pastExtra(p)), [metPlek, alleen, pastExtra]);
   const OSM_SOORTEN = ["Speeltuin", "Minigolf", "Bowling"];
-  const osmSoorten = metOsm
+  const osmSoorten = metOsm && !kenmerken.size
     ? OSM_SOORTEN.filter((id) => (!alleen.size || alleen.has(id)) && (!prijs || standaardPrijs(id) === prijs))
     : [];
   const osmAan = osmSoorten.length > 0;
@@ -215,6 +233,17 @@ export default function Uitjes() {
     zetFilter(n);
   }
   function zetPrijs(x: Prijs | "") { setPrijs(x); localStorage.setItem(PRIJS_KEY, x); }
+  function zetLeeftijd(x: string) { setLeeftijd(x); localStorage.setItem(LEEFTIJD_KEY, x); }
+  function wisselKenmerk(id: string) {
+    const n = new Set(kenmerken);
+    if (n.has(id)) n.delete(id); else n.add(id);
+    setKenmerken(n);
+    localStorage.setItem(KENMERK_KEY, JSON.stringify([...n]));
+  }
+  function allesTonen() {
+    zetFilter(new Set()); zetPrijs(""); zetLeeftijd("");
+    setKenmerken(new Set()); localStorage.removeItem(KENMERK_KEY);
+  }
   function zetWeergave(w: "kaart" | "lijst") { setWeergave(w); localStorage.setItem(WEERGAVE_KEY, w); }
   function zetOsm(aan: boolean) { setMetOsm(aan); localStorage.setItem(OSM_KEY, aan ? "aan" : "uit"); }
 
@@ -270,7 +299,7 @@ export default function Uitjes() {
 
   const aantalZichtbaar = zichtbaar.filter((p) => p.status === "zichtbaar").length;
   const gekozenSoorten = SOORTEN.filter((s) => alleen.has(s.id));
-  const aantalFilters = alleen.size + (prijs ? 1 : 0);
+  const aantalFilters = alleen.size + (prijs ? 1 : 0) + (leeftijd ? 1 : 0) + kenmerken.size;
   const nieuw = () => { setGekozen(null); setFilterOpen(false); setFormOpen(true); zetWeergave("kaart"); };
 
   return (
@@ -292,8 +321,14 @@ export default function Uitjes() {
         <div className="uitjes-gekozen">
           {prijs && <button className="chip on" onClick={() => zetPrijs("")} aria-label={`${prijsTekst(prijs)} weghalen`}>
             {prijs === "gratis" ? "🆓" : "💶"} {prijsTekst(prijs)} ✕</button>}
+          {leeftijd && <button className="chip on" onClick={() => zetLeeftijd("")} aria-label="Leeftijd weghalen">
+            {LEEFTIJDSGROEPEN.find((x) => x.id === leeftijd)?.tekst} ✕</button>}
+          {[...kenmerken].map((k) => (
+            <button key={k} className="chip on" onClick={() => wisselKenmerk(k)} aria-label={`${kenmerkVan(k)?.tekst} weghalen`}>
+              {kenmerkVan(k)?.icoon} {kenmerkVan(k)?.tekst} ✕</button>
+          ))}
           {gekozenSoorten.length === 0
-            ? !prijs && <span className="muted">Alle uitjes</span>
+            ? !prijs && !leeftijd && !kenmerken.size && <span className="muted">Alle uitjes</span>
             : <>
               {gekozenSoorten.slice(0, 2).map((s) => (
                 <button key={s.id} className="chip on" onClick={() => wissel(s.id)} aria-label={`${s.id} weghalen`}>{s.icoon} {soortKort(s)} ✕</button>
@@ -381,7 +416,7 @@ export default function Uitjes() {
             <div className="uitjes-greep" />
             <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
               <h2 id="filter-titel" style={{ margin: 0 }}>Wat wil je doen?</h2>
-              {aantalFilters > 0 && <button className="link" onClick={() => { zetFilter(new Set()); zetPrijs(""); }}>Alles tonen</button>}
+              {aantalFilters > 0 && <button className="link" onClick={allesTonen}>Alles tonen</button>}
             </div>
             <div className="uitjes-prijs" role="radiogroup" aria-label="Prijs">
               {([["", "Alles"], ["gratis", "🆓 Gratis"], ["betaald", "💶 Betaald"]] as const).map(([id, tekst]) => (
@@ -389,7 +424,15 @@ export default function Uitjes() {
                   onClick={() => zetPrijs(id)}>{tekst}</button>
               ))}
             </div>
-            <p className="muted" style={{ margin: ".2rem 0 .75rem" }}>Tik op één of meer soorten.</p>
+            <h3 className="uitjes-filterkop">Leeftijd</h3>
+            <div className="uitjes-chips">
+              {LEEFTIJDSGROEPEN.map((g) => (
+                <button key={g.id} className={`chip ${leeftijd === g.id ? "on" : ""}`} aria-pressed={leeftijd === g.id}
+                  onClick={() => zetLeeftijd(leeftijd === g.id ? "" : g.id)}>{g.tekst}</button>
+              ))}
+            </div>
+            <h3 className="uitjes-filterkop">Soort</h3>
+            <p className="muted" style={{ margin: "0 0 .6rem" }}>Tik op één of meer soorten.</p>
             <div className="soorttegels">
               {SOORTEN.map((s) => {
                 const aan = alleen.has(s.id);
@@ -403,6 +446,13 @@ export default function Uitjes() {
                   </button>
                 );
               })}
+            </div>
+            <h3 className="uitjes-filterkop">Extra</h3>
+            <div className="uitjes-chips">
+              {KENMERKEN.map((k) => (
+                <button key={k.id} className={`chip ${kenmerken.has(k.id) ? "on" : ""}`} aria-pressed={kenmerken.has(k.id)}
+                  onClick={() => wisselKenmerk(k.id)}>{k.icoon} {k.tekst}</button>
+              ))}
             </div>
             <label className="kaart-osm">
               <input type="checkbox" checked={metOsm} onChange={(e) => zetOsm(e.target.checked)} />
@@ -431,6 +481,11 @@ export function PlekKop({ p, afstand }: { p: KaartPlek; afstand?: number | null 
         {p.duimpjes ? ` · 👍 ${p.duimpjes}` : ""}{p.fotos ? ` · 📷 ${p.fotos}` : ""}{p.reacties ? ` · 💬 ${p.reacties}` : ""}
         {p.van_ons ? " · door ons gezet" : ""}
       </p>
+      {!!p.kenmerken?.length && (
+        <div className="uitjes-badges">
+          {p.kenmerken.map((k) => kenmerkVan(k) && <span key={k} className="uitjes-badge">{kenmerkVan(k)!.icoon} {kenmerkVan(k)!.tekst}</span>)}
+        </div>
+      )}
       {p.status === "verborgen" && <p className="error" style={{ margin: ".3rem 0" }}>Verborgen na een melding. Alleen jullie zien hem nu.</p>}
       {p.omschrijving && <p style={{ margin: ".3rem 0 0" }}>{p.omschrijving}</p>}
     </div>
@@ -453,6 +508,7 @@ function PlekForm({ bewerk, pin, setPin, waarBenIk, klaar, annuleer }: {
   const [info, setInfo] = useState(bewerk?.info_link ?? "");
   // "" = laat de app kiezen op soort.
   const [prijsKeus, setPrijsKeus] = useState<string>(bewerk?.prijs ?? "");
+  const [kenm, setKenm] = useState<string[]>(bewerk?.kenmerken ?? []);
   const [link, setLink] = useState("");
   const [openbaar, setOpenbaar] = useState(!!bewerk);
   const [err, setErr] = useState("");
@@ -485,7 +541,7 @@ function PlekForm({ bewerk, pin, setPin, waarBenIk, klaar, annuleer }: {
     const velden = {
       p_naam: naam.trim(), p_soort: soort, p_plaats: plaats.trim(), p_omschrijving: omschrijving.trim(),
       p_leeftijd_min: lmin === "" ? null : Number(lmin), p_leeftijd_max: lmax === "" ? null : Number(lmax),
-      p_lat: pin[0], p_lng: pin[1], p_info_link: info.trim(), p_prijs: prijsKeus || null,
+      p_lat: pin[0], p_lng: pin[1], p_info_link: info.trim(), p_prijs: prijsKeus || null, p_kenmerken: kenm,
     };
     const { data, error } = bewerk
       ? await supabase.rpc("plek_aanpassen", { p_id: bewerk.id, ...velden })
@@ -524,6 +580,14 @@ function PlekForm({ bewerk, pin, setPin, waarBenIk, klaar, annuleer }: {
           <option value="">tot …</option>
           {LEEFTIJDEN.slice(1).map((n) => <option key={n} value={n}>tot {n} jaar</option>)}
         </select>
+      </div>
+      <label>Wat past erbij? (niet verplicht)</label>
+      <div className="uitjes-chips">
+        {KENMERKEN.map((k) => {
+          const aan = kenm.includes(k.id);
+          return <button key={k.id} type="button" className={`chip ${aan ? "on" : ""}`} aria-pressed={aan}
+            onClick={() => setKenm(aan ? kenm.filter((x) => x !== k.id) : [...kenm, k.id])}>{k.icoon} {k.tekst}</button>;
+        })}
       </div>
       <label htmlFor="pk-oms">Wat is er leuk? (niet verplicht)</label>
       <textarea id="pk-oms" value={omschrijving} maxLength={1000} onChange={(e) => setOmschrijving(e.target.value)}
