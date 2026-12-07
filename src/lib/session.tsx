@@ -1,6 +1,17 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase, type Family, type Member } from "./supabase";
+import { bewaardeSessie, isNetwerkFout, metLimiet, wisOffline } from "./offline";
+
+// Wie er op dit toestel ingelogd is (lid en gezin), zodat de app ook zonder internet opent.
+const IK_KEY = "nestmundo.ik";
+type Ik = { uid: string; member: Member; family: Family | null };
+function bewaardIk(uid: string): Ik | null {
+  try {
+    const x = JSON.parse(localStorage.getItem(IK_KEY) || "null") as Ik | null;
+    return x?.uid === uid ? x : null;
+  } catch { return null; }
+}
 
 interface Ctx {
   loading: boolean;
@@ -22,40 +33,60 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const load = useCallback(async (s: Session | null) => {
     if (!s) {
+      localStorage.removeItem(IK_KEY);
       setMember(null);
       setFamily(null);
       setLoading(false);
       return;
     }
-    const { data: m } = await supabase
+    const { data: m, error: mErr } = await metLimiet(supabase
       .from("family_members")
       .select("id, family_id, user_id, role, display_name, avatar, birth_year, age_band, last_seen_at, home_sections, learn_subjects, games, language, learn_language")
       .eq("user_id", s.user.id)
-      .maybeSingle();
+      .maybeSingle());
+    // Geen internet: verder met wat we de vorige keer wisten.
+    const oud = mErr && isNetwerkFout(mErr) ? bewaardIk(s.user.id) : null;
+    if (oud) {
+      setMember(oud.member);
+      setFamily(oud.family);
+      setLoading(false);
+      return;
+    }
     setMember((m as Member) ?? null);
     if (m) {
-      const { data: f } = await supabase.from("families").select("*").eq("id", m.family_id).single();
-      setFamily((f as Family) ?? null);
+      const { data: f, error: fErr } = await metLimiet(supabase.from("families").select("*").eq("id", m.family_id).single());
+      const fam = (f as Family) ?? (fErr && isNetwerkFout(fErr) ? bewaardIk(s.user.id)?.family ?? null : null);
+      setFamily(fam);
+      try { localStorage.setItem(IK_KEY, JSON.stringify({ uid: s.user.id, member: m, family: fam })); } catch { /* vol */ }
     } else {
       setFamily(null);
+      if (!mErr) localStorage.removeItem(IK_KEY);
     }
     setLoading(false);
     supabase.rpc("touch_last_seen").then(() => {});
   }, []);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      load(data.session);
+    // Zonder internet kan een verlopen sessie niet vernieuwd worden (Supabase blijft het dan even proberen).
+    // Dan gebruiken we de bewaarde sessie tot er weer internet is.
+    let klaar = false;
+    const start = (s: Session | null) => { if (klaar) return; klaar = true; setSession(s); load(s); };
+    const reserve = setTimeout(() => { const b = bewaardeSessie(); if (b) start(b); }, navigator.onLine ? 6000 : 1500);
+    supabase.auth.getSession().then(({ data, error }) => {
+      clearTimeout(reserve);
+      if (klaar) { if (data.session) setSession(data.session); return; }
+      start(data.session ?? (error && isNetwerkFout(error) ? bewaardeSessie() : null));
     });
     const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      if (event === "INITIAL_SESSION") return;   // de eerste sessie regelt getSession hierboven
       setSession(s);
+      if (event === "SIGNED_OUT") { localStorage.removeItem(IK_KEY); wisOffline(); }
       if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
         setLoading(true);
         load(s);
       }
     });
-    return () => sub.subscription.unsubscribe();
+    return () => { clearTimeout(reserve); sub.subscription.unsubscribe(); };
   }, [load]);
 
   const reload = useCallback(async () => {

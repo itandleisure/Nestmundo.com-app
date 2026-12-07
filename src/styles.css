@@ -295,3 +295,4 @@ button.opnieuw:hover { filter: brightness(1.08); }
 .fotogroot-pijl { background: rgba(255,255,255,.15); color: #fff; width: 48px; height: 48px; border-radius: 999px; padding: 0; font-size: 1.8rem; line-height: 1; }
 .fotogroot-pijl:disabled { opacity: .3; }
 img { -webkit-touch-callout: none; }
+.uitjes-offline { background: #fff6e0; border: 1px solid #e7c873; border-radius: 10px; padding: .55rem .75rem; font-size: .92rem; }

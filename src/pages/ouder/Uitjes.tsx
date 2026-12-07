@@ -5,6 +5,7 @@ import "leaflet/dist/leaflet.css";
 import TopBar from "../../components/TopBar";
 import { useSession } from "../../lib/session";
 import { errText, supabase } from "../../lib/supabase";
+import { bewaarOffline, isNetwerkFout, leesOffline, metLimiet } from "../../lib/offline";
 import {
   afstandKm, bewaarGevonden, KENMERKEN, kenmerkVan, LEEFTIJDSGROEPEN, ookSoorten, OUDE_SOORT, pastBijLeeftijd, gevondenPlekken, leeftijdTekst, osmPlekken, plekRef, plekUrl, prijsTekst, prijsVan, routeLink,
   SOORTEN, soortKort, soortVan, standaardPrijs, START, START_ZOOM, TEGELS, TEGELS_BRON, uitKaartLink, veiligeLink,
@@ -17,6 +18,7 @@ const OSM_KEY = "kaart.osm";
 const PRIJS_KEY = "kaart.prijs";
 const KENMERK_KEY = "kaart.kenmerken";
 const LEEFTIJD_KEY = "kaart.leeftijd";
+export const datumTekst = (iso: string) => new Date(iso).toLocaleString("nl-NL", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 const OSM_ZOOM = 14;
 
 function pin(icoon: string, kleur: string, klein = false) {
@@ -32,6 +34,10 @@ function pin(icoon: string, kleur: string, klein = false) {
 // Mobile first: de kaart vult het scherm, filteren gaat via de knop Filter (venster met grote tegels).
 export default function Uitjes() {
   const nav = useNavigate();
+  const { session } = useSession();
+  const uid = session?.user.id ?? "";
+  const [offlineSinds, setOfflineSinds] = useState<string | null>(null);
+  const offline = offlineSinds !== null;
   const [q, setQ] = useSearchParams();
   const [plekken, setPlekken] = useState<KaartPlek[]>([]);
   const [geladen, setGeladen] = useState(false);
@@ -77,14 +83,32 @@ export default function Uitjes() {
   formOpenRef.current = formOpen;
 
   const laad = useCallback(async () => {
-    const { data, error } = await supabase.rpc("kaart_plekken");
+    const { data, error } = await metLimiet(supabase.rpc("kaart_plekken"));
+    if (error && isNetwerkFout(error)) {
+      // Geen internet: de uitjes van de vorige keer tonen.
+      const oud = uid ? leesOffline<KaartPlek[]>(uid, "uitjes") : null;
+      setOfflineSinds(oud?.tijd ?? "");
+      if (oud) setPlekken(oud.data);
+      setGeladen(true);
+      return;
+    }
     if (error) setErr(errText(error));
     const { data: tel } = await supabase.rpc("plek_reactie_aantallen");
     const aantal = new Map(((tel as { plek_ref: string; aantal: number }[]) ?? []).map((t) => [t.plek_ref, t.aantal]));
-    setPlekken(((data as KaartPlek[]) ?? []).map((p) => ({ ...p, reacties: aantal.get(plekRef(p.id)) ?? 0 })));
+    const lijst = ((data as KaartPlek[]) ?? []).map((p) => ({ ...p, reacties: aantal.get(plekRef(p.id)) ?? 0 }));
+    setPlekken(lijst);
+    setOfflineSinds(null);
+    if (!error && uid) bewaarOffline(uid, "uitjes", lijst);
     setGeladen(true);
-  }, []);
+  }, [uid]);
   useEffect(() => { laad(); }, [laad]);
+  // Internet weer terug (of weg): opnieuw laden.
+  useEffect(() => {
+    const opnieuw = () => laad();
+    window.addEventListener("online", opnieuw);
+    window.addEventListener("offline", opnieuw);
+    return () => { window.removeEventListener("online", opnieuw); window.removeEventListener("offline", opnieuw); };
+  }, [laad]);
 
   // Plekken zonder speld (startplekken) één keer opzoeken; een beheerder zet de speld meteen vast.
   useEffect(() => {
@@ -341,6 +365,14 @@ export default function Uitjes() {
         </div>
       </div>
 
+      {offline && (
+        <div className="uitjes-melding uitjes-offline">
+          📴 Geen internet.{" "}
+          {offlineSinds
+            ? <>Je ziet de uitjes zoals ze op {datumTekst(offlineSinds)} waren. Tik op een uitje voor de route. Foto's zie je weer als je internet hebt.</>
+            : <>Open Uitjes een keer met internet, dan blijven de uitjes daarna ook zonder internet op je telefoon staan.</>}
+        </div>
+      )}
       {err && <div className="error uitjes-melding" onClick={() => setErr("")}>{err}</div>}
       {melding && <div className="ok uitjes-melding" onClick={() => setMelding("")}>{melding}</div>}
 
@@ -350,7 +382,7 @@ export default function Uitjes() {
         {osmAan && osmTekst && !formOpen && !gekozen && <div className="uitjes-tip zacht">{osmTekst}</div>}
         {!formOpen && <>
           <button className="uitjes-fab links" onClick={() => waarBenIk()} aria-label="Bij mij in de buurt" title="Bij mij in de buurt">📍</button>
-          <button className="uitjes-fab terra" onClick={nieuw}>＋ Uitje</button>
+          {!offline && <button className="uitjes-fab terra" onClick={nieuw}>＋ Uitje</button>}
         </>}
 
         {g && !formOpen && (
@@ -360,7 +392,7 @@ export default function Uitjes() {
             <div className="uitjes-knoppen">
               <button onClick={() => nav(plekUrl(plekRef(g.id), g.naam))}>Meer info{g.fotos ? ` · 📷 ${g.fotos}` : ""}{g.reacties ? ` · 💬 ${g.reacties}` : ""}</button>
               {g.lat != null && <a className="btn secondary" href={routeLink(g.lat, g.lng!)} target="_blank" rel="noreferrer">🧭 Route</a>}
-              {g.status === "zichtbaar" && <button className={g.mijn_duim ? "terra" : "secondary"} onClick={() => duim(g)}>👍 {g.duimpjes || ""}</button>}
+              {g.status === "zichtbaar" && !offline && <button className={g.mijn_duim ? "terra" : "secondary"} onClick={() => duim(g)}>👍 {g.duimpjes || ""}</button>}
               {g.mag_terugzetten && <button className="secondary" onClick={() => terugzetten(g)}>Terugzetten</button>}
             </div>
           </div>
@@ -391,7 +423,7 @@ export default function Uitjes() {
         <div className="wrap uitjes-lijst">
           <div className="row" style={{ gap: ".5rem", flexWrap: "wrap", marginBottom: ".75rem" }}>
             <button className="secondary" onClick={() => waarBenIk()}>📍 Bij mij in de buurt</button>
-            <button className="terra" onClick={nieuw}>＋ Uitje toevoegen</button>
+            {!offline && <button className="terra" onClick={nieuw}>＋ Uitje toevoegen</button>}
           </div>
           {ikHier && <p className="muted">Gesorteerd op afstand. Je plek blijft op dit toestel.</p>}
           {geladen && !lijst.length && <p className="muted">Nog geen uitjes van deze soort. Zet de eerste erop met ＋ Uitje.</p>}
