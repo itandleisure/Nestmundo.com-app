@@ -58,7 +58,9 @@ export default function Inspiratiekaart() {
   const laad = useCallback(async () => {
     const { data, error } = await supabase.rpc("kaart_plekken");
     if (error) setErr(errText(error));
-    setPlekken((data as KaartPlek[]) ?? []);
+    const { data: tel } = await supabase.rpc("plek_reactie_aantallen");
+    const aantal = new Map(((tel as { plek_ref: string; aantal: number }[]) ?? []).map((t) => [t.plek_ref, t.aantal]));
+    setPlekken(((data as KaartPlek[]) ?? []).map((p) => ({ ...p, reacties: aantal.get(plekRef(p.id)) ?? 0 })));
     setGeladen(true);
   }, []);
   useEffect(() => { laad(); }, [laad]);
@@ -288,10 +290,11 @@ export default function Inspiratiekaart() {
         <div style={{ display: weergave === "kaart" ? "block" : "none" }}>
           {formOpen && <p className="ok" style={{ margin: "0 0 .5rem" }}>Tik op de kaart waar de plek is. Je kunt de speld daarna verslepen.</p>}
           <div ref={kaartDiv} className="kaart" />
-          <label className="muted kaart-osm">
-            <input type="checkbox" checked={metOsm} onChange={(e) => zetOsm(e.target.checked)} /> Ook speeltuinen uit OpenStreetMap tonen
-            {osmAan && osmTekst ? <> · {osmTekst}</> : null}
+          <label className="kaart-osm">
+            <input type="checkbox" checked={metOsm} onChange={(e) => zetOsm(e.target.checked)} />
+            <span>Ook speeltuinen uit OpenStreetMap tonen</span>
           </label>
+          {osmAan && osmTekst && <p className="muted" style={{ margin: "0 0 .5rem" }}>{osmTekst}</p>}
 
           {g && (
             <div className="card kaartkaartje">
@@ -353,7 +356,7 @@ export function PlekKop({ p, afstand }: { p: KaartPlek; afstand?: number | null 
       <p className="muted" style={{ margin: ".2rem 0" }}>
         {s.id}{p.plaats ? ` · ${p.plaats}` : ""} · {leeftijdTekst(p.leeftijd_min, p.leeftijd_max)}
         {afstand != null ? ` · ${afstand.toFixed(1)} km` : ""}
-        {p.duimpjes ? ` · 👍 ${p.duimpjes}` : ""}{p.fotos ? ` · 📷 ${p.fotos}` : ""}
+        {p.duimpjes ? ` · 👍 ${p.duimpjes}` : ""}{p.fotos ? ` · 📷 ${p.fotos}` : ""}{p.reacties ? ` · 💬 ${p.reacties}` : ""}
         {p.van_ons ? " · door ons gezet" : ""}
       </p>
       {p.status === "verborgen" && <p className="error" style={{ margin: ".3rem 0" }}>Verborgen na een melding. Alleen jullie zien hem nu.</p>}

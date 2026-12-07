@@ -10,5 +10,5 @@ export const ONDERDELEN: Record<string, number> = {
   Stickerboek: 2,
   Beheer: 5,
   Hulp: 2,
-  Inspiratiekaart: 1,
+  Inspiratiekaart: 2,
 };

@@ -25,6 +25,9 @@ voor spelletjes en filmpjes.
   op naam op (OpenStreetMap) en een beheerder die de kaart opent zet de speld vast. Speeltuinen uit OpenStreetMap komen
   er vanzelf bij als je ver inzoomt (aan/uit onder de kaart). Kaarttegels: OpenStreetMap; voor grotere aantallen een
   eigen aanbieder instellen met `VITE_KAART_TEGELS` en `VITE_KAART_BRON`. Je locatie blijft op het toestel.
+- **Notities en tips bij plekken**: op elke plekpagina een eigen gezinsnotitie (alleen jullie gezin ziet hem) en
+  "Tips van gezinnen" (max. 500 tekens) die alle gezinnen zien, zonder naam ("Een gezin" of "Jullie"). Eén melding
+  verbergt een tip meteen; het gezin mag één keer terugzetten, daarna beslist de beheerder (tabblad in het beheer).
 - **Foto's bij plekken op de inspiratiekaart** (`/plek/<plek-ref>`): ouders en opa/oma zien eerst een waarschuwing
   (andere gezinnen zien de foto, geen kinderen of mensen herkenbaar, geen kentekens of huisnummers) en kunnen pas plaatsen
   na het vinkje "Ik heb gecontroleerd dat er niemand herkenbaar op staat". Gezichten worden op het toestel zelf gevonden

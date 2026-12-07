@@ -111,9 +111,11 @@ th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--lijn);
 /* Inspiratiekaart */
 .kaart { height: 62vh; min-height: 320px; border-radius: 16px; border: 1px solid var(--lijn); z-index: 0; }
 @media (max-width: 520px) { .kaartpagina .kaart { margin: 0 -1rem; border-radius: 0; border-left: 0; border-right: 0; } }
-.kaart-osm { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; margin: .4rem 0; }
-.kaart-osm input { width: auto; }
+.kaart-osm { display: flex; gap: .6rem; align-items: center; margin: .6rem 0 .3rem; cursor: pointer; font-weight: 500; }
+.kaart-osm input { width: 1.3rem; height: 1.3rem; flex: none; margin: 0; accent-color: var(--terra); }
 .kaartkaartje { margin-top: .75rem; }
+.reactie { padding: .6rem 0; border-bottom: 1px solid var(--lijn); }
+.reactie:last-of-type { border-bottom: 0; }
 .soortknoppen { display: flex; gap: .4rem; overflow-x: auto; padding: .25rem 0 .5rem; scrollbar-width: thin; }
 .soortknoppen .chip { flex: none; white-space: nowrap; }
 .kaartpin { background: none; border: 0; }

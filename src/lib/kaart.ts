@@ -8,6 +8,7 @@ export interface KaartPlek {
   lat: number | null; lng: number | null; info_link: string;
   van_ons: boolean; van_nestmundo: boolean; status: "zichtbaar" | "verborgen"; mag_terugzetten: boolean;
   duimpjes: number; mijn_duim: boolean; fotos: number; created_at: string;
+  reacties?: number;
 }
 
 // Speeltuin uit OpenStreetMap (niet in onze database; foto's erbij kan wel via plek_ref "osm:...").
