@@ -121,6 +121,7 @@ function StapKaart({ stap, status, vertrek, open, onOpen, onZet }: {
         </div>
         {open && <div className="vg-meer">
           <p>{stap.uitleg}</p>
+          {stap.tip && <p className="vg-tip">💡 <strong>Tip:</strong> {stap.tip}</p>}
           {stap.app && <p><Link to={stap.app.pad}>{stap.app.label} →</Link></p>}
           {stap.bron && <p className="muted">ℹ️ Bron: <a href={stap.bron.url} target="_blank" rel="noopener noreferrer">{stap.bron.naam}</a></p>}
           <div className="row">

@@ -138,6 +138,7 @@ th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--lijn);
 .vg-label { flex: none; font-size: .8rem; font-weight: 600; padding: .2rem .55rem; border-radius: 8px; background: #edf1f6; color: var(--navy); }
 .vg-label.laat { background: var(--terrabg); color: #a44c26; }
 .vg-label.bezig { background: #fff3d6; color: #8a5a00; }
+.vg-tip { background: #fff7e0; border-radius: 10px; padding: .6rem .75rem; }
 .vg-meer { border-top: 1px solid var(--lijn); margin-top: .7rem; padding-top: .6rem; }
 /* Inspiratiekaart */
 .kaart { height: 62vh; min-height: 320px; border-radius: 16px; border: 1px solid var(--lijn); z-index: 0; }

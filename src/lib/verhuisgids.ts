@@ -18,6 +18,8 @@ export type Stap = {
   titel: string;
   kort: string;
   uitleg: string;
+  // Praktische tip van ouders die het zelf deden; komt opvallend in beeld.
+  tip?: string;
   // Dagen ten opzichte van de vertrekdatum (negatief = ervoor). Bepaalt volgorde en "Binnenkort".
   dag: number;
   bron?: { naam: string; url: string };
@@ -28,9 +30,10 @@ export type Stap = {
 export const STAPPEN: Stap[] = [
   // ---------------- Voor vertrek ----------------
   {
-    id: "id-geldig", fase: "voor", dag: -180, titel: "Paspoorten en ID-kaarten nakijken",
-    kort: "Van iedereen, ook de kinderen",
-    uitleg: "Voor bijna alles in Spanje heb je een geldig paspoort of ID-kaart nodig. Verlengen vanuit Nederland is makkelijker dan straks vanuit het buitenland.",
+    id: "id-geldig", fase: "voor", dag: -180, titel: "Paspoorten en ID-kaarten verlengen",
+    kort: "Van iedereen, ook als ze nog even geldig zijn",
+    uitleg: "Voor bijna alles in Spanje heb je een geldig paspoort of ID-kaart nodig. Verlengen vanuit Spanje kan alleen via de ambassade of een consulaat, of door ervoor terug naar Nederland te gaan. Daar zit je vaak lang op te wachten.",
+    tip: "Verleng ze nu al, ook als ze pas over een of twee jaar verlopen. Dan zijn jullie meteen weer lang klaar: 10 jaar voor volwassenen, 5 jaar voor kinderen. Doe het hele gezin op dezelfde dag. Dan verlopen ze op vaste momenten (die van de kinderen na 5 jaar, die van jullie na 10) en hoef je niet steeds voor één persoon apart terug.",
     bron: { naam: "rijksoverheid.nl", url: "https://www.rijksoverheid.nl/onderwerpen/paspoort-en-identiteitskaart" },
   },
   {
@@ -211,6 +214,7 @@ export const STAPPEN: Stap[] = [
     id: "paspoort-buitenland", fase: "later", dag: 365, titel: "Paspoort verlengen vanuit Spanje",
     kort: "Via de ambassade of een balie in Nederland",
     uitleg: "Kijk een half jaar voor het verloopt hoe je het paspoort of de ID-kaart verlengt. Voor kinderen moeten beide ouders toestemming geven.",
+    tip: "Combineer het met een bezoek aan Nederland en doe het hele gezin tegelijk, dan lopen de datums weer gelijk.",
     bron: { naam: "nederlandwereldwijd.nl", url: "https://www.nederlandwereldwijd.nl/" },
   },
 ];
