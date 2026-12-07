@@ -278,3 +278,21 @@ th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--lijn);
 /* "Nog een keer" op de eindschermen: groen, zodat het opvalt als de vrolijke knop */
 button.opnieuw { background: var(--groen); color: #fff; }
 button.opnieuw:hover { filter: brightness(1.08); }
+/* Foto's: groot bekijken, logo als laag, geen lang-drukken-opslaan */
+.plekfoto img, .fotogroot img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.plekfoto-open { display: block; position: relative; width: 100%; padding: 0; background: none; border: 0; border-radius: 0; cursor: zoom-in; }
+.plekfoto-logo { position: absolute; right: 4%; bottom: 4%; width: 34%; max-width: 220px; opacity: .8; pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+.plekfoto-logo.klein { width: 40%; max-width: 110px; }
+.plekfoto-open .plekfoto-logo { aspect-ratio: auto; object-fit: contain; background: none; }
+.fotogroot { position: fixed; inset: 0; z-index: 2000; background: #000; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); touch-action: pan-y; }
+.fotogroot-vak { position: relative; max-width: 100%; max-height: 82vh; display: flex; }
+.fotogroot-vak > img:first-child { max-width: 100vw; max-height: 82vh; object-fit: contain; display: block; }
+.fotogroot-nummer { position: absolute; left: 3%; bottom: 3%; color: #fff; font-size: .8rem; font-weight: 600; opacity: .85;
+  text-shadow: 0 1px 2px rgba(0,0,0,.8); letter-spacing: .03em; }
+.fotogroot-sluit { position: absolute; top: calc(.6rem + env(safe-area-inset-top)); right: .6rem; z-index: 1; background: rgba(255,255,255,.15);
+  color: #fff; width: 44px; height: 44px; border-radius: 999px; padding: 0; font-size: 1.3rem; }
+.fotogroot-balk { display: flex; align-items: center; gap: 1.2rem; color: #fff; margin-top: .8rem; }
+.fotogroot-pijl { background: rgba(255,255,255,.15); color: #fff; width: 48px; height: 48px; border-radius: 999px; padding: 0; font-size: 1.8rem; line-height: 1; }
+.fotogroot-pijl:disabled { opacity: .3; }
