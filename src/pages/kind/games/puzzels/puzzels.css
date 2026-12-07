@@ -114,3 +114,10 @@
 .tp-rij.fout .tp-vak { color: var(--rood); border-color: var(--rood); }
 .tp-oplossing { text-align: center; font-size: 1.6rem; font-weight: 800; color: var(--terra); letter-spacing: .1em; }
 .pz-done-knoppen { gap: .5rem; flex-wrap: wrap; }
+/* Verbind de stippen: aan het eind wordt de vorm een echt plaatje */
+.vb-weg { animation: vb-in .6s ease-out, vb-vervaag 1.2s ease-in .9s forwards; }
+.vb-lijn-weg { animation: vb-vervaag 1.2s ease-in .9s forwards; }
+.vb-plaatje { opacity: 0; transform-box: fill-box; transform-origin: center; animation: vb-plaatje 1.1s cubic-bezier(.2, 1.4, .4, 1) 1s forwards; }
+@keyframes vb-vervaag { to { opacity: .12; } }
+@keyframes vb-plaatje { from { opacity: 0; transform: scale(.4) rotate(-8deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .vb-weg, .vb-lijn-weg { animation: none; opacity: .12; } .vb-plaatje { animation: none; opacity: 1; } }
