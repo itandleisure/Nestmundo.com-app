@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
-import { useGameLevel } from "../../../../lib/gameLevel";
+import { telSpelStart, useGameLevel } from "../../../../lib/gameLevel";
 import Sudoku from "../sudoku/Sudoku";
 import Woordzoeker from "../woordzoeker/Woordzoeker";
 import Kamers from "./Kamers";
@@ -49,7 +49,7 @@ export default function Puzzels({ memberId, lang = "nl", band, onKeuze }: {
   memberId?: string; lang?: string; band: AgeLevel; onKeuze?: (gekozen: boolean) => void;
 }) {
   const [keuze, setKeuze] = useState<PuzzelId | null>(null);
-  const kies = (id: PuzzelId | null) => { setKeuze(id); onKeuze?.(id !== null); };
+  const kies = (id: PuzzelId | null) => { setKeuze(id); onKeuze?.(id !== null); if (id) telSpelStart(memberId, id); };
   if (!keuze) {
     return (
       <div className="pz-menu">
