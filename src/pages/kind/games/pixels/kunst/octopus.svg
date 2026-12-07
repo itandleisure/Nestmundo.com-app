@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 200 200">
+<defs>
+<linearGradient id="zee" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fc4d6"/><stop offset="1" stop-color="#1d4590"/></linearGradient>
+<radialGradient id="huid" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffa6d9"/><stop offset=".55" stop-color="#d64fb0"/><stop offset="1" stop-color="#7a2a8a"/></radialGradient>
+</defs>
+<rect width="200" height="200" fill="url(#zee)"/>
+<g stroke="#160f2a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M0 200 V180 Q50 170 100 182 T200 178 V200Z" fill="#e8c77a"/>
+<path d="M150 182 Q140 150 154 130 Q160 150 172 140 Q170 166 166 182Z" fill="#ff7a5a"/>
+<path d="M24 182 Q18 160 28 150 Q34 166 40 182Z" fill="#3fae5a"/>
+<path d="M66 110 Q30 120 26 150 Q34 168 48 156 Q44 136 70 128Z" fill="url(#huid)"/>
+<path d="M78 120 Q60 150 70 176 Q86 180 86 164 Q82 144 92 128Z" fill="url(#huid)"/>
+<path d="M108 128 Q118 144 114 164 Q114 180 130 176 Q140 150 122 120Z" fill="url(#huid)"/>
+<path d="M134 110 Q170 120 174 150 Q166 168 152 156 Q156 136 130 128Z" fill="url(#huid)"/>
+<path d="M100 20 Q154 20 156 76 Q156 120 128 132 Q100 140 72 132 Q44 120 44 76 Q46 20 100 20Z" fill="url(#huid)"/>
+<ellipse cx="80" cy="86" rx="13" ry="15" fill="#fff"/><ellipse cx="120" cy="86" rx="13" ry="15" fill="#fff"/>
+<circle cx="83" cy="89" r="7" fill="#160f2a"/><circle cx="123" cy="89" r="7" fill="#160f2a"/>
+<circle cx="85" cy="86" r="2.4" fill="#fff" stroke="none"/><circle cx="125" cy="86" r="2.4" fill="#fff" stroke="none"/>
+<path d="M90 112 Q100 120 110 112" fill="none" stroke-width="4"/>
+<circle cx="80" cy="44" r="7" fill="#ffc4e6"/><circle cx="100" cy="36" r="5" fill="#ffc4e6"/><circle cx="122" cy="46" r="8" fill="#ffc4e6"/>
+<circle cx="34" cy="40" r="6" fill="#bff3fb"/><circle cx="24" cy="66" r="4" fill="#bff3fb"/><circle cx="172" cy="34" r="5" fill="#bff3fb"/>
+</g>
+</svg>

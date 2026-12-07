@@ -1,29 +1,38 @@
 // Pixelnest: kleuren op nummer, met eigen plaatjes.
-// - 3-5 jaar: kleur op kleur. In elk vakje staat een vormpje (●▲■) en een zachte tint; geen cijfers nodig.
-// - 6-7 jaar: cijfers. Vanaf niveau 3 "rekenkleuren": op de verfpotjes staan sommen tot 20.
-// - 8-9 jaar: rekenkleuren met tafels, plaatjes met schaduw.
-// - 10-12 jaar: grote plaatjes, delen, kwadraten en procenten.
+// - 3-5 jaar: kleur op kleur met eenvoudige plaatjes. In elk vakje een vormpje (●▲■) en een zachte tint.
+// - 6-12 jaar: eigen illustraties (draak, astronaut, haai...) omgezet naar grote rasters met veel tinten en schaduw.
+//   6-7: 32-40 vakjes breed, cijfers of rekenkleuren tot 20. 8-9: 40-56 vakjes, tafels. 10-12: 48-64 vakjes,
+//   delen, kwadraten en procenten. Vanaf 8 jaar in de donkere Nacht-stijl.
 // Het plaatje is een verrassing (behalve voor kleuters): pas als het af is zie je wat het is.
 // Werkt helemaal offline. De voortgang staat op dit apparaat; alleen het niveau (1-5) gaat naar de server.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import { useGameLevel } from "../../../../lib/gameLevel";
 import { speak } from "../../../../lib/words";
 import { LEEG, PLAATJES, RAND, RANDKLEUR, maakKleurplaat, type Kleurplaat, type Plaatje } from "./plaatjes";
 import { gewonePotjes, maakPotjes, type Potje } from "./sommen";
 import { fotoNaarKleurplaat } from "./foto";
+import { KUNST } from "./kunst";
+import { illustratieNaarKleurplaat, laadAfbeelding } from "./illustratie";
 import "./pixels.css";
 
 type Modus = "kleur" | "cijfer" | "reken";
 type Taal = "nl" | "es" | "en";
 
+// Rastergrootte en aantal tinten per groep en niveau (1-5).
 const GROOTTE: Record<AgeLevel, number[]> = {
   "3-5": [8, 10, 10, 12, 12],
-  "6-7": [12, 14, 16, 16, 20],
-  "8-9": [16, 20, 24, 24, 28],
-  "10-12": [24, 28, 32, 32, 40],
+  "6-7": [36, 40, 40, 44, 48],
+  "8-9": [44, 48, 52, 56, 60],
+  "10-12": [52, 56, 60, 64, 64],
 };
-const FOTO_KLEUREN: Record<AgeLevel, number> = { "3-5": 5, "6-7": 6, "8-9": 8, "10-12": 10 };
+const TINTEN: Record<AgeLevel, number[]> = {
+  "3-5": [0, 0, 0, 0, 0],
+  "6-7": [9, 10, 10, 11, 12],
+  "8-9": [11, 12, 13, 14, 15],
+  "10-12": [14, 15, 16, 17, 18],
+};
+const FOTO_KLEUREN: Record<AgeLevel, number> = { "3-5": 5, "6-7": 8, "8-9": 10, "10-12": 12 };
 const SYMBOLEN = ["●", "▲", "■", "★", "♥", "◆", "✚", "☾", "✿", "☀", "⬟", "✦", "♣", "♠"];
 const EMMER_PER = 40; // elke 40 goede vakjes: een verfemmer erbij
 const MAX_EMMERS = 3;
@@ -49,43 +58,91 @@ function tekstKleur(hex: string) {
   return ((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11 > 150 ? "#333" : "#fff";
 }
 
-function plaatjeAfbeelding(kp: Kleurplaat, soort: "kleur" | "geheim", px = 120): string {
+// Grijze versie van een kleur: licht genoeg om nog te moeten kleuren, maar je ziet de vorm.
+function grijsTint(hex: string, vanaf: number): string {
+  const c = parseInt(hex.slice(1), 16);
+  const l = (((c >> 16) & 255) * 0.3 + ((c >> 8) & 255) * 0.59 + (c & 255) * 0.11) / 255;
+  const g = Math.round(vanaf + l * (255 - vanaf));
+  return `rgb(${g},${g},${g})`;
+}
+
+function plaatjeAfbeelding(kp: Kleurplaat, soort: "kleur" | "geheim", px = 160): string {
   const cv = document.createElement("canvas");
   cv.width = cv.height = px;
   const ctx = cv.getContext("2d")!;
   const c = px / kp.n;
   kp.vakjes.forEach((v, i) => {
-    ctx.fillStyle = v === RAND ? RANDKLEUR : v === LEEG ? "#fff" : soort === "kleur" ? kp.kleuren[v].hex : "#eceae6";
+    ctx.fillStyle = v === RAND ? RANDKLEUR : v === LEEG ? "#fff" : soort === "kleur" ? kp.kleuren[v].hex : grijsTint(kp.kleuren[v].hex, 150);
     ctx.fillRect((i % kp.n) * c, Math.floor(i / kp.n) * c, c + 0.6, c + 0.6);
   });
   return cv.toDataURL();
 }
 
+// Omgezette illustraties bewaren zolang de app open is (omzetten duurt op een tablet even).
+const kpCache = new Map<string, Kleurplaat>();
+async function kunstKleurplaat(src: string, n: number, k: number): Promise<Kleurplaat> {
+  const key = `${src.length}.${src.slice(-80)}.${n}.${k}`;
+  const oud = kpCache.get(key);
+  if (oud) return oud;
+  const img = await laadAfbeelding(src);
+  await new Promise((r) => setTimeout(r, 0)); // eerst het scherm laten bijwerken
+  const kp = illustratieNaarKleurplaat(img, n, k);
+  kpCache.set(key, kp);
+  return kp;
+}
+
 export default function Pixels({ memberId, band, lang }: { memberId?: string; band: AgeLevel; lang: string }) {
   const taal: Taal = lang === "es" || lang === "en" ? lang : "nl";
   const [niveau, bewaarNiveau] = useGameLevel(memberId, "spel-pixels");
-  const n = GROOTTE[band][Math.min(5, Math.max(1, niveau)) - 1];
-  const opties = { rand: n >= 16, schaduw: band === "10-12" || (band === "8-9" && niveau >= 3) };
-  const kanRekenen = band !== "3-5";
+  const nv = Math.min(5, Math.max(1, niveau)) - 1;
+  const n = GROOTTE[band][nv];
+  const tinten = TINTEN[band][nv];
+  const kleuter = band === "3-5";
+  const nacht = band === "8-9" || band === "10-12";
   const [rekenen, setRekenen] = useState<boolean>(() =>
     lees(sleutel(memberId, "rekenen"), band === "8-9" || band === "10-12" || (band === "6-7" && niveau >= 3)));
-  const modus: Modus = band === "3-5" ? "kleur" : rekenen && kanRekenen ? "reken" : "cijfer";
+  const modus: Modus = kleuter ? "kleur" : rekenen ? "reken" : "cijfer";
   const [klaar, setKlaar] = useState<string[]>(() => lees(sleutel(memberId, "klaar"), []));
   const [eigen, setEigen] = useState<EigenFoto[]>(() => lees(sleutel(memberId, "eigen"), []));
   const [bezig, setBezig] = useState<{ id: string; naam?: Plaatje["naam"]; kp: Kleurplaat } | null>(null);
+  const [laden, setLaden] = useState<string | null>(null);
   const [fotoFout, setFotoFout] = useState<string | null>(null);
   const [fotoBezig, setFotoBezig] = useState(false);
+  const [duimen, setDuimen] = useState<Record<string, Kleurplaat>>({});
 
-  const plaatjes = useMemo(() => PLAATJES.map((pl) => ({ pl, kp: maakKleurplaat(pl, n, opties) })),
-    [n, opties.rand, opties.schaduw]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Kleuters: eenvoudige plaatjes uit vormen.
+  const simpel = useMemo(() => (kleuter ? PLAATJES.map((pl) => ({ pl, kp: maakKleurplaat(pl, n, { rand: false, schaduw: false }) })) : []),
+    [kleuter, n]);
+  // 6-12: kleine voorbeeldjes van de illustraties, één voor één (zodat het scherm niet hapert).
+  useEffect(() => {
+    if (kleuter) return;
+    let stop = false;
+    (async () => {
+      for (const kw of KUNST) {
+        if (stop) return;
+        const kp = await kunstKleurplaat(kw.src, 40, 10);
+        if (!stop) setDuimen((d) => ({ ...d, [kw.id]: kp }));
+      }
+    })();
+    return () => { stop = true; };
+  }, [kleuter]);
 
   function zetRekenen(v: boolean) { setRekenen(v); bewaar(sleutel(memberId, "rekenen"), v); }
+
+  async function kiesKunst(id: string) {
+    const kw = KUNST.find((k) => k.id === id)!;
+    setLaden(id);
+    try {
+      const kp = await kunstKleurplaat(kw.src, n, tinten);
+      setBezig({ id, naam: kw.naam, kp });
+    } finally { setLaden(null); }
+  }
 
   async function kiesFoto(f: File | undefined) {
     if (!f) return;
     setFotoFout(null); setFotoBezig(true);
     try {
-      const kp = await fotoNaarKleurplaat(f, Math.max(20, n), FOTO_KLEUREN[band]);
+      const kp = await fotoNaarKleurplaat(f, Math.min(48, Math.max(32, n)), FOTO_KLEUREN[band]);
       const nieuw = [{ id: `eigen-${Date.now()}`, kp }, ...eigen].slice(0, 6);
       setEigen(nieuw); bewaar(sleutel(memberId, "eigen"), nieuw);
       setBezig({ id: nieuw[0].id, kp });
@@ -100,42 +157,49 @@ export default function Pixels({ memberId, band, lang }: { memberId?: string; ba
 
   if (bezig) {
     return (
-      <Speelveld
-        key={`${bezig.id}.${bezig.kp.n}.${modus}`}
-        opslag={sleutel(memberId, `${bezig.id}.${bezig.kp.n}.${modus}`)}
-        kp={bezig.kp} naam={bezig.naam} modus={modus} band={band} niveau={niveau} taal={taal}
-        onKlaar={(fouten) => {
-          if (!klaar.includes(bezig.id)) { const k = [...klaar, bezig.id]; setKlaar(k); bewaar(sleutel(memberId, "klaar"), k); }
-          const kleurbaar = bezig.kp.vakjes.filter((v) => v >= 0).length;
-          const deel = fouten / Math.max(1, kleurbaar);
-          bewaarNiveau(deel <= 0.03 ? "up" : deel > 0.2 ? "down" : "same");
-        }}
-        onTerug={() => setBezig(null)}
-      />
+      <div className={nacht ? "px-nacht" : ""}>
+        <Speelveld
+          key={`${bezig.id}.${bezig.kp.n}.${modus}`}
+          opslag={sleutel(memberId, `${bezig.id}.${bezig.kp.n}.${bezig.kp.kleuren.length}.${modus}`)}
+          kp={bezig.kp} naam={bezig.naam} modus={modus} band={band} niveau={niveau} taal={taal}
+          onKlaar={(fouten) => {
+            if (!klaar.includes(bezig.id)) { const k = [...klaar, bezig.id]; setKlaar(k); bewaar(sleutel(memberId, "klaar"), k); }
+            const kleurbaar = bezig.kp.vakjes.filter((v) => v >= 0).length;
+            const deel = fouten / Math.max(1, kleurbaar);
+            bewaarNiveau(deel <= 0.03 ? "up" : deel > 0.2 ? "down" : "same");
+          }}
+          onTerug={() => setBezig(null)}
+        />
+      </div>
     );
   }
 
-  const geheim = band !== "3-5";
   return (
-    <div className="px-kies">
+    <div className={`px-kies ${nacht ? "px-nacht" : ""}`}>
       <h1>🎨 Pixelnest</h1>
-      <p className="muted">{band === "3-5" ? "Kies een plaatje en maak het mooi!" : "Kies een plaatje. Wat wordt het? Dat zie je pas als het af is!"}</p>
-      {kanRekenen && (
+      <p className="px-uitleg">{kleuter ? "Kies een plaatje en maak het mooi!" : "Kies een plaatje. Wat wordt het? Dat zie je pas als het af is!"}</p>
+      {!kleuter && (
         <div className="row px-modus" role="group" aria-label="Soort kleurplaat">
           <button className={`chip ${!rekenen ? "on" : ""}`} aria-pressed={!rekenen} onClick={() => zetRekenen(false)}>🔢 Cijfers</button>
           <button className={`chip ${rekenen ? "on" : ""}`} aria-pressed={rekenen} onClick={() => zetRekenen(true)}>➕ Rekenkleuren</button>
         </div>
       )}
-      {rekenen && kanRekenen && <p className="muted">Op de verfpotjes staan sommen. Reken uit welk potje bij welk getal hoort!</p>}
+      {rekenen && !kleuter && <p className="px-uitleg">Op de verfpotjes staan sommen. Reken uit welk potje bij welk getal hoort!</p>}
       <div className="px-tegels">
-        {plaatjes.map(({ pl, kp }) => {
-          const af = klaar.includes(pl.id);
-          const toon = !geheim || af;
+        {kleuter && simpel.map(({ pl, kp }) => (
+          <button key={pl.id} className="px-tegel" onClick={() => setBezig({ id: pl.id, naam: pl.naam, kp })} aria-label={pl.naam[taal]}>
+            <Plaatjebeeld kp={kp} soort="kleur" />
+            <span>{klaar.includes(pl.id) ? "⭐" : ""}</span>
+          </button>
+        ))}
+        {!kleuter && KUNST.map((kw) => {
+          const af = klaar.includes(kw.id);
+          const duim = duimen[kw.id];
           return (
-            <button key={pl.id} className="px-tegel" onClick={() => setBezig({ id: pl.id, naam: pl.naam, kp })}
-              aria-label={toon ? pl.naam[taal] : "Geheim plaatje"}>
-              <Plaatjebeeld kp={kp} soort={toon ? "kleur" : "geheim"} />
-              <span>{af ? "⭐ " : ""}{toon ? (band === "3-5" ? "" : pl.naam.nl.replace(/^(een|de) /, "")) : "???"}</span>
+            <button key={kw.id} className="px-tegel" onClick={() => kiesKunst(kw.id)} disabled={laden !== null}
+              aria-label={af ? kw.naam[taal] : "Geheim plaatje"}>
+              {duim ? <Plaatjebeeld kp={duim} soort={af ? "kleur" : "geheim"} /> : <div className="px-duim px-duim-leeg" />}
+              <span>{laden === kw.id ? "⏳ Even tekenen..." : af ? `⭐ ${kw.naam.nl.replace(/^(een|de) /, "")}` : "???"}</span>
             </button>
           );
         })}
@@ -148,7 +212,7 @@ export default function Pixels({ memberId, band, lang }: { memberId?: string; ba
             <button className="px-wis" onClick={() => wisFoto(e.id)} aria-label="Foto weghalen">✕</button>
           </div>
         ))}
-        {band !== "3-5" && (
+        {!kleuter && (
           <label className="px-tegel px-foto">
             <span className="big-emoji">{fotoBezig ? "⏳" : "📷"}</span>
             <span>Eigen foto of tekening</span>
@@ -157,7 +221,7 @@ export default function Pixels({ memberId, band, lang }: { memberId?: string; ba
         )}
       </div>
       {fotoFout && <p className="error">{fotoFout}</p>}
-      {band !== "3-5" && <p className="muted">📷 Je foto blijft op deze tablet. Hij wordt nergens heen gestuurd.</p>}
+      {!kleuter && <p className="px-uitleg">📷 Je foto blijft op deze tablet. Hij wordt nergens heen gestuurd.</p>}
     </div>
   );
 }
@@ -208,8 +272,30 @@ function Speelveld(props: {
     return () => ro.disconnect();
   }, []);
 
-  const basis = Math.max(4, Math.floor(Math.min(breedte, window.innerHeight * 0.62) / n));
-  const cel = Math.round(basis * zoom);
+  const basis = Math.max(3, Math.floor(Math.min(breedte, window.innerHeight * 0.62) / n));
+  const maxZoom = Math.max(1, 46 / basis);
+  const cel = Math.max(basis, Math.round(basis * zoom));
+  const KLEIN = 15; // kleinere vakjes zijn niet goed aan te tikken: eerst inzoomen
+
+  // Na het zoomen het plekje onder de vingers op dezelfde plek houden.
+  const scrollNa = useRef<{ fx: number; fy: number; cx: number; cy: number } | null>(null);
+  useLayoutEffect(() => {
+    const h = houder.current, sn = scrollNa.current;
+    if (!h || !sn) return;
+    scrollNa.current = null;
+    h.scrollLeft = sn.fx * cel * n - sn.cx;
+    h.scrollTop = sn.fy * cel * n - sn.cy;
+  });
+  function zoomNaar(z: number, clientX?: number, clientY?: number) {
+    const h = houder.current, cv = canvas.current;
+    const nz = Math.min(maxZoom, Math.max(1, z));
+    if (h && cv) {
+      const hr = h.getBoundingClientRect(), cr = cv.getBoundingClientRect();
+      const cx = (clientX ?? hr.left + hr.width / 2) - hr.left, cy = (clientY ?? hr.top + hr.height / 2) - hr.top;
+      scrollNa.current = { fx: (hr.left + cx - cr.left) / cr.width, fy: (hr.top + cy - cr.top) / cr.height, cx, cy };
+    }
+    setZoom(nz);
+  }
 
   // Hoeveel vakjes per kleur nog te doen.
   const over = kleuren.map(() => 0);
@@ -218,11 +304,14 @@ function Speelveld(props: {
     if (over[gekozen] === 0) { const volgende = over.findIndex((o) => o > 0); if (volgende >= 0) setGekozen(volgende); }
   }); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Nog niet gekleurde vakjes: een heel lichte grijze versie van het plaatje, zodat je de vorm al ziet.
+  const grijs = useMemo(() => kleuren.map((k) => grijsTint(k.hex, 212)), [kleuren]);
+
   function teken() {
     const cv = canvas.current;
     if (!cv) return;
-    const dpr = window.devicePixelRatio || 1;
     const maat = cel * n;
+    const dpr = Math.min(window.devicePixelRatio || 1, 4096 / maat);
     if (cv.width !== Math.round(maat * dpr)) { cv.width = Math.round(maat * dpr); cv.height = Math.round(maat * dpr); }
     cv.style.width = cv.style.height = `${maat}px`;
     const ctx = cv.getContext("2d")!;
@@ -245,7 +334,7 @@ function Speelveld(props: {
       } else if (modus === "kleur") {
         ctx.fillStyle = mix(kleuren[v].hex, "#ffffff", v === gekozen ? 0.45 : 0.75);
       } else {
-        ctx.fillStyle = v === gekozen ? (zoek ? "#ffe27a" : "#d6d3cf") : "#fff";
+        ctx.fillStyle = v === gekozen ? (zoek ? "#ffe27a" : "#bdb9b4") : grijs[v];
       }
       ctx.fillRect(x, y, cel, cel);
       if (!af) {
@@ -253,7 +342,7 @@ function Speelveld(props: {
         ctx.strokeRect(x + 0.5, y + 0.5, cel - 1, cel - 1);
       }
       if (tekst && !af) {
-        ctx.fillStyle = p >= 0 ? "#b3261e" : modus === "kleur" ? mix(kleuren[v].hex, "#000000", 0.35) : "#6d6a66";
+        ctx.fillStyle = p >= 0 ? "#b3261e" : modus === "kleur" ? mix(kleuren[v].hex, "#000000", 0.35) : "#55524e";
         ctx.font = `${modus === "kleur" ? 600 : 500} ${Math.round(cel * (label.length > 1 ? 0.42 : 0.55))}px system-ui, sans-serif`;
         ctx.fillText(label, x + cel / 2, y + cel / 2 + 1);
       }
@@ -297,7 +386,7 @@ function Speelveld(props: {
     return true;
   }
 
-  function vakjeOnder(ev: React.PointerEvent) {
+  function vakjeOnder(ev: { clientX: number; clientY: number }) {
     const r = canvas.current!.getBoundingClientRect();
     const x = Math.floor((ev.clientX - r.left) / cel), y = Math.floor((ev.clientY - r.top) / cel);
     return x >= 0 && y >= 0 && x < n && y < n ? y * n + x : -1;
@@ -305,25 +394,67 @@ function Speelveld(props: {
   function klaarCheck() {
     teken(); ververs();
     if (isAf()) {
-      setAf(true);
+      setAf(true); setZoom(1);
       props.onKlaar(stand.current.fouten);
       if (props.naam) setTimeout(() => speak(`${{ nl: "Het is", es: "¡Es", en: "It's" }[taal]} ${props.naam![taal]}!`, taal), 400);
     }
   }
+
+  // Eén vinger kleurt. Twee vingers: knijpen om te zoomen en schuiven.
+  // Bij aanraken wachten we heel even met kleuren: komt er een tweede vinger, dan wordt het zoomen.
+  const vingers = useRef(new Map<number, { x: number; y: number }>());
+  const knijp = useRef<{ afstand: number; zoom: number; fx: number; fy: number } | null>(null);
+  const wacht = useRef<{ timer: number; i: number } | null>(null);
+  const afstandVingers = () => {
+    const [a, b] = [...vingers.current.values()];
+    return { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+  };
+  function begin(i: number) {
+    tekenen.current = { aan: true, laatste: i };
+    verf(i, true);
+    teken(); ververs();
+  }
+  function startWacht() {
+    if (!wacht.current) return;
+    clearTimeout(wacht.current.timer);
+    const i = wacht.current.i;
+    wacht.current = null;
+    begin(i);
+  }
   function neer(ev: React.PointerEvent<HTMLCanvasElement>) {
-    if (schuiven || af) return;
+    if (af) return;
+    vingers.current.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    if (vingers.current.size === 2) {
+      if (wacht.current) { clearTimeout(wacht.current.timer); wacht.current = null; }
+      if (tekenen.current.aan) { tekenen.current.aan = false; bewaarStand(); }
+      const { d, mx, my } = afstandVingers();
+      const cr = canvas.current!.getBoundingClientRect();
+      knijp.current = { afstand: d, zoom, fx: (mx - cr.left) / cr.width, fy: (my - cr.top) / cr.height };
+      return;
+    }
+    if (vingers.current.size > 2 || schuiven) return;
     const i = vakjeOnder(ev);
     if (i < 0) return;
+    if (cel < KLEIN) { zoomNaar(30 / basis, ev.clientX, ev.clientY); return; } // eerst inzoomen
     if (emmerAan) {
       if (vulEmmer(i)) { stand.current.emmers--; setEmmerAan(false); bewaarStand(); klaarCheck(); }
       return;
     }
     ev.currentTarget.setPointerCapture(ev.pointerId);
-    tekenen.current = { aan: true, laatste: i };
-    verf(i, true);
-    teken(); ververs();
+    if (ev.pointerType === "touch") wacht.current = { i, timer: window.setTimeout(startWacht, 90) };
+    else begin(i);
   }
   function beweeg(ev: React.PointerEvent<HTMLCanvasElement>) {
+    if (vingers.current.has(ev.pointerId)) vingers.current.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    if (knijp.current && vingers.current.size === 2) {
+      const { d, mx, my } = afstandVingers();
+      const k = knijp.current;
+      const h = houder.current!.getBoundingClientRect();
+      scrollNa.current = { fx: k.fx, fy: k.fy, cx: mx - h.left, cy: my - h.top };
+      setZoom(Math.min(maxZoom, Math.max(1, (k.zoom * d) / k.afstand)));
+      return;
+    }
+    if (wacht.current) startWacht();
     if (!tekenen.current.aan) return;
     const i = vakjeOnder(ev);
     if (i < 0 || i === tekenen.current.laatste) return;
@@ -331,7 +462,10 @@ function Speelveld(props: {
     verf(i, false);
     teken();
   }
-  function los() {
+  function los(ev: React.PointerEvent<HTMLCanvasElement>) {
+    vingers.current.delete(ev.pointerId);
+    if (vingers.current.size < 2) knijp.current = null;
+    if (wacht.current) startWacht();
     if (!tekenen.current.aan) return;
     tekenen.current.aan = false;
     bewaarStand();
@@ -347,7 +481,7 @@ function Speelveld(props: {
     setTimeout(() => setZoek(false), 1600);
     const i = vakjes.findIndex((v, j) => v === gekozen && stand.current.verf[j] !== v);
     const h = houder.current;
-    if (i >= 0 && h && zoom > 1) h.scrollTo({ left: (i % n) * cel - h.clientWidth / 2, top: Math.floor(i / n) * cel - h.clientHeight / 2, behavior: "smooth" });
+    if (i >= 0 && h) h.scrollTo({ left: (i % n) * cel - h.clientWidth / 2, top: Math.floor(i / n) * cel - h.clientHeight / 2, behavior: "smooth" });
   }
   function opnieuw() {
     stand.current = {
@@ -371,8 +505,8 @@ function Speelveld(props: {
 
       {!af && (
         <div className="row px-gereedschap">
-          <button className="chip" onClick={() => setZoom((z) => Math.max(1, +(z / 1.5).toFixed(2)))} disabled={zoom <= 1} aria-label="Kleiner">➖</button>
-          <button className="chip" onClick={() => setZoom((z) => Math.min(4, +(z * 1.5).toFixed(2)))} disabled={zoom >= 4} aria-label="Groter">➕</button>
+          <button className="chip" onClick={() => zoomNaar(zoom / 1.5)} disabled={zoom <= 1} aria-label="Kleiner">➖</button>
+          <button className="chip" onClick={() => zoomNaar(zoom * 1.5)} disabled={zoom >= maxZoom} aria-label="Groter">➕</button>
           {zoom > 1 && <button className={`chip ${schuiven ? "on" : ""}`} aria-pressed={schuiven} onClick={() => setSchuiven(!schuiven)}>✋ Schuiven</button>}
           <button className="chip" onClick={zoekKleur} aria-label="Waar moet deze kleur nog?">🔍</button>
           <button className={`chip ${emmerAan ? "on" : ""}`} disabled={s.emmers <= 0} aria-pressed={emmerAan}
@@ -381,6 +515,7 @@ function Speelveld(props: {
           </button>
         </div>
       )}
+      {!af && cel < KLEIN && !emmerAan && <p className="px-hint">🔍 Tik op het plaatje om in te zoomen. Met twee vingers knijp en schuif je.</p>}
       {emmerAan && <p className="px-hint">Tik op een vlak met {modus === "kleur" ? "deze kleur" : `nummer ${potjes[gekozen].getal}`}: het hele vlak wordt in één keer gekleurd!</p>}
 
       <div ref={houder} className={`px-houder ${zoom > 1 ? "px-zoom" : ""} ${schuiven ? "px-schuif" : ""}`}>
@@ -402,7 +537,7 @@ function Speelveld(props: {
           <p><strong>{props.naam ? `Het is ${props.naam.nl}!` : "Je kunstwerk is af!"}</strong></p>
           <p>{s.fouten === 0 ? "Helemaal zonder foutjes. Knap!" : `${s.fouten} ${s.fouten === 1 ? "foutje" : "foutjes"} verbeterd. Goed gedaan!`}</p>
           <div className="row" style={{ justifyContent: "center" }}>
-            <button className="terra" onClick={props.onTerug}>Nog een plaatje</button>
+            <button className="opnieuw" onClick={props.onTerug}>Nog een plaatje</button>
             <button className="secondary" onClick={opnieuw}>Opnieuw kleuren</button>
           </div>
         </div>

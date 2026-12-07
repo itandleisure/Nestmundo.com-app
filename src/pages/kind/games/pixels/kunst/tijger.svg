@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 200 200">
+<defs>
+<radialGradient id="bg" cx=".5" cy=".5" r=".7"><stop offset="0" stop-color="#bff07a"/><stop offset="1" stop-color="#2f8a4a"/></radialGradient>
+<radialGradient id="vacht" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#ffc35a"/><stop offset=".6" stop-color="#f2861e"/><stop offset="1" stop-color="#b34d12"/></radialGradient>
+<linearGradient id="wit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6dccb"/></linearGradient>
+<radialGradient id="oog" cx=".4" cy=".4" r=".6"><stop offset="0" stop-color="#d7ff6a"/><stop offset="1" stop-color="#3fae3a"/></radialGradient>
+</defs>
+<rect width="200" height="200" fill="url(#bg)"/>
+<g fill="#1f6b3a"><path d="M0 0 Q30 40 0 80Z"/><path d="M200 0 Q170 50 200 90Z"/><path d="M0 200 Q40 160 20 120 L0 130Z"/><path d="M200 200 Q160 170 180 120 L200 130Z"/></g>
+<g stroke="#1a1410" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M40 70 L34 26 L74 46Z M160 70 L166 26 L126 46Z" fill="url(#vacht)"/>
+<path d="M44 58 L42 38 L62 48Z M156 58 L158 38 L138 48Z" fill="#ffb3a6"/>
+<path d="M100 38 Q160 38 170 92 Q176 140 140 166 Q120 180 100 180 Q80 180 60 166 Q24 140 30 92 Q40 38 100 38Z" fill="url(#vacht)"/>
+<path d="M100 44 L92 70 L100 62 L108 70Z M80 46 L76 62 M120 46 L124 62 M34 92 L56 100 M32 112 L54 114 M166 92 L144 100 M168 112 L146 114" fill="#1a1410" stroke-width="4"/>
+<path d="M58 118 Q60 98 82 100 Q100 104 100 120 Q100 104 118 100 Q140 98 142 118 Q140 160 100 170 Q60 160 58 118Z" fill="url(#wit)"/>
+<path d="M60 84 Q72 72 88 84 Q76 98 60 84Z M140 84 Q128 72 112 84 Q124 98 140 84Z" fill="url(#oog)"/>
+<path d="M74 78 V90 M126 78 V90" stroke-width="5"/>
+<path d="M88 112 H112 L100 126Z" fill="#ff7a8a"/>
+<path d="M100 126 V136 M100 136 Q90 146 80 138 M100 136 Q110 146 120 138" fill="none" stroke-width="4"/>
+<g stroke-width="2.5" fill="none"><path d="M70 128 L44 124 M70 134 L46 138 M130 128 L156 124 M130 134 L154 138"/></g>
+</g>
+</svg>
