@@ -18,6 +18,10 @@ export type Stap = {
   titel: string;
   kort: string;
   uitleg: string;
+  // Praktische tip van ouders die het zelf deden; komt opvallend in beeld.
+  tip?: string;
+  // Handige externe rekenhulp of tool bij de tip.
+  hulp?: { naam: string; url: string };
   // Dagen ten opzichte van de vertrekdatum (negatief = ervoor). Bepaalt volgorde en "Binnenkort".
   dag: number;
   bron?: { naam: string; url: string };
@@ -28,15 +32,17 @@ export type Stap = {
 export const STAPPEN: Stap[] = [
   // ---------------- Voor vertrek ----------------
   {
-    id: "id-geldig", fase: "voor", dag: -180, titel: "Paspoorten en ID-kaarten nakijken",
-    kort: "Van iedereen, ook de kinderen",
-    uitleg: "Voor bijna alles in Spanje heb je een geldig paspoort of ID-kaart nodig. Verlengen vanuit Nederland is makkelijker dan straks vanuit het buitenland.",
+    id: "id-geldig", fase: "voor", dag: -180, titel: "Paspoorten en ID-kaarten verlengen",
+    kort: "Van iedereen, ook als ze nog even geldig zijn",
+    uitleg: "Voor bijna alles in Spanje heb je een geldig paspoort of ID-kaart nodig. Verlengen vanuit Spanje kan alleen via de ambassade of een consulaat, of door ervoor terug naar Nederland te gaan. Daar zit je vaak lang op te wachten.",
+    tip: "Verleng ze nu al, ook als ze pas over een of twee jaar verlopen. Dan zijn jullie meteen weer lang klaar: 10 jaar voor volwassenen, 5 jaar voor kinderen. Doe het hele gezin op dezelfde dag. Dan verlopen ze op vaste momenten (die van de kinderen na 5 jaar, die van jullie na 10) en hoef je niet steeds voor één persoon apart terug.",
     bron: { naam: "rijksoverheid.nl", url: "https://www.rijksoverheid.nl/onderwerpen/paspoort-en-identiteitskaart" },
   },
   {
     id: "school-kiezen", fase: "voor", dag: -180, titel: "School kiezen en aanmelden",
     kort: "Openbare, concertada, internationale of tweetalige school",
     uitleg: "Aanmelden voor openbare scholen gaat per regio (comunidad autónoma) en heeft vaste periodes, vaak in het voorjaar. Vraag de school welke papieren ze nodig hebben (meestal empadronamiento en vaccinatieboekje).",
+    tip: "Anders dan in Nederland kies je in Spanje niet zomaar elke school. Je kind wordt meestal ingedeeld bij een school in de buurt van jullie adres. Vaak is dat prima, maar wil je een andere school, bijvoorbeeld omdat die beter bekendstaat of handiger ligt, dan regel je dat niet bij de school zelf. Dat gaat via het onderwijskantoor van de provincie (Delegación de Educación) in de provinciehoofdstad. Woon je in de provincie Málaga, dan is dat in de stad Málaga. Begin hier dus op tijd mee.",
     bron: { naam: "educacionfpydeportes.gob.es", url: "https://www.educacionfpydeportes.gob.es/" },
   },
   {
@@ -46,9 +52,10 @@ export const STAPPEN: Stap[] = [
     app: { label: "Naar Beheer", pad: "/beheer" },
   },
   {
-    id: "nie", fase: "voor", dag: -120, titel: "NIE-nummer aanvragen",
-    kort: "Bij het Spaanse consulaat of in Spanje",
-    uitleg: "Het NIE is je Spaanse identificatienummer. Je hebt het nodig voor een huurcontract, bank, nutsvoorzieningen en de auto. Vraag het aan bij het Spaanse consulaat in Nederland, of na aankomst bij de politie (Extranjería).",
+    id: "nie", fase: "voor", dag: -180, titel: "NIE-nummer aanvragen",
+    kort: "Zo vroeg mogelijk, het kost weinig",
+    uitleg: "Het NIE is je Spaanse identificatienummer, een soort BSN. Vraag het aan bij het Spaanse consulaat in Nederland, of na aankomst bij de politie (Extranjería).",
+    tip: "Vraag het NIE zo vroeg mogelijk aan. Dat kan altijd, het kost een klein bedrag en het verplicht je tot niets. Zonder dit nummer kun je in Spanje vaak geen bankrekening openen, geen telefoonabonnement afsluiten en geen gas, water en licht aanvragen. Twijfel je nog tussen landen? Dan kun je ook in meerdere landen alvast zo'n nummer aanvragen.",
     bron: { naam: "Spaanse politie (sede)", url: "https://sede.policia.gob.es/portalCiudadano/_es/tramites_extranjeria_tramite_certificadoregistro_ciudadanoue.php" },
   },
   {
@@ -60,7 +67,14 @@ export const STAPPEN: Stap[] = [
   {
     id: "verhuizer", fase: "voor", dag: -90, titel: "Verhuizer boeken",
     kort: "Vraag 3 offertes en vergelijk",
-    uitleg: "Vraag wat er wel en niet verzekerd is, hoe lang het transport duurt en of ze ook in- en uitpakken.",
+    uitleg: "Je kunt een verhuizer uit je eigen woonplaats nemen, of een lokale verhuizer in Spanje. Vraag wat er wel en niet verzekerd is, hoe lang het transport duurt en welke diensten ze bieden.",
+    tip: "Verhuizers hebben vaak meerdere pakketten. Laat je alles doen, dan is dat het duurst. Pak je zelf de dozen goed in en doe je veel voorwerk, dan zijn zij minder tijd kwijt en betaal je vooral nog het vervoer. Vraag andere gezinnen met welke verhuizer ze goede ervaringen hebben en wat het kostte.",
+  },
+  {
+    id: "opruimen", fase: "voor", dag: -120, titel: "Opruimen: wat gaat er mee?",
+    kort: "Verkopen of weggeven is vaak goedkoper dan meenemen",
+    uitleg: "Loop het huis door en kijk per spullen wat je in Spanje echt nodig hebt. Hoe minder er mee gaat, hoe goedkoper de verhuizing.",
+    tip: "Reken het even uit: vervoeren kost vaak meer dan verkopen of weggeven en daar opnieuw kopen. En denk aan de plek waar je gaat wonen. Een bakfiets meenemen naar een bergachtige streek? Daar heb je niks aan.",
   },
   {
     id: "huisdieren", fase: "voor", dag: -60, titel: "Huisdieren klaarmaken voor de reis",
@@ -72,6 +86,7 @@ export const STAPPEN: Stap[] = [
     id: "leerplicht", fase: "voor", dag: -30, titel: "Kinderen afmelden bij school",
     kort: "School geeft het door aan de leerplichtambtenaar",
     uitleg: "Meld de kinderen af bij hun Nederlandse school en vraag een onderwijskundig rapport of uitschrijvingsbewijs. Handig voor de nieuwe school.",
+    tip: "Gaan jullie maar een tijdje weg, bijvoorbeeld een paar maanden? Ook dan meld je het. Leg de leerplichtambtenaar uit naar welk land je gaat, voor hoe lang en dat je kind daar naar school gaat. Hoe soepel dat gaat, verschilt per gemeente en per ambtenaar. Neem dus op tijd contact op en zorg dat je het op papier hebt.",
     bron: { naam: "rijksoverheid.nl", url: "https://www.rijksoverheid.nl/onderwerpen/leerplicht" },
   },
   {
@@ -96,7 +111,9 @@ export const STAPPEN: Stap[] = [
     id: "auto-nl", fase: "voor", dag: -30, titel: "Auto: meenemen of verkopen",
     kort: "Bij meenemen later uitschrijven bij de RDW",
     uitleg: "Neem je de auto mee, dan schrijf je hem in Spanje in en meld je hem in Nederland af (export). Vraag ook je verzekeraar hoe lang je met Nederlands kenteken gedekt bent.",
-    bron: { naam: "rdw.nl", url: "https://www.rdw.nl/" },
+    tip: "Exporteer je de auto, dan krijg je afhankelijk van het type auto misschien een deel van de BPM terug van de Belastingdienst. Dat kan zomaar een flink bedrag zijn, waardoor het juist interessant wordt om de auto zelf mee te nemen en in Spanje te laten inschrijven. Reken het vooraf uit. De volgorde: eerst de auto bij de RDW op 'export' zetten, dan de BPM terugvragen bij de Belastingdienst, en de auto binnen 13 weken in Spanje laten registreren. Het papierwerk moet precies kloppen, anders word je teruggestuurd. Laat je hierbij helpen door een gestor of fiscalist.",
+    hulp: { naam: "Rekenhulp BPM-teruggave bij export (vwe.nl)", url: "https://vwe.nl/bpm-calculator-export/" },
+    bron: { naam: "belastingdienst.nl", url: "https://www.belastingdienst.nl/wps/wcm/connect/nl/bpm/content/teruggaaf-bpm-export-gebruikt-motorrijtuig" },
   },
   {
     id: "abonnementen", fase: "voor", dag: -30, titel: "Abonnementen opzeggen",
@@ -172,9 +189,10 @@ export const STAPPEN: Stap[] = [
     uitleg: "Nederlandse verzekeringen dekken vaak niet meer als je in het buitenland woont. Vergelijk Spaanse polissen.",
   },
   {
-    id: "gestoria", fase: "aankomst", dag: 60, titel: "Een gestoría of belastingadviseur zoeken",
-    kort: "Voor belasting en papierwerk",
-    uitleg: "Een gestoría helpt met Spaanse formulieren, belasting en de auto. Vraag andere gezinnen wie ze kunnen aanraden.",
+    id: "gestoria", fase: "voor", dag: -90, titel: "Een gestor, fiscalist of notaris zoeken",
+    kort: "Hulp bij papierwerk en belasting",
+    uitleg: "Een gestor (gestoría) helpt met Spaanse formulieren, inschrijvingen en de auto. Een fiscalist met belasting in twee landen, een notaris bij het kopen van een huis. Vraag andere gezinnen wie ze kunnen aanraden.",
+    tip: "Schakel ze vroeg in. In Spanje, en in veel andere landen, is veel bureaucratie en moeten documenten precies goed zijn. Klopt er iets niet, dan word je teruggestuurd en begin je opnieuw. Een goede gestor bespaart je veel tijd en gedoe.",
   },
 
   // ---------------- Jaar 1-2 ----------------
@@ -211,6 +229,7 @@ export const STAPPEN: Stap[] = [
     id: "paspoort-buitenland", fase: "later", dag: 365, titel: "Paspoort verlengen vanuit Spanje",
     kort: "Via de ambassade of een balie in Nederland",
     uitleg: "Kijk een half jaar voor het verloopt hoe je het paspoort of de ID-kaart verlengt. Voor kinderen moeten beide ouders toestemming geven.",
+    tip: "Combineer het met een bezoek aan Nederland en doe het hele gezin tegelijk, dan lopen de datums weer gelijk.",
     bron: { naam: "nederlandwereldwijd.nl", url: "https://www.nederlandwereldwijd.nl/" },
   },
 ];
