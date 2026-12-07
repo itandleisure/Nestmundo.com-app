@@ -1,0 +1,58 @@
+// Vertaalt de tips bij één plek naar de taal van de lezer, via DeepL (geheime sleutel DEEPL_API_KEY in Supabase).
+// Elke tip wordt per taal maar één keer vertaald; daarna komt de vertaling uit de database.
+// Privacy: naar DeepL gaat alleen de tekst van de tip, zonder naam, gezin of plek.
+// Gebruik voor echte gezinnen DeepL API Pro: dan bewaart DeepL de teksten niet en traint er niet mee.
+import { corsHeaders, json } from "../_shared/cors.ts";
+
+const URL_ = Deno.env.get("SUPABASE_URL")!;
+const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const DEEPL = Deno.env.get("DEEPL_API_KEY");
+const DEEPL_URL = DEEPL?.endsWith(":fx") ? "https://api-free.deepl.com/v2/translate" : "https://api.deepl.com/v2/translate";
+const DOEL: Record<string, string> = { nl: "NL", es: "ES", en: "EN-GB", de: "DE", fr: "FR", pt: "PT-PT", it: "IT" };
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders(req) });
+  if (req.method !== "POST") return json(req, { error: "method" }, 405);
+  if (!DEEPL) return json(req, { error: "geen_sleutel" }, 503);
+
+  const body = await req.json().catch(() => null) as { plek_ref?: string; taal?: string } | null;
+  const plekRef = String(body?.plek_ref ?? "").slice(0, 120);
+  const taal = String(body?.taal ?? "").toLowerCase();
+  if (!plekRef || !DOEL[taal]) return json(req, { error: "bad_request" }, 400);
+
+  // Namens de lezer vragen welke tips nog vertaald moeten worden (de database controleert of dat mag).
+  const r = await fetch(`${URL_}/rest/v1/rpc/tips_te_vertalen`, {
+    method: "POST",
+    headers: {
+      apikey: req.headers.get("apikey") ?? "",
+      Authorization: req.headers.get("authorization") ?? "",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ p_plek_ref: plekRef, p_taal: taal }),
+  });
+  if (!r.ok) return json(req, { error: "geen_toegang" }, 403);
+  const tips = (await r.json()) as { id: string; tekst: string }[];
+  if (!tips.length) return json(req, { vertaald: 0 });
+
+  const d = await fetch(DEEPL_URL, {
+    method: "POST",
+    headers: { Authorization: `DeepL-Auth-Key ${DEEPL}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ text: tips.map((t) => t.tekst), target_lang: DOEL[taal] }),
+  }).catch(() => null);
+  if (!d?.ok) return json(req, { error: "vertalen_mislukt" }, 502);
+  const res = (await d.json()) as { translations: { detected_source_language: string; text: string }[] };
+
+  const items = tips.map((t, i) => ({
+    id: t.id, taal,
+    bron: (res.translations[i]?.detected_source_language ?? "").slice(0, 2).toLowerCase(),
+    tekst: res.translations[i]?.text ?? "",
+  })).filter((x) => x.tekst);
+
+  const headers: Record<string, string> = { apikey: SERVICE, "Content-Type": "application/json" };
+  if (SERVICE.startsWith("eyJ")) headers.Authorization = `Bearer ${SERVICE}`;
+  const s = await fetch(`${URL_}/rest/v1/rpc/bewaar_tip_vertalingen`, {
+    method: "POST", headers, body: JSON.stringify({ p_items: items }),
+  });
+  if (!s.ok) return json(req, { error: "opslaan_mislukt" }, 500);
+  return json(req, { vertaald: items.length });
+});

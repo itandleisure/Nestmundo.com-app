@@ -2,7 +2,14 @@ import { useCallback, useEffect, useState } from "react";
 import { useSession } from "../lib/session";
 import { errText, supabase } from "../lib/supabase";
 
-interface Reactie { id: string; tekst: string; created_at: string; van_ons: boolean; status: string; mag_terugzetten: boolean }
+interface Reactie {
+  id: string; tekst: string; created_at: string; van_ons: boolean; status: string; mag_terugzetten: boolean;
+  taal: string | null; vertaling: string | null;
+}
+
+const TAALNAAM: Record<string, string> = {
+  nl: "het Nederlands", es: "het Spaans", en: "het Engels", de: "het Duits", fr: "het Frans", pt: "het Portugees", it: "het Italiaans",
+};
 
 const REDENEN = [
   { id: "persoonsgegevens", tekst: "Er staan namen, telefoonnummers of andere persoonsgegevens in" },
@@ -53,7 +60,9 @@ export function PlekNotitie({ plekRef }: { plekRef: string }) {
 
 // Reacties voor alle gezinnen, zonder namen.
 export function PlekReacties({ plekRef }: { plekRef: string }) {
-  const { family } = useSession();
+  const { family, member } = useSession();
+  const taal = (member?.language || family?.language || "nl").slice(0, 2);
+  const [origineel, setOrigineel] = useState<Set<string>>(new Set());
   const [lijst, setLijst] = useState<Reactie[]>([]);
   const [tekst, setTekst] = useState("");
   const [err, setErr] = useState("");
@@ -61,10 +70,16 @@ export function PlekReacties({ plekRef }: { plekRef: string }) {
   const [melden, setMelden] = useState<Reactie | null>(null);
   const [bezig, setBezig] = useState(false);
 
-  const laad = useCallback(async () => {
-    const { data } = await supabase.rpc("plek_reacties_bij", { p_plek_ref: plekRef });
-    setLijst((data as Reactie[]) ?? []);
-  }, [plekRef]);
+  const laad = useCallback(async (vertaal = true) => {
+    const { data } = await supabase.rpc("plek_reacties_bij", { p_plek_ref: plekRef, p_taal: taal });
+    const l = (data as Reactie[]) ?? [];
+    setLijst(l);
+    // Tips in een andere (of nog onbekende) taal één keer laten vertalen, daarna opnieuw laden.
+    if (vertaal && l.some((r) => r.status === "zichtbaar" && !r.vertaling && r.taal !== taal)) {
+      const { data: v, error } = await supabase.functions.invoke("vertaal-tips", { body: { plek_ref: plekRef, taal } });
+      if (!error && (v as { vertaald?: number })?.vertaald) laad(false);
+    }
+  }, [plekRef, taal]);
   useEffect(() => { laad(); }, [laad]);
 
   async function plaats() {
@@ -95,7 +110,16 @@ export function PlekReacties({ plekRef }: { plekRef: string }) {
       {lijst.length === 0 && <p className="muted">Nog geen tips. Wat moeten andere gezinnen weten?</p>}
       {lijst.map((r) => (
         <div key={r.id} className="reactie">
-          <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{r.tekst}</p>
+          <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{r.vertaling && !origineel.has(r.id) ? r.vertaling : r.tekst}</p>
+          {r.vertaling && (
+            <p className="muted" style={{ margin: ".15rem 0 0", fontSize: ".85rem" }}>
+              {origineel.has(r.id) ? "Origineel" : `Vertaald uit ${TAALNAAM[r.taal ?? ""] ?? "een andere taal"}`}
+              {" · "}
+              <button className="link" onClick={() => setOrigineel((s) => { const n = new Set(s); if (n.has(r.id)) n.delete(r.id); else n.add(r.id); return n; })}>
+                {origineel.has(r.id) ? "Toon vertaling" : "Toon origineel"}
+              </button>
+            </p>
+          )}
           <p className="muted" style={{ margin: ".2rem 0 0" }}>
             {r.van_ons ? "Jullie" : "Een gezin"} · {datum(r.created_at)}
             {" · "}
@@ -112,7 +136,7 @@ export function PlekReacties({ plekRef }: { plekRef: string }) {
       <label htmlFor="reactie-nieuw" style={{ marginTop: ".75rem", display: "block" }}>Tip voor andere gezinnen</label>
       <textarea id="reactie-nieuw" value={tekst} maxLength={500} onChange={(e) => setTekst(e.target.value)}
         style={{ minHeight: 70 }} placeholder="Bijv. veel schaduw, ijsjes bij de ingang, in augustus erg druk" />
-      <p className="muted" style={{ margin: ".2rem 0" }}>Andere gezinnen zien je naam niet. Zet er geen namen of telefoonnummers in.</p>
+      <p className="muted" style={{ margin: ".2rem 0" }}>Andere gezinnen zien je naam niet. Zet er geen namen of telefoonnummers in. Gezinnen met een andere taal zien je tip automatisch vertaald.</p>
       {err && <div className="error">{err}</div>}
       <button disabled={bezig || !tekst.trim()} onClick={plaats}>Plaatsen</button>
 
