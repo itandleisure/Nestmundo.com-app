@@ -5,7 +5,7 @@ import PlekFotos from "../components/plekfoto/PlekFotos";
 import { PlekNotitie, PlekReacties } from "../components/PlekReacties";
 import { useSession } from "../lib/session";
 import { errText, supabase } from "../lib/supabase";
-import { routeLink, veiligeLink, type KaartPlek } from "../lib/kaart";
+import { routeLink, veiligeLink, zoekLink, type KaartPlek } from "../lib/kaart";
 import { PlekKop } from "./ouder/Uitjes";
 
 const REDENEN = [
@@ -55,7 +55,7 @@ export default function Plek() {
     nav("/uitjes", { replace: true });
   }
 
-  const info = plek ? veiligeLink(plek.info_link) : "";
+  const info = plek ? veiligeLink(plek.info_link) : veiligeLink(q.get("site") ?? "");
 
   return (
     <>
@@ -64,13 +64,16 @@ export default function Plek() {
         <p><Link to={volwassen ? "/uitjes" : "/"}>← Uitjes</Link></p>
         {plek ? <PlekKop p={plek} /> : <h1>{naam}</h1>}
         {!eigenId && <p className="muted">Uit OpenStreetMap.</p>}
+        {!eigenId && info && <p><a className="btn secondary" href={info} target="_blank" rel="noreferrer">🌐 Website</a></p>}
         {err && <div className="error">{err}</div>}
         {melding && <div className="ok">{melding}</div>}
         {plek && volwassen && (
           <div className="row" style={{ gap: ".5rem", flexWrap: "wrap", margin: ".75rem 0" }}>
             {plek.status === "zichtbaar" && <button className={plek.mijn_duim ? "terra" : "secondary"} onClick={duim}>👍 {plek.mijn_duim ? "Leuk gevonden" : "Leuk!"}{plek.duimpjes ? ` (${plek.duimpjes})` : ""}</button>}
             {plek.lat != null && <a className="btn secondary" href={routeLink(plek.lat, plek.lng!)} target="_blank" rel="noreferrer">🧭 Route</a>}
-            {info && <a className="btn secondary" href={info} target="_blank" rel="noreferrer">🔗 Website</a>}
+            {info
+              ? <a className="btn secondary" href={info} target="_blank" rel="noreferrer">🌐 Website</a>
+              : <a className="btn secondary" href={zoekLink(plek.naam, plek.plaats)} target="_blank" rel="noreferrer">🔎 Info zoeken</a>}
             {plek.van_ons && <Link className="btn secondary" to={`/uitjes?bewerk=${plek.id}`}>✏️ Aanpassen</Link>}
             {plek.van_ons && <button className="secondary" onClick={verwijder}>Verwijderen</button>}
             {!plek.van_ons && <button className="link" onClick={() => { setMelding(""); setMelden(true); }}>🚩 Plek melden</button>}

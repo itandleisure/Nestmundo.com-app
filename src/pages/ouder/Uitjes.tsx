@@ -6,7 +6,7 @@ import TopBar from "../../components/TopBar";
 import { useSession } from "../../lib/session";
 import { errText, supabase } from "../../lib/supabase";
 import {
-  afstandKm, bewaarGevonden, gevondenPlekken, leeftijdTekst, osmPlekken, plekRef, plekUrl, routeLink,
+  afstandKm, bewaarGevonden, gevondenPlekken, leeftijdTekst, osmPlekken, plekRef, plekUrl, routeLink, zoekLink,
   SOORTEN, soortKort, soortVan, START, START_ZOOM, TEGELS, TEGELS_BRON, uitKaartLink, veiligeLink,
   zoekOpNaam, type KaartPlek, type OsmPlek,
 } from "../../lib/kaart";
@@ -309,6 +309,9 @@ export default function Uitjes() {
             <PlekKop p={g} />
             <div className="uitjes-knoppen">
               <button onClick={() => nav(plekUrl(plekRef(g.id), g.naam))}>Bekijk{g.fotos ? ` · 📷 ${g.fotos}` : ""}</button>
+              {veiligeLink(g.info_link)
+                ? <a className="btn secondary" href={veiligeLink(g.info_link)} target="_blank" rel="noreferrer">🌐 Website</a>
+                : <a className="btn secondary" href={zoekLink(g.naam, g.plaats)} target="_blank" rel="noreferrer">🔎 Info</a>}
               {g.lat != null && <a className="btn secondary" href={routeLink(g.lat, g.lng!)} target="_blank" rel="noreferrer">🧭 Route</a>}
               {g.status === "zichtbaar" && <button className={g.mijn_duim ? "terra" : "secondary"} onClick={() => duim(g)}>👍 {g.duimpjes || ""}</button>}
               {g.mag_terugzetten && <button className="secondary" onClick={() => terugzetten(g)}>Terugzetten</button>}
@@ -321,7 +324,10 @@ export default function Uitjes() {
             <h3 style={{ margin: 0 }}>{soortVan(o.soort).icoon} {o.naam}</h3>
             <p className="muted" style={{ margin: ".2rem 0 .5rem" }}>{o.soort} uit OpenStreetMap</p>
             <div className="uitjes-knoppen">
-              <button onClick={() => nav(plekUrl(o.ref, o.naam))}>Bekijk, foto's en tips</button>
+              <button onClick={() => nav(plekUrl(o.ref, o.naam, o.website))}>Bekijk, foto's en tips</button>
+              {o.website
+                ? <a className="btn secondary" href={o.website} target="_blank" rel="noreferrer">🌐 Website</a>
+                : o.naam !== o.soort && <a className="btn secondary" href={zoekLink(o.naam)} target="_blank" rel="noreferrer">🔎 Info</a>}
               <a className="btn secondary" href={routeLink(o.lat, o.lng)} target="_blank" rel="noreferrer">🧭 Route</a>
             </div>
           </div>
@@ -353,7 +359,7 @@ export default function Uitjes() {
           {osmAan && osm.length > 0 && <>
             <h2>Uit OpenStreetMap</h2>
             {osm.slice(0, 50).map((x) => (
-              <div key={x.ref} className="card" style={{ cursor: "pointer" }} onClick={() => nav(plekUrl(x.ref, x.naam))}>
+              <div key={x.ref} className="card" style={{ cursor: "pointer" }} onClick={() => nav(plekUrl(x.ref, x.naam, x.website))}>
                 <h3 style={{ margin: 0 }}>{soortVan(x.soort).icoon} {x.naam}</h3>
                 {ikHier && <p className="muted" style={{ margin: 0 }}>{afstandKm(ikHier, [x.lat, x.lng]).toFixed(1)} km</p>}
               </div>
