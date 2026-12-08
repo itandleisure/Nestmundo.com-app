@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useSession } from "../../lib/session";
 import { errText, supabase } from "../../lib/supabase";
-import { bereidVoor, naarJpeg, openGezichten, tekenBewerkt, tikOpFoto, type Bewerking } from "../../lib/plekFoto";
+import { bereidVoor, naarJpeg, openGezichten, schaalLaatste, tekenBewerkt, tikOpFoto, type Bewerking } from "../../lib/plekFoto";
 
 // De waarschuwing staat bovenaan en blijft in beeld zolang je een foto toevoegt.
 export function FotoWaarschuwing() {
@@ -132,6 +132,10 @@ export default function PlekFotoToevoegen({ plekRef, onGeplaatst }: Props) {
     zetHuidig({ ...bw, vlakken: bw.vlakken.filter((_, j) => j !== i) });
   }
 
+  function schaal(factor: number) {
+    if (bw) zetHuidig(schaalLaatste(bw, factor));
+  }
+
   function haalWeg() {
     const rest = fotos.filter((_, i) => i !== huidig);
     const n = Math.max(0, Math.min(huidig, rest.length - 1));
@@ -259,8 +263,15 @@ export default function PlekFotoToevoegen({ plekRef, onGeplaatst }: Props) {
             Ook een kenteken of naambordje kun je zo afdekken.
             Locatie- en toestelgegevens halen we automatisch uit de foto.
           </p>
+          {zelf > 0 && (
+            <div className="row" style={{ flexWrap: "wrap", gap: ".5rem", alignItems: "center", marginBottom: ".5rem" }}>
+              <span className="muted">Laatste smiley:</span>
+              <button className="secondary" style={{ minWidth: "3rem", padding: ".4rem .8rem" }} onClick={() => schaal(0.8)} aria-label="Laatste smiley kleiner maken">－</button>
+              <button className="secondary" style={{ minWidth: "3rem", padding: ".4rem .8rem" }} onClick={() => schaal(1.25)} aria-label="Laatste smiley groter maken">＋</button>
+              <button className="secondary" style={{ padding: ".4rem .8rem" }} onClick={ongedaan}>Weghalen</button>
+            </div>
+          )}
           <div className="row" style={{ flexWrap: "wrap", gap: ".5rem" }}>
-            {zelf > 0 && <button className="secondary" onClick={ongedaan}>Laatste smiley weghalen</button>}
             {huidig < fotos.length - 1 && <button onClick={() => kijk(huidig + 1)}>Volgende foto →</button>}
             <button className="secondary" onClick={haalWeg}>Deze foto niet plaatsen</button>
             {fotos.length < MAX_PER_KEER && !bezig && <button className="secondary" onClick={() => kiezer.current?.click()}>＋ Meer foto's</button>}
