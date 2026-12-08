@@ -28,11 +28,14 @@ const TAB_KEY = "nestmundo.beheer.tab";
 const ROLE = { owner: "hoofdouder", parent: "ouder", grandparent: "opa/oma", child: "kind" } as Record<string, string>;
 
 // Beheer voor ouders: knoppen bovenaan, één onderdeel tegelijk. De laatst gekozen knop wordt onthouden.
+// ?tab=... en ?kind=... openen meteen een onderdeel (gebruikt door snelkoppelingen op het startscherm).
 export default function Beheer() {
   const { family, member: me, reload } = useSession();
   const [params, setParams] = useSearchParams();
   const [members, setMembers] = useState<Member[]>([]);
   const [tab, setTab] = useState<Tab>(() => {
+    const gevraagd = params.get("tab");
+    if (TABS.some((x) => x.id === gevraagd)) return gevraagd as Tab;
     if (params.get("kind")) return "speeltijd";
     const t = localStorage.getItem(TAB_KEY);
     return (TABS.some((x) => x.id === t) ? t : "speeltijd") as Tab;
