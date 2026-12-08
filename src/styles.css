@@ -385,3 +385,18 @@ img { -webkit-touch-callout: none; }
 .beheer-tegels button[aria-selected="true"] { border-color: var(--navy); box-shadow: 0 3px 10px rgba(31,78,121,.18); }
 .beheer-tegels button:hover { filter: brightness(.97); }
 @media (min-width: 700px) { .beheer-tegels { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+
+/* Weekrooster coaches */
+.rooster { display: grid; grid-template-columns: 3rem repeat(7, minmax(0, 1fr)); gap: 3px; margin: .75rem 0; }
+.rooster-kop { text-align: center; font-weight: 700; font-size: .9rem; line-height: 1.1; padding-bottom: .2rem; }
+.rooster-uur { font-size: .8rem; color: var(--zacht); text-align: right; padding-right: .3rem; align-self: center; }
+.rooster-vak { min-height: 34px; padding: 0; border-radius: 6px; background: #fff; border: 1px solid var(--lijn); color: var(--groen);
+  font-size: 1rem; font-weight: 700; min-width: 0; }
+.rooster-vak.aan { background: var(--groenbg); border-color: var(--groen); }
+.rooster-vak.geboekt { background: var(--terrabg); border-color: var(--terra); opacity: 1; }
+.rooster-vak.voorbij { background: #efece7; border-color: transparent; }
+.rooster-vak.voorbij.aan { background: #d9e8e1; }
+.rooster-vak.klein { display: inline-flex; min-height: 0; width: 1.6rem; height: 1.3rem; align-items: center; justify-content: center; font-size: .8rem; }
+.rooster-nav { justify-content: space-between; margin: .75rem 0 .25rem; flex-wrap: nowrap; }
+.rooster-nav button { padding: .4rem .8rem; flex: none; }
+.rooster-nav b { text-align: center; font-size: .95rem; }
