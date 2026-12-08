@@ -252,6 +252,16 @@ export default function PlekFotoToevoegen({ plekRef, onGeplaatst }: Props) {
           <div className="plekfoto-voorbeeld">
             <canvas ref={canvas} onPointerUp={tik} aria-label="Voorbeeld van je foto. Tik op een gezicht om er een smiley op te zetten, of op een smiley om hem weg te halen." />
           </div>
+          {zelf > 0 && (
+            <div className="plekfoto-smileybalk" role="group" aria-label="Laatste smiley aanpassen">
+              <span className="plekfoto-smileybalk-titel">Laatste smiley</span>
+              <div className="plekfoto-smileybalk-maat">
+                <button className="secondary" onClick={() => schaal(0.8)} aria-label="Laatste smiley kleiner maken">－ Kleiner</button>
+                <button className="secondary" onClick={() => schaal(1.25)} aria-label="Laatste smiley groter maken">＋ Groter</button>
+              </div>
+              <button className="plekfoto-smileybalk-weg" onClick={ongedaan}>🗑 Laatste smiley weghalen</button>
+            </div>
+          )}
           <p className="ok" style={{ margin: ".5rem 0" }}>👉 Tik op elk gezicht om er een smiley op te zetten. Tik op een smiley om hem weg te halen.</p>
           {aanwijzen && openGezichten(bw).length > 0 && (
             <p className="muted">De rode stippellijn laat zien waar de app nog een gezicht denkt te zien. Tik erop voor een smiley, of plaats de foto toch als er niemand staat.</p>
@@ -263,18 +273,10 @@ export default function PlekFotoToevoegen({ plekRef, onGeplaatst }: Props) {
             Ook een kenteken of naambordje kun je zo afdekken.
             Locatie- en toestelgegevens halen we automatisch uit de foto.
           </p>
-          {zelf > 0 && (
-            <div className="row" style={{ flexWrap: "wrap", gap: ".5rem", alignItems: "center", marginBottom: ".5rem" }}>
-              <span className="muted">Laatste smiley:</span>
-              <button className="secondary" style={{ minWidth: "3rem", padding: ".4rem .8rem" }} onClick={() => schaal(0.8)} aria-label="Laatste smiley kleiner maken">－</button>
-              <button className="secondary" style={{ minWidth: "3rem", padding: ".4rem .8rem" }} onClick={() => schaal(1.25)} aria-label="Laatste smiley groter maken">＋</button>
-              <button className="secondary" style={{ padding: ".4rem .8rem" }} onClick={ongedaan}>Weghalen</button>
-            </div>
-          )}
-          <div className="row" style={{ flexWrap: "wrap", gap: ".5rem" }}>
+          <div className="plekfoto-acties">
             {huidig < fotos.length - 1 && <button onClick={() => kijk(huidig + 1)}>Volgende foto →</button>}
-            <button className="secondary" onClick={haalWeg}>Deze foto niet plaatsen</button>
             {fotos.length < MAX_PER_KEER && !bezig && <button className="secondary" onClick={() => kiezer.current?.click()}>＋ Meer foto's</button>}
+            <button className="secondary plekfoto-niet" onClick={haalWeg}>Deze foto niet plaatsen</button>
           </div>
 
           {nogTeBekijken > 0 ? (
