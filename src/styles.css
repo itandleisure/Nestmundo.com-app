@@ -81,6 +81,19 @@ th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--lijn);
 .plekfoto-let-op ul { margin: .35rem 0 0; padding-left: 1.2rem; }
 .plekfoto-let-op li { margin: .2rem 0; }
 .plekfoto-voorbeeld { margin: .75rem 0; }
+/* Smiley-knoppen: mobile first, groot genoeg voor een duim; weghalen bewust apart. */
+.plekfoto-smileybalk { display: grid; gap: .6rem; background: var(--sand); border-radius: 14px; padding: .75rem; margin: .5rem 0 .75rem; }
+.plekfoto-smileybalk-titel { font-weight: 700; }
+.plekfoto-smileybalk-maat { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.plekfoto-smileybalk-maat button { min-height: 56px; font-size: 1.1rem; width: 100%; background: #fff; }
+.plekfoto-smileybalk-weg { justify-self: center; margin-top: .6rem; min-height: 44px; background: none; border: 0; color: #b3261e;
+  text-decoration: underline; font-weight: 600; padding: .4rem .6rem; }
+.plekfoto-acties { display: grid; gap: .6rem; margin-top: .75rem; }
+.plekfoto-acties button { width: 100%; min-height: 50px; }
+.plekfoto-acties .plekfoto-niet { color: #b3261e; border-color: #e3b5b0; }
+@media (min-width: 640px) {
+  .plekfoto-acties { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+}
 .plekfoto-voorbeeld canvas { display: block; max-width: 100%; max-height: 60vh; border-radius: 12px; cursor: crosshair; touch-action: manipulation; }
 .plekfoto-vinkje { display: flex; gap: .6rem; align-items: flex-start; font-weight: 600; margin: 1rem 0 .5rem; cursor: pointer; }
 .plekfoto-vinkje input { width: 1.4rem; height: 1.4rem; flex: none; margin: 0; accent-color: var(--terra); }
