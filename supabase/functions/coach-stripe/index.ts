@@ -2,9 +2,12 @@
 // Acties (POST { actie, ... }):
 //   koppel        coach: Stripe-account voor uitbetalingen aanmaken/afmaken, geeft een link naar Stripe terug
 //   status        coach: controleert of uitbetalen klaarstaat (na terugkomst van Stripe)
-//   betaal_les    ouder: betaalpagina voor een geboekte losse les ({ les_id })
-//   koop_pakket   ouder: betaalpagina voor 10 lessen ({ family_id, coach_id, leerling_id })
-//   verwerk       coach, ouder of beheerder: uitbetalen van gegeven lessen en terugbetalen van geannuleerde lessen
+//   betaal_les    ouder: betaalpagina voor een geboekte losse les ({ les_id, akkoord })
+//   koop_pakket   ouder: betaalpagina voor 10 lessen ({ family_id, coach_id, leerling_id, akkoord })
+//                 akkoord = true: de ouder wil dat de lessen binnen de bedenktijd van 14 dagen beginnen.
+//                 Stripe kiest de betaalmethoden (o.a. iDEAL, Bizum, kaart) volgens het Stripe-dashboard en maakt een factuur.
+//   verwerk       coach, ouder of beheerder: uitbetalen van gegeven lessen, terugbetalen van geannuleerde lessen
+//                 en van herroepen pakketten
 // Het geld komt eerst bij NestMundo binnen; pas na het lesverslag gaat het deel van de coach naar de coach.
 // De database bepaalt steeds wat de gebruiker mag; deze functie praat alleen met Stripe.
 import { corsHeaders, json } from "../_shared/cors.ts";
@@ -18,7 +21,10 @@ const app = (req: Request) => {
 };
 const euro = (c: number) => `€ ${(c / 100).toFixed(2).replace(".", ",")}`;
 
+const BEDRIJF = Deno.env.get("FACTUUR_BEDRIJF") ?? "Fransieee B.V.";
+
 async function checkout(req: Request, opt: { soort: "les" | "pakket"; id: string; bedrag: number; naam: string; terug: string }) {
+  await rpcService("bewaar_bedenktijd_akkoord", { p_soort: opt.soort, p_id: opt.id });
   const s = await stripe<{ id: string; url: string }>("checkout/sessions", {
     mode: "payment",
     locale: "nl",
@@ -28,6 +34,16 @@ async function checkout(req: Request, opt: { soort: "les" | "pakket"; id: string
     expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
     metadata: { soort: opt.soort, id: opt.id },
     payment_intent_data: { transfer_group: opt.id, metadata: { soort: opt.soort, id: opt.id } },
+    // Nette factuur (pdf) per betaling, ook per e-mail van Stripe.
+    invoice_creation: {
+      enabled: true,
+      invoice_data: {
+        description: opt.naam,
+        footer: `${BEDRIJF} (NestMundo) bemiddelt; de les wordt gegeven door een zelfstandige taalcoach. ` +
+          "Je gaf akkoord dat de lessen binnen de bedenktijd van 14 dagen mogen beginnen.",
+        metadata: { soort: opt.soort, id: opt.id },
+      },
+    },
   });
   await rpcService("bewaar_checkout", { p_soort: opt.soort, p_id: opt.id, p_checkout: s.id });
   return s.url;
@@ -38,6 +54,9 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json(req, { error: "method" }, 405);
   if (!STRIPE_KEY) return json(req, { error: "Betalen is nog niet ingesteld." }, 503);
   const body = await req.json().catch(() => ({})) as Record<string, string>;
+  if (["betaal_les", "koop_pakket"].includes(body.actie) && (body as Record<string, unknown>).akkoord !== true) {
+    return json(req, { error: "Vink eerst aan dat de lessen binnen 14 dagen mogen beginnen." }, 400);
+  }
 
   try {
     switch (body.actie) {
@@ -107,6 +126,12 @@ Deno.serve(async (req) => {
                 metadata: { les_id: x.les_id },
               }, { idempotency: `uit-${x.les_id}` });
               await rpcService("bewaar_coach_geld", { p_les_id: x.les_id, p_actie: "uitbetalen", p_stripe_id: t.id });
+              gelukt++;
+            } else if (x.actie === "pakket_terug" && x.payment_intent && x.bedrag_cent > 0) {
+              const r = await stripe<{ id: string }>("refunds", {
+                payment_intent: x.payment_intent, amount: x.bedrag_cent, metadata: { pakket_id: x.les_id },
+              }, { idempotency: `pakket-terug-${x.les_id}` });
+              await rpcService("bewaar_coach_geld", { p_les_id: x.les_id, p_actie: "pakket_terug", p_stripe_id: r.id });
               gelukt++;
             } else if (x.actie === "terugbetalen" && x.payment_intent) {
               const r = await stripe<{ id: string }>("refunds", { payment_intent: x.payment_intent, metadata: { les_id: x.les_id } },

@@ -4,6 +4,7 @@ import TopBar from "../../components/TopBar";
 import { useSession } from "../../lib/session";
 import { errText, supabase, type Member } from "../../lib/supabase";
 import { euro, groepLabel, LAND, lesduur, lesprijs, serverFunctie, TALEN, tijdTekst } from "../../lib/coaches";
+import { BedenktijdVinkje } from "./Bedenktijd";
 
 type Coach = {
   id: string; voornaam: string; avatar: string; over_mij: string; talen: string[]; groepen: string[]; land: string;
@@ -84,6 +85,8 @@ function CoachDetail({ coach, leden, herlaad }: { coach: Coach; leden: Member[];
   const [tijd, setTijd] = useState("");
   const [doel, setDoel] = useState("");
   const [bezig, setBezig] = useState(false);
+  const [akkoordLes, setAkkoordLes] = useState(false);
+  const [akkoordPakket, setAkkoordPakket] = useState(false);
   const [fout, setFout] = useState("");
   const [klaar, setKlaar] = useState("");
 
@@ -97,6 +100,8 @@ function CoachDetail({ coach, leden, herlaad }: { coach: Coach; leden: Member[];
   const prijs = soort === "kennismaking" ? 0 : lesprijs(coach.uurprijs_cent, duur);
   const pastIn = (tijden ?? []).filter((t) => t.duur_min >= duur);
 
+  const betalen = soort === "les" && coach.tegoed === 0;
+
   async function boek() {
     if (!family || !lid || !tijd) return;
     setBezig(true); setFout(""); setKlaar("");
@@ -107,7 +112,7 @@ function CoachDetail({ coach, leden, herlaad }: { coach: Coach; leden: Member[];
       if (error) throw error;
       const r = (data as { les_id: string; status: string }[])[0];
       if (r.status === "wacht_op_betaling") {
-        const { url } = await serverFunctie<{ url: string }>("coach-stripe", { actie: "betaal_les", les_id: r.les_id });
+        const { url } = await serverFunctie<{ url: string }>("coach-stripe", { actie: "betaal_les", les_id: r.les_id, akkoord: true });
         location.href = url;
         return;
       }
@@ -126,7 +131,7 @@ function CoachDetail({ coach, leden, herlaad }: { coach: Coach; leden: Member[];
     setBezig(true); setFout("");
     try {
       const { url } = await serverFunctie<{ url: string }>("coach-stripe", {
-        actie: "koop_pakket", family_id: family.id, coach_id: coach.id, leerling_id: lid.id,
+        actie: "koop_pakket", family_id: family.id, coach_id: coach.id, leerling_id: lid.id, akkoord: true,
       });
       location.href = url;
     } catch (e) { setFout(errText(e)); setBezig(false); }
@@ -177,8 +182,9 @@ function CoachDetail({ coach, leden, herlaad }: { coach: Coach; leden: Member[];
             <p className="muted">De coach ziet alleen de voornaam, de leeftijdsgroep en dit doel. Zet er geen achternaam of school in.</p>
             {fout && <div className="error">{fout}</div>}
             {klaar && <div className="ok">{klaar} <Link to="/taalcoaches/lessen">Bekijk</Link></div>}
-            <button className="terra" disabled={!tijd || !lid || bezig} onClick={boek}>
-              {bezig ? "Even geduld…" : soort === "les" && coach.tegoed === 0 ? `Boeken en betalen (${euro(prijs)})` : "Boeken"}
+            {betalen && <BedenktijdVinkje akkoord={akkoordLes} zet={setAkkoordLes} />}
+            <button className="terra" disabled={!tijd || !lid || bezig || (betalen && !akkoordLes)} onClick={boek}>
+              {bezig ? "Even geduld…" : betalen ? `Boeken en betalen (${euro(prijs)})` : "Boeken"}
             </button>
           </>}
       </div>
@@ -187,7 +193,8 @@ function CoachDetail({ coach, leden, herlaad }: { coach: Coach; leden: Member[];
         <h2>10 lessen voordeliger</h2>
         <p>Koop 10 lessen voor {lid.display_name} en betaal {euro(Math.max(lesprijs(coach.uurprijs_cent, lesduur(groepVan(lid))) - 200, 500))} per les
           in plaats van {euro(lesprijs(coach.uurprijs_cent, lesduur(groepVan(lid))))}. Je plant de lessen daarna één voor één. Het pakket is 6 maanden geldig: plan de lessen binnen die tijd.</p>
-        <button className="secondary" disabled={bezig} onClick={koopPakket}>
+        <BedenktijdVinkje akkoord={akkoordPakket} zet={setAkkoordPakket} />
+        <button className="secondary" disabled={bezig || !akkoordPakket} onClick={koopPakket}>
           Koop 10 lessen ({euro(10 * Math.max(lesprijs(coach.uurprijs_cent, lesduur(groepVan(lid))) - 200, 500))})
         </button>
       </div>}

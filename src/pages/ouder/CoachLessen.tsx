@@ -5,6 +5,7 @@ import { useSession } from "../../lib/session";
 import { errText, supabase } from "../../lib/supabase";
 import { LEARN_SUBJECTS } from "../../lib/sections";
 import { euro, REDENEN, serverFunctie, tijdTekst, verwerkGeld } from "../../lib/coaches";
+import { BedenktijdVinkje, Herroepen } from "./Bedenktijd";
 
 type Les = {
   id: string; coach_id: string; coach_voornaam: string; coach_avatar: string; leerling_id: string; leerling_naam: string;
@@ -44,6 +45,7 @@ export default function CoachLessen() {
         {params.get("betaald") && <div className="ok">Betaald, dank je wel! De les staat gepland.</div>}
         {fout && <div className="error">{fout}</div>}
         {lessen === null && <p className="muted">Even laden…</p>}
+        {lessen && lessen.length > 0 && <Herroepen opnieuw={laad} />}
         {lessen?.length === 0 && <p>Nog geen lessen. <Link to="/taalcoaches">Kies een coach</Link></p>}
         {komend.length > 0 && <h2>Gepland</h2>}
         {komend.map((l) => <LesKaart key={l.id} les={l} nu={nu} herlaad={laad} />)}
@@ -60,6 +62,7 @@ function LesKaart({ les: l, nu, herlaad }: { les: Les; nu: number; herlaad: () =
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState("");
   const [melden, setMelden] = useState(false);
+  const [akkoord, setAkkoord] = useState(false);
   const start = new Date(l.start_at).getTime();
   const lokaalOpen = l.status === "geboekt" && nu > start - 10 * 60_000 && nu < start + (l.duur_min + 15) * 60_000;
 
@@ -81,10 +84,13 @@ function LesKaart({ les: l, nu, herlaad }: { les: Les; nu: number; herlaad: () =
         {l.doel && ` · ${l.doel}`}
       </p>
 
-      {l.status === "wacht_op_betaling" && <button className="terra" disabled={bezig} onClick={() => doe(async () => {
-        const { url } = await serverFunctie<{ url: string }>("coach-stripe", { actie: "betaal_les", les_id: l.id });
-        location.href = url;
-      })}>Nu betalen</button>}
+      {l.status === "wacht_op_betaling" && <>
+        <BedenktijdVinkje akkoord={akkoord} zet={setAkkoord} />
+        <button className="terra" disabled={bezig || !akkoord} onClick={() => doe(async () => {
+          const { url } = await serverFunctie<{ url: string }>("coach-stripe", { actie: "betaal_les", les_id: l.id, akkoord: true });
+          location.href = url;
+        })}>Nu betalen</button>
+      </>}
 
       {lokaalOpen && <div className="row" style={{ marginTop: ".5rem" }}>
         {zelf ? <Link className="btn terra" to={`/les/${l.id}`}>Naar de les</Link>
