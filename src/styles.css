@@ -172,6 +172,8 @@ th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--lijn);
 .cm-melding { display: block; text-decoration: none; color: inherit; border-color: var(--terra); background: var(--terrabg); }
 .gv-volg { margin: .4rem .6rem 0 0; padding: .35rem .75rem; font-size: .88rem; background: #fff; color: var(--navy); border: 1px solid var(--lijn); }
 .gv-volg.aan { background: #fff3d6; border-color: #e7c66b; color: #6b4a00; }
+.gv-oplos { background: #e8f7ee; border-color: #9fd8b4; color: #1d6b3c; }
+.gv-opgelost { display: inline-block; font-size: .78rem; font-weight: 700; color: #1d6b3c; background: #e8f7ee; border-radius: 6px; padding: .1rem .45rem; margin-bottom: .25rem; }
 .gv-antwoord.nieuw { background: #fff7e0; border-radius: 8px; padding: .35rem .5rem; }
 .gv-nieuw { display: inline-block; font-size: .72rem; font-weight: 700; color: #fff; background: var(--terra); border-radius: 6px; padding: .05rem .4rem; margin-bottom: .2rem; }
 .cm-onderwerpen { display: flex; flex-wrap: wrap; gap: .4rem; margin: .75rem 0 1rem; }
