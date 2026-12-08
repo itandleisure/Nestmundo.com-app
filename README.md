@@ -21,6 +21,12 @@ voor spelletjes en filmpjes.
   Naar buiten delen kan alleen een ouder, met de deelknop van de telefoon.
 - **Speeltijdklok** per kind per dag, instelbaar per onderdeel (spelletjes, filmpjes), plus extra minuten van ouders.
 - **Spelletjes**: Memory, Ballonnen prikken en Tanden poetsen (volgt de leeftijdsgroep van het kind, met niveau 1-5; werkt zonder internet).
+  Actiespellen in eigen ontwerp (`src/pages/kind/games/actie/`, alles met code getekend op een canvas, geen plaatjes, geen reclame, offline):
+  **Hup Pakkie!** (een sappakje springt met een salto van meubel naar meubel; 3-7 tikken als de meter in het groen staat, 8-12 kracht opbouwen
+  en loslaten, bewegende meubels), **Oogstmeester** (met de Kevermaaier velden maaien, oogst verkopen bij de schuur en de maaier verbeteren;
+  3-7 munten, 8-9 euro's met centen en een klok, 10-12 een spaardoel en diesel die geld kost) en **Landjepik** (land veroveren door een lijn
+  te trekken en terug te komen in je eigen land, tegen de vogels uit het nest; 3-7 kan niets misgaan, 8-12 ben je af als je lijn wordt geraakt).
+  Vanaf 8 jaar een stoerder, donker ontwerp. Het niveau 1-5 staat in `learn_levels` (`spel-salto`, `spel-oogst`, `spel-landjepik`).
 - **Filmpjes**: alleen YouTube-kanalen die ouders kiezen, in de officiële speler (youtube-nocookie.com).
   Logo en advertenties van YouTube worden niet afgedekt.
 - **Uitjes** (`/uitjes`, vroeger Inspiratiekaart; `/kaart` stuurt door; tegel op het ouderscherm en bij opa/oma; niet voor kinderen): één gedeelde kaart met
