@@ -1,221 +1,170 @@
-import "../kind/voorlezen/voorlezen.css";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import TopBar from "../../components/TopBar";
 import { useSession } from "../../lib/session";
-import { AGE_BANDS, type AgeBand } from "../../lib/ageBands";
-import { bewaarOpname, laadOpnames, opnameFormaat, opnameUrl, stemmenVoor, wisOpname, type Opname } from "../../lib/voorlezen";
-import { BOEKJES, type Boekje } from "../kind/voorlezen/boekjes";
-import Plaatje from "../kind/voorlezen/Plaatje";
-import Lezer from "../kind/voorlezen/Lezer";
+import { isParent, supabase } from "../../lib/supabase";
+import { accountApi, laadOpnames, stemmenVoor, type Opname } from "../../lib/voorlezen";
 import { laadLeden, type Lid } from "../kind/voorlezen/Voorlezen";
+import InspreekStudio from "./InspreekStudio";
 
-const MAX_MS = 3 * 60 * 1000;
-
-type Opnemer = { rec: MediaRecorder; stukjes: Blob[]; start: number };
-
-// Voorleesboekjes inspreken (ouders en opa/oma, telefoon). Bladzijde voor bladzijde: de tekst staat groot in
-// beeld, je drukt op opnemen, leest voor en drukt op stop. Op de tablet slaat de bladzijde om als jouw stem klaar is.
+// Voorlezen inspreken met een account (ouders en opa/oma). Ouders kunnen hier ook een inspreeklink maken
+// voor opa of oma zonder account.
 export default function Inspreken() {
   const { member, session } = useSession();
   const uid = session?.user.id;
-  const [opnames, setOpnames] = useState<Opname[]>([]);
+  const [alle, setAlle] = useState<Opname[]>([]);
   const [leden, setLeden] = useState<Lid[]>([]);
-  const [boek, setBoek] = useState<Boekje | null>(null);
-  const [pagina, setPagina] = useState(0);
-  const [luisterAlles, setLuisterAlles] = useState(false);
-  const [opnemer, setOpnemer] = useState<Opnemer | null>(null);
-  const [nieuw, setNieuw] = useState<{ blob: Blob; url: string; ms: number } | null>(null);
-  const [tijd, setTijd] = useState(0);
-  const [bezig, setBezig] = useState("");
-  const [fout, setFout] = useState("");
-  const [zeker, setZeker] = useState(false);
-  const stroom = useRef<MediaStream | null>(null);
-  const speler = useRef<HTMLAudioElement>(null);
+  const api = useMemo(() => (uid && member ? accountApi(uid, member.family_id, member.id) : null), [uid, member]);
 
-  const herlaad = () => { if (uid && member) laadOpnames(uid, member.family_id).then(setOpnames); };
   useEffect(() => {
     if (!uid || !member) return;
-    herlaad();
+    laadOpnames(uid, member.family_id).then(setAlle);
     laadLeden(uid, member.family_id).then(setLeden);
-  }, [uid, member]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [uid, member]);
 
-  // Microfoon loslaten bij weggaan.
-  useEffect(() => () => { stroom.current?.getTracks().forEach((t) => t.stop()); }, []);
-  useEffect(() => {
-    if (!opnemer) return;
-    const t = setInterval(() => {
-      const ms = Date.now() - opnemer.start;
-      setTijd(ms);
-      if (ms > MAX_MS) stop();
-    }, 250);
-    return () => clearInterval(t);
-  }, [opnemer]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const mijn = (b: string) => opnames.filter((o) => o.boek === b && o.member_id === member?.id);
-  const huidige = boek ? mijn(boek.id).find((o) => o.pagina === pagina) : undefined;
-
-  function naarPagina(p: number) {
-    if (opnemer) return;
-    if (nieuw) URL.revokeObjectURL(nieuw.url);
-    setNieuw(null); setZeker(false); setFout(""); setPagina(p);
-  }
-
-  async function start() {
-    setFout(""); setZeker(false);
-    if (nieuw) { URL.revokeObjectURL(nieuw.url); setNieuw(null); }
-    try {
-      if (!stroom.current) stroom.current = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-      const f = opnameFormaat();
-      const rec = new MediaRecorder(stroom.current, f.mime ? { mimeType: f.mime } : undefined);
-      const o: Opnemer = { rec, stukjes: [], start: Date.now() };
-      rec.ondataavailable = (e) => { if (e.data.size) o.stukjes.push(e.data); };
-      rec.onstop = () => {
-        const blob = new Blob(o.stukjes, { type: rec.mimeType || f.type });
-        setNieuw({ blob, url: URL.createObjectURL(blob), ms: Date.now() - o.start });
-        setOpnemer(null);
-      };
-      rec.start();
-      setTijd(0);
-      setOpnemer(o);
-    } catch {
-      setFout("De microfoon kon niet aan. Geef de app toestemming voor de microfoon (in de instellingen van je browser) en probeer het opnieuw.");
-    }
-  }
-
-  function stop() { if (opnemer?.rec.state === "recording") opnemer.rec.stop(); }
-
-  async function luister(o?: Opname) {
-    const a = speler.current;
-    if (!a) return;
-    const u = o ? await opnameUrl(o.bestand) : nieuw?.url;
-    if (!u) { setFout("Afspelen lukte niet."); return; }
-    a.src = u;
-    a.play().catch(() => setFout("Afspelen lukte niet."));
-  }
-
-  async function bewaar() {
-    if (!nieuw || !boek || !member) return;
-    setBezig("Bewaren…"); setFout("");
-    try {
-      await bewaarOpname(member.family_id, member.id, boek.id, pagina, nieuw.blob, nieuw.ms);
-      URL.revokeObjectURL(nieuw.url);
-      setNieuw(null);
-      herlaad();
-      if (pagina + 1 < boek.bladzijden.length) setPagina(pagina + 1);
-    } catch (e) {
-      setFout(e instanceof Error ? e.message : "Bewaren lukte niet.");
-    } finally { setBezig(""); }
-  }
-
-  async function weg(o: Opname) {
-    setBezig("Weghalen…"); setFout("");
-    try { await wisOpname(o); herlaad(); setZeker(false); }
-    catch (e) { setFout(e instanceof Error ? e.message : "Weghalen lukte niet."); }
-    finally { setBezig(""); }
-  }
-
-  if (boek && luisterAlles && member) {
-    const eigen = stemmenVoor(opnames, boek.id, leden).find((s) => s.member_id === member.id) ?? null;
-    return (
-      <div className="kid"><div className="wrap lezer-pagina">
-        <Lezer boek={boek} stem={eigen} band={boek.groep} onStop={() => setLuisterAlles(false)} onEinde={() => setLuisterAlles(false)} />
-      </div></div>
-    );
-  }
-
-  if (boek) {
-    const blad = boek.bladzijden[pagina];
-    const klaar = new Set(mijn(boek.id).map((o) => o.pagina));
-    const sec = Math.floor(tijd / 1000);
-    return (
-      <>
-        <TopBar />
-        <div className="wrap">
-          <p><button className="link" onClick={() => { stop(); naarPagina(0); setBoek(null); }}>← Alle boekjes</button></p>
-          <h1 style={{ marginBottom: ".2rem" }}>{boek.titel}</h1>
-          <p className="muted" style={{ marginTop: 0 }}>Bladzijde {pagina + 1} van {boek.bladzijden.length} · {klaar.size} ingesproken</p>
-          <div className="insp-paginas">
-            {boek.bladzijden.map((_, p) => (
-              <button key={p} className={`${klaar.has(p) ? "klaar" : ""} ${p === pagina ? "nu" : ""}`} onClick={() => naarPagina(p)}
-                aria-label={`Bladzijde ${p + 1}${klaar.has(p) ? " (ingesproken)" : ""}`}>{p + 1}</button>
-            ))}
-          </div>
-          <Plaatje p={blad.plaatje} klein />
-          <p className="insp-tekst">{blad.tekst}</p>
-
-          <div className="insp-knoppen">
-            {opnemer ? (
-              <button className="insp-rec bezig" onClick={stop}>⏹ Stop ({Math.floor(sec / 60)}:{String(sec % 60).padStart(2, "0")})</button>
-            ) : nieuw ? <>
-              <button className="secondary" onClick={() => luister()}>▶️ Luister</button>
-              <button className="secondary" onClick={start}>🔁 Opnieuw</button>
-              <button style={{ background: "var(--groen)" }} disabled={!!bezig} onClick={bewaar}>✅ Bewaren</button>
-            </> : huidige ? <>
-              <button className="secondary" onClick={() => luister(huidige)}>▶️ Luister</button>
-              <button className="insp-rec" onClick={start}>🎙️ Opnieuw inspreken</button>
-              {zeker
-                ? <button className="secondary" style={{ color: "var(--rood)" }} disabled={!!bezig} onClick={() => weg(huidige)}>Ja, weghalen</button>
-                : <button className="secondary" onClick={() => setZeker(true)}>🗑️</button>}
-            </> : (
-              <button className="insp-rec" onClick={start}>🎙️ Opnemen</button>
-            )}
-          </div>
-          {huidige && !nieuw && !opnemer && <p className="ok">✓ Deze bladzijde heb je ingesproken.</p>}
-          {opnemer && <p className="muted">Lees de tekst rustig voor. Druk op stop als je klaar bent.</p>}
-          {bezig && <p className="muted">{bezig}</p>}
-          {fout && <div className="error">{fout}</div>}
-          <audio ref={speler} />
-
-          <div className="row" style={{ justifyContent: "space-between", marginTop: "1rem" }}>
-            <button className="secondary" disabled={pagina === 0 || !!opnemer} onClick={() => naarPagina(pagina - 1)}>← Vorige</button>
-            <button className="secondary" disabled={pagina + 1 >= boek.bladzijden.length || !!opnemer} onClick={() => naarPagina(pagina + 1)}>Volgende →</button>
-          </div>
-          {klaar.size > 0 && <p style={{ marginTop: "1rem" }}>
-            <button onClick={() => { stop(); setLuisterAlles(true); }}>📖 Bekijk het boekje met jouw stem</button>
-          </p>}
-        </div>
-      </>
-    );
-  }
-
-  const groepen: AgeBand[] = ["3-5", "6-7", "8-9", "10-12"];
+  if (!api || !member) return <><TopBar /><div className="wrap"><p className="muted">Even laden…</p></div></>;
   return (
     <>
       <TopBar />
-      <div className="wrap">
-        <p><Link to="/">← Terug</Link></p>
-        <h1>🎙️ Voorlezen inspreken</h1>
-        <div className="card">
-          <p style={{ marginTop: 0 }}>Lees een boekje voor met je eigen stem. Op de tablet kiest het kind daarna wie er voorleest,
-            en de bladzijden slaan vanzelf om als jouw stem klaar is.</p>
-          <p className="muted" style={{ marginBottom: 0 }}>Tip: zoek een stille plek, houd de telefoon op een hand afstand en wacht na het
-            drukken een tel voor je begint. Alleen jullie gezin hoort de opnames.</p>
-        </div>
-        {groepen.map((g) => {
-          const lijst = BOEKJES.filter((b) => b.groep === g);
-          if (!lijst.length) return null;
-          return (
-            <div key={g}>
-              <h2>{AGE_BANDS.find((a) => a.key === g)?.emoji} {AGE_BANDS.find((a) => a.key === g)?.label}</h2>
-              {lijst.map((b) => {
-                const ik = mijn(b.id).length;
-                const anderen = stemmenVoor(opnames, b.id, leden).filter((s) => s.member_id !== member?.id);
-                return (
-                  <button key={b.id} className="insp-boek" onClick={() => { setBoek(b); setPagina(Math.min(ik, b.bladzijden.length - 1)); }}>
-                    <Plaatje p={b.bladzijden[0].plaatje} klein />
-                    <span>
-                      <strong>{b.titel}</strong>
-                      <span className="muted">{ik === 0 ? `${b.bladzijden.length} bladzijden` : ik >= b.bladzijden.length ? "✅ Helemaal ingesproken" : `${ik} van ${b.bladzijden.length} ingesproken`}</span>
-                      {anderen.length > 0 && <span className="muted" style={{ display: "block" }}>Ook: {anderen.map((s) => `${s.avatar} ${s.naam}`).join(", ")}</span>}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          );
-        })}
-      </div>
+      <InspreekStudio api={api} ik={{ member_id: member.id, naam: member.display_name, avatar: member.avatar }}
+        anderen={(boek) => stemmenVoor(alle, boek, leden).filter((s) => s.member_id !== member.id).map((s) => `${s.avatar} ${s.naam}`)}
+        boven={<>
+          <p><Link to="/">← Terug</Link></p>
+          <h1>🎙️ Voorlezen inspreken</h1>
+          <div className="card">
+            <p style={{ marginTop: 0 }}>Lees een boekje voor met je eigen stem, of vertel het op je eigen manier. Op de tablet kiest het
+              kind daarna wie er voorleest, en de bladzijden slaan vanzelf om als jouw stem klaar is.</p>
+            <p className="muted" style={{ marginBottom: 0 }}>Tip: zoek een stille plek, houd de telefoon op een hand afstand en wacht na
+              het drukken een tel voor je begint. Alleen jullie gezin hoort de opnames.</p>
+          </div>
+          {isParent(member.role) && <Gastlinks familyId={member.family_id} />}
+        </>} />
     </>
+  );
+}
+
+interface Gast { id: string; display_name: string; avatar: string }
+interface GastLink { id: string; member_id: string; verloopt_at: string; ingetrokken_at: string | null; laatst_gebruikt_at: string | null }
+
+const AVATARS = ["👵", "👴", "🧓", "👩", "👨"];
+const datum = (s: string) => new Date(s).toLocaleDateString("nl-NL", { day: "numeric", month: "long" });
+
+export function gastLinkTekst(naam: string, url: string) {
+  return `Hoi ${naam}! Wil je een verhaaltje voorlezen voor de kinderen? Tik op deze link:\n${url}\n\n`
+    + "1. Kies een boekje.\n2. Druk op 🎙️ Opnemen en lees de tekst voor. Druk daarna op Stop.\n"
+    + "3. Druk op ✅ Bewaren. Dan ga je vanzelf naar de volgende bladzijde.\n\n"
+    + "Je hebt geen account nodig. Je telefoon vraagt één keer of de microfoon aan mag: kies Toestaan. "
+    + "De kinderen horen jouw stem op hun tablet. Deze link is alleen voor jou, stuur hem niet door.";
+}
+
+// Opa of oma laten inspreken met alleen een link (geen account). De link werkt alleen voor de inspreekpagina.
+function Gastlinks({ familyId }: { familyId: string }) {
+  const [gasten, setGasten] = useState<Gast[]>([]);
+  const [links, setLinks] = useState<GastLink[]>([]);
+  const [open, setOpen] = useState(false);
+  const [naam, setNaam] = useState("");
+  const [avatar, setAvatar] = useState("👵");
+  const [gemaakt, setGemaakt] = useState<{ naam: string; url: string } | null>(null);
+  const [weg, setWeg] = useState<string | null>(null);
+  const [bezig, setBezig] = useState(false);
+  const [fout, setFout] = useState("");
+  const [gekopieerd, setGekopieerd] = useState(false);
+
+  async function laad() {
+    const [g, l] = await Promise.all([
+      supabase.from("family_members").select("id, display_name, avatar").eq("family_id", familyId).eq("role", "grandparent").is("user_id", null),
+      supabase.from("voorlees_gastlinks").select("id, member_id, verloopt_at, ingetrokken_at, laatst_gebruikt_at").eq("family_id", familyId).order("created_at", { ascending: false }),
+    ]);
+    setGasten((g.data as Gast[]) ?? []);
+    setLinks((l.data as GastLink[]) ?? []);
+  }
+  useEffect(() => { laad(); }, [familyId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function maak(memberId?: string, wie?: string) {
+    setBezig(true); setFout(""); setGekopieerd(false);
+    const { data, error } = await supabase.rpc("maak_voorlees_gastlink", { p_naam: naam.trim(), p_avatar: avatar, p_member_id: memberId ?? null });
+    setBezig(false);
+    if (error) { setFout(error.message.includes("naam") ? "Vul een naam in." : error.message.includes("genoeg") ? "Je hebt vandaag al genoeg links gemaakt." : "De link maken lukte niet."); return; }
+    const token = (data as { token: string }).token;
+    setGemaakt({ naam: wie ?? naam.trim(), url: `${location.origin}/opname/${token}` });
+    setNaam(""); setOpen(false);
+    laad();
+  }
+
+  async function intrekken(id: string) {
+    const { error } = await supabase.rpc("trek_voorlees_gastlink_in", { p_id: id });
+    if (error) setFout("Intrekken lukte niet."); else { setGemaakt(null); laad(); }
+  }
+
+  // Opa/oma helemaal weghalen: eerst alle opnames uit de opslag, dan het gezinslid (opnames en links gaan dan mee).
+  async function verwijder(g: Gast) {
+    setBezig(true); setFout("");
+    try {
+      const map = `${familyId}/${g.id}`;
+      const { data } = await supabase.storage.from("voorlezen").list(map, { limit: 1000 });
+      const paden = (data ?? []).map((f) => `${map}/${f.name}`);
+      if (paden.length) {
+        const { error } = await supabase.storage.from("voorlezen").remove(paden);
+        if (error) throw error;
+      }
+      const { error } = await supabase.from("family_members").delete().eq("id", g.id);
+      if (error) throw error;
+      setWeg(null); setGemaakt(null); laad();
+    } catch { setFout("Verwijderen lukte niet. Probeer het nog eens."); }
+    finally { setBezig(false); }
+  }
+
+  async function kopieer(url: string) {
+    try { await navigator.clipboard.writeText(url); setGekopieerd(true); } catch { setFout("Kopiëren lukte niet. Houd de link ingedrukt om hem te kopiëren."); }
+  }
+
+  return (
+    <div className="card">
+      <h2 style={{ marginTop: 0 }}>👵 Opa of oma laten inspreken</h2>
+      <p className="muted" style={{ marginTop: 0 }}>Stuur opa of oma een link via WhatsApp. Ze hoeven geen account te maken: ze openen de link,
+        kiezen een boekje en spreken het in, ook op hun eigen manier. Met de link zien ze verder niets van jullie gezin.</p>
+
+      {gemaakt && <div className="ok" style={{ color: "var(--ink)" }}>
+        <p style={{ marginTop: 0 }}><strong>De link voor {gemaakt.naam} staat klaar.</strong> Stuur hem nu door: hij is alleen nu te zien.</p>
+        <p style={{ wordBreak: "break-all", fontSize: ".85rem" }}>{gemaakt.url}</p>
+        <div className="insp-knoppen">
+          <a className="btn" style={{ background: "#25d366", textAlign: "center" }} target="_blank" rel="noreferrer"
+            href={`https://wa.me/?text=${encodeURIComponent(gastLinkTekst(gemaakt.naam, gemaakt.url))}`}>💬 Stuur via WhatsApp</a>
+          {"share" in navigator && <button className="secondary" onClick={() => navigator.share({ text: gastLinkTekst(gemaakt.naam, gemaakt.url) }).catch(() => {})}>📤 Delen</button>}
+          <button className="secondary" onClick={() => kopieer(gemaakt.url)}>{gekopieerd ? "✓ Gekopieerd" : "📋 Kopiëren"}</button>
+        </div>
+      </div>}
+
+      {gasten.map((g) => {
+        const l = links.find((x) => x.member_id === g.id && !x.ingetrokken_at && new Date(x.verloopt_at) > new Date());
+        return (
+          <div key={g.id} className="row" style={{ justifyContent: "space-between", borderTop: "1px solid var(--lijn)", padding: ".6rem 0", gap: ".4rem" }}>
+            <span><strong>{g.avatar} {g.display_name}</strong><br />
+              <span className="muted">{l ? `Link werkt tot ${datum(l.verloopt_at)}${l.laatst_gebruikt_at ? ` · laatst gebruikt ${datum(l.laatst_gebruikt_at)}` : " · nog niet gebruikt"}` : "Geen werkende link"}</span>
+            </span>
+            <span className="row" style={{ gap: ".4rem" }}>
+              <button className="secondary" disabled={bezig} onClick={() => maak(g.id, g.display_name)}>{l ? "Nieuwe link" : "Link maken"}</button>
+              {l && <button className="secondary" onClick={() => intrekken(l.id)}>Intrekken</button>}
+              {weg === g.id
+                ? <button className="secondary" style={{ color: "var(--rood)" }} disabled={bezig} onClick={() => verwijder(g)}>Ja, alles weg</button>
+                : <button className="secondary" onClick={() => setWeg(g.id)} aria-label={`${g.display_name} verwijderen`}>🗑️</button>}
+            </span>
+            {weg === g.id && <p className="muted" style={{ width: "100%", margin: 0 }}>{g.display_name} en alle opnames van {g.display_name} worden verwijderd.</p>}
+          </div>
+        );
+      })}
+
+      {open ? <div style={{ borderTop: gasten.length ? "1px solid var(--lijn)" : undefined, paddingTop: ".6rem" }}>
+        <label>Naam (zo ziet het kind het)<input type="text" value={naam} maxLength={40} placeholder="Bijvoorbeeld Oma Ria" onChange={(e) => setNaam(e.target.value)} /></label>
+        <div className="row" style={{ gap: ".4rem", margin: ".5rem 0" }}>
+          {AVATARS.map((a) => <button key={a} className={`chip ${avatar === a ? "on" : ""}`} style={{ fontSize: "1.4rem" }} onClick={() => setAvatar(a)}>{a}</button>)}
+        </div>
+        <div className="row" style={{ gap: ".4rem" }}>
+          <button disabled={bezig || !naam.trim()} onClick={() => maak()}>Link maken</button>
+          <button className="secondary" onClick={() => setOpen(false)}>Annuleren</button>
+        </div>
+      </div> : <button onClick={() => { setOpen(true); setGemaakt(null); }}>➕ Link voor opa of oma</button>}
+      {fout && <div className="error">{fout}</div>}
+    </div>
   );
 }
