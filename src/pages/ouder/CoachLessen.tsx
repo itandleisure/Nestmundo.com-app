@@ -15,7 +15,7 @@ type Les = {
 
 const vak = (id: string) => LEARN_SUBJECTS.find((s) => s.id === id)?.label ?? id;
 
-// Lessen van het gezin (mobile first): meekijken (verplicht bij kinderen), verslag lezen, annuleren en melden.
+// Lessen van het gezin (mobile first): meekijken (mag altijd, hoeft niet), verslag lezen, annuleren en melden.
 export default function CoachLessen() {
   const { family } = useSession();
   const [params] = useSearchParams();
@@ -90,10 +90,9 @@ function LesKaart({ les: l, nu, herlaad }: { les: Les; nu: number; herlaad: () =
         {zelf ? <Link className="btn terra" to={`/les/${l.id}`}>Naar de les</Link>
           : <Link className="btn terra" to={`/les/${l.id}?kijken=1`}>👀 Meekijken</Link>}
       </div>}
-      {lokaalOpen && !zelf && <p className="muted">Pas als een ouder meekijkt, kan {l.leerling_naam} de les in. Je ziet en hoort alles,
+      {lokaalOpen && !zelf && <p className="muted">Je kunt meekijken als je wilt. Je ziet en hoort alles,
         maar je microfoon en camera staan uit. De coach ziet dat er een ouder meekijkt.</p>}
-      {l.status === "geboekt" && !lokaalOpen && !zelf && start > nu && <p className="muted">Kijk mee als de les begint (het leslokaal gaat 10 minuten van tevoren open).
-        Zonder meekijkende ouder kan een kind de les niet in.</p>}
+      {l.status === "geboekt" && !lokaalOpen && !zelf && start > nu && <p className="muted">Wil je meekijken? Dat kan zodra de les begint (het leslokaal gaat 10 minuten van tevoren open).</p>}
 
       {l.verslag && <div style={{ marginTop: ".5rem" }}>
         <b>Verslag van {l.coach_voornaam}</b>
