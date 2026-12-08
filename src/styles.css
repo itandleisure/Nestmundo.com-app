@@ -125,6 +125,7 @@ th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--lijn);
 .hometile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem;
   aspect-ratio: 1; border-radius: 28px; border: 0; color: var(--ink); text-decoration: none; font-weight: 600;
   font-size: 1.1rem; padding: .5rem; cursor: pointer; }
+.hometile .tile-sub { font-size: .8rem; font-weight: 500; color: var(--muted, #6b7280); margin-top: -.25rem; }
 .hometile .icon { font-size: 2.6rem; line-height: 1; }
 .hometile[data-app="spel"] { background: #dde6f2; }
 .hometile[data-app="leren"] { background: #f7ebc8; }

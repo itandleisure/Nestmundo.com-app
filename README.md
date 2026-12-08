@@ -59,7 +59,7 @@ voor spelletjes en filmpjes.
   vervagen, en GPS- en toestelgegevens verdwijnen omdat de foto opnieuw wordt opgeslagen. Andere gezinnen zien niet wie
   de foto plaatste. Eén melding is genoeg om een foto te verbergen; het gezin kan hem één keer terugzetten, daarna
   beslist de beheerder. Overzicht voor het gezin: `/plekfotos`.
-- **Verhuisgids** (`/verhuisgids`, ook `/checklist`; kaart met voortgang bovenaan het ouderscherm en een tegel; alleen ouders):
+- **Verhuisgids** (`/verhuisgids`, ook `/checklist`; tegel op het ouderscherm met de voortgang; alleen ouders):
   emigratie-checklist Nederland → Spanje in drie fases (Voor vertrek, Eerste maanden, Jaar 1-2) op een tijdlijn. Ouders vullen
   (ongeveer) hun vertrekdatum in; dan staat bij elke stap wanneer hij aan de beurt is en wat "Binnenkort" is. Per stap: uitleg,
   link naar de officiële bron, "Hier ben ik mee bezig" en een vinkje "Klaar". Bovenaan staat waar het gezin mee bezig is.

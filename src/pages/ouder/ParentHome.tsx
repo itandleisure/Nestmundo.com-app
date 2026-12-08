@@ -8,7 +8,7 @@ import { getDevice } from "../../lib/device";
 import { GemeldeFotosMelding } from "./MijnPlekFotos";
 import { isOn } from "../../lib/sections";
 import { NieuweTekeningenMelding } from "./Tekeningen";
-import { VerhuisgidsKaart } from "./Verhuisgids";
+import { VerhuisgidsTegelTekst } from "./Verhuisgids";
 import { useNieuweAntwoorden } from "../../components/CommunityVragen";
 
 // Startscherm voor ouders: de verhuisgids (emigratie-checklist), zelf spelen, leren en filmpjes kijken, de kinderen van vandaag, en Beheer.
@@ -50,14 +50,13 @@ export default function ParentHome() {
           <p style={{ margin: ".25rem 0 0" }}>"{nieuweAntwoorden[0].vraag.length > 90 ? nieuweAntwoorden[0].vraag.slice(0, 90) + "…" : nieuweAntwoorden[0].vraag}" Bekijk het in de Community →</p>
         </Link>}
         <h1>Hoi {member?.display_name}!</h1>
-        <VerhuisgidsKaart />
         <div className="hometiles">
           {isOn(member?.home_sections, "games") && <button className="hometile" data-app="spel" onClick={self("/kind/spelletjes")}><span className="icon">🎮</span>Spelletjes</button>}
           {isOn(member?.home_sections, "learn") && <button className="hometile" data-app="leren" onClick={self("/kind/leren")}><span className="icon">📚</span>Leren</button>}
           {isOn(member?.home_sections, "videos") && <button className="hometile" data-app="film" onClick={self("/kind/filmpjes")}><span className="icon">📺</span>Filmpjes</button>}
           {isOn(member?.home_sections, "stickers") && <button className="hometile" data-app="sticker" onClick={self("/kind/stickers")}><span className="icon">⭐</span>Stickerboek</button>}
           {isOn(member?.home_sections, "kaart") && <Link className="hometile" data-app="kaart" to="/uitjes"><span className="icon">🎡</span>Uitjes</Link>}
-          <Link className="hometile" data-app="gids" to="/verhuisgids"><span className="icon">🧳</span>Verhuisgids</Link>
+          <Link className="hometile" data-app="gids" to="/verhuisgids"><span className="icon">🧳</span>Verhuisgids<VerhuisgidsTegelTekst /></Link>
           <Link className="hometile" data-app="coach" to="/taalcoaches"><span className="icon">🗣️</span>Taalcoaches</Link>
           <Link className="hometile" data-app="community" to="/community"><span className="icon">💬</span>Community
             {aantalNieuw > 0 && <span className="tile-bolletje" aria-label={`${aantalNieuw} nieuw`}>{aantalNieuw}</span>}</Link>
