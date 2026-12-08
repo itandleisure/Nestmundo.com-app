@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import TopBar from "../../components/TopBar";
+import UitgelichteFoto from "../../components/plekfoto/UitgelichteFoto";
 import { useSession } from "../../lib/session";
 import { errText, supabase } from "../../lib/supabase";
 import { bewaarOffline, isNetwerkFout, leesOffline, metLimiet } from "../../lib/offline";
@@ -388,6 +389,7 @@ export default function Uitjes() {
         {g && !formOpen && (
           <div className="uitjes-sheet">
             <button className="uitjes-sluit" onClick={() => setGekozen(null)} aria-label="Sluiten">✕</button>
+            {!offline && <UitgelichteFoto key={g.id} plekRef={plekRef(g.id)} klein onClick={() => nav(plekUrl(plekRef(g.id), g.naam))} />}
             <PlekKop p={g} />
             <div className="uitjes-knoppen">
               <button onClick={() => nav(plekUrl(plekRef(g.id), g.naam))}>Meer info{g.fotos ? ` · 📷 ${g.fotos}` : ""}{g.reacties ? ` · 💬 ${g.reacties}` : ""}</button>
@@ -400,6 +402,7 @@ export default function Uitjes() {
         {o && !formOpen && (
           <div className="uitjes-sheet">
             <button className="uitjes-sluit" onClick={() => setGekozen(null)} aria-label="Sluiten">✕</button>
+            {!offline && <UitgelichteFoto key={o.ref} plekRef={o.ref} klein onClick={() => nav(plekUrl(o.ref, o.naam, o.website))} />}
             <h3 style={{ margin: 0 }}>{soortVan(o.soort).icoon} {o.naam}</h3>
             <p className="muted" style={{ margin: ".2rem 0 .5rem" }}>{o.soort} · {prijsTekst(standaardPrijs(o.soort))} · uit OpenStreetMap</p>
             <div className="uitjes-knoppen">
