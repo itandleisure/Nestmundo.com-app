@@ -7,7 +7,7 @@ import { ONDERWERPEN, onderwerpVan } from "../lib/community";
 
 interface Bericht {
   id: string; vraag_id: string | null; onderwerp: string; tekst: string; created_at: string; van_ons: boolean; status: string;
-  mag_terugzetten: boolean; taal: string | null; vertaling: string | null; volg_ik?: boolean; nieuw?: boolean;
+  mag_terugzetten: boolean; taal: string | null; vertaling: string | null; volg_ik?: boolean; nieuw?: boolean; opgelost?: boolean;
 }
 
 const TAALNAAM: Record<string, string> = {
@@ -113,6 +113,14 @@ export default function CommunityVragen({ onderwerp, opNieuw }: { onderwerp: str
     if (error) { setErr(errText(error)); laad(false); return; }
     setMelding(aan ? "Je volgt deze vraag. Komt er een antwoord, dan zie je dat op je startscherm." : "Je volgt deze vraag niet meer.");
   }
+  async function opgelost(q: Bericht) {
+    const aan = !q.opgelost;
+    if (aan && !confirm("Is je vraag opgelost? Dan sluiten we hem: er kunnen geen nieuwe antwoorden meer bij. Je kunt hem later weer openen.")) return;
+    const { error } = await supabase.rpc("zet_vraag_opgelost", { p_vraag_id: q.id, p_opgelost: aan });
+    if (error) return setErr(errText(error));
+    setMelding(aan ? "Fijn dat het is opgelost! De vraag is gesloten. Andere gezinnen kunnen de antwoorden nog wel lezen." : "De vraag staat weer open voor antwoorden.");
+    laad(false);
+  }
   async function weg(b: Bericht) {
     if (!confirm(b.vraag_id ? "Dit antwoord verwijderen?" : "Deze vraag verwijderen? De antwoorden verdwijnen ook.")) return;
     const { error } = await supabase.rpc("verwijder_gids_bericht", { p_id: b.id });
@@ -154,16 +162,20 @@ export default function CommunityVragen({ onderwerp, opNieuw }: { onderwerp: str
       {vragen.map((q) => {
         const antw = antwoordenBij(q.id);
         return (
-          <div key={q.id} className="gv-vraag">
+          <div key={q.id} className={`gv-vraag ${q.opgelost ? "opgelost" : ""}`}>
+            {q.opgelost && <span className="gv-opgelost">✅ Opgelost</span>}
             {alle && onderwerpVan(q.onderwerp) && <p className="gv-onderwerp">{onderwerpVan(q.onderwerp)!.icoon} {onderwerpVan(q.onderwerp)!.label}</p>}
             <Tekst b={q} />
             {antw.length > 0 && <div className="gv-antwoorden">
               {antw.map((a) => <div key={a.id} className={`gv-antwoord ${a.nieuw ? "nieuw" : ""}`}>{a.nieuw && <span className="gv-nieuw">Nieuw</span>}<Tekst b={a} /></div>)}
             </div>}
-            {online && q.status === "zichtbaar" && <button className={`gv-volg ${q.volg_ik ? "aan" : ""}`} aria-pressed={!!q.volg_ik} onClick={() => volg(q)}>
+            {online && q.status === "zichtbaar" && !q.opgelost && <button className={`gv-volg ${q.volg_ik ? "aan" : ""}`} aria-pressed={!!q.volg_ik} onClick={() => volg(q)}>
               {q.volg_ik ? "🔔 Je volgt deze vraag" : "🔕 Volgen"}
             </button>}
-            {online && q.status === "zichtbaar" && (antwoordOpen === q.id ? <div style={{ marginTop: ".4rem" }}>
+            {online && q.van_ons && q.status === "zichtbaar" && <button className="gv-volg gv-oplos" onClick={() => opgelost(q)}>
+              {q.opgelost ? "↺ Vraag weer openen" : "✅ Opgelost, sluit vraag"}
+            </button>}
+            {online && q.status === "zichtbaar" && !q.opgelost && (antwoordOpen === q.id ? <div style={{ marginTop: ".4rem" }}>
               <textarea value={antwoord[q.id] ?? ""} maxLength={1000} style={{ minHeight: 60 }} aria-label="Jouw antwoord"
                 placeholder="Wat weet jij hierover?" onChange={(e) => setAntwoord((a) => ({ ...a, [q.id]: e.target.value }))} />
               <div className="row" style={{ marginTop: ".3rem" }}>
