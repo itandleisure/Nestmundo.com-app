@@ -402,3 +402,7 @@ img { -webkit-touch-callout: none; }
 .rooster-nav { justify-content: space-between; margin: .75rem 0 .25rem; flex-wrap: nowrap; }
 .rooster-nav button { padding: .4rem .8rem; flex: none; }
 .rooster-nav b { text-align: center; font-size: .95rem; }
+
+/* Bedenktijd-vinkje bij betalen */
+.vinkje { display: flex; gap: .5rem; align-items: flex-start; margin: .75rem 0; font-size: .9rem; line-height: 1.35; cursor: pointer; }
+.vinkje input { width: 1.25rem; height: 1.25rem; margin-top: .1rem; flex: none; }

@@ -65,6 +65,11 @@ voor spelletjes en filmpjes.
 - **Taalcoaches** (`/taalcoaches`, tegel op het ouderscherm; coaches via `/coach`): gezinnen boeken online taalles (Spaans, Nederlands,
   Engels) bij gescreende coaches, voor kinderen en voor ouders. Alleen ouders boeken en betalen (mobile first). Eerst een gratis kennismaking
   van 15 minuten, daarna een losse les of 10 lessen met 2 euro korting per les. Een les duurt 60 minuten (voor iedereen). NestMundo houdt 20% commissie in. Kosteloos annuleren tot 24 uur vooraf.
+  - **Bedenktijd (14 dagen)**: bij betalen vinkt de ouder aan dat de lessen binnen de bedenktijd mogen beginnen (tijdstip wordt
+    bewaard). Onder "Onze lessen" staat een herroepingsknop voor aankopen van de afgelopen 14 dagen: een losse les die nog niet begonnen
+    is gaat volledig terug, bij een pakket komt het geld voor de niet-gegeven lessen terug (gedeeltelijke terugbetaling in Stripe).
+    Stripe maakt bij elke betaling een factuur (0,4%, max. $2 per factuur) en toont de betaalmethoden die in het Stripe-dashboard
+    aan staan (zet daar iDEAL en Bizum aan). Bedrijfsnaam op de factuur: secret `FACTUUR_BEDRIJF` (standaard Fransieee B.V.).
   - **Veiligheid**: een coach is pas zichtbaar als de beheerder identiteit, gesprek/proefles en (voor kinderen) een bewijs van goed gedrag
     (VOG of Spaans Certificado de Delitos de Naturaleza Sexual, max. een jaar oud) heeft vastgelegd en de coach heeft goedgekeurd.
     De coach ziet alleen voornaam, leeftijdsgroep en het doel. Lessen alleen via het leslokaal in de app. Een kind kan zelf de les in;
