@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { useSession } from "../../lib/session";
 import { isOn } from "../../lib/sections";
 import { supabase } from "../../lib/supabase";
+import { flushPending, recordShift } from "../../lib/leerWachtrij";
 import StarReward, { type Reward } from "../../components/StarReward";
 import { LANG_NAME, speak } from "../../lib/words";
 import { bandInfo, MAX_LEVEL } from "../../lib/ageBands";
@@ -25,17 +26,33 @@ export default function Learn() {
   const [picked, setPicked] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [err, setErr] = useState("");
+  const [offline, setOffline] = useState(false);
+  const [synced, setSynced] = useState(0);
 
   const key = (s: Subject) => (s === "woordjes" ? `woordjes-${lang}` : "sommen");
   const level = subject ? levels[key(subject)] ?? 1 : 1;
 
+  // Niveaus van de server; zonder internet die van de vorige keer (op dit toestel bewaard).
   useEffect(() => {
     if (!member) return;
+    const k = `nm.leerniveaus.${member.id}`;
+    try { setLevels(JSON.parse(localStorage.getItem(k) || "{}")); } catch { /* niets */ }
     supabase.from("learn_levels").select("subject, level").eq("member_id", member.id).then(({ data }) => {
+      if (!data) return;
       const m: Record<string, number> = {};
-      (data ?? []).forEach((r: { subject: string; level: number }) => { m[r.subject] = r.level; });
+      data.forEach((r: { subject: string; level: number }) => { m[r.subject] = r.level; });
       setLevels(m);
+      try { localStorage.setItem(k, JSON.stringify(m)); } catch { /* vol */ }
     });
+  }, [member, synced]);
+
+  // Sterren die zonder internet verdiend zijn doorsturen zodra dat kan.
+  useEffect(() => {
+    if (!member) return;
+    const go = () => flushPending(member.id).then((s) => s && setSynced((x) => x + s));
+    go();
+    window.addEventListener("online", go);
+    return () => window.removeEventListener("online", go);
   }, [member]);
 
   const questions = useMemo(
@@ -49,7 +66,7 @@ export default function Learn() {
   }, [questions, i, subject, lang]);
 
   function start(s: Subject) {
-    setSubject(s); setRound((r) => r + 1); setI(0); setScore(0); setPicked(null); setResult(null); setErr("");
+    setSubject(s); setRound((r) => r + 1); setI(0); setScore(0); setPicked(null); setResult(null); setErr(""); setOffline(false);
   }
 
   function choose(a: string) {
@@ -61,12 +78,11 @@ export default function Learn() {
     setTimeout(async () => {
       setPicked(null);
       if (i + 1 < questions.length) { setI(i + 1); return; }
-      const { data, error } = await supabase.rpc("record_learning", {
-        p_member_id: member!.id, p_subject: key(subject!), p_correct: newScore, p_total: questions.length,
-      });
-      if (error) setErr("Opslaan lukte niet. Probeer het later nog eens.");
+      const uit = await recordShift({ member_id: member!.id, subject: key(subject!), correct: newScore, total: questions.length });
+      if (uit === "offline") setOffline(true);
+      else if (uit === "error") setErr("Opslaan lukte niet. Probeer het later nog eens.");
       else {
-        const r = data as Result;
+        const r = uit as Result;
         setResult(r);
         setLevels((l) => ({ ...l, [key(subject!)]: r.level }));
       }
@@ -101,6 +117,7 @@ export default function Learn() {
       <div className="wrap" style={{ textAlign: "center" }}>
         <h1 style={{ marginTop: "1.5rem" }}>{score} van de {questions.length} goed!</h1>
         {result && <StarReward r={result} correct={score} />}
+        {offline && <p style={{ fontSize: "1.2rem" }}>{"⭐".repeat(score)}<br />Je speelt zonder internet. Je sterren komen in je stickerboek zodra er weer internet is.</p>}
         {up && <p className="ok" style={{ display: "inline-block" }}>🚀 Knap! Volgende keer wordt het iets moeilijker.</p>}
         {down && <p className="muted">Volgende keer wordt het iets makkelijker.</p>}
         {err && <div className="error">{err}</div>}

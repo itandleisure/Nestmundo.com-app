@@ -7,7 +7,7 @@ import { supabase } from "../../../lib/supabase";
 import { VOICE } from "../../../lib/words";
 import { AGE_LEVELS, memberAgeLevel, type AgeLevel } from "../../../lib/ageLevel";
 import { MAX_LEVEL } from "../../../lib/ageBands";
-import { flushPending, recordShift, type RecordResult } from "../kassa/sync";
+import { flushPending, recordShift, type RecordResult } from "../../../lib/leerWachtrij";
 import { GROEPEN, ronde, toonMinuten, VRAGEN_PER_RONDE, type Optie, type Vraag } from "./vragen";
 import { isTaal, TALEN, tx, VLAG, type Taal } from "./tijd";
 import Wijzerklok, { Digitaal } from "./Wijzerklok";

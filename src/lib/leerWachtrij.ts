@@ -1,9 +1,10 @@
-// Uitslagen die offline gespeeld zijn bewaren we kort op dit apparaat (alleen kind-id en score),
+// Uitslagen van leren (sommen, woordjes, klok, winkeltje) die offline gespeeld zijn bewaren we kort op dit apparaat (alleen kind-id en score),
 // en sturen we door naar de server zodra er weer internet is. De server bepaalt de beloning.
-import { supabase } from "../../../lib/supabase";
-import type { Reward } from "../../../components/StarReward";
+import { supabase } from "./supabase";
+import { metLimiet } from "./offline";
+import type { Reward } from "../components/StarReward";
 
-const KEY = "nm-kassa-wachtrij";
+const KEY = "nm-kassa-wachtrij";   // oude naam laten staan: er kunnen nog uitslagen onder bewaard zijn
 interface Pending { member_id: string; subject: string; correct: number; total: number }
 
 function load(): Pending[] {
@@ -20,11 +21,11 @@ export type RecordResult = Reward | "offline" | "error";
 
 export async function recordShift(p: Pending): Promise<RecordResult> {
   if (!navigator.onLine) { save([...load(), p]); return "offline"; }
-  const { data, error } = await supabase.rpc("record_learning", {
+  const { data, error } = await metLimiet(supabase.rpc("record_learning", {
     p_member_id: p.member_id, p_subject: p.subject, p_correct: p.correct, p_total: p.total,
-  });
+  }));
   if (error) {
-    if (isNetworkError(error.message)) { save([...load(), p]); return "offline"; }
+    if (isNetworkError((error as { message: string }).message)) { save([...load(), p]); return "offline"; }
     return "error";
   }
   return data as Reward;
@@ -39,10 +40,10 @@ export async function flushPending(memberId: string): Promise<number> {
   const rest = list.filter((x) => x.member_id !== memberId);
   let stickers = 0;
   for (const p of mine) {
-    const { data, error } = await supabase.rpc("record_learning", {
+    const { data, error } = await metLimiet(supabase.rpc("record_learning", {
       p_member_id: p.member_id, p_subject: p.subject, p_correct: p.correct, p_total: p.total,
-    });
-    if (error && isNetworkError(error.message)) rest.push(p);
+    }));
+    if (error && isNetworkError((error as { message: string }).message)) rest.push(p);
     else if ((data as { sticker: string | null } | null)?.sticker) stickers++;
   }
   save(rest);

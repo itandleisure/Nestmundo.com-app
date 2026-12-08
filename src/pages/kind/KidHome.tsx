@@ -1,13 +1,23 @@
 import { Link, useNavigate } from "react-router-dom";
 import { stopPreview, useSession } from "../../lib/session";
 import { supabase } from "../../lib/supabase";
+import { useEffect } from "react";
 import { fmtMin, usePlaytimeStatus } from "../../lib/playtime";
+import { flushPending } from "../../lib/leerWachtrij";
 import CoachlesBanner from "./CoachlesBanner";
 
 export default function KidHome() {
   const { member, preview } = useSession();
   const nav = useNavigate();
-  const { status } = usePlaytimeStatus(member?.id);
+  const { status, refresh } = usePlaytimeStatus(member?.id);
+  // Sterren die zonder internet verdiend zijn doorsturen (die geven ook extra speeltijd).
+  useEffect(() => {
+    if (!member || preview) return;
+    const go = () => { flushPending(member.id).then(() => refresh()); };
+    go();
+    window.addEventListener("online", go);
+    return () => window.removeEventListener("online", go);
+  }, [member, preview, refresh]);
   const sec = status?.sections;
   const off = (s: "learn" | "games" | "videos") => sec && (!sec[s]?.enabled || (s !== "learn" && (sec[s]?.remaining_seconds ?? 0) <= 0));
 
