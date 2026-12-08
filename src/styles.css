@@ -358,3 +358,13 @@ button.opnieuw:hover { filter: brightness(1.08); }
 .fotogroot-pijl:disabled { opacity: .3; }
 img { -webkit-touch-callout: none; }
 .uitjes-offline { background: #fff6e0; border: 1px solid #e7c873; border-radius: 10px; padding: .55rem .75rem; font-size: .92rem; }
+
+/* Beheer: knoppen als tegels, in dezelfde stijl als het startscherm (altijd 3 naast elkaar, past op elke telefoon). */
+.beheer-tegels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin: .5rem 0 1.25rem; }
+.beheer-tegels button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem;
+  min-height: 92px; border-radius: 22px; border: 3px solid transparent; color: var(--ink); font-weight: 600; font-size: 1rem;
+  padding: .5rem .25rem; min-width: 0; text-align: center; }
+.beheer-tegels button .icon { font-size: 2rem; line-height: 1; }
+.beheer-tegels button[aria-selected="true"] { border-color: var(--navy); box-shadow: 0 3px 10px rgba(31,78,121,.18); }
+.beheer-tegels button:hover { filter: brightness(.97); }
+@media (min-width: 700px) { .beheer-tegels { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
