@@ -3,9 +3,10 @@ import { useSession } from "../lib/session";
 import { errText, supabase } from "../lib/supabase";
 import { bewaarUitje, isNetwerkFout, leesUitje, metLimiet } from "../lib/offline";
 import { MeldReactie } from "./PlekReacties";
+import { ONDERWERPEN, onderwerpVan } from "../lib/community";
 
 interface Bericht {
-  id: string; vraag_id: string | null; tekst: string; created_at: string; van_ons: boolean; status: string;
+  id: string; vraag_id: string | null; onderwerp: string; tekst: string; created_at: string; van_ons: boolean; status: string;
   mag_terugzetten: boolean; taal: string | null; vertaling: string | null;
 }
 
@@ -14,21 +15,23 @@ const TAALNAAM: Record<string, string> = {
 };
 const datum = (s: string) => new Date(s).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" });
 
-// Aantal vragen per stap, voor de knop bij elke stap.
-export function useGidsVragenAantallen() {
+// Aantal vragen per onderwerp.
+export function useCommunityAantallen() {
   const [aantallen, setAantallen] = useState<Record<string, number>>({});
   useEffect(() => {
     (async () => {
-      const { data, error } = await metLimiet(supabase.rpc("gids_vragen_aantallen"));
+      const { data, error } = await metLimiet(supabase.rpc("community_aantallen"));
       if (error || !data) return;
-      setAantallen(Object.fromEntries((data as { stap_id: string; aantal: number }[]).map((r) => [r.stap_id, r.aantal])));
+      setAantallen(Object.fromEntries((data as { onderwerp: string; aantal: number }[]).map((r) => [r.onderwerp, r.aantal])));
     })();
   }, []);
   return aantallen;
 }
 
-// Vragen en antwoorden van gezinnen bij één stap van de Verhuisgids. Zonder namen, vertaald in de eigen taal.
-export default function GidsVragen({ stapId, opNieuw }: { stapId: string; opNieuw?: () => void }) {
+// Vragen en antwoorden van gezinnen in één onderwerp ("alle" = alles). Zonder namen, vertaald in de eigen taal.
+export default function CommunityVragen({ onderwerp, opNieuw }: { onderwerp: string; opNieuw?: () => void }) {
+  const alle = onderwerp === "alle";
+  const [nieuwOnderwerp, setNieuwOnderwerp] = useState("");
   const { family, member, session } = useSession();
   const uid = session?.user.id ?? "";
   const taal = (member?.language || family?.language || "nl").slice(0, 2);
@@ -44,9 +47,9 @@ export default function GidsVragen({ stapId, opNieuw }: { stapId: string; opNieu
   const [bezig, setBezig] = useState(false);
 
   const laad = useCallback(async (vertaal = true) => {
-    const { data, error } = await metLimiet(supabase.rpc("gids_vragen_bij", { p_stap_id: stapId, p_taal: taal }));
+    const { data, error } = await metLimiet(supabase.rpc("community_berichten", { p_onderwerp: alle ? null : onderwerp, p_taal: taal }));
     if (error && isNetwerkFout(error)) {
-      const oud = uid ? leesUitje<Bericht[]>(uid, "gidsvragen", stapId) : null;
+      const oud = uid ? leesUitje<Bericht[]>(uid, "community", onderwerp) : null;
       setOfflineSinds(oud?.tijd ?? "");
       setLijst(oud?.data ?? []);
       return;
@@ -54,12 +57,12 @@ export default function GidsVragen({ stapId, opNieuw }: { stapId: string; opNieu
     if (error) return setErr(errText(error));
     const l = (data as Bericht[]) ?? [];
     setLijst(l); setOfflineSinds(null);
-    if (uid) bewaarUitje(uid, "gidsvragen", stapId, l);
+    if (uid) bewaarUitje(uid, "community", onderwerp, l);
     if (vertaal && l.some((b) => b.status === "zichtbaar" && !b.vertaling && b.taal !== taal)) {
-      const { data: v, error: ve } = await supabase.functions.invoke("vertaal-tips", { body: { stap: stapId, taal } });
+      const { data: v, error: ve } = await supabase.functions.invoke("vertaal-tips", { body: { onderwerp, taal } });
       if (!ve && (v as { vertaald?: number })?.vertaald) laad(false);
     }
-  }, [stapId, taal, uid]);
+  }, [onderwerp, alle, taal, uid]);
   useEffect(() => { laad(); }, [laad]);
 
   const vragen = useMemo(() => lijst.filter((b) => !b.vraag_id), [lijst]);
@@ -68,9 +71,11 @@ export default function GidsVragen({ stapId, opNieuw }: { stapId: string; opNieu
   async function plaats(vraagId: string | null) {
     const tekst = vraagId ? antwoord[vraagId] ?? "" : vraag;
     if (!family || !tekst.trim()) return;
+    const ow = alle ? nieuwOnderwerp : onderwerp;
+    if (!vraagId && !ow) return setErr("Kies eerst een onderwerp voor je vraag.");
     setErr(""); setMelding(""); setBezig(true);
-    const { data, error } = await supabase.rpc("plaats_gids_bericht", {
-      p_family_id: family.id, p_stap_id: stapId, p_vraag_id: vraagId, p_tekst: tekst,
+    const { data, error } = await supabase.rpc("plaats_community_bericht", {
+      p_family_id: family.id, p_onderwerp: vraagId ? null : ow, p_vraag_id: vraagId, p_tekst: tekst,
     });
     setBezig(false);
     if (error) return setErr(isNetwerkFout(error) ? "Geen internet: niet geplaatst. Probeer het straks opnieuw." : errText(error));
@@ -116,11 +121,12 @@ export default function GidsVragen({ stapId, opNieuw }: { stapId: string; opNieu
     <div className="gv">
       {melding && <div className="ok">{melding}</div>}
       {!online && <p className="muted">📴 Geen internet. {offlineSinds ? "Je ziet de vragen van de laatste keer." : "Open dit een keer met internet om de vragen te zien."}</p>}
-      {vragen.length === 0 && online && <p className="muted">Nog geen vragen bij deze stap. Stel de eerste!</p>}
+      {vragen.length === 0 && online && <p className="muted">Nog geen vragen{alle ? "" : " over dit onderwerp"}. Stel de eerste!</p>}
       {vragen.map((q) => {
         const antw = antwoordenBij(q.id);
         return (
           <div key={q.id} className="gv-vraag">
+            {alle && onderwerpVan(q.onderwerp) && <p className="gv-onderwerp">{onderwerpVan(q.onderwerp)!.icoon} {onderwerpVan(q.onderwerp)!.label}</p>}
             <Tekst b={q} />
             {antw.length > 0 && <div className="gv-antwoorden">
               {antw.map((a) => <div key={a.id} className="gv-antwoord"><Tekst b={a} /></div>)}
@@ -137,8 +143,12 @@ export default function GidsVragen({ stapId, opNieuw }: { stapId: string; opNieu
         );
       })}
       {online && <>
-        <label htmlFor={`gv-${stapId}`} style={{ marginTop: ".6rem" }}>Stel een vraag</label>
-        <textarea id={`gv-${stapId}`} value={vraag} maxLength={1000} onChange={(e) => setVraag(e.target.value)} style={{ minHeight: 60 }}
+        <label htmlFor="gv-nieuw" style={{ marginTop: ".6rem" }}>Stel een vraag</label>
+        {alle && <select aria-label="Onderwerp" value={nieuwOnderwerp} onChange={(e) => setNieuwOnderwerp(e.target.value)} style={{ marginBottom: ".4rem" }}>
+          <option value="">Kies een onderwerp…</option>
+          {ONDERWERPEN.map((o) => <option key={o.id} value={o.id}>{o.icoon} {o.label}</option>)}
+        </select>}
+        <textarea id="gv-nieuw" value={vraag} maxLength={1000} onChange={(e) => setVraag(e.target.value)} style={{ minHeight: 60 }}
           placeholder="Bijv. hoe lang duurde dit bij jullie? Welke verhuizer raden jullie aan?" />
         <p className="muted" style={{ margin: ".2rem 0" }}>Andere gezinnen zien je naam niet. Telefoonnummers, e-mailadressen, links en de namen uit jullie gezin halen we er automatisch uit. Gezinnen met een andere taal lezen je vraag vertaald.</p>
         <button disabled={bezig || !vraag.trim()} onClick={() => plaats(null)}>Vraag plaatsen</button>
