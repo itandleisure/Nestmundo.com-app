@@ -16,12 +16,12 @@ import Device from "./Device";
 import Support from "./Support";
 
 const TABS = [
-  { id: "speeltijd", label: "🎮 Speeltijd" },
-  { id: "leerstof", label: "📚 Leerstof" },
-  { id: "filmpjes", label: "📺 Filmpjes" },
-  { id: "gezin", label: "👨‍👩‍👧 Gezin" },
-  { id: "tablet", label: "📱 Tablet" },
-  { id: "hulp", label: "💬 Hulp" },
+  { id: "speeltijd", icoon: "🎮", label: "Speeltijd", kleur: "#dde6f2" },
+  { id: "leerstof", icoon: "📚", label: "Leerstof", kleur: "#f7ebc8" },
+  { id: "filmpjes", icoon: "📺", label: "Filmpjes", kleur: "#e8e0f0" },
+  { id: "gezin", icoon: "👨‍👩‍👧", label: "Gezin", kleur: "#e3ebdc" },
+  { id: "tablet", icoon: "📱", label: "Tablet", kleur: "#dcefe6" },
+  { id: "hulp", icoon: "💬", label: "Hulp", kleur: "#fde2cf" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 const TAB_KEY = "nestmundo.beheer.tab";
@@ -82,9 +82,11 @@ export default function Beheer() {
       <div className="wrap">
         <p><Link to="/">← Terug</Link></p>
         <h1>⚙️ Beheer</h1>
-        <nav className="tabs" role="tablist">
+        <nav className="beheer-tegels" role="tablist">
           {TABS.map((t) => (
-            <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => choose(t.id)}>{t.label}</button>
+            <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => choose(t.id)} style={{ background: t.kleur }}>
+              <span className="icon">{t.icoon}</span>{t.label}
+            </button>
           ))}
         </nav>
 
