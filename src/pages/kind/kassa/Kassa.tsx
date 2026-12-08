@@ -9,7 +9,7 @@ import { euro } from "./products";
 import { AGE_LEVELS } from "../../../lib/ageLevel";
 import { LEVELS, levelForMember, boostForLevel, makeCustomer, productName, splitMoney, type Customer, type Level } from "./game";
 import { supabase } from "../../../lib/supabase";
-import { flushPending, recordShift, type RecordResult } from "./sync";
+import { flushPending, recordShift, type RecordResult } from "../../../lib/leerWachtrij";
 import "./kassa.css";
 
 const CUSTOMERS = 8;

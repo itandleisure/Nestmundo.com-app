@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase, type PlaytimeStatus } from "./supabase";
 import { getPreviewId, isSelfPlay } from "./session";
+import { isNetwerkFout, metLimiet } from "./offline";
 
 // Bij "Zelf spelen" (ouder speelt zelf) is er geen speeltijdgrens en wordt niets opgeslagen.
 const DAY = 24 * 3600;
@@ -11,16 +12,124 @@ export const freeStatus = (): PlaytimeStatus => ({
   sections: { games: free, videos: free, learn: free },
 });
 
+// ---------------------------------------------------------------
+// Speeltijd zonder internet
+// De laatst bekende speeltijd van het kind staat op dit toestel. Zonder internet tellen we daarvan af,
+// en bewaren we de gespeelde seconden. Zodra er weer internet is, gaan die naar de server.
+// Alleen getallen (seconden per onderdeel), niets anders.
+// ---------------------------------------------------------------
+type Onderdeel = "games" | "videos";
+type Bewaard = { dag: string; status: PlaytimeStatus };
+type Open = { dag: string; games: number; videos: number };
+const statusKey = (memberId: string) => `nm.speeltijd.status.${memberId}`;
+const openKey = (memberId: string) => `nm.speeltijd.open.${memberId}`;
+const vandaag = () => new Date().toLocaleDateString("sv-SE");   // jjjj-mm-dd, tijd van dit toestel
+
+function lees<T>(k: string): T | null {
+  try { return JSON.parse(localStorage.getItem(k) || "null") as T | null; } catch { return null; }
+}
+function bewaarStatus(memberId: string, st: PlaytimeStatus) {
+  try { localStorage.setItem(statusKey(memberId), JSON.stringify({ dag: vandaag(), status: st })); } catch { /* vol */ }
+}
+function openVoor(memberId: string): Open {
+  const o = lees<Open>(openKey(memberId));
+  return o && o.dag === vandaag() ? o : { dag: vandaag(), games: 0, videos: 0 };
+}
+function zetOpen(memberId: string, o: Open) {
+  try {
+    if (o.games > 0 || o.videos > 0) localStorage.setItem(openKey(memberId), JSON.stringify(o));
+    else localStorage.removeItem(openKey(memberId));
+  } catch { /* vol */ }
+}
+function telOffline(memberId: string, section: Onderdeel, secs: number) {
+  if (secs <= 0 || getPreviewId()) return;   // meekijken als ouder verbruikt geen speeltijd
+  const o = openVoor(memberId);
+  o[section] += secs;
+  zetOpen(memberId, o);
+}
+
+// Wat we zonder internet aannemen: de laatst bekende stand, min wat er sindsdien offline is gespeeld.
+// Een nieuwe dag zonder internet: alleen de vaste speeltijd per dag (verdiende minuten komen later).
+// Nooit eerder online gezien: geen speeltijd, want dan weten we niet wat mag.
+function offlineStatus(memberId: string): PlaytimeStatus | null {
+  const b = lees<Bewaard>(statusKey(memberId));
+  if (!b?.status) return null;
+  const o = openVoor(memberId);
+  const st: PlaytimeStatus = JSON.parse(JSON.stringify(b.status));
+  if (b.dag !== vandaag()) {
+    const basis = st.base_minutes * 60;
+    st.earned_minutes = 0; st.bonus_minutes = 0; st.total_minutes = st.base_minutes;
+    st.used_seconds = 0; st.remaining_seconds = basis;
+    for (const s of ["games", "videos"] as const) {
+      const x = st.sections[s];
+      if (!x) continue;
+      x.used_seconds = 0;
+      x.remaining_seconds = x.daily_limit_minutes == null ? basis : Math.min(basis, x.daily_limit_minutes * 60);
+    }
+  }
+  const samen = o.games + o.videos;
+  st.used_seconds += samen;
+  if (st.remaining_seconds != null) st.remaining_seconds = Math.max(st.remaining_seconds - samen, 0);
+  for (const s of ["games", "videos"] as const) {
+    const x = st.sections[s];
+    if (!x) continue;
+    x.used_seconds += o[s];
+    x.remaining_seconds = Math.max(Math.min((x.remaining_seconds ?? DAY) - o[s], st.remaining_seconds ?? DAY), 0);
+  }
+  return st;
+}
+const geenTijd = (): PlaytimeStatus => {
+  const op = { enabled: true, daily_limit_minutes: 0, used_seconds: 0, remaining_seconds: 0 };
+  return { ...freeStatus(), remaining_seconds: 0, sections: { games: op, videos: op, learn: { ...op, remaining_seconds: DAY } } };
+};
+
+// Offline gespeelde tijd van vandaag naar de server sturen (de server neemt maximaal 5 minuten per keer aan).
+// Tijd van een eerdere dag laten we vallen: die dag is voorbij.
+const bezig = new Set<string>();
+export async function stuurOfflineSpeeltijd(memberId: string): Promise<void> {
+  if (!navigator.onLine || bezig.has(memberId) || isSelfPlay() || getPreviewId()) return;
+  const o = openVoor(memberId);
+  if (!o.games && !o.videos) { zetOpen(memberId, o); return; }
+  bezig.add(memberId);
+  zetOpen(memberId, { dag: o.dag, games: 0, videos: 0 });
+  try {
+    for (const s of ["games", "videos"] as const) {
+      while (o[s] > 0) {
+        const stuk = Math.min(o[s], 300);
+        const { data, error } = await metLimiet(supabase.rpc("use_playtime", { p_member_id: memberId, p_section: s, p_seconds: stuk }));
+        if (error) {
+          // Bewaren voor later (bijv. nog geen internet, of de inlog wordt net vernieuwd).
+          // Alleen als de server het echt weigert, laten we het vallen.
+          if (!/niet toegestaan|ongeldig/i.test(String((error as { message?: string }).message))) { const nu = openVoor(memberId); nu[s] += o[s]; zetOpen(memberId, nu); }
+          break;
+        }
+        if (data) bewaarStatus(memberId, data as PlaytimeStatus);
+        o[s] -= stuk;
+      }
+    }
+  } finally { bezig.delete(memberId); }
+}
+
+// Speeltijd ophalen; zonder internet de stand op dit toestel.
+async function haalStatus(memberId: string): Promise<PlaytimeStatus> {
+  await stuurOfflineSpeeltijd(memberId);
+  const { data, error } = await metLimiet(supabase.rpc("playtime_status", { p_member_id: memberId }));
+  if (data) { bewaarStatus(memberId, data as PlaytimeStatus); return data as PlaytimeStatus; }
+  if (error && !isNetwerkFout(error)) console.warn("speeltijd", error);
+  return offlineStatus(memberId) ?? geenTijd();
+}
+
 export function usePlaytimeStatus(memberId?: string) {
   const [status, setStatus] = useState<PlaytimeStatus | null>(null);
   const refresh = useCallback(async () => {
     if (!memberId) return;
     if (isSelfPlay()) { setStatus(freeStatus()); return; }
-    const { data } = await supabase.rpc("playtime_status", { p_member_id: memberId });
-    if (data) setStatus(data as PlaytimeStatus);
+    setStatus(await haalStatus(memberId));
   }, [memberId]);
   useEffect(() => {
     refresh();
+    window.addEventListener("online", refresh);
+    return () => window.removeEventListener("online", refresh);
   }, [refresh]);
   return { status, setStatus, refresh };
 }
@@ -46,7 +155,7 @@ function leftFor(st: PlaytimeStatus, memberId: string, section: "games" | "video
 }
 
 // Houdt de speeltijd bij zolang een spel of filmpje open staat.
-// Meldt elke 30 seconden het verbruik aan de server.
+// Meldt elke 30 seconden het verbruik aan de server; zonder internet wordt het op dit toestel bewaard.
 export function usePlaytimeMeter(memberId: string | undefined, section: "games" | "videos", active = true) {
   const [remaining, setRemaining] = useState<number | null>(null);
   const last = useRef(Date.now());
@@ -57,20 +166,21 @@ export function usePlaytimeMeter(memberId: string | undefined, section: "games" 
     const secs = Math.round((now - last.current) / 1000);
     last.current = now;
     addPreviewUsed(memberId, section, secs);
-    const { data } = secs > 0
-      ? await supabase.rpc("use_playtime", { p_member_id: memberId, p_section: section, p_seconds: Math.min(secs, 300) })
-      : await supabase.rpc("playtime_status", { p_member_id: memberId });
-    const st = data as PlaytimeStatus | null;
+    let st: PlaytimeStatus | null = null;
+    if (secs > 0) {
+      const { data, error } = await metLimiet(supabase.rpc("use_playtime", { p_member_id: memberId, p_section: section, p_seconds: Math.min(secs, 300) }));
+      if (data) { st = data as PlaytimeStatus; bewaarStatus(memberId, st); stuurOfflineSpeeltijd(memberId); }
+      else if (error && isNetwerkFout(error)) { telOffline(memberId, section, secs); st = offlineStatus(memberId) ?? geenTijd(); }
+    } else {
+      st = await haalStatus(memberId);
+    }
     if (st) setRemaining(leftFor(st, memberId, section));
   }, [memberId, section]);
 
   useEffect(() => {
     if (!memberId || !active || isSelfPlay()) return;
     last.current = Date.now();
-    supabase.rpc("playtime_status", { p_member_id: memberId }).then(({ data }) => {
-      const st = data as PlaytimeStatus | null;
-      if (st) setRemaining(leftFor(st, memberId, section));
-    });
+    haalStatus(memberId).then((st) => setRemaining(leftFor(st, memberId, section)));
     const t = setInterval(report, 30_000);
     const tick = setInterval(() => setRemaining((r) => (r == null ? r : Math.max(r - 1, 0))), 1000);
     const onHide = () => { if (document.visibilityState === "hidden") report(); else last.current = Date.now(); };
