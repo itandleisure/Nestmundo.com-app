@@ -95,6 +95,14 @@ export function VerhuisgidsKaart() {
   );
 }
 
+// Rustige voortgang op de Verhuisgids-tegel van het ouderscherm.
+export function VerhuisgidsTegelTekst() {
+  const { gids } = useVerhuisgids();
+  if (!gids) return null;
+  const t = telling(gids.stappen ?? {});
+  return <span className="tile-sub">{t.klaar} van {t.totaal} klaar</span>;
+}
+
 function StapKaart({ stap, status, vertrek, open, onOpen, onZet, vragen }: {
   stap: Stap; status: StapStatus | undefined; vertrek: string | null; open: boolean;
   onOpen: () => void; onZet: (s: StapStatus | null) => void; vragen: number;
