@@ -17,3 +17,13 @@ verify_jwt = true
 
 [functions.vertaal-tips]
 verify_jwt = true
+
+[functions.coach-stripe]
+verify_jwt = true
+
+[functions.coach-leslokaal]
+verify_jwt = true
+
+[functions.stripe-webhook]
+# Stripe stuurt geen Supabase-token mee; de functie controleert zelf de handtekening van Stripe.
+verify_jwt = false

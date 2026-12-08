@@ -2,6 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { stopPreview, useSession } from "../../lib/session";
 import { supabase } from "../../lib/supabase";
 import { fmtMin, usePlaytimeStatus } from "../../lib/playtime";
+import CoachlesBanner from "./CoachlesBanner";
 
 export default function KidHome() {
   const { member, preview } = useSession();
@@ -18,6 +19,7 @@ export default function KidHome() {
       </div>
       {status && status.earned_minutes < status.max_earn_minutes &&
         <p>Leer iets en verdien extra speeltijd! Nog {status.max_earn_minutes - status.earned_minutes} minuten te verdienen vandaag.</p>}
+      {!preview && <CoachlesBanner />}
       <div className="tiles">
         <Link to="/kind/leren" className={`tile ${off("learn") ? "off" : ""}`}><span className="big-emoji">📚</span>Leren</Link>
         <Link to="/kind/spelletjes" className={`tile ${off("games") ? "off" : ""}`}><span className="big-emoji">🎮</span>Spelletjes</Link>

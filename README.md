@@ -51,6 +51,27 @@ voor spelletjes en filmpjes.
   link naar de officiële bron, "Hier ben ik mee bezig" en een vinkje "Klaar". Bovenaan staat waar het gezin mee bezig is.
   De stappen staan in `src/lib/verhuisgids.ts` (met de datum van laatste controle); in de database (`verhuisgids`) staat alleen
   per gezin de vertrekdatum en welke stappen bezig/klaar zijn. Werkt zonder internet met de laatst bewaarde stand.
+- **Vragen van gezinnen in de Verhuisgids**: bij elke stap kunnen ouders een vraag stellen en antwoorden (`gids_berichten`).
+  Andere gezinnen zien geen naam ("Een gezin" / "Jullie"). Bij het plaatsen haalt de database telefoonnummers, e-mailadressen,
+  links en de namen van het eigen gezin (gezinsleden en gezinsnaam) uit de tekst. Eén melding verbergt een bericht meteen; het
+  gezin mag één keer terugzetten, daarna beslist de beheerder (beheer-app). Berichten worden vertaald naar de taal van de lezer
+  via `vertaal-tips` (parameter `stap`), met "Toon origineel".
+- **Taalcoaches** (`/taalcoaches`, tegel op het ouderscherm; coaches via `/coach`): gezinnen boeken online taalles (Spaans, Nederlands,
+  Engels, Catalaans/Valenciaans) bij gescreende coaches, voor kinderen en voor ouders. Alleen ouders boeken en betalen (mobile first). Eerst een gratis kennismaking
+  van 15 minuten, daarna een losse les of 10 lessen met 2 euro korting per les. Een les duurt 60 minuten (voor iedereen). NestMundo houdt 20% commissie in. Kosteloos annuleren tot 24 uur vooraf.
+  - **Veiligheid**: een coach is pas zichtbaar als de beheerder identiteit, gesprek/proefles en (voor kinderen) een bewijs van goed gedrag
+    (VOG of Spaans Certificado de Delitos de Naturaleza Sexual, max. een jaar oud) heeft vastgelegd en de coach heeft goedgekeurd.
+    De coach ziet alleen voornaam, leeftijdsgroep en het doel. Lessen alleen via het leslokaal in de app. Een kind komt pas binnen als een
+    ouder "Ik ben in de buurt" tikt of meekijkt. **Meekijken**: een ouder kijkt op de eigen telefoon mee als stille kijker (geen microfoon
+    of camera); de coach ziet dat er een ouder meekijkt. Meldknop voor kind (één tik) en ouder: de coach gaat meteen op pauze.
+  - **Leslokaal** (`/les/<id>`): video via Whereby Embedded (Europees, geen opnames), serverfunctie `coach-leslokaal`.
+  - **Betalen** via Stripe Connect (serverfuncties `coach-stripe` en `stripe-webhook`): het geld komt bij NestMundo binnen; na het
+    lesverslag van de coach gaat het deel van de coach naar de coach. Annuleren van een betaalde losse les = geld terug.
+  - **Kinderscherm**: banner met de les van vandaag en het huiswerk dat de coach koos (bestaande oefeningen in Leren).
+  - **Nog in te stellen** (geheimen in Supabase → Edge Functions): `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`
+    (en eventueel `STRIPE_CONNECT_WEBHOOK_SECRET`), `WHEREBY_API_KEY`. Stripe-webhook naar `.../functions/v1/stripe-webhook` met
+    `checkout.session.completed`, `checkout.session.async_payment_succeeded` en `account.updated`. Zonder deze sleutels werken
+    aanmelden, screenen, kennismaken boeken en lessen plannen al wel; betalen en het leslokaal geven dan een nette melding.
 - **Community** (`/community`, tegel op het ouderscherm; alleen ouders): ouders stellen elkaar vragen per onderwerp
   (Papieren, Verhuizen, Wonen, School, Zorg, Geld en belasting, Auto, Taal, Overig) en antwoorden erop (`gids_berichten`).
   Staat los van de Verhuisgids: elke stap linkt naar zijn onderwerp (`src/lib/community.ts`), dus de checklist kan veranderen
