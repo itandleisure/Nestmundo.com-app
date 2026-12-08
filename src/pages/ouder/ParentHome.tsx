@@ -10,8 +10,9 @@ import { isOn } from "../../lib/sections";
 import { NieuweTekeningenMelding } from "./Tekeningen";
 import { VerhuisgidsTegelTekst } from "./Verhuisgids";
 import { useNieuweAntwoorden } from "../../components/CommunityVragen";
+import Startscherm, { type Snelkoppeling, type Tegel } from "./Startscherm";
 
-// Startscherm voor ouders: de verhuisgids (emigratie-checklist), zelf spelen, leren en filmpjes kijken, de kinderen van vandaag, en Beheer.
+// Startscherm voor ouders (tegels in eigen volgorde, plus vastgezette snelkoppelingen): de verhuisgids (emigratie-checklist), zelf spelen, leren en filmpjes kijken, de kinderen van vandaag, en Beheer.
 export default function ParentHome() {
   const { family, member } = useSession();
   const nav = useNavigate();
@@ -38,6 +39,43 @@ export default function ParentHome() {
   const aantalNieuw = nieuweAntwoorden.reduce((a, b) => a + b.aantal, 0);
   const device = getDevice();
   const self = (path: string) => () => { startSelfPlay(); nav(path); };
+  const aan = (id: string) => isOn(member?.home_sections, id);
+
+  // De vaste tegels, in de standaardvolgorde. De ouder kan de volgorde zelf aanpassen.
+  const tegels: Tegel[] = [
+    ...(aan("games") ? [{ id: "spel", icoon: "🎮", label: "Spelletjes", onClick: self("/kind/spelletjes") }] : []),
+    ...(aan("learn") ? [{ id: "leren", icoon: "📚", label: "Leren", onClick: self("/kind/leren") }] : []),
+    ...(aan("videos") ? [{ id: "film", icoon: "📺", label: "Filmpjes", onClick: self("/kind/filmpjes") }] : []),
+    ...(aan("stickers") ? [{ id: "sticker", icoon: "⭐", label: "Stickerboek", onClick: self("/kind/stickers") }] : []),
+    ...(aan("kaart") ? [{ id: "kaart", icoon: "🎡", label: "Uitjes", to: "/uitjes" }] : []),
+    { id: "gids", icoon: "🧳", label: "Verhuisgids", to: "/verhuisgids", extra: <VerhuisgidsTegelTekst /> },
+    { id: "coach", icoon: "🗣️", label: "Taalcoaches", to: "/taalcoaches" },
+    { id: "community", icoon: "💬", label: "Community", to: "/community",
+      extra: aantalNieuw > 0 ? <span className="tile-bolletje" aria-label={`${aantalNieuw} nieuw`}>{aantalNieuw}</span> : null },
+    { id: "teken", icoon: "📒", label: "Tekenboek", to: "/tekenboek" },
+    { id: "voorlezen", icoon: "🎙️", label: "Voorlezen", to: "/voorlezen" },
+    { id: "kinderen", icoon: "➕", label: "Kind toevoegen", to: "/kind-toevoegen" },
+    { id: "beheer", icoon: "⚙️", label: "Beheer", to: "/beheer" },
+  ];
+
+  // Instellingen die je anders diep in Beheer moet zoeken. Een ouder kan ze als tegel op het startscherm zetten.
+  const snelkoppelingen: Snelkoppeling[] = [
+    ...kids.flatMap((k): Snelkoppeling[] => [
+      { id: `snel:speeltijd:${k.id}`, groep: `${k.avatar} ${k.display_name}`, icoon: k.avatar, label: `Speeltijd ${k.display_name}`,
+        keuze: "⏱️ Speeltijd en regels", to: `/beheer?kind=${k.id}&tab=speeltijd` },
+      { id: `snel:leerstof:${k.id}`, groep: `${k.avatar} ${k.display_name}`, icoon: k.avatar, label: `Leerstof ${k.display_name}`,
+        keuze: "📚 Leerstof en vakken", to: `/beheer?kind=${k.id}&tab=leerstof` },
+      { id: `snel:kijk:${k.id}`, groep: `${k.avatar} ${k.display_name}`, icoon: k.avatar, label: `Bekijk als ${k.display_name}`,
+        keuze: "👀 Bekijk als kind", onClick: () => { startPreview(k.id); nav("/kind"); } },
+    ]),
+    { id: "snel:filmpjes", groep: "Gezin en instellingen", icoon: "📺", label: "Kanalen goedkeuren", to: "/beheer?tab=filmpjes" },
+    { id: "snel:tekeningen", groep: "Gezin en instellingen", icoon: "🖼️", label: "Tekeningen van de kinderen", to: "/tekeningen" },
+    { id: "snel:gezin", groep: "Gezin en instellingen", icoon: "👨‍👩‍👧", label: "Gezin en uitnodigen", to: "/beheer?tab=gezin" },
+    { id: "snel:tablet", groep: "Gezin en instellingen", icoon: "📱", label: "Tablet instellen", to: "/beheer?tab=tablet" },
+    { id: "snel:coachlessen", groep: "Gezin en instellingen", icoon: "📅", label: "Lessen taalcoach", to: "/taalcoaches/lessen" },
+    { id: "snel:plekfotos", groep: "Gezin en instellingen", icoon: "📷", label: "Mijn plekfoto's", to: "/plekfotos" },
+    { id: "snel:hulp", groep: "Gezin en instellingen", icoon: "💬", label: "Hulp en contact", to: "/beheer?tab=hulp" },
+  ];
 
   return (
     <>
@@ -50,21 +88,7 @@ export default function ParentHome() {
           <p style={{ margin: ".25rem 0 0" }}>"{nieuweAntwoorden[0].vraag.length > 90 ? nieuweAntwoorden[0].vraag.slice(0, 90) + "…" : nieuweAntwoorden[0].vraag}" Bekijk het in de Community →</p>
         </Link>}
         <h1>Hoi {member?.display_name}!</h1>
-        <div className="hometiles">
-          {isOn(member?.home_sections, "games") && <button className="hometile" data-app="spel" onClick={self("/kind/spelletjes")}><span className="icon">🎮</span>Spelletjes</button>}
-          {isOn(member?.home_sections, "learn") && <button className="hometile" data-app="leren" onClick={self("/kind/leren")}><span className="icon">📚</span>Leren</button>}
-          {isOn(member?.home_sections, "videos") && <button className="hometile" data-app="film" onClick={self("/kind/filmpjes")}><span className="icon">📺</span>Filmpjes</button>}
-          {isOn(member?.home_sections, "stickers") && <button className="hometile" data-app="sticker" onClick={self("/kind/stickers")}><span className="icon">⭐</span>Stickerboek</button>}
-          {isOn(member?.home_sections, "kaart") && <Link className="hometile" data-app="kaart" to="/uitjes"><span className="icon">🎡</span>Uitjes</Link>}
-          <Link className="hometile" data-app="gids" to="/verhuisgids"><span className="icon">🧳</span>Verhuisgids<VerhuisgidsTegelTekst /></Link>
-          <Link className="hometile" data-app="coach" to="/taalcoaches"><span className="icon">🗣️</span>Taalcoaches</Link>
-          <Link className="hometile" data-app="community" to="/community"><span className="icon">💬</span>Community
-            {aantalNieuw > 0 && <span className="tile-bolletje" aria-label={`${aantalNieuw} nieuw`}>{aantalNieuw}</span>}</Link>
-          <Link className="hometile" data-app="teken" to="/tekenboek"><span className="icon">📒</span>Tekenboek</Link>
-          <Link className="hometile" data-app="voorlezen" to="/voorlezen"><span className="icon">🎙️</span>Voorlezen</Link>
-          <Link className="hometile" data-app="kinderen" to="/kind-toevoegen"><span className="icon">➕</span>Kind toevoegen</Link>
-          <Link className="hometile" data-app="beheer" to="/beheer"><span className="icon">⚙️</span>Beheer</Link>
-        </div>
+        <Startscherm tegels={tegels} snelkoppelingen={snelkoppelingen} />
 
         {kids.length > 0 && <>
           <h2>Kinderen vandaag</h2>

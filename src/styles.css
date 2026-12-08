@@ -408,3 +408,18 @@ img { -webkit-touch-callout: none; }
 /* Bedenktijd-vinkje bij betalen */
 .vinkje { display: flex; gap: .5rem; align-items: flex-start; margin: .75rem 0; font-size: .9rem; line-height: 1.35; cursor: pointer; }
 .vinkje input { width: 1.25rem; height: 1.25rem; margin-top: .1rem; flex: none; }
+/* Ouderscherm: zelf indelen en snelkoppelingen */
+.hometile[data-app="snel"] { background: #fff; border: 2px solid var(--lijn); font-size: 1rem; text-align: center; line-height: 1.2; }
+.hometiles.indelen .hometile { outline: 2px dashed #c9c3ba; outline-offset: 2px; cursor: default; padding-bottom: 3rem; }
+.hometiles.indelen .hometile .icon { font-size: 2rem; }
+.tile-schuif { position: absolute; left: 6px; right: 6px; bottom: 6px; display: flex; gap: 6px; }
+.tile-schuif button { flex: 1; min-height: 44px; padding: 0; border-radius: 12px; background: #fff; color: var(--navy); border: 1px solid var(--lijn); font-size: 1.1rem; }
+.tile-weg { position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; padding: 0; border-radius: 50%; background: var(--terra); color: #fff; font-size: 1rem; }
+.indelen-knop { text-align: center; margin: -.75rem 0 1.25rem; }
+.indelen-kaart h3 { margin: 1rem 0 .4rem; font-size: 1rem; }
+.snel-keuzes { display: flex; flex-wrap: wrap; gap: .5rem; }
+.snel-keuze { background: #fff; color: var(--ink); border: 1px solid var(--lijn); font-weight: 500; min-height: 44px; }
+.snel-keuze span { font-weight: 700; color: var(--navy); }
+.snel-keuze.on { background: var(--groenbg); border-color: var(--groen); }
+.snel-keuze.on span { color: var(--groen); }
+.indelen-acties { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1rem; }
