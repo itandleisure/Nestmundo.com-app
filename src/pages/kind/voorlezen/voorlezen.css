@@ -26,7 +26,10 @@
 .lezer-knoppen { display: flex; justify-content: center; gap: .8rem; margin: 1rem 0 .5rem; }
 .lezer-knoppen button { font-size: 1.6rem; min-width: 72px; min-height: 64px; border-radius: 18px; }
 .lezer-knoppen button.secondary { background: #fff; color: var(--ink); border: 2px solid var(--lijn); }
-.lezer-speel { background: var(--groen); min-width: 110px !important; font-size: 2rem !important; color: #fff; }
+.lezer-speel { background: var(--navy); min-width: 110px !important; font-size: 2rem !important; color: #fff; }
+/* Stem is klaar: de knop 'volgende' licht groen op. */
+.lezer-knoppen button.lezer-verder { background: var(--groen); color: #fff; border: 2px solid var(--groen); animation: lezer-verder 1s ease-in-out infinite; }
+@keyframes lezer-verder { 50% { transform: scale(1.12); box-shadow: 0 0 0 8px #0a7a5533; } }
 .einde-plaatje { max-width: 520px; margin: 0 auto; }
 
 /* Liggende tablet: plaatje links, tekst rechts. */

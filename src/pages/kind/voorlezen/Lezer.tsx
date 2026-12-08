@@ -11,7 +11,8 @@ import Plaatje from "./Plaatje";
 // is, de voorleesstem van het toestel. Bij die stem licht het woord op dat wordt voorgelezen.
 // "Zelf lezen" (vanaf 6 jaar): niets gaat vanzelf, tik op een woord om het te horen.
 
-const PAUZE_MS = 1300;
+// Na de stem licht de knop 'volgende' groen op; na deze pauze slaat de bladzijde vanzelf om.
+const PAUZE_MS = 2500;
 
 function woorden(tekst: string) {
   const delen = tekst.split(/(\s+)/);
@@ -35,6 +36,7 @@ export default function Lezer({ boek, stem, band, onStop, onEinde }: {
   const [zelf, setZelf] = useState(false);
   const [woord, setWoord] = useState(-1);
   const [ronde, setRonde] = useState(0);
+  const [uit, setUit] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
   const beurt = useRef(0);
   const klokken = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -52,6 +54,7 @@ export default function Lezer({ boek, stem, band, onStop, onEinde }: {
     if (url.current?.startsWith("blob:")) URL.revokeObjectURL(url.current);
     url.current = null;
     setWoord(-1);
+    setUit(false);
   }, []);
 
   const volgende = useCallback(() => {
@@ -67,6 +70,7 @@ export default function Lezer({ boek, stem, band, onStop, onEinde }: {
     const klaar = () => {
       if (mijn !== beurt.current) return;
       setWoord(-1);
+      setUit(true);
       klokken.current.push(setTimeout(() => { if (mijn === beurt.current) volgende(); }, PAUZE_MS));
     };
     // Kleine pauze zodat het kind eerst het nieuwe plaatje ziet.
@@ -131,7 +135,7 @@ export default function Lezer({ boek, stem, band, onStop, onEinde }: {
         <button className="secondary" disabled={pagina === 0} onClick={() => naar(pagina - 1)} aria-label="Vorige bladzijde">◀</button>
         {!zelf && <button className="lezer-speel" onClick={() => setSpeelt((s) => !s)} aria-label={speelt ? "Pauze" : "Voorlezen"}>{speelt ? "⏸" : "▶️"}</button>}
         {!zelf && <button className="secondary" onClick={opnieuw} aria-label="Nog eens voorlezen">🔁</button>}
-        <button className="secondary" onClick={() => (pagina + 1 < boek.bladzijden.length ? naar(pagina + 1) : (stil(), onEinde()))} aria-label="Volgende bladzijde">▶</button>
+        <button className={uit ? "lezer-verder" : "secondary"} onClick={() => (pagina + 1 < boek.bladzijden.length ? naar(pagina + 1) : (stil(), onEinde()))} aria-label="Volgende bladzijde">▶</button>
       </div>
       {lezer && <p style={{ textAlign: "center" }}>
         <button className={`chip ${zelf ? "on" : ""}`} onClick={() => setZelf((z) => !z)}>
