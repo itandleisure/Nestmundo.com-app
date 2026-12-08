@@ -67,7 +67,7 @@ export default function Taalcoaches() {
               </button>
             ))}
             <p className="muted">Zo houden we het veilig: lessen gaan alleen via de app, de coach ziet alleen de voornaam
-              en leeftijdsgroep van je kind, en een kind kan pas de les in als een ouder meekijkt op het eigen scherm. Dat kan overal,
+              en leeftijdsgroep van je kind, en je kunt altijd meekijken op je eigen scherm. Dat kan overal,
               je hoeft niet in de buurt te zijn. Je ziet en hoort alles, maar je kind en de coach horen jou niet.</p>
           </>}
       </div>
@@ -186,7 +186,7 @@ function CoachDetail({ coach, leden, herlaad }: { coach: Coach; leden: Member[];
       {geschikt.length > 0 && lid && coach.kan_betalen && <div className="card">
         <h2>10 lessen voordeliger</h2>
         <p>Koop 10 lessen voor {lid.display_name} en betaal {euro(Math.max(lesprijs(coach.uurprijs_cent, lesduur(groepVan(lid))) - 200, 500))} per les
-          in plaats van {euro(lesprijs(coach.uurprijs_cent, lesduur(groepVan(lid))))}. Je plant de lessen daarna één voor één.</p>
+          in plaats van {euro(lesprijs(coach.uurprijs_cent, lesduur(groepVan(lid))))}. Je plant de lessen daarna één voor één. Het pakket is 6 maanden geldig: plan de lessen binnen die tijd.</p>
         <button className="secondary" disabled={bezig} onClick={koopPakket}>
           Koop 10 lessen ({euro(10 * Math.max(lesprijs(coach.uurprijs_cent, lesduur(groepVan(lid))) - 200, 500))})
         </button>

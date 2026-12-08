@@ -11,7 +11,7 @@ type Lokaal = {
 };
 
 // Leslokaal voor coach, leerling en meekijkende ouder. De video draait bij Whereby (Europees, geen opnames).
-// Een kind komt pas binnen als een ouder meekijkt; een meekijkende ouder heeft geen microfoon of camera.
+// Een ouder kan altijd meekijken (niet verplicht); een meekijkende ouder heeft geen microfoon of camera.
 export default function Les() {
   const { id = "" } = useParams();
   const [params] = useSearchParams();
