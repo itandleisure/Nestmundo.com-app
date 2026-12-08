@@ -39,8 +39,23 @@ export function tikOpFoto(b: Bewerking, px: number, py: number): Bewerking {
   b.vlakken.forEach((v, i) => { if (binnen(v, px, py)) raak = i; });
   if (raak >= 0) return { ...b, vlakken: b.vlakken.filter((_, i) => i !== raak) };
   const gezicht = b.gevonden.find((g) => binnen(g, px, py));
-  const nieuw: Vlak = gezicht ? { ...gezicht, bron: "zelf" } : zelfVlak(b.bron, px, py);
+  const nieuw: Vlak = gezicht ? { ...gezicht, bron: "zelf" } : zelfVlak(b, px, py);
   return { ...b, vlakken: [...b.vlakken, nieuw] };
+}
+
+// Grenzen voor de straal van een smiley, zodat ze niet piepklein of enorm worden.
+export function straalGrenzen(foto: HTMLCanvasElement): [number, number] {
+  const kort = Math.min(foto.width, foto.height);
+  return [Math.max(14, kort * 0.035), kort * 0.22];
+}
+const begrens = (r: number, [min, max]: [number, number]) => Math.round(Math.min(max, Math.max(min, r)));
+
+// Laatst gezette smiley kleiner (factor < 1) of groter (factor > 1) maken.
+export function schaalLaatste(b: Bewerking, factor: number): Bewerking {
+  const i = b.vlakken.length - 1;
+  if (i < 0) return b;
+  const r = begrens(b.vlakken[i].rx * factor, straalGrenzen(b.bron));
+  return { ...b, vlakken: b.vlakken.map((v, j) => (j === i ? { ...v, rx: r, ry: r } : v)) };
 }
 
 // Foto inlezen en verkleinen. Draaiing volgens EXIF wordt door de browser toegepast.
@@ -129,24 +144,31 @@ export async function zoekGezichten(foto: HTMLCanvasElement): Promise<Vlak[]> {
     }
   }
 
-  // Dubbele vondsten samenvoegen (houd de grootste).
-  gevonden.sort((a, b) => b.w * b.h - a.w * a.h);
+  // Dubbele vondsten samenvoegen (houd de zekerste; die heeft meestal het strakste kader).
+  gevonden.sort((a, b) => b.score - a.score);
   const uniek: Box[] = [];
   for (const b of gevonden) if (!uniek.some((u) => overlap(u, b) > 0.4)) uniek.push(b);
 
-  // Ruim afdekken: ook haar, oren en kin.
-  return uniek.map((b) => ({
-    x: b.x + b.w / 2,
-    y: b.y + b.h / 2 - b.h * 0.1,
-    rx: b.w * 0.85,
-    ry: b.h * 1.0,
-    bron: "auto" as const,
-  }));
+  // Ruim afdekken (ook haar, oren en kin), altijd als ronde smiley binnen vaste grenzen,
+  // zodat alle smileys er hetzelfde uitzien.
+  const grenzen = straalGrenzen(foto);
+  return uniek.map((b) => {
+    const r = begrens(Math.max(b.w * 0.85, b.h * 0.95), grenzen);
+    return { x: b.x + b.w / 2, y: b.y + b.h / 2 - b.h * 0.1, rx: r, ry: r, bron: "auto" as const };
+  });
 }
 
-// Vlak voor een tik op de foto (px, py in pixels van de foto).
-export function zelfVlak(foto: HTMLCanvasElement, px: number, py: number): Vlak {
-  const r = Math.max(24, Math.round(Math.min(foto.width, foto.height) * 0.09));
+// Vlak voor een tik op de foto (px, py in pixels van de foto). Staan er al smileys of gezichten,
+// dan krijgt de nieuwe dezelfde grootte als de dichtstbijzijnde; anders een standaardmaat.
+export function zelfVlak(b: Bewerking, px: number, py: number): Vlak {
+  const grenzen = straalGrenzen(b.bron);
+  const bekend = [...b.vlakken, ...b.gevonden];
+  let r = Math.min(b.bron.width, b.bron.height) * 0.08;
+  if (bekend.length) {
+    const dichtst = bekend.reduce((a, v) => (Math.hypot(v.x - px, v.y - py) < Math.hypot(a.x - px, a.y - py) ? v : a));
+    r = Math.min(dichtst.rx, dichtst.ry);
+  }
+  r = begrens(r, grenzen);
   return { x: px, y: py, rx: r, ry: r, bron: "zelf" };
 }
 
