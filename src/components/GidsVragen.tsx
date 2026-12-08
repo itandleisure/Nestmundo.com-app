@@ -1,0 +1,154 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSession } from "../lib/session";
+import { errText, supabase } from "../lib/supabase";
+import { bewaarUitje, isNetwerkFout, leesUitje, metLimiet } from "../lib/offline";
+import { MeldReactie } from "./PlekReacties";
+
+interface Bericht {
+  id: string; vraag_id: string | null; tekst: string; created_at: string; van_ons: boolean; status: string;
+  mag_terugzetten: boolean; taal: string | null; vertaling: string | null;
+}
+
+const TAALNAAM: Record<string, string> = {
+  nl: "het Nederlands", es: "het Spaans", en: "het Engels", de: "het Duits", fr: "het Frans", pt: "het Portugees", it: "het Italiaans",
+};
+const datum = (s: string) => new Date(s).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" });
+
+// Aantal vragen per stap, voor de knop bij elke stap.
+export function useGidsVragenAantallen() {
+  const [aantallen, setAantallen] = useState<Record<string, number>>({});
+  useEffect(() => {
+    (async () => {
+      const { data, error } = await metLimiet(supabase.rpc("gids_vragen_aantallen"));
+      if (error || !data) return;
+      setAantallen(Object.fromEntries((data as { stap_id: string; aantal: number }[]).map((r) => [r.stap_id, r.aantal])));
+    })();
+  }, []);
+  return aantallen;
+}
+
+// Vragen en antwoorden van gezinnen bij één stap van de Verhuisgids. Zonder namen, vertaald in de eigen taal.
+export default function GidsVragen({ stapId, opNieuw }: { stapId: string; opNieuw?: () => void }) {
+  const { family, member, session } = useSession();
+  const uid = session?.user.id ?? "";
+  const taal = (member?.language || family?.language || "nl").slice(0, 2);
+  const [lijst, setLijst] = useState<Bericht[]>([]);
+  const [offlineSinds, setOfflineSinds] = useState<string | null>(null);
+  const [origineel, setOrigineel] = useState<Set<string>>(new Set());
+  const [vraag, setVraag] = useState("");
+  const [antwoord, setAntwoord] = useState<Record<string, string>>({});
+  const [antwoordOpen, setAntwoordOpen] = useState<string | null>(null);
+  const [err, setErr] = useState("");
+  const [melding, setMelding] = useState("");
+  const [melden, setMelden] = useState<Bericht | null>(null);
+  const [bezig, setBezig] = useState(false);
+
+  const laad = useCallback(async (vertaal = true) => {
+    const { data, error } = await metLimiet(supabase.rpc("gids_vragen_bij", { p_stap_id: stapId, p_taal: taal }));
+    if (error && isNetwerkFout(error)) {
+      const oud = uid ? leesUitje<Bericht[]>(uid, "gidsvragen", stapId) : null;
+      setOfflineSinds(oud?.tijd ?? "");
+      setLijst(oud?.data ?? []);
+      return;
+    }
+    if (error) return setErr(errText(error));
+    const l = (data as Bericht[]) ?? [];
+    setLijst(l); setOfflineSinds(null);
+    if (uid) bewaarUitje(uid, "gidsvragen", stapId, l);
+    if (vertaal && l.some((b) => b.status === "zichtbaar" && !b.vertaling && b.taal !== taal)) {
+      const { data: v, error: ve } = await supabase.functions.invoke("vertaal-tips", { body: { stap: stapId, taal } });
+      if (!ve && (v as { vertaald?: number })?.vertaald) laad(false);
+    }
+  }, [stapId, taal, uid]);
+  useEffect(() => { laad(); }, [laad]);
+
+  const vragen = useMemo(() => lijst.filter((b) => !b.vraag_id), [lijst]);
+  const antwoordenBij = (id: string) => lijst.filter((b) => b.vraag_id === id).sort((a, b) => a.created_at.localeCompare(b.created_at));
+
+  async function plaats(vraagId: string | null) {
+    const tekst = vraagId ? antwoord[vraagId] ?? "" : vraag;
+    if (!family || !tekst.trim()) return;
+    setErr(""); setMelding(""); setBezig(true);
+    const { data, error } = await supabase.rpc("plaats_gids_bericht", {
+      p_family_id: family.id, p_stap_id: stapId, p_vraag_id: vraagId, p_tekst: tekst,
+    });
+    setBezig(false);
+    if (error) return setErr(isNetwerkFout(error) ? "Geen internet: niet geplaatst. Probeer het straks opnieuw." : errText(error));
+    const r = (data as { aangepast: boolean }[] | null)?.[0];
+    if (r?.aangepast) setMelding("Geplaatst. We hebben namen, nummers, e-mailadressen of links eruit gehaald, voor jullie privacy.");
+    if (vraagId) { setAntwoord((a) => ({ ...a, [vraagId]: "" })); setAntwoordOpen(null); } else setVraag("");
+    laad(); opNieuw?.();
+  }
+  async function weg(b: Bericht) {
+    if (!confirm(b.vraag_id ? "Dit antwoord verwijderen?" : "Deze vraag verwijderen? De antwoorden verdwijnen ook.")) return;
+    const { error } = await supabase.rpc("verwijder_gids_bericht", { p_id: b.id });
+    if (error) return setErr(errText(error));
+    laad(); opNieuw?.();
+  }
+  async function terug(b: Bericht) {
+    const { error } = await supabase.rpc("zet_gids_bericht_terug", { p_id: b.id });
+    if (error) return setErr(errText(error));
+    laad();
+  }
+
+  const online = offlineSinds === null;
+  const Tekst = ({ b }: { b: Bericht }) => <>
+    <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{b.vertaling && !origineel.has(b.id) ? b.vertaling : b.tekst}</p>
+    {b.vertaling && <p className="muted" style={{ margin: ".15rem 0 0", fontSize: ".85rem" }}>
+      {origineel.has(b.id) ? "Origineel" : `Vertaald uit ${TAALNAAM[b.taal ?? ""] ?? "een andere taal"}`}{" · "}
+      <button className="link" onClick={() => setOrigineel((s) => { const n = new Set(s); if (n.has(b.id)) n.delete(b.id); else n.add(b.id); return n; })}>
+        {origineel.has(b.id) ? "Toon vertaling" : "Toon origineel"}
+      </button>
+    </p>}
+    <p className="muted" style={{ margin: ".2rem 0 0", fontSize: ".85rem" }}>
+      {b.van_ons ? "Jullie" : "Een gezin"} · {datum(b.created_at)}
+      {online && <>{" · "}{b.van_ons
+        ? <button className="link" onClick={() => weg(b)}>Verwijderen</button>
+        : <button className="link" onClick={() => { setMelding(""); setMelden(b); }}>🚩 Melden</button>}</>}
+    </p>
+    {b.status === "verborgen" && <p className="error" style={{ margin: ".3rem 0" }}>
+      Verborgen na een melding. Alleen jullie zien dit nu.
+      {b.mag_terugzetten && <> <button className="link" onClick={() => terug(b)}>Terugzetten</button></>}
+    </p>}
+  </>;
+
+  return (
+    <div className="gv">
+      {melding && <div className="ok">{melding}</div>}
+      {!online && <p className="muted">📴 Geen internet. {offlineSinds ? "Je ziet de vragen van de laatste keer." : "Open dit een keer met internet om de vragen te zien."}</p>}
+      {vragen.length === 0 && online && <p className="muted">Nog geen vragen bij deze stap. Stel de eerste!</p>}
+      {vragen.map((q) => {
+        const antw = antwoordenBij(q.id);
+        return (
+          <div key={q.id} className="gv-vraag">
+            <Tekst b={q} />
+            {antw.length > 0 && <div className="gv-antwoorden">
+              {antw.map((a) => <div key={a.id} className="gv-antwoord"><Tekst b={a} /></div>)}
+            </div>}
+            {online && q.status === "zichtbaar" && (antwoordOpen === q.id ? <div style={{ marginTop: ".4rem" }}>
+              <textarea value={antwoord[q.id] ?? ""} maxLength={1000} style={{ minHeight: 60 }} aria-label="Jouw antwoord"
+                placeholder="Wat weet jij hierover?" onChange={(e) => setAntwoord((a) => ({ ...a, [q.id]: e.target.value }))} />
+              <div className="row" style={{ marginTop: ".3rem" }}>
+                <button disabled={bezig || !(antwoord[q.id] ?? "").trim()} onClick={() => plaats(q.id)}>Antwoord plaatsen</button>
+                <button className="link" onClick={() => setAntwoordOpen(null)}>Annuleren</button>
+              </div>
+            </div> : <button className="link" style={{ marginTop: ".3rem" }} onClick={() => setAntwoordOpen(q.id)}>↩︎ Antwoorden{antw.length ? ` (${antw.length})` : ""}</button>)}
+          </div>
+        );
+      })}
+      {online && <>
+        <label htmlFor={`gv-${stapId}`} style={{ marginTop: ".6rem" }}>Stel een vraag</label>
+        <textarea id={`gv-${stapId}`} value={vraag} maxLength={1000} onChange={(e) => setVraag(e.target.value)} style={{ minHeight: 60 }}
+          placeholder="Bijv. hoe lang duurde dit bij jullie? Welke verhuizer raden jullie aan?" />
+        <p className="muted" style={{ margin: ".2rem 0" }}>Andere gezinnen zien je naam niet. Telefoonnummers, e-mailadressen, links en de namen uit jullie gezin halen we er automatisch uit. Gezinnen met een andere taal lezen je vraag vertaald.</p>
+        <button disabled={bezig || !vraag.trim()} onClick={() => plaats(null)}>Vraag plaatsen</button>
+      </>}
+      {err && <div className="error">{err}</div>}
+      {melden && <MeldReactie reactie={melden} rpc="meld_gids_bericht" wat="bericht" sluit={() => setMelden(null)} gemeld={() => {
+        setMelden(null);
+        setMelding("Bedankt voor je melding. Het bericht is meteen verborgen en wordt bekeken.");
+        laad(); opNieuw?.();
+      }} />}
+    </div>
+  );
+}
