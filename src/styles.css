@@ -30,7 +30,7 @@ button, .btn { display: inline-flex; align-items: center; justify-content: cente
   padding: .65rem 1.1rem; border-radius: 999px; border: 0; background: var(--navy); color: #fff;
   font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
 button.secondary, .btn.secondary { background: #fff; color: var(--navy); border: 1px solid var(--navy); }
-button.terra { background: var(--terra); }
+button.terra, .btn.terra { background: var(--terra); }
 button.link { background: none; color: var(--navy); padding: 0; text-decoration: underline; font-weight: 500; }
 button:disabled { opacity: .5; cursor: default; }
 .error { background: #fdecea; color: var(--rood); padding: .6rem .8rem; border-radius: 10px; margin: .5rem 0; }

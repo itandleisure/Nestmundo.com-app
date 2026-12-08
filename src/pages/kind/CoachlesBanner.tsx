@@ -30,7 +30,7 @@ export default function CoachlesBanner() {
       {les && (open
         ? <Link to={`/les/${les.id}`} className="les-banner">
           <span className="big-emoji">{les.coach_avatar}</span>
-          <span><b>Les met {les.coach_voornaam}!</b><br />{les.ouder_in_buurt ? "Tik hier om naar de les te gaan 🎥" : "Vraag papa of mama om op hun telefoon te bevestigen 👋"}</span>
+          <span><b>Les met {les.coach_voornaam}!</b><br />{les.ouder_in_buurt ? "Tik hier om naar de les te gaan 🎥" : "Vraag papa of mama om mee te kijken op hun telefoon 👀"}</span>
         </Link>
         : <div className="les-banner">
           <span className="big-emoji">{les.coach_avatar}</span>

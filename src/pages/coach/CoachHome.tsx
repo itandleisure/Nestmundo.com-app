@@ -252,7 +252,7 @@ function LesRegel({ les: l, herlaad }: { les: Les; herlaad: () => Promise<void> 
       </div>
       {l.doel && <p className="muted" style={{ margin: ".25rem 0" }}>Doel: {l.doel}</p>}
       {l.leerling_groep !== "ouders" && <p className="muted" style={{ margin: ".25rem 0" }}>
-        {l.ouder_kijkt_mee ? "👀 Een ouder kijkt mee." : l.ouder_in_buurt ? "Ouder is in de buurt." : "Wacht nog op bevestiging van een ouder."}</p>}
+        {l.ouder_kijkt_mee ? "👀 Een ouder kijkt mee." : "Het kind kan de les in zodra een ouder meekijkt."}</p>}
       <div className="row">
         <Link className={`btn ${open ? "" : "secondary"}`} to={`/les/${l.id}`}>Naar het leslokaal</Link>
         {!open && <button className="link" onClick={async () => {
