@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import TopBar from "../../components/TopBar";
 import { useSession } from "../../lib/session";
 import { errText, supabase } from "../../lib/supabase";
-import GidsVragen, { useGidsVragenAantallen } from "../../components/GidsVragen";
+import { useCommunityAantallen } from "../../components/CommunityVragen";
+import { onderwerpVan, onderwerpVanStap } from "../../lib/community";
 import { bewaarOffline, isNetwerkFout, leesOffline, metLimiet } from "../../lib/offline";
 import {
   dagenTot, datumVanStap, FASES, GECONTROLEERD, huidigeFase, STAPPEN, telling,
@@ -98,7 +99,7 @@ function StapKaart({ stap, status, vertrek, open, onOpen, onZet, vragen }: {
   stap: Stap; status: StapStatus | undefined; vertrek: string | null; open: boolean;
   onOpen: () => void; onZet: (s: StapStatus | null) => void; vragen: number;
 }) {
-  const [vragenOpen, setVragenOpen] = useState(false);
+  const ow = onderwerpVan(onderwerpVanStap(stap.id))!;
   const d = datumVanStap(vertrek, stap);
   const n = d ? dagenTot(d) : null;
   let label: { tekst: string; soort: string } | null = null;
@@ -117,7 +118,7 @@ function StapKaart({ stap, status, vertrek, open, onOpen, onZet, vragen }: {
             onClick={() => onZet(status === "klaar" ? null : "klaar")}>{status === "klaar" ? "✓" : ""}</button>
           <button className="vg-tekst" onClick={onOpen} aria-expanded={open}>
             <strong>{stap.titel}</strong>
-            <span className="muted">{stap.kort}{vragen > 0 && <span className="vg-vragen"> · 💬 {vragen}</span>}</span>
+            <span className="muted">{stap.kort}</span>
           </button>
           {label && <span className={`vg-label ${label.soort}`}>{label.tekst}</span>}
         </div>
@@ -132,10 +133,9 @@ function StapKaart({ stap, status, vertrek, open, onOpen, onZet, vragen }: {
             {status === "bezig" && <button className="secondary" onClick={() => onZet(null)}>Toch nog niet bezig</button>}
             {status !== "klaar" && <button onClick={() => onZet("klaar")}>✓ Klaar</button>}
           </div>
-          <button className="vg-vraagknop" aria-expanded={vragenOpen} onClick={() => setVragenOpen(!vragenOpen)}>
-            💬 {vragen > 0 ? `Vragen van gezinnen (${vragen})` : "Stel een vraag aan andere gezinnen"}
-          </button>
-          {vragenOpen && <GidsVragen stapId={stap.id} />}
+          <Link className="vg-vraagknop" to={`/community?onderwerp=${ow.id}`}>
+            💬 {vragen > 0 ? `${vragen} ${vragen === 1 ? "vraag" : "vragen"} over ${ow.label.toLowerCase()} in de Community` : `Stel een vraag over ${ow.label.toLowerCase()} in de Community`} →
+          </Link>
         </div>}
       </div>
     </div>
@@ -145,7 +145,7 @@ function StapKaart({ stap, status, vertrek, open, onOpen, onZet, vragen }: {
 // Verhuisgids: emigratie-checklist voor ouders, met tijdlijn per fase.
 export default function Verhuisgids() {
   const { gids, offline, fout, zetStap, zetVertrek } = useVerhuisgids();
-  const aantalVragen = useGidsVragenAantallen();
+  const aantalVragen = useCommunityAantallen();
   const [fase, setFase] = useState<Fase | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [datumOpen, setDatumOpen] = useState(false);
@@ -203,14 +203,13 @@ export default function Verhuisgids() {
 
         <div className="vg-lijn">
           {lijst.map((s) => <StapKaart key={s.id} stap={s} status={v[s.id]} vertrek={vertrek} open={open === s.id}
-            onOpen={() => setOpen(open === s.id ? null : s.id)} onZet={(st) => zetStap(s.id, st)} vragen={aantalVragen[s.id] ?? 0} />)}
+            onOpen={() => setOpen(open === s.id ? null : s.id)} onZet={(st) => zetStap(s.id, st)} vragen={aantalVragen[onderwerpVanStap(s.id)] ?? 0} />)}
         </div>
 
         <p className="muted" style={{ marginTop: "1.5rem" }}>
           Lijst nagekeken in {GECONTROLEERD}. Regels in Spanje verschillen per regio en veranderen: check altijd de
           officiële bron of vraag een gestoría. Dit is uitleg, geen juridisch of belastingadvies. We bewaren alleen
-          jullie vertrekdatum en welke stappen klaar zijn, geen documenten of nummers. Vragen en antwoorden van gezinnen zijn
-          ervaringen van andere ouders, geen advies van Nestmundo.
+          jullie vertrekdatum en welke stappen klaar zijn, geen documenten of nummers. Vragen stel je in de <Link to="/community">Community</Link>.
         </p>
       </div>
     </>
