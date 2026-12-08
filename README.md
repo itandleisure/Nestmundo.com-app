@@ -64,6 +64,8 @@ voor spelletjes en filmpjes.
     De coach ziet alleen voornaam, leeftijdsgroep en het doel. Lessen alleen via het leslokaal in de app. Een kind komt pas binnen als een
     ouder "Ik ben in de buurt" tikt of meekijkt. **Meekijken**: een ouder kijkt op de eigen telefoon mee als stille kijker (geen microfoon
     of camera); de coach ziet dat er een ouder meekijkt. Meldknop voor kind (één tik) en ouder: de coach gaat meteen op pauze.
+  - **Rooster** (coachpagina): weekrooster met een vakje per uur (6:00-22:00) om aan of uit te tikken, een standaardweek die je
+    met één knop vrijgeeft voor de komende 8 weken of in een week invult, en een week kopiëren naar de volgende 1-8 weken.
   - **Leslokaal** (`/les/<id>`): video via Whereby Embedded (Europees, geen opnames), serverfunctie `coach-leslokaal`.
   - **Betalen** via Stripe Connect (serverfuncties `coach-stripe` en `stripe-webhook`): het geld komt bij NestMundo binnen; na het
     lesverslag van de coach gaat het deel van de coach naar de coach. Annuleren van een betaalde losse les = geld terug.

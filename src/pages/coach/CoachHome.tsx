@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useSession } from "../../lib/session";
+import Weekrooster from "./Weekrooster";
 import { errText, supabase } from "../../lib/supabase";
 import { LEARN_SUBJECTS } from "../../lib/sections";
 import { euro, GROEPEN, groepLabel, LAND, lesduur, lesprijs, serverFunctie, TALEN, tijdTekst, verwerkGeld } from "../../lib/coaches";
@@ -215,7 +216,7 @@ function Dashboard({ profiel: p, herlaad }: { profiel: Profiel; herlaad: () => P
       {komend.length === 0 && <p className="muted">Nog geen lessen gepland.</p>}
       {komend.map((l) => <LesRegel key={l.id} les={l} herlaad={laad} />)}
 
-      <Tijden tijden={tijden} herlaad={laad} />
+      <Weekrooster tijden={tijden} herlaad={laad} />
 
       {gegeven.length > 0 && <>
         <h2>Gegeven lessen</h2>
@@ -290,42 +291,5 @@ function Verslag({ les: l, klaar }: { les: Les; klaar: () => Promise<void> }) {
         await klaar();
       }}>Verslag versturen</button>
     </div>
-  );
-}
-
-function Tijden({ tijden, herlaad }: { tijden: Tijd[]; herlaad: () => Promise<void> }) {
-  const [dag, setDag] = useState("");
-  const [uur, setUur] = useState("16:00");
-  const [duur, setDuur] = useState(60);
-  const [fout, setFout] = useState("");
-  const vrij = tijden.filter((t) => new Date(t.start_at).getTime() > Date.now());
-  return (
-    <>
-      <h2>Mijn vrije tijden</h2>
-      <div className="card">
-        <p className="muted">Zet tijden waarop gezinnen een les kunnen boeken. Een les duurt 60 minuten; in een blok van 15 of 30 minuten past alleen een kennismaking (15 minuten).
-          Tijden zijn in de tijdzone van je toestel.</p>
-        <div className="row">
-          <input type="date" value={dag} onChange={(e) => setDag(e.target.value)} aria-label="Dag" />
-          <input type="time" value={uur} step={900} onChange={(e) => setUur(e.target.value)} aria-label="Begintijd" />
-          <select value={duur} onChange={(e) => setDuur(Number(e.target.value))} aria-label="Lengte" style={{ width: "auto" }}>
-            {[15, 30, 45, 60, 90].map((d) => <option key={d} value={d}>{d} min</option>)}
-          </select>
-          <button disabled={!dag} onClick={async () => {
-            setFout("");
-            const { error } = await supabase.rpc("voeg_coachtijd_toe", { p_start: new Date(`${dag}T${uur}`).toISOString(), p_duur: duur });
-            if (error) setFout(errText(error)); else herlaad();
-          }}>Toevoegen</button>
-        </div>
-        {fout && <div className="error">{fout}</div>}
-        {vrij.length === 0 ? <p className="muted">Nog geen tijden.</p> : <ul style={{ paddingLeft: "1.1rem" }}>
-          {vrij.map((t) => <li key={t.id}>{tijdTekst(t.start_at)} · {t.duur_min} min {t.geboekt ? <b>· geboekt</b>
-            : <button className="link" onClick={async () => {
-              const { error } = await supabase.rpc("verwijder_coachtijd", { p_id: t.id });
-              if (error) setFout(errText(error)); else herlaad();
-            }}>weghalen</button>}</li>)}
-        </ul>}
-      </div>
-    </>
   );
 }
