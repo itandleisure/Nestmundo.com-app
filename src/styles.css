@@ -166,6 +166,14 @@ th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--lijn);
 .vg-label.bezig { background: #fff3d6; color: #8a5a00; }
 .vg-vraagknop { display: block; margin-top: .8rem; background: #eef3f9; color: var(--navy); border-radius: 12px; padding: .65rem .9rem; font-weight: 600; text-decoration: none; }
 .hometile[data-app="community"] { background: #e6e3f3; }
+.hometile { position: relative; }
+.tile-bolletje { position: absolute; top: 12px; right: 14px; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 13px;
+  background: var(--terra); color: #fff; font-size: .9rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.cm-melding { display: block; text-decoration: none; color: inherit; border-color: var(--terra); background: var(--terrabg); }
+.gv-volg { margin: .4rem .6rem 0 0; padding: .35rem .75rem; font-size: .88rem; background: #fff; color: var(--navy); border: 1px solid var(--lijn); }
+.gv-volg.aan { background: #fff3d6; border-color: #e7c66b; color: #6b4a00; }
+.gv-antwoord.nieuw { background: #fff7e0; border-radius: 8px; padding: .35rem .5rem; }
+.gv-nieuw { display: inline-block; font-size: .72rem; font-weight: 700; color: #fff; background: var(--terra); border-radius: 6px; padding: .05rem .4rem; margin-bottom: .2rem; }
 .cm-onderwerpen { display: flex; flex-wrap: wrap; gap: .4rem; margin: .75rem 0 1rem; }
 .gv-onderwerp { margin: 0 0 .2rem; font-size: .8rem; font-weight: 600; color: var(--navy); }
 .gv-vraag { border-top: 1px solid var(--lijn); padding: .6rem 0; }

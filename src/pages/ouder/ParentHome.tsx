@@ -9,6 +9,7 @@ import { GemeldeFotosMelding } from "./MijnPlekFotos";
 import { isOn } from "../../lib/sections";
 import { NieuweTekeningenMelding } from "./Tekeningen";
 import { VerhuisgidsKaart } from "./Verhuisgids";
+import { useNieuweAntwoorden } from "../../components/CommunityVragen";
 
 // Startscherm voor ouders: de verhuisgids (emigratie-checklist), zelf spelen, leren en filmpjes kijken, de kinderen van vandaag, en Beheer.
 export default function ParentHome() {
@@ -33,6 +34,8 @@ export default function ParentHome() {
     })();
   }, [family]);
 
+  const nieuweAntwoorden = useNieuweAntwoorden();
+  const aantalNieuw = nieuweAntwoorden.reduce((a, b) => a + b.aantal, 0);
   const device = getDevice();
   const self = (path: string) => () => { startSelfPlay(); nav(path); };
 
@@ -42,6 +45,10 @@ export default function ParentHome() {
       <div className="wrap">
         <GemeldeFotosMelding />
         <NieuweTekeningenMelding />
+        {nieuweAntwoorden.length > 0 && <Link to={`/community?onderwerp=${nieuweAntwoorden[0].onderwerp}`} className="card cm-melding">
+          <strong>💬 {aantalNieuw === 1 ? "Er is een antwoord" : `Er zijn ${aantalNieuw} antwoorden`} op {nieuweAntwoorden.length === 1 ? "een vraag die je volgt" : `${nieuweAntwoorden.length} vragen die je volgt`}</strong>
+          <p style={{ margin: ".25rem 0 0" }}>"{nieuweAntwoorden[0].vraag.length > 90 ? nieuweAntwoorden[0].vraag.slice(0, 90) + "…" : nieuweAntwoorden[0].vraag}" Bekijk het in de Community →</p>
+        </Link>}
         <h1>Hoi {member?.display_name}!</h1>
         <VerhuisgidsKaart />
         <div className="hometiles">
@@ -52,7 +59,8 @@ export default function ParentHome() {
           {isOn(member?.home_sections, "kaart") && <Link className="hometile" data-app="kaart" to="/uitjes"><span className="icon">🎡</span>Uitjes</Link>}
           <Link className="hometile" data-app="gids" to="/verhuisgids"><span className="icon">🧳</span>Verhuisgids</Link>
           <Link className="hometile" data-app="coach" to="/taalcoaches"><span className="icon">🗣️</span>Taalcoaches</Link>
-          <Link className="hometile" data-app="community" to="/community"><span className="icon">💬</span>Community</Link>
+          <Link className="hometile" data-app="community" to="/community"><span className="icon">💬</span>Community
+            {aantalNieuw > 0 && <span className="tile-bolletje" aria-label={`${aantalNieuw} nieuw`}>{aantalNieuw}</span>}</Link>
           <Link className="hometile" data-app="teken" to="/tekenboek"><span className="icon">📒</span>Tekenboek</Link>
           <Link className="hometile" data-app="kinderen" to="/kind-toevoegen"><span className="icon">➕</span>Kind toevoegen</Link>
           <Link className="hometile" data-app="beheer" to="/beheer"><span className="icon">⚙️</span>Beheer</Link>

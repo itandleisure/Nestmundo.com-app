@@ -7,7 +7,7 @@ import { ONDERWERPEN, onderwerpVan } from "../lib/community";
 
 interface Bericht {
   id: string; vraag_id: string | null; onderwerp: string; tekst: string; created_at: string; van_ons: boolean; status: string;
-  mag_terugzetten: boolean; taal: string | null; vertaling: string | null;
+  mag_terugzetten: boolean; taal: string | null; vertaling: string | null; volg_ik?: boolean; nieuw?: boolean;
 }
 
 const TAALNAAM: Record<string, string> = {
@@ -26,6 +26,25 @@ export function useCommunityAantallen() {
     })();
   }, []);
   return aantallen;
+}
+
+// Gevolgde vragen met nieuwe antwoorden (voor het bolletje en de melding op het ouderscherm).
+export type NieuwAntwoord = { vraag_id: string; onderwerp: string; vraag: string; aantal: number };
+export function useNieuweAntwoorden() {
+  const { family, member } = useSession();
+  const taal = (member?.language || family?.language || "nl").slice(0, 2);
+  const [lijst, setLijst] = useState<NieuwAntwoord[]>([]);
+  useEffect(() => {
+    if (!member) return;
+    const laad = async () => {
+      const { data, error } = await metLimiet(supabase.rpc("community_nieuwe_antwoorden", { p_taal: taal }));
+      if (!error) setLijst((data as NieuwAntwoord[]) ?? []);
+    };
+    laad();
+    window.addEventListener("community-gezien", laad);
+    return () => window.removeEventListener("community-gezien", laad);
+  }, [member, taal]);
+  return lijst;
 }
 
 // Vragen en antwoorden van gezinnen in één onderwerp ("alle" = alles). Zonder namen, vertaald in de eigen taal.
@@ -58,6 +77,9 @@ export default function CommunityVragen({ onderwerp, opNieuw }: { onderwerp: str
     const l = (data as Bericht[]) ?? [];
     setLijst(l); setOfflineSinds(null);
     if (uid) bewaarUitje(uid, "community", onderwerp, l);
+    // Nieuwe antwoorden op gevolgde vragen zijn nu gezien (ze blijven in deze lijst nog als "Nieuw" gemarkeerd).
+    const gezien = [...new Set(l.filter((b) => b.nieuw && b.vraag_id).map((b) => b.vraag_id as string))];
+    if (vertaal && gezien.length) supabase.rpc("markeer_vragen_gezien", { p_vraag_ids: gezien }).then(() => window.dispatchEvent(new Event("community-gezien")));
     if (vertaal && l.some((b) => b.status === "zichtbaar" && !b.vertaling && b.taal !== taal)) {
       const { data: v, error: ve } = await supabase.functions.invoke("vertaal-tips", { body: { onderwerp, taal } });
       if (!ve && (v as { vertaald?: number })?.vertaald) laad(false);
@@ -83,6 +105,13 @@ export default function CommunityVragen({ onderwerp, opNieuw }: { onderwerp: str
     if (r?.aangepast) setMelding("Geplaatst. We hebben namen, nummers, e-mailadressen of links eruit gehaald, voor jullie privacy.");
     if (vraagId) { setAntwoord((a) => ({ ...a, [vraagId]: "" })); setAntwoordOpen(null); } else setVraag("");
     laad(); opNieuw?.();
+  }
+  async function volg(q: Bericht) {
+    const aan = !q.volg_ik;
+    setLijst((l) => l.map((b) => (b.id === q.id ? { ...b, volg_ik: aan } : b)));
+    const { error } = await supabase.rpc("volg_vraag", { p_vraag_id: q.id, p_volgen: aan });
+    if (error) { setErr(errText(error)); laad(false); return; }
+    setMelding(aan ? "Je volgt deze vraag. Komt er een antwoord, dan zie je dat op je startscherm." : "Je volgt deze vraag niet meer.");
   }
   async function weg(b: Bericht) {
     if (!confirm(b.vraag_id ? "Dit antwoord verwijderen?" : "Deze vraag verwijderen? De antwoorden verdwijnen ook.")) return;
@@ -129,8 +158,11 @@ export default function CommunityVragen({ onderwerp, opNieuw }: { onderwerp: str
             {alle && onderwerpVan(q.onderwerp) && <p className="gv-onderwerp">{onderwerpVan(q.onderwerp)!.icoon} {onderwerpVan(q.onderwerp)!.label}</p>}
             <Tekst b={q} />
             {antw.length > 0 && <div className="gv-antwoorden">
-              {antw.map((a) => <div key={a.id} className="gv-antwoord"><Tekst b={a} /></div>)}
+              {antw.map((a) => <div key={a.id} className={`gv-antwoord ${a.nieuw ? "nieuw" : ""}`}>{a.nieuw && <span className="gv-nieuw">Nieuw</span>}<Tekst b={a} /></div>)}
             </div>}
+            {online && q.status === "zichtbaar" && <button className={`gv-volg ${q.volg_ik ? "aan" : ""}`} aria-pressed={!!q.volg_ik} onClick={() => volg(q)}>
+              {q.volg_ik ? "🔔 Je volgt deze vraag" : "🔕 Volgen"}
+            </button>}
             {online && q.status === "zichtbaar" && (antwoordOpen === q.id ? <div style={{ marginTop: ".4rem" }}>
               <textarea value={antwoord[q.id] ?? ""} maxLength={1000} style={{ minHeight: 60 }} aria-label="Jouw antwoord"
                 placeholder="Wat weet jij hierover?" onChange={(e) => setAntwoord((a) => ({ ...a, [q.id]: e.target.value }))} />
@@ -150,7 +182,7 @@ export default function CommunityVragen({ onderwerp, opNieuw }: { onderwerp: str
         </select>}
         <textarea id="gv-nieuw" value={vraag} maxLength={1000} onChange={(e) => setVraag(e.target.value)} style={{ minHeight: 60 }}
           placeholder="Bijv. hoe lang duurde dit bij jullie? Welke verhuizer raden jullie aan?" />
-        <p className="muted" style={{ margin: ".2rem 0" }}>Andere gezinnen zien je naam niet. Telefoonnummers, e-mailadressen, links en de namen uit jullie gezin halen we er automatisch uit. Gezinnen met een andere taal lezen je vraag vertaald.</p>
+        <p className="muted" style={{ margin: ".2rem 0" }}>Andere gezinnen zien je naam niet. Telefoonnummers, e-mailadressen, links en de namen uit jullie gezin halen we er automatisch uit. Gezinnen met een andere taal lezen je vraag vertaald. Je volgt je eigen vraag automatisch: komt er een antwoord, dan zie je dat op je startscherm.</p>
         <button disabled={bezig || !vraag.trim()} onClick={() => plaats(null)}>Vraag plaatsen</button>
       </>}
       {err && <div className="error">{err}</div>}

@@ -75,7 +75,10 @@ voor spelletjes en filmpjes.
 - **Community** (`/community`, tegel op het ouderscherm; alleen ouders): ouders stellen elkaar vragen per onderwerp
   (Papieren, Verhuizen, Wonen, School, Zorg, Geld en belasting, Auto, Taal, Overig) en antwoorden erop (`gids_berichten`).
   Staat los van de Verhuisgids: elke stap linkt naar zijn onderwerp (`src/lib/community.ts`), dus de checklist kan veranderen
-  zonder dat vragen zoekraken. Andere gezinnen zien geen naam ("Een gezin" / "Jullie"). Bij het plaatsen haalt de database
+  zonder dat vragen zoekraken. Meldingen alleen voor wat je volgt: je eigen vraag volg je automatisch, andere vragen met
+  "🔕 Volgen" (`gids_volgers`). Een nieuw antwoord van een ander gezin geeft een bolletje op de Community-tegel en een kaart op
+  het ouderscherm (`community_nieuwe_antwoorden`); na openen is het gezien (`markeer_vragen_gezien`). Geen pushberichten.
+  Andere gezinnen zien geen naam ("Een gezin" / "Jullie"). Bij het plaatsen haalt de database
   telefoonnummers, e-mailadressen, links en de namen van het eigen gezin uit de tekst. Eén melding verbergt een bericht meteen;
   het gezin mag één keer terugzetten, daarna beslist de beheerder (beheer-app). Berichten worden vertaald naar de taal van de
   lezer via `vertaal-tips` (parameter `onderwerp`), met "Toon origineel".
