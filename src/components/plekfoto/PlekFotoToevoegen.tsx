@@ -262,6 +262,12 @@ export default function PlekFotoToevoegen({ plekRef, onGeplaatst }: Props) {
               <button className="plekfoto-smileybalk-weg" onClick={ongedaan}>🗑 Laatste smiley weghalen</button>
             </div>
           )}
+          <div className="plekfoto-acties">
+            {huidig < fotos.length - 1 && <button onClick={() => kijk(huidig + 1)}>Volgende foto →</button>}
+            {fotos.length < MAX_PER_KEER && !bezig && <button className="secondary" onClick={() => kiezer.current?.click()}>＋ Meer foto's</button>}
+            <button className="secondary plekfoto-niet" onClick={haalWeg}>Deze foto niet plaatsen</button>
+          </div>
+
           <p className="ok" style={{ margin: ".5rem 0" }}>👉 Tik op elk gezicht om er een smiley op te zetten. Tik op een smiley om hem weg te halen.</p>
           {aanwijzen && openGezichten(bw).length > 0 && (
             <p className="muted">De rode stippellijn laat zien waar de app nog een gezicht denkt te zien. Tik erop voor een smiley, of plaats de foto toch als er niemand staat.</p>
@@ -273,11 +279,6 @@ export default function PlekFotoToevoegen({ plekRef, onGeplaatst }: Props) {
             Ook een kenteken of naambordje kun je zo afdekken.
             Locatie- en toestelgegevens halen we automatisch uit de foto.
           </p>
-          <div className="plekfoto-acties">
-            {huidig < fotos.length - 1 && <button onClick={() => kijk(huidig + 1)}>Volgende foto →</button>}
-            {fotos.length < MAX_PER_KEER && !bezig && <button className="secondary" onClick={() => kiezer.current?.click()}>＋ Meer foto's</button>}
-            <button className="secondary plekfoto-niet" onClick={haalWeg}>Deze foto niet plaatsen</button>
-          </div>
 
           {nogTeBekijken > 0 ? (
             <p className="muted" style={{ marginTop: "1rem" }}>
@@ -293,11 +294,11 @@ export default function PlekFotoToevoegen({ plekRef, onGeplaatst }: Props) {
           {gecontroleerd && allesBekeken && twijfel.some((t) => t.open > 0) && !twijfelOk && (
             <div className="plekfoto-let-op" role="alert">
               <strong>Staat er nog een gezicht zonder smiley?</strong>
-              <p>De app ziet misschien nog een gezicht op {twijfel.filter((t) => t.open > 0).map((t) => `foto ${t.i + 1}`).join(", ")}.</p>
-              <div className="row" style={{ flexWrap: "wrap", gap: ".5rem" }}>
+              <div className="plekfoto-acties">
                 <button onClick={() => { setAanwijzen(true); kijk(twijfel.find((t) => t.open > 0)!.i); canvas.current?.scrollIntoView({ behavior: "smooth", block: "center" }); }}>Nog even kijken</button>
                 <button className="secondary" onClick={() => setTwijfelOk(true)}>Er staat niemand op, toch plaatsen</button>
               </div>
+              <p style={{ margin: ".6rem 0 0" }}>De app ziet misschien nog een gezicht op {twijfel.filter((t) => t.open > 0).map((t) => `foto ${t.i + 1}`).join(", ")}.</p>
               <p className="muted" style={{ margin: ".4rem 0 0" }}>Plaats je toch, dan bekijkt Nestmundo die foto eerst voordat hij online komt.</p>
             </div>
           )}
