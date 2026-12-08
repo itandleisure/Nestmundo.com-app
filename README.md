@@ -19,6 +19,14 @@ voor spelletjes en filmpjes.
   (`/tekeningen`, melding op het ouderscherm) de foto naast het voorbeeld en geven extra speeltijd en/of sterren met een berichtje.
   Daarna staat de tekening in het **Tekenboek** van het gezin (`/tekenboek`, ook via het stickerboek); alleen gezinsleden zien het.
   Naar buiten delen kan alleen een ouder, met de deelknop van de telefoon.
+- **Voorlezen** (Leren → 📖 Voorlezen, telt niet van de speeltijd af): eigen voorleesboekjes van Nestmundo (zelf geschreven, eigen
+  figuren, met code getekend, werkt zonder internet) voor elke leeftijdsgroep, in `src/pages/kind/voorlezen/boekjes.ts`. Elke bladzijde
+  heeft een bewegend plaatje en tekst; als de stem klaar is, slaat de bladzijde vanzelf om. Ouders en opa/oma spreken een boekje in
+  bij **Voorlezen** (`/voorlezen`, tegel op het ouderscherm en bij opa/oma; mobile first), bladzijde voor bladzijde. Het kind kiest
+  daarna wie er voorleest ("Oma leest voor"); zonder opname leest de voorleesstem van het toestel voor en licht het woord op dat
+  wordt gelezen. Vanaf 6 jaar "Zelf lezen": tik op een woord om het te horen. Opnames: privé opslag `voorlezen`, tabel
+  `voorlees_opnames`, alleen het eigen gezin hoort ze; op de tablet bewaard voor gebruik zonder internet, weg bij uitloggen.
+  Geen bestaande boeken: die mogen niet zonder licentie van de uitgever aan andere gezinnen worden aangeboden.
 - **Speeltijdklok** per kind per dag, instelbaar per onderdeel (spelletjes, filmpjes), plus extra minuten van ouders.
 - **Spelletjes**: Memory, Ballonnen prikken en Tanden poetsen (volgt de leeftijdsgroep van het kind, met niveau 1-5; werkt zonder internet).
   Actiespellen in eigen ontwerp (`src/pages/kind/games/actie/`, alles met code getekend op een canvas, geen plaatjes, geen reclame, offline):

@@ -18,6 +18,7 @@ export default function GrandparentHome() {
         <div className="hometiles">
           <Link className="hometile" data-app="kaart" to="/uitjes"><span className="icon">🎡</span>Uitjes</Link>
           <Link className="hometile" data-app="teken" to="/tekenboek"><span className="icon">📒</span>Tekenboek</Link>
+          <Link className="hometile" data-app="voorlezen" to="/voorlezen"><span className="icon">🎙️</span>Voorlezen</Link>
         </div>
       </div>
     </>

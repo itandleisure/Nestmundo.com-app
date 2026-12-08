@@ -62,6 +62,7 @@ export default function ParentHome() {
           <Link className="hometile" data-app="community" to="/community"><span className="icon">💬</span>Community
             {aantalNieuw > 0 && <span className="tile-bolletje" aria-label={`${aantalNieuw} nieuw`}>{aantalNieuw}</span>}</Link>
           <Link className="hometile" data-app="teken" to="/tekenboek"><span className="icon">📒</span>Tekenboek</Link>
+          <Link className="hometile" data-app="voorlezen" to="/voorlezen"><span className="icon">🎙️</span>Voorlezen</Link>
           <Link className="hometile" data-app="kinderen" to="/kind-toevoegen"><span className="icon">➕</span>Kind toevoegen</Link>
           <Link className="hometile" data-app="beheer" to="/beheer"><span className="icon">⚙️</span>Beheer</Link>
         </div>
