@@ -3,7 +3,7 @@ import { useSession } from "../../lib/session";
 import { errText, supabase } from "../../lib/supabase";
 import PlekFotoToevoegen from "./PlekFotoToevoegen";
 
-interface Foto { id: string; bestand: string; breedte: number | null; hoogte: number | null; created_at: string; van_ons: boolean; nummer?: number }
+interface Foto { id: string; bestand: string; breedte: number | null; hoogte: number | null; created_at: string; van_ons: boolean; nummer?: number; uitgelicht?: boolean }
 
 // Logo dat als laag over elke foto staat. Nieuw logo? Alleen dit pad aanpassen; de foto's zelf blijven schoon.
 export const FOTO_LOGO = "/logo-donker.svg";
@@ -27,7 +27,7 @@ export async function fotoLinks(paden: string[]): Promise<Record<string, string>
 }
 
 // Foto's bij één plek op de kaart, met melden en (voor volwassenen) een foto toevoegen.
-export default function PlekFotos({ plekRef }: { plekRef: string }) {
+export default function PlekFotos({ plekRef, onUitgelicht }: { plekRef: string; onUitgelicht?: () => void }) {
   const { member } = useSession();
   const [fotos, setFotos] = useState<Foto[]>([]);
   const [links, setLinks] = useState<Record<string, string>>({});
@@ -35,6 +35,8 @@ export default function PlekFotos({ plekRef }: { plekRef: string }) {
   const [melding, setMelding] = useState("");
   const [fout, setFout] = useState("");
   const [groot, setGroot] = useState<number | null>(null);
+  const [beheerder, setBeheerder] = useState(false);
+  const [ordenen, setOrdenen] = useState(false);
 
   const laad = useCallback(async () => {
     const { data, error } = await supabase.rpc("plek_fotos_bij", { p_plek_ref: plekRef });
@@ -45,6 +47,29 @@ export default function PlekFotos({ plekRef }: { plekRef: string }) {
   }, [plekRef]);
 
   useEffect(() => { laad(); }, [laad]);
+  useEffect(() => {
+    supabase.rpc("is_platform_admin").then(({ data }) => setBeheerder(data === true));
+  }, []);
+
+  // Beheerder: foto een plek naar voren (-1) of naar achteren (+1) schuiven en meteen opslaan.
+  async function schuif(i: number, richting: -1 | 1) {
+    const j = i + richting;
+    if (j < 0 || j >= fotos.length) return;
+    const nieuw = [...fotos];
+    [nieuw[i], nieuw[j]] = [nieuw[j], nieuw[i]];
+    setFotos(nieuw);
+    const { error } = await supabase.rpc("admin_plek_fotos_volgorde", { p_plek_ref: plekRef, p_ids: nieuw.map((f) => f.id) });
+    if (error) { setFout(errText(error)); laad(); }
+  }
+
+  async function lichtUit(f: Foto) {
+    // Eerst de huidige volgorde vastleggen, zodat de rest op zijn plek blijft staan.
+    await supabase.rpc("admin_plek_fotos_volgorde", { p_plek_ref: plekRef, p_ids: fotos.map((x) => x.id) });
+    const { error } = await supabase.rpc("admin_plek_foto_uitlichten", { p_foto_id: f.id });
+    if (error) setFout(errText(error));
+    laad();
+    onUitgelicht?.();
+  }
 
   const volwassen = !!member && member.role !== "child";
 
@@ -64,14 +89,23 @@ export default function PlekFotos({ plekRef }: { plekRef: string }) {
       ) : (
         <div className="plekfoto-raster">
           {fotos.map((f, i) => (
-            <figure key={f.id} className="plekfoto">
+            <figure key={f.id} className={`plekfoto${f.uitgelicht ? " uitgelicht" : ""}`}>
+              {f.uitgelicht && <span className="plekfoto-ster">⭐ Uitgelicht</span>}
               {links[f.bestand] ? (
                 <button className="plekfoto-open" onClick={() => setGroot(i)} aria-label="Foto groot bekijken">
                   <img src={links[f.bestand]} alt="Foto van deze plek" loading="lazy" {...geenOpslaan} />
                   <img src={FOTO_LOGO} alt="" className="plekfoto-logo klein" {...geenOpslaan} />
                 </button>
               ) : <div className="plekfoto-leeg" />}
-              {volwassen && (
+              {ordenen ? (
+                <figcaption className="plekfoto-orden">
+                  <button className="secondary" onClick={() => schuif(i, -1)} disabled={i === 0} aria-label="Naar voren">◀</button>
+                  <button className={f.uitgelicht ? "" : "secondary"} onClick={() => lichtUit(f)}>
+                    {f.uitgelicht ? "⭐ Uitgelicht" : "☆ Uitlichten"}
+                  </button>
+                  <button className="secondary" onClick={() => schuif(i, 1)} disabled={i === fotos.length - 1} aria-label="Naar achteren">▶</button>
+                </figcaption>
+              ) : volwassen && (
                 <figcaption>
                   {f.van_ons
                     ? <button className="link" onClick={() => verwijder(f)}>Verwijderen</button>
@@ -82,6 +116,13 @@ export default function PlekFotos({ plekRef }: { plekRef: string }) {
           ))}
         </div>
       )}
+
+      {beheerder && fotos.length > 0 && (
+        <button className={ordenen ? "" : "secondary"} style={{ marginTop: ".75rem", width: "100%" }} onClick={() => setOrdenen((o) => !o)}>
+          {ordenen ? "✓ Klaar met volgorde" : "↕ Volgorde en uitgelichte foto aanpassen"}
+        </button>
+      )}
+      {ordenen && <p className="muted">Met ◀ en ▶ schuif je een foto naar voren of naar achteren. De uitgelichte foto staat altijd vooraan en groot. Alleen jij als beheerder ziet deze knoppen.</p>}
 
       <div style={{ marginTop: "1rem" }}><PlekFotoToevoegen plekRef={plekRef} onGeplaatst={laad} /></div>
 

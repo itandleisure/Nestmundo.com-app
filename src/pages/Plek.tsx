@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import TopBar from "../components/TopBar";
 import PlekFotos from "../components/plekfoto/PlekFotos";
+import UitgelichteFoto from "../components/plekfoto/UitgelichteFoto";
 import { PlekNotitie, PlekReacties } from "../components/PlekReacties";
 import { useSession } from "../lib/session";
 import { errText, supabase } from "../lib/supabase";
@@ -30,6 +31,7 @@ export default function Plek() {
   const [err, setErr] = useState("");
   const [melding, setMelding] = useState("");
   const [melden, setMelden] = useState(false);
+  const [fotoVersie, setFotoVersie] = useState(0);
   const volwassen = !!member && member.role !== "child";
 
   const laad = useCallback(async () => {
@@ -79,6 +81,7 @@ export default function Plek() {
       <TopBar />
       <div className="wrap">
         <p><Link to={volwassen ? "/uitjes" : "/"}>← Uitjes</Link></p>
+        {!offline && <UitgelichteFoto key={fotoVersie} plekRef={ref} />}
         {plek ? <PlekKop p={plek} /> : <h1>{naam}</h1>}
         {!eigenId && <p className="muted">Uit OpenStreetMap.</p>}
         {!eigenId && info && <p><a className="btn secondary" href={info} target="_blank" rel="noreferrer">🌐 Website</a></p>}
@@ -100,7 +103,7 @@ export default function Plek() {
         {volwassen && <PlekNotitie plekRef={ref} />}
         {volwassen && <PlekReacties plekRef={ref} />}
         <h2>Foto's</h2>
-        {offline ? <p className="muted">📴 Foto's zie je weer als je internet hebt.</p> : <PlekFotos plekRef={ref} />}
+        {offline ? <p className="muted">📴 Foto's zie je weer als je internet hebt.</p> : <PlekFotos plekRef={ref} onUitgelicht={() => setFotoVersie((v) => v + 1)} />}
         {melden && plek && (
           <MeldPlek plek={plek} sluit={() => setMelden(false)} gemeld={() => {
             setMelden(false);
