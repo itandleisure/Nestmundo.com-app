@@ -67,6 +67,8 @@ export function wisOffline() {
     const k = localStorage.key(i);
     if (k?.startsWith(PREFIX)) localStorage.removeItem(k);
   }
+  // Bewaarde voorleesstemmen (zie lib/voorlezen.ts) ook weg.
+  if (typeof caches !== "undefined") caches.delete("nestmundo-voorlezen").catch(() => {});
 }
 
 // Service worker aanmelden, zodat de app ook zonder internet opent (alleen in de echte app, niet tijdens ontwikkelen).

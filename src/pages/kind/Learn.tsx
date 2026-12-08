@@ -105,6 +105,7 @@ export default function Learn() {
           <span className="muted">{"⭐".repeat(levels[`klok-${band}`] ?? 1)}</span></Link>}
         {on("kassa") && <Link className="tile" to="/kind/leren/kassa"><span className="big-emoji">🛒</span>Winkeltje spelen</Link>}
         {on("tekenen") && <Link className="tile" to="/kind/leren/tekenen"><span className="big-emoji">🎨</span>Tekenen</Link>}
+        {on("voorlezen") && <Link className="tile" to="/kind/leren/voorlezen"><span className="big-emoji">📖</span>Voorlezen</Link>}
       </div>
       <p className="muted" style={{ marginTop: "1rem" }}>Elk goed antwoord is een ⭐. Verzamel sterren voor stickers en extra speeltijd!</p>
     </div>

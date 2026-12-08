@@ -1,0 +1,85 @@
+/* Voorleesboekjes: groot plaatje, tekst eronder (of ernaast op een liggende tablet), grote knoppen. */
+.plaatje { display: block; width: 100%; height: auto; border-radius: 18px; background: #d9f0fb; }
+.plaatje.klein { border-radius: 14px; }
+
+.boek-tegels { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.boek-tegel { padding: .6rem; justify-content: flex-start; min-height: 0; }
+.boek-titel { font-size: 1.15rem; text-align: center; }
+.boek-info { display: flex; gap: .4rem; font-size: 1rem; min-height: 1.2rem; }
+.stem-tegels { max-width: 640px; margin: 1rem auto; }
+
+.kid .wrap.lezer-pagina { max-width: 1200px; }
+.lezer { display: grid; gap: 1rem; align-items: center; }
+.lezer-plaatje { overflow: hidden; border-radius: 18px; box-shadow: 0 6px 20px #1d243022; cursor: pointer; }
+.lezer-plaatje .plaatje { max-height: 62vh; width: 100%; object-fit: contain; }
+.lezer-tekst { margin: 0; font-size: 1.35rem; line-height: 1.6; background: #fff; border-radius: 16px; padding: .9rem 1.1rem;
+  border: 2px solid var(--lijn); }
+.lezer-tekst.groep-3-5 { font-size: 1.25rem; }
+.lezer-tekst.groep-6-7 { font-size: 1.75rem; line-height: 1.7; letter-spacing: .01em; }
+.lezer-tekst.groep-10-12 { font-size: 1.2rem; }
+.lw { border-radius: 6px; padding: 0 .08em; transition: background .15s; }
+.lw.nu { background: #ffe680; }
+.lw.tik { cursor: pointer; text-decoration: underline dotted #c8643b88; text-underline-offset: .25em; }
+.lw.tik:active { background: var(--terrabg); }
+.lezer-stem { font-weight: 700; }
+.lezer-titel { font-size: 1.3rem; font-weight: 700; }
+.lezer-knoppen { display: flex; justify-content: center; gap: .8rem; margin: 1rem 0 .5rem; }
+.lezer-knoppen button { font-size: 1.6rem; min-width: 72px; min-height: 64px; border-radius: 18px; }
+.lezer-knoppen button.secondary { background: #fff; color: var(--ink); border: 2px solid var(--lijn); }
+.lezer-speel { background: var(--groen); min-width: 110px !important; font-size: 2rem !important; color: #fff; }
+.einde-plaatje { max-width: 520px; margin: 0 auto; }
+
+/* Liggende tablet: plaatje links, tekst rechts. */
+@media (min-width: 820px) and (min-aspect-ratio: 5/4) {
+  .lezer { grid-template-columns: 3fr 2fr; }
+  .lezer-plaatje .plaatje { max-height: 70vh; }
+}
+
+/* Bladzijde omslaan. */
+.blad-om { animation: blad-om .7s ease-out both; transform-origin: left center; }
+@keyframes blad-om { from { opacity: 0; transform: perspective(900px) rotateY(-25deg) translateX(30px); } to { opacity: 1; transform: none; } }
+
+/* Kleine bewegingen in de plaatjes. */
+.plaatje g[class^="pl-"], .plaatje path[class^="pl-"] { transform-box: fill-box; transform-origin: center; }
+.pl-zoom { animation: pl-zoom 14s ease-in-out both; transform-origin: 50% 60%; }
+@keyframes pl-zoom { from { transform: scale(1); } to { transform: scale(1.06); } }
+.pl-zweef { animation: pl-zweef 2.6s ease-in-out infinite; }
+@keyframes pl-zweef { 50% { transform: translateY(-8px); } }
+.pl-wiebel { animation: pl-wiebel 2.2s ease-in-out infinite; transform-origin: bottom center !important; }
+@keyframes pl-wiebel { 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
+.pl-spring { animation: pl-spring 1.1s ease-in-out infinite; }
+@keyframes pl-spring { 50% { transform: translateY(-10px); } }
+.pl-drijf { animation: pl-drijf 9s ease-in-out infinite alternate; }
+@keyframes pl-drijf { to { transform: translateX(24px); } }
+.pl-val { animation: pl-val 5s linear infinite; }
+@keyframes pl-val { from { transform: translate(0, -20px) rotate(0); } to { transform: translate(-20px, 60px) rotate(200deg); opacity: .2; } }
+.pl-fladder { animation: pl-fladder .35s ease-in-out infinite alternate; transform-origin: right bottom !important; }
+@keyframes pl-fladder { to { transform: scaleY(.45); } }
+.pl-draai { animation: pl-draai 30s linear infinite; transform-origin: center !important; }
+@keyframes pl-draai { to { transform: rotate(360deg); } }
+.pl-knipper { animation: pl-knipper 2.4s ease-in-out infinite; }
+@keyframes pl-knipper { 50% { opacity: .35; } }
+.pl-kwispel { animation: pl-wiebel .8s ease-in-out infinite; transform-origin: right bottom !important; }
+.pl-dobber { animation: pl-wiebel 3.2s ease-in-out infinite; }
+.pl-regen { animation: pl-regen .6s linear infinite; }
+@keyframes pl-regen { from { transform: translateY(-10px); } to { transform: translateY(10px); } }
+.pl-bundel { animation: pl-knipper 3s ease-in-out infinite; }
+.pl-zwaai { animation: pl-zwaai 1.6s ease-in-out infinite alternate; transform-origin: left center !important; }
+@keyframes pl-zwaai { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+.plaatje.klein * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .plaatje *, .blad-om { animation: none !important; } }
+
+/* Inspreken (ouders en opa/oma, telefoon). */
+.insp-boek { display: flex; gap: .8rem; align-items: center; text-align: left; width: 100%; background: #fff; color: var(--ink);
+  border: 1px solid var(--lijn); border-radius: 14px; padding: .6rem; margin-bottom: .6rem; font: inherit; cursor: pointer; }
+.insp-boek .plaatje { width: 110px; flex: none; }
+.insp-boek strong { display: block; }
+.insp-tekst { font-size: 1.3rem; line-height: 1.55; background: #fff; border: 1px solid var(--lijn); border-radius: 14px; padding: .9rem 1rem; margin: .8rem 0; }
+.insp-knoppen { display: flex; flex-wrap: wrap; gap: .6rem; }
+.insp-knoppen button { flex: 1 1 auto; min-height: 52px; font-size: 1.05rem; }
+.insp-rec { background: var(--rood); }
+.insp-rec.bezig { animation: pl-knipper 1.2s ease-in-out infinite; }
+.insp-paginas { display: flex; flex-wrap: wrap; gap: .35rem; margin: .6rem 0; }
+.insp-paginas button { width: 40px; height: 40px; padding: 0; border-radius: 10px; background: #fff; color: var(--ink); border: 2px solid var(--lijn); font-weight: 700; }
+.insp-paginas button.klaar { background: var(--groenbg); border-color: var(--groen); }
+.insp-paginas button.nu { border-color: var(--terra); box-shadow: 0 0 0 2px var(--terrabg); }

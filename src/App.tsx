@@ -35,6 +35,8 @@ import CoachLessen from "./pages/ouder/CoachLessen";
 import CoachHome from "./pages/coach/CoachHome";
 import Les from "./pages/Les";
 import Community from "./pages/ouder/Community";
+import Voorlezen from "./pages/kind/voorlezen/Voorlezen";
+import Inspreken from "./pages/ouder/Inspreken";
 
 function Loading() {
   return <div className="wrap"><p className="muted">Even laden…</p></div>;
@@ -128,6 +130,8 @@ export default function App() {
       <Route path="/kind/leren/kassa" element={<ChildOnly><Kassa /></ChildOnly>} />
       <Route path="/kind/leren/klok" element={<ChildOnly><Klok /></ChildOnly>} />
       <Route path="/kind/leren/tekenen" element={<ChildOnly><Tekenen /></ChildOnly>} />
+      <Route path="/kind/leren/voorlezen" element={<ChildOnly><Voorlezen /></ChildOnly>} />
+      <Route path="/voorlezen" element={<AdultOnly><Inspreken /></AdultOnly>} />
       <Route path="/kind/tekenboek" element={<ChildOnly><TekenBoek kind /></ChildOnly>} />
       <Route path="/tekenboek" element={<AdultOnly><TekenBoek /></AdultOnly>} />
       <Route path="/tekeningen" element={<ParentOnly><Tekeningen /></ParentOnly>} />
