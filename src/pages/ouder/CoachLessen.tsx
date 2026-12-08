@@ -15,7 +15,7 @@ type Les = {
 
 const vak = (id: string) => LEARN_SUBJECTS.find((s) => s.id === id)?.label ?? id;
 
-// Lessen van het gezin (mobile first): in de buurt bevestigen, meekijken, verslag lezen, annuleren en melden.
+// Lessen van het gezin (mobile first): meekijken (verplicht bij kinderen), verslag lezen, annuleren en melden.
 export default function CoachLessen() {
   const { family } = useSession();
   const [params] = useSearchParams();
@@ -55,12 +55,13 @@ export default function CoachLessen() {
 }
 
 function LesKaart({ les: l, nu, herlaad }: { les: Les; nu: number; herlaad: () => Promise<void> }) {
+  const { member } = useSession();
+  const zelf = l.leerling_id === member?.id; // de ouder doet zelf de les
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState("");
   const [melden, setMelden] = useState(false);
   const start = new Date(l.start_at).getTime();
   const lokaalOpen = l.status === "geboekt" && nu > start - 10 * 60_000 && nu < start + (l.duur_min + 15) * 60_000;
-  const buurtKan = l.status === "geboekt" && nu > start - 60 * 60_000 && nu < start + l.duur_min * 60_000;
 
   const doe = async (f: () => Promise<unknown>) => {
     setBezig(true); setFout("");
@@ -85,16 +86,14 @@ function LesKaart({ les: l, nu, herlaad }: { les: Les; nu: number; herlaad: () =
         location.href = url;
       })}>Nu betalen</button>}
 
-      {buurtKan && !l.ouder_in_buurt && <button className="terra" disabled={bezig} onClick={() => doe(async () => {
-        const { error } = await supabase.rpc("ouder_in_de_buurt", { p_les_id: l.id });
-        if (error) throw error;
-      })}>👋 Ik ben in de buurt</button>}
-      {buurtKan && l.ouder_in_buurt && <p className="ok">Je hebt bevestigd dat je in de buurt bent. {l.leerling_naam} kan de les in.</p>}
       {lokaalOpen && <div className="row" style={{ marginTop: ".5rem" }}>
-        <Link className="btn secondary" to={`/les/${l.id}?kijken=1`}>👀 Meekijken (stil)</Link>
-        <Link className="btn secondary" to={`/les/${l.id}`}>Naar het leslokaal</Link>
+        {zelf ? <Link className="btn terra" to={`/les/${l.id}`}>Naar de les</Link>
+          : <Link className="btn terra" to={`/les/${l.id}?kijken=1`}>👀 Meekijken</Link>}
       </div>}
-      {lokaalOpen && <p className="muted">Bij meekijken zie en hoor je alles, maar je microfoon en camera staan uit. De coach ziet dat er een ouder meekijkt.</p>}
+      {lokaalOpen && !zelf && <p className="muted">Pas als een ouder meekijkt, kan {l.leerling_naam} de les in. Je ziet en hoort alles,
+        maar je microfoon en camera staan uit. De coach ziet dat er een ouder meekijkt.</p>}
+      {l.status === "geboekt" && !lokaalOpen && !zelf && start > nu && <p className="muted">Kijk mee als de les begint (het leslokaal gaat 10 minuten van tevoren open).
+        Zonder meekijkende ouder kan een kind de les niet in.</p>}
 
       {l.verslag && <div style={{ marginTop: ".5rem" }}>
         <b>Verslag van {l.coach_voornaam}</b>

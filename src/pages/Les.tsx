@@ -11,7 +11,7 @@ type Lokaal = {
 };
 
 // Leslokaal voor coach, leerling en meekijkende ouder. De video draait bij Whereby (Europees, geen opnames).
-// Een kind komt pas binnen als een ouder in de buurt is of meekijkt; een meekijkende ouder heeft geen microfoon of camera.
+// Een kind komt pas binnen als een ouder meekijkt; een meekijkende ouder heeft geen microfoon of camera.
 export default function Les() {
   const { id = "" } = useParams();
   const [params] = useSearchParams();
@@ -59,8 +59,8 @@ export default function Les() {
       </div>}
       {l?.open && l.wacht_op_ouder && <div className="card" style={{ textAlign: "center" }}>
         <div className="big-emoji">👨‍👩‍👧</div>
-        <p style={{ fontSize: "1.3rem" }}>Vraag papa of mama om op hun telefoon op <b>"Ik ben in de buurt"</b> te tikken.</p>
-        <p className="muted">Daarna kun je de les in.</p>
+        <p style={{ fontSize: "1.3rem" }}>Vraag papa of mama om op hun eigen telefoon <b>mee te kijken</b>.</p>
+        <p className="muted">Zodra papa of mama meekijkt, kun je de les in.</p>
       </div>}
       {l?.open && l.rol === "kijker" && !kijken && <div className="card">
         <p>Je bent ouder van de leerling. Kijk mee zonder dat je gehoord of gezien wordt.</p>

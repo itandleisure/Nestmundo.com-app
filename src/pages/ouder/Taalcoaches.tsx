@@ -67,8 +67,8 @@ export default function Taalcoaches() {
               </button>
             ))}
             <p className="muted">Zo houden we het veilig: lessen gaan alleen via de app, de coach ziet alleen de voornaam
-              en leeftijdsgroep van je kind, en een kind kan pas de les in als jij op je telefoon bevestigt dat je in de buurt
-              bent of meekijkt. Meekijken kan altijd, zonder dat je kind of de coach je hoort.</p>
+              en leeftijdsgroep van je kind, en een kind kan pas de les in als een ouder meekijkt op het eigen scherm. Dat kan overal,
+              je hoeft niet in de buurt te zijn. Je ziet en hoort alles, maar je kind en de coach horen jou niet.</p>
           </>}
       </div>
     </>
