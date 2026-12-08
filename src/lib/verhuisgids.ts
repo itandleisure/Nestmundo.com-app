@@ -219,14 +219,17 @@ export const STAPPEN: Stap[] = [
   },
   {
     id: "nederlands-bijhouden", fase: "later", dag: 120, titel: "Nederlands laten bijhouden",
-    kort: "NTC-lessen of online",
-    uitleg: "Met lessen Nederlandse Taal en Cultuur (NTC) houden kinderen hun Nederlands op peil, zodat terugkeren of studeren in Nederland open blijft.",
-    bron: { naam: "stichtingnob.nl", url: "https://www.stichtingnob.nl/" },
+    kort: "Gewoon hier in Nestmundo",
+    uitleg: "Op een Spaanse school gaat het Spaans snel, maar het Nederlands kan wegzakken. Zet in Beheer bij je kind de taal die het leert op Nederlands: dan oefent het met woordjes, klokkijken en het winkeltje in het Nederlands en verdient het daarmee speeltijd. Wissel gerust af met Spaans. Zo blijft terugkeren of studeren in Nederland later open.",
+    tip: "Wil je er ook les bij? Lessen Nederlandse Taal en Cultuur (NTC) op een NTC-school of online zijn een mooie aanvulling.",
+    app: { label: "Leertaal kiezen in Beheer", pad: "/beheer" },
+    bron: { naam: "stichtingnob.nl (NTC)", url: "https://www.stichtingnob.nl/" },
   },
   {
     id: "school-evaluatie", fase: "later", dag: 180, titel: "Hoe gaat het op school?",
     kort: "Gesprek met de juf of meester",
-    uitleg: "Vraag na een paar maanden hoe het gaat met de taal en de vriendjes. Extra Spaanse les of een taalmaatje kan helpen.",
+    uitleg: "Vraag na een paar maanden hoe het gaat met de taal en de vriendjes. Loopt het Spaans nog niet lekker, laat je kind dan in Nestmundo extra Spaans oefenen. Ook een taalmaatje kan helpen.",
+    app: { label: "Leertaal kiezen in Beheer", pad: "/beheer" },
   },
   {
     id: "renta", fase: "later", dag: 365, titel: "Spaanse belastingaangifte (renta)",
