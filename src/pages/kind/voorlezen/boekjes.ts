@@ -149,6 +149,49 @@ export const BOEKJES: Boekje[] = [
     ],
   },
   {
+    id: "wie-zit-er-in-het-ei", titel: "Wie zit er in het ei?", groep: "3-5",
+    bladzijden: [
+      { tekst: "Pip ziet iets in het nest. Een ei!", plaatje: { lucht: "dag", grond: "gras", dingen: [
+        { t: "zon", x: 60, y: 50 }, { t: "boom", x: 210, y: 245, s: 1.35 }, { t: "nest", x: 250, y: 122 },
+        { t: "ei", x: 256, y: 112, k: "#bde0fe" }, { t: "vogel", x: 232, y: 112, k: PIP, anim: "wiebel" }] } },
+      { tekst: "Het ei wiebelt. Wiebel, wiebel.", plaatje: { lucht: "dag", grond: "gras", dingen: [
+        { t: "nest", x: 200, y: 200, s: 2.4 }, { t: "ei", x: 200, y: 178, s: 3, k: "#bde0fe", anim: "wiebel" }, { t: "vogel", x: 310, y: 230, s: 1.4, k: PIP, spiegel: true }] } },
+      { tekst: "Krak! Krak! Er zit een barst in het ei.", plaatje: { lucht: "dag", grond: "gras", dingen: [
+        { t: "nest", x: 200, y: 200, s: 2.4 }, { t: "ei", x: 200, y: 178, s: 3, k: "#bde0fe", anim: "spring" }, { t: "tekst", x: 200, y: 70, v: "Krak!" },
+        { t: "vogel", x: 310, y: 230, s: 1.4, k: PIP, spiegel: true }] } },
+      { tekst: "Wie zit er in het ei? Een klein vogeltje!", plaatje: { lucht: "dag", grond: "gras", dingen: [
+        { t: "nest", x: 200, y: 200, s: 2.4 }, { t: "vogel", x: 200, y: 172, s: 1.1, k: "#f6d365", anim: "spring" },
+        { t: "vogel", x: 310, y: 230, s: 1.4, k: PIP, spiegel: true }, { t: "hartje", x: 260, y: 110 }] } },
+      { tekst: "\"Dag broertje!\" zegt Pip. \"Tjiep!\" zegt het kleine vogeltje.", plaatje: { lucht: "dag", grond: "gras", dingen: [
+        { t: "wolk", x: 320, y: 50, anim: "drijf" }, { t: "vogel", x: 160, y: 230, s: 1.6, k: PIP }, { t: "vogel", x: 240, y: 230, s: 1, k: "#f6d365", spiegel: true, anim: "spring" },
+        { t: "tekst", x: 240, y: 160, v: "Tjiep!" }] } },
+      { tekst: "Pip en het kleine vogeltje slapen samen in het nest. Welterusten!", plaatje: { lucht: "nacht", grond: "gras", dingen: [
+        { t: "maan", x: 80, y: 60 }, { t: "ster", x: 160, y: 40 }, { t: "ster", x: 340, y: 35 }, { t: "ster", x: 370, y: 90 },
+        { t: "boom", x: 230, y: 250, s: 1.35 }, { t: "nest", x: 270, y: 128 },
+        { t: "vogel", x: 260, y: 118, k: PIP }, { t: "vogel", x: 282, y: 118, s: .7, k: "#f6d365", spiegel: true }] } },
+    ],
+  },
+  {
+    id: "de-fles-in-de-zee", titel: "De fles in de zee", groep: "6-7",
+    bladzijden: [
+      { tekst: "Lies gaat met Bram de hond naar het strand. De zon schijnt.", plaatje: { lucht: "dag", grond: "strand", dingen: [
+        { t: "zon", x: 340, y: 50 }, { t: "golf", x: 200, y: 180 }, { t: "mens", x: 150, y: 244, k: "#2a9d8f", k2: "#e9c46a", v: "lang" }, { t: "hond", x: 240, y: 244, k: BRAM }] } },
+      { tekst: "Bram rent naar de zee. Plons! Het water is koud.", plaatje: { lucht: "dag", grond: "strand", dingen: [
+        { t: "golf", x: 120, y: 185 }, { t: "golf", x: 290, y: 200 }, { t: "hond", x: 220, y: 214, s: 1.2, k: BRAM, anim: "spring" }, { t: "mens", x: 80, y: 246, k: "#2a9d8f", k2: "#e9c46a", v: "lang" }] } },
+      { tekst: "Daar drijft iets op het water. Een fles! Er zit een brief in.", plaatje: { lucht: "dag", grond: "zee", dingen: [
+        { t: "golf", x: 120, y: 200 }, { t: "brief", x: 220, y: 196, s: 1.2, r: -10, anim: "zweef" }, { t: "golf", x: 300, y: 230 }] } },
+      { tekst: "Lies maakt de fles open. Op de brief staat een kaart met een kruis.", plaatje: { lucht: "dag", grond: "zand", dingen: [
+        { t: "kaart", x: 200, y: 200, s: 1.8 }, { t: "mens", x: 320, y: 246, k: "#2a9d8f", k2: "#e9c46a", v: "lang", spiegel: true }, { t: "hond", x: 80, y: 246, k: BRAM }] } },
+      { tekst: "\"Een schat!\" roept Lies. Ze graven en graven in het zand.", plaatje: { lucht: "dag", grond: "zand", dingen: [
+        { t: "rots", x: 300, y: 230, s: .8 }, { t: "mens", x: 160, y: 246, k: "#2a9d8f", k2: "#e9c46a", v: "lang", anim: "spring" }, { t: "hond", x: 240, y: 246, k: BRAM, anim: "spring" }] } },
+      { tekst: "Ze vinden geen goud. Ze vinden een briefje: \"Wie dit leest, is mijn vriend.\"", plaatje: { lucht: "dag", grond: "zand", dingen: [
+        { t: "brief", x: 200, y: 220, s: 1.6 }, { t: "hartje", x: 200, y: 140 }, { t: "mens", x: 300, y: 246, k: "#2a9d8f", k2: "#e9c46a", v: "lang", spiegel: true }] } },
+      { tekst: "Lies schrijft terug. Ze stopt haar brief in de fles en gooit hem in de zee. Wie vindt hem nu?", plaatje: { lucht: "avond", grond: "strand", dingen: [
+        { t: "zon", x: 330, y: 150, s: 1.2 }, { t: "brief", x: 240, y: 190, r: 10, anim: "zweef" },
+        { t: "mens", x: 120, y: 246, k: "#2a9d8f", k2: "#e9c46a", v: "lang" }, { t: "hond", x: 60, y: 248, s: .9, k: BRAM }] } },
+    ],
+  },
+  {
     id: "het-lichtje-van-noor", titel: "Het lichtje van Noor", groep: "8-9",
     bladzijden: [
       { tekst: "Aan het eind van het strand staat een oude vuurtoren. Elke avond draait zijn licht rond, zodat de boten veilig thuiskomen.", plaatje: { lucht: "avond", grond: "strand", dingen: [

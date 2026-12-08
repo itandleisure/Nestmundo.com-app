@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GameHeader } from "../../../components/GameUi";
 import { speak } from "../../../lib/words";
-import { opnameUrl, type Stem } from "../../../lib/voorlezen";
+import { opnameUrl, type Opname, type Stem } from "../../../lib/voorlezen";
 import type { AgeBand } from "../../../lib/ageBands";
 import type { Boekje } from "./boekjes";
 import Plaatje from "./Plaatje";
@@ -28,8 +28,9 @@ function nlStem(): SpeechSynthesisVoice | undefined {
   try { return speechSynthesis.getVoices().find((v) => v.lang?.toLowerCase().startsWith("nl")); } catch { return undefined; }
 }
 
-export default function Lezer({ boek, stem, band, onStop, onEinde }: {
+export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor }: {
   boek: Boekje; stem: Stem | null; band: AgeBand; onStop: () => void; onEinde: () => void;
+  urlVoor?: (bestand: string, o: Opname) => Promise<string | null>;
 }) {
   const [pagina, setPagina] = useState(0);
   const [speelt, setSpeelt] = useState(true);
@@ -43,7 +44,10 @@ export default function Lezer({ boek, stem, band, onStop, onEinde }: {
   const url = useRef<string | null>(null);
 
   const blad = boek.bladzijden[pagina];
-  const stukjes = woorden(blad.tekst);
+  // Wie op een eigen manier vertelde, kan een eigen tekst hebben (of geen tekst: dan alleen het plaatje).
+  const eigen = stem?.paginas[pagina]?.tekst;
+  const tekst = eigen ?? blad.tekst;
+  const stukjes = woorden(tekst);
 
   const stil = useCallback(() => {
     beurt.current++;
@@ -77,7 +81,7 @@ export default function Lezer({ boek, stem, band, onStop, onEinde }: {
     klokken.current.push(setTimeout(async () => {
       const opname = stem?.paginas[pagina];
       if (opname) {
-        const u = await opnameUrl(opname.bestand);
+        const u = await (urlVoor ? urlVoor(opname.bestand, opname) : opnameUrl(opname.bestand));
         if (mijn !== beurt.current) { if (u?.startsWith("blob:")) URL.revokeObjectURL(u); return; }
         const a = audio.current;
         if (u && a) {
@@ -89,7 +93,6 @@ export default function Lezer({ boek, stem, band, onStop, onEinde }: {
         }
       }
       // Voorleesstem van het toestel.
-      const tekst = blad.tekst;
       const schatting = tekst.length * 85 + 2500;
       if (!("speechSynthesis" in window)) { klokken.current.push(setTimeout(klaar, schatting)); return; }
       const u = new SpeechSynthesisUtterance(tekst);
@@ -123,12 +126,12 @@ export default function Lezer({ boek, stem, band, onStop, onEinde }: {
         <div className="lezer-plaatje blad-om" onClick={() => !zelf && setSpeelt((s) => !s)}>
           <Plaatje p={blad.plaatje} />
         </div>
-        <p className={`lezer-tekst groep-${band}`}>
+        {tekst && <p className={`lezer-tekst groep-${band}`}>
           {stukjes.map((s, j) => s.i < 0 ? s.d : (
             <span key={j} className={`lw ${s.i === woord ? "nu" : ""} ${zelf ? "tik" : ""}`}
               onClick={zelf ? () => speak(s.d.replace(/[^\p{L}\p{N}'-]/gu, ""), "nl") : undefined}>{s.d}</span>
           ))}
-        </p>
+        </p>}
       </div>
       <audio ref={audio} preload="auto" />
       <div className="lezer-knoppen">

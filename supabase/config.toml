@@ -4,6 +4,10 @@ project_id = "pnudjevqmhnqdcarcuor"
 # Kinderen zijn nog niet ingelogd; de functie controleert zelf apparaat en code.
 verify_jwt = false
 
+[functions.voorlees-gast]
+# Opa en oma met een inspreeklink hebben geen account; de functie controleert zelf de link.
+verify_jwt = false
+
 [functions.youtube-lookup]
 verify_jwt = true
 

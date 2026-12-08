@@ -26,6 +26,11 @@ voor spelletjes en filmpjes.
   daarna wie er voorleest ("Oma leest voor"); zonder opname leest de voorleesstem van het toestel voor en licht het woord op dat
   wordt gelezen. Vanaf 6 jaar "Zelf lezen": tik op een woord om het te horen. Opnames: privé opslag `voorlezen`, tabel
   `voorlees_opnames`, alleen het eigen gezin hoort ze; op de tablet bewaard voor gebruik zonder internet, weg bij uitloggen.
+  **Op je eigen manier**: per bladzijde kan wie inspreekt de tekst aanpassen of vrij vertellen; het kind ziet dan die tekst
+  (of alleen het plaatje) bij die stem. **Opa/oma zonder account**: een ouder maakt bij Voorlezen een inspreeklink (gezinslid
+  opa/oma zonder inlog, link 60 dagen geldig, in te trekken) en stuurt hem via WhatsApp, met korte uitleg. De link opent
+  `/opname/<link>` en werkt alleen via serverfunctie `voorlees-gast`: alleen de eigen opnames maken, beluisteren en weghalen,
+  niets anders van het gezin. In de database staat alleen een hash van de link. Opa/oma verwijderen haalt ook alle opnames weg.
   Geen bestaande boeken: die mogen niet zonder licentie van de uitgever aan andere gezinnen worden aangeboden.
 - **Speeltijdklok** per kind per dag, instelbaar per onderdeel (spelletjes, filmpjes), plus extra minuten van ouders.
 - **Spelletjes**: Memory, Ballonnen prikken en Tanden poetsen (volgt de leeftijdsgroep van het kind, met niveau 1-5; werkt zonder internet).
@@ -113,7 +118,7 @@ een plaatje en optioneel het geboortejaar. Geen locatie.
 
 - `src/` – de webapp (React + Vite).
 - `supabase/migrations/` – de database. Wordt automatisch toegepast op Supabase zodra een wijziging op `main` komt.
-- `supabase/functions/` – serverfuncties: `child-login` (inloggen met plaatjescode) en `youtube-lookup`
+- `supabase/functions/` – serverfuncties: `child-login` (inloggen met plaatjescode), `voorlees-gast` (inspreken met een link) en `youtube-lookup`
   (kanaal opzoeken). Ook automatisch uitgerold vanaf `main`.
 
 ## Instellingen
