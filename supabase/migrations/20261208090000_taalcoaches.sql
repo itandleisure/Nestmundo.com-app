@@ -18,7 +18,7 @@ create table public.coaches (
   voornaam text not null check (char_length(trim(voornaam)) between 1 and 40),
   avatar text not null default '🧑‍🏫' check (char_length(avatar) <= 16),
   over_mij text not null default '' check (char_length(over_mij) <= 1500),
-  talen text[] not null default '{es}' check (talen <@ array['es', 'nl', 'en'] and cardinality(talen) >= 1),
+  talen text[] not null default '{es}' check (talen <@ array['es', 'nl', 'en', 'ca'] and cardinality(talen) >= 1),
   groepen text[] not null default '{}' check (groepen <@ array['3-5', '6-7', '8-9', '10-12', 'ouders']),
   land text not null default 'ES' check (land in ('NL', 'ES', 'anders')),
   uurprijs_cent int not null default 4000 check (uurprijs_cent between 2000 and 12000),

@@ -57,7 +57,7 @@ voor spelletjes en filmpjes.
   gezin mag één keer terugzetten, daarna beslist de beheerder (beheer-app). Berichten worden vertaald naar de taal van de lezer
   via `vertaal-tips` (parameter `stap`), met "Toon origineel".
 - **Taalcoaches** (`/taalcoaches`, tegel op het ouderscherm; coaches via `/coach`): gezinnen boeken online taalles (Spaans, Nederlands,
-  Engels) bij gescreende coaches, voor kinderen en voor ouders. Alleen ouders boeken en betalen (mobile first). Eerst een gratis kennismaking
+  Engels, Catalaans/Valenciaans) bij gescreende coaches, voor kinderen en voor ouders. Alleen ouders boeken en betalen (mobile first). Eerst een gratis kennismaking
   van 15 minuten, daarna een losse les of 10 lessen met 2 euro korting per les. Een les duurt 60 minuten (voor iedereen). NestMundo houdt 20% commissie in. Kosteloos annuleren tot 24 uur vooraf.
   - **Veiligheid**: een coach is pas zichtbaar als de beheerder identiteit, gesprek/proefles en (voor kinderen) een bewijs van goed gedrag
     (VOG of Spaans Certificado de Delitos de Naturaleza Sexual, max. een jaar oud) heeft vastgelegd en de coach heeft goedgekeurd.

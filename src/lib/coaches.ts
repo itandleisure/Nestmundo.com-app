@@ -11,7 +11,7 @@ export const GROEPEN = [
 ] as const;
 export const groepLabel = (g: string) => GROEPEN.find((x) => x.id === g)?.label ?? g;
 
-export const TALEN: Record<string, string> = { es: "🇪🇸 Spaans", nl: "🇳🇱 Nederlands", en: "🇬🇧 Engels" };
+export const TALEN: Record<string, string> = { es: "🇪🇸 Spaans", nl: "🇳🇱 Nederlands", en: "🇬🇧 Engels", ca: "Catalaans / Valenciaans" };
 export const LAND: Record<string, string> = { ES: "woont in Spanje", NL: "woont in Nederland", anders: "woont elders" };
 
 export const REDENEN = [
