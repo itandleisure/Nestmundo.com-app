@@ -18,6 +18,8 @@ interface Ctx {
   session: Session | null;
   member: Member | null;
   family: Family | null;
+  // Ingelogd als taalcoach (account zonder gezin).
+  coach?: boolean;
   reload: () => Promise<void>;
   // true als een ouder meekijkt als kind ("Bekijk als kind"); er wordt dan niets opgeslagen.
   preview?: boolean;
@@ -30,12 +32,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [member, setMember] = useState<Member | null>(null);
   const [family, setFamily] = useState<Family | null>(null);
   const [loading, setLoading] = useState(true);
+  const [coach, setCoach] = useState(false);
 
   const load = useCallback(async (s: Session | null) => {
     if (!s) {
       localStorage.removeItem(IK_KEY);
       setMember(null);
       setFamily(null);
+      setCoach(false);
       setLoading(false);
       return;
     }
@@ -54,6 +58,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
     setMember((m as Member) ?? null);
     if (m) {
+      setCoach(false);
       const { data: f, error: fErr } = await metLimiet(supabase.from("families").select("*").eq("id", m.family_id).single());
       const fam = (f as Family) ?? (fErr && isNetwerkFout(fErr) ? bewaardIk(s.user.id)?.family ?? null : null);
       setFamily(fam);
@@ -61,6 +66,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     } else {
       setFamily(null);
       if (!mErr) localStorage.removeItem(IK_KEY);
+      const { data: c } = await supabase.rpc("ben_ik_coach");
+      setCoach(c === true);
     }
     setLoading(false);
     supabase.rpc("touch_last_seen").then(() => {});
@@ -94,7 +101,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     await load(data.session);
   }, [load]);
 
-  return <SessionCtx.Provider value={{ loading, session, member, family, reload }}>{children}</SessionCtx.Provider>;
+  return <SessionCtx.Provider value={{ loading, session, member, family, coach, reload }}>{children}</SessionCtx.Provider>;
 }
 
 export const useSession = () => useContext(SessionCtx);

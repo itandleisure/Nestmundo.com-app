@@ -30,6 +30,10 @@ import Tekenen from "./pages/kind/tekenen/Tekenen";
 import TekenBoek from "./pages/TekenBoek";
 import Tekeningen from "./pages/ouder/Tekeningen";
 import Verhuisgids from "./pages/ouder/Verhuisgids";
+import Taalcoaches from "./pages/ouder/Taalcoaches";
+import CoachLessen from "./pages/ouder/CoachLessen";
+import CoachHome from "./pages/coach/CoachHome";
+import Les from "./pages/Les";
 
 function Loading() {
   return <div className="wrap"><p className="muted">Even laden…</p></div>;
@@ -37,10 +41,11 @@ function Loading() {
 
 // Bepaalt per rol welk startscherm iemand krijgt.
 function Home() {
-  const { loading, session, member, family } = useSession();
+  const { loading, session, member, family, coach } = useSession();
   const loc = useLocation();
   if (loading) return <Loading />;
   if (!session) return <Navigate to="/inloggen" replace state={{ from: loc.pathname }} />;
+  if (!member && coach) return <Navigate to="/coach" replace />;
   if (!member) return <Navigate to="/welkom" replace />;
   if (member.role === "child") return <Navigate to="/kind" replace />;
   if (member.role === "grandparent") return <GrandparentHome />;
@@ -72,6 +77,14 @@ function AdultOnly({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+// Ingelogd (gezinslid of coach); de database bepaalt wie welke les mag zien.
+function SignedIn({ children }: { children: React.ReactNode }) {
+  const { loading, session } = useSession();
+  if (loading) return <Loading />;
+  if (!session) return <Navigate to="/" replace />;
+  return <>{children}</>;
+}
+
 function ChildOnly({ children }: { children: React.ReactNode }) {
   const { loading, session, member } = useSession();
   if (loading) return <Loading />;
@@ -98,6 +111,10 @@ export default function App() {
       <Route path="/tablet" element={<ParentOnly><Device /></ParentOnly>} />
       <Route path="/verhuisgids" element={<ParentOnly><Verhuisgids /></ParentOnly>} />
       <Route path="/checklist" element={<Navigate to="/verhuisgids" replace />} />
+      <Route path="/taalcoaches" element={<ParentOnly><Taalcoaches /></ParentOnly>} />
+      <Route path="/taalcoaches/lessen" element={<ParentOnly><CoachLessen /></ParentOnly>} />
+      <Route path="/coach" element={<CoachHome />} />
+      <Route path="/les/:id" element={<SignedIn><Les /></SignedIn>} />
       <Route path="/hulp" element={<ParentOnly><Support /></ParentOnly>} />
       <Route path="/plek/:ref" element={<MemberOnly><Plek /></MemberOnly>} />
       <Route path="/uitjes" element={<AdultOnly><Uitjes /></AdultOnly>} />

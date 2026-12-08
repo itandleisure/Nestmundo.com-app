@@ -135,6 +135,7 @@ th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--lijn);
 .hometile[data-app="kaart"] { background: #dcefe6; }
 .hometile[data-app="teken"] { background: #fde2cf; }
 .hometile[data-app="gids"] { background: #dbe7f3; }
+.hometile[data-app="coach"] { background: #f6e3d3; }
 /* Verhuisgids (emigratie-checklist) */
 .vg-kaart { display: block; text-decoration: none; color: inherit; margin-top: .75rem; }
 .vg-kop { display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap; }
@@ -358,3 +359,11 @@ button.opnieuw:hover { filter: brightness(1.08); }
 .fotogroot-pijl:disabled { opacity: .3; }
 img { -webkit-touch-callout: none; }
 .uitjes-offline { background: #fff6e0; border: 1px solid #e7c873; border-radius: 10px; padding: .55rem .75rem; font-size: .92rem; }
+
+/* Taalcoaches */
+.coach-kaart { display: flex; gap: .8rem; align-items: flex-start; width: 100%; color: var(--ink); background: #fff; font-weight: 400; text-align: left; }
+.coach-avatar { font-size: 2.4rem; line-height: 1; }
+.les-video { width: 100%; height: min(78vh, 720px); border: 0; border-radius: 14px; background: #111; margin: .5rem 0; }
+.les-banner { display: flex; align-items: center; gap: 1rem; background: var(--terrabg); border: 2px solid var(--terra); border-radius: 18px;
+  padding: 1rem; margin: 0 0 1rem; color: var(--ink); text-decoration: none; font-size: 1.2rem; }
+.les-banner .big-emoji { font-size: 3rem; }

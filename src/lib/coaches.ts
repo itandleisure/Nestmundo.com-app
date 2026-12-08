@@ -1,0 +1,45 @@
+import { errText, supabase } from "./supabase";
+
+// Taalcoaches: gedeelde teksten en hulpjes voor ouders, kinderen, coaches en het leslokaal.
+
+export const GROEPEN = [
+  { id: "3-5", label: "3-5 jaar" },
+  { id: "6-7", label: "6-7 jaar" },
+  { id: "8-9", label: "8-9 jaar" },
+  { id: "10-12", label: "10-12 jaar" },
+  { id: "ouders", label: "Ouders" },
+] as const;
+export const groepLabel = (g: string) => GROEPEN.find((x) => x.id === g)?.label ?? g;
+
+export const TALEN: Record<string, string> = { es: "🇪🇸 Spaans", nl: "🇳🇱 Nederlands", en: "🇬🇧 Engels" };
+export const LAND: Record<string, string> = { ES: "woont in Spanje", NL: "woont in Nederland", anders: "woont elders" };
+
+export const REDENEN = [
+  { id: "voelde_niet_goed", label: "Het voelde niet goed" },
+  { id: "ongepast", label: "Iets ongepasts gezegd of gedaan" },
+  { id: "contact_buiten_app", label: "Wilde contact buiten de app" },
+  { id: "kwaliteit", label: "Les was niet goed" },
+  { id: "anders", label: "Iets anders" },
+] as const;
+
+export const euro = (cent: number) => `€ ${(cent / 100).toFixed(2).replace(".", ",")}`;
+export const lesduur = (g: string) => ({ "3-5": 20, "6-7": 25, "8-9": 30, "10-12": 45 } as Record<string, number>)[g] ?? 60;
+export const lesprijs = (uurprijs: number, duur: number) => Math.round((uurprijs * duur) / 60 / 50) * 50;
+
+export const tijdTekst = (iso: string) =>
+  new Date(iso).toLocaleString("nl-NL", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+export const uurTekst = (iso: string) => new Date(iso).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
+
+// Serverfunctie aanroepen en een nette foutmelding teruggeven.
+export async function serverFunctie<T = Record<string, unknown>>(naam: string, body: Record<string, unknown>): Promise<T> {
+  const { data, error } = await supabase.functions.invoke(naam, { body });
+  if (error) {
+    const ctx = (error as { context?: Response }).context;
+    const j = ctx && typeof ctx.json === "function" ? await ctx.json().catch(() => null) : null;
+    throw new Error((j as { error?: string } | null)?.error ?? errText(error));
+  }
+  return data as T;
+}
+
+// Na een verslag of annulering: geld naar de coach of terug naar het gezin (stil, op de achtergrond).
+export const verwerkGeld = () => serverFunctie("coach-stripe", { actie: "verwerk" }).catch(() => {});

@@ -72,6 +72,7 @@ export default function Login() {
         <p>Ben je een kind?</p>
         <Link className="btn terra" to="/kinderen">Inloggen met je plaatjescode</Link>
       </div>
+      <p className="muted" style={{ textAlign: "center" }}>Ben je taalcoach? <Link to="/coach">Naar de coachpagina</Link></p>
       <p className="muted" style={{ textAlign: "center" }}>Alleen ouders hebben een e-mailadres nodig.</p>
     </div>
   );
