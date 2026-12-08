@@ -58,8 +58,7 @@ voor spelletjes en filmpjes.
   via `vertaal-tips` (parameter `stap`), met "Toon origineel".
 - **Taalcoaches** (`/taalcoaches`, tegel op het ouderscherm; coaches via `/coach`): gezinnen boeken online taalles (Spaans, Nederlands,
   Engels) bij gescreende coaches, voor kinderen en voor ouders. Alleen ouders boeken en betalen (mobile first). Eerst een gratis kennismaking
-  van 15 minuten, daarna een losse les of 10 lessen met 2 euro korting per les. Lesduur per leeftijdsgroep: 3-5 jaar 20 min, 6-7 25,
-  8-9 30, 10-12 45, ouders 60. NestMundo houdt 20% commissie in. Kosteloos annuleren tot 24 uur vooraf.
+  van 15 minuten, daarna een losse les of 10 lessen met 2 euro korting per les. Een les duurt 60 minuten (voor iedereen). NestMundo houdt 20% commissie in. Kosteloos annuleren tot 24 uur vooraf.
   - **Veiligheid**: een coach is pas zichtbaar als de beheerder identiteit, gesprek/proefles en (voor kinderen) een bewijs van goed gedrag
     (VOG of Spaans Certificado de Delitos de Naturaleza Sexual, max. een jaar oud) heeft vastgelegd en de coach heeft goedgekeurd.
     De coach ziet alleen voornaam, leeftijdsgroep en het doel. Lessen alleen via het leslokaal in de app. Een kind komt pas binnen als een
@@ -73,6 +72,13 @@ voor spelletjes en filmpjes.
     (en eventueel `STRIPE_CONNECT_WEBHOOK_SECRET`), `WHEREBY_API_KEY`. Stripe-webhook naar `.../functions/v1/stripe-webhook` met
     `checkout.session.completed`, `checkout.session.async_payment_succeeded` en `account.updated`. Zonder deze sleutels werken
     aanmelden, screenen, kennismaken boeken en lessen plannen al wel; betalen en het leslokaal geven dan een nette melding.
+- **Community** (`/community`, tegel op het ouderscherm; alleen ouders): ouders stellen elkaar vragen per onderwerp
+  (Papieren, Verhuizen, Wonen, School, Zorg, Geld en belasting, Auto, Taal, Overig) en antwoorden erop (`gids_berichten`).
+  Staat los van de Verhuisgids: elke stap linkt naar zijn onderwerp (`src/lib/community.ts`), dus de checklist kan veranderen
+  zonder dat vragen zoekraken. Andere gezinnen zien geen naam ("Een gezin" / "Jullie"). Bij het plaatsen haalt de database
+  telefoonnummers, e-mailadressen, links en de namen van het eigen gezin uit de tekst. Eén melding verbergt een bericht meteen;
+  het gezin mag één keer terugzetten, daarna beslist de beheerder (beheer-app). Berichten worden vertaald naar de taal van de
+  lezer via `vertaal-tips` (parameter `onderwerp`), met "Toon origineel".
 - **Hulp en vragen**: supporttickets, beantwoord vanuit het beheer.
 
 Privacy: alleen het e-mailadres van ouders is verplicht. Van kinderen bewaren we een naam of bijnaam,

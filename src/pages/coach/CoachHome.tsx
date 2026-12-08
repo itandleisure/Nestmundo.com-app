@@ -116,7 +116,7 @@ function ProfielForm({ profiel, klaar }: { profiel: Profiel | null; klaar: () =>
       const { error } = await supabase.rpc("coach_aanmelden", {
         p_voornaam: voornaam, p_over_mij: over, p_talen: talen, p_groepen: groepen, p_land: land, p_uurprijs_cent: uurCent, p_avatar: avatar,
       });
-      if (error) setFout(/uurprijs_cent/.test(error.message) ? "Kies een uurprijs tussen € 20 en € 80." : errText(error)); else klaar();
+      if (error) setFout(/uurprijs_cent/.test(error.message) ? "Kies een uurprijs tussen € 20 en € 120." : errText(error)); else klaar();
     }}>
       <h2>{profiel ? "Je profiel" : "Vertel iets over jezelf"}</h2>
       <p className="muted">Gezinnen zien alleen je voornaam, plaatje, wat je hier schrijft, je talen en je prijs.</p>
@@ -140,11 +140,11 @@ function ProfielForm({ profiel, klaar }: { profiel: Profiel | null; klaar: () =>
       <select id="land" value={land} onChange={(e) => setLand(e.target.value)}>
         <option value="ES">in Spanje</option><option value="NL">in Nederland</option><option value="anders">ergens anders</option>
       </select>
-      <label htmlFor="uur">Uurprijs in euro (tussen 20 en 80)</label>
-      <input id="uur" type="number" min={20} max={80} step={1} value={uur} onChange={(e) => setUur(e.target.value)} />
+      <label htmlFor="uur">Uurprijs in euro (tussen 20 en 120)</label>
+      <input id="uur" type="number" min={20} max={120} step={1} value={uur} onChange={(e) => setUur(e.target.value)} />
       {uurCent > 0 && <p className="muted">
-        Een les van 30 minuten kost dan {euro(lesprijs(uurCent, 30))}; jij krijgt daarvan {euro(Math.round(lesprijs(uurCent, 30) * 0.8))}.
-        Lesduur: {GROEPEN.map((g) => `${g.label} ${lesduur(g.id)} min`).join(", ")}.
+        Een les duurt {lesduur()} minuten en kost dan {euro(lesprijs(uurCent, lesduur()))}; jij krijgt daarvan {euro(Math.round(lesprijs(uurCent, lesduur()) * 0.8))}.
+        Een kennismaking is 15 minuten en gratis.
       </p>}
       {fout && <div className="error">{fout}</div>}
       <button type="submit">Opslaan</button>
@@ -303,7 +303,7 @@ function Tijden({ tijden, herlaad }: { tijden: Tijd[]; herlaad: () => Promise<vo
     <>
       <h2>Mijn vrije tijden</h2>
       <div className="card">
-        <p className="muted">Zet tijden waarop gezinnen een les kunnen boeken. Een blok van 60 minuten past elke les; een kennismaking is 15 minuten.
+        <p className="muted">Zet tijden waarop gezinnen een les kunnen boeken. Een les duurt 60 minuten; in een blok van 15 of 30 minuten past alleen een kennismaking (15 minuten).
           Tijden zijn in de tijdzone van je toestel.</p>
         <div className="row">
           <input type="date" value={dag} onChange={(e) => setDag(e.target.value)} aria-label="Dag" />

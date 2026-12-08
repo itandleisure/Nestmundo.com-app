@@ -158,7 +158,7 @@ function CoachDetail({ coach, leden, herlaad }: { coach: Coach; leden: Member[];
               {!coach.kennismaking_gehad &&
                 <button className={`chip ${soort === "kennismaking" ? "on" : ""}`} onClick={() => setSoort("kennismaking")}>👋 Kennismaken (15 min, gratis)</button>}
               <button className={`chip ${soort === "les" ? "on" : ""}`} onClick={() => setSoort("les")}>
-                📘 Les ({duur === 15 ? lesduur(lid ? groepVan(lid) : "ouders") : duur} min)
+                📘 Les (60 min)
               </button>
             </div>
             {soort === "les" && <p className="muted">

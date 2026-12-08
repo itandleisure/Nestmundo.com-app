@@ -34,6 +34,7 @@ import Taalcoaches from "./pages/ouder/Taalcoaches";
 import CoachLessen from "./pages/ouder/CoachLessen";
 import CoachHome from "./pages/coach/CoachHome";
 import Les from "./pages/Les";
+import Community from "./pages/ouder/Community";
 
 function Loading() {
   return <div className="wrap"><p className="muted">Even laden…</p></div>;
@@ -110,6 +111,7 @@ export default function App() {
       <Route path="/uitnodigen" element={<ParentOnly><Invite /></ParentOnly>} />
       <Route path="/tablet" element={<ParentOnly><Device /></ParentOnly>} />
       <Route path="/verhuisgids" element={<ParentOnly><Verhuisgids /></ParentOnly>} />
+      <Route path="/community" element={<ParentOnly><Community /></ParentOnly>} />
       <Route path="/checklist" element={<Navigate to="/verhuisgids" replace />} />
       <Route path="/taalcoaches" element={<ParentOnly><Taalcoaches /></ParentOnly>} />
       <Route path="/taalcoaches/lessen" element={<ParentOnly><CoachLessen /></ParentOnly>} />

@@ -4,7 +4,7 @@
 --   identiteit, bewijs van goed gedrag (VOG of Spaans certificado) en een proefles heeft vastgelegd en de coach heeft
 --   goedgekeurd. Het bewijs is een jaar geldig. Zonder geldig bewijs: alleen lessen aan volwassenen.
 -- * Alleen ouders boeken en betalen. Een kennismaking (15 minuten) is gratis, één keer per coach per gezin.
---   Losse les of een pakket van 10 lessen (2 euro korting per les). NestMundo houdt 20% commissie in.
+--   Een les duurt 60 minuten. Losse les of een pakket van 10 lessen (2 euro korting per les). NestMundo houdt 20% commissie in.
 -- * Betalen via Stripe (serverfunctie coach-stripe). Het geld blijft bij NestMundo tot de coach het lesverslag
 --   heeft geschreven; dan gaat het bedrag min commissie naar de coach. Ouder annuleert kosteloos tot 24 uur vooraf.
 -- * De les loopt via video in de app (Whereby, Europees). Een coach ziet alleen voornaam, leeftijdsgroep en het doel,
@@ -21,7 +21,7 @@ create table public.coaches (
   talen text[] not null default '{es}' check (talen <@ array['es', 'nl', 'en'] and cardinality(talen) >= 1),
   groepen text[] not null default '{}' check (groepen <@ array['3-5', '6-7', '8-9', '10-12', 'ouders']),
   land text not null default 'ES' check (land in ('NL', 'ES', 'anders')),
-  uurprijs_cent int not null default 4000 check (uurprijs_cent between 2000 and 8000),
+  uurprijs_cent int not null default 4000 check (uurprijs_cent between 2000 and 12000),
   status text not null default 'aangemeld' check (status in ('aangemeld', 'goedgekeurd', 'gepauzeerd', 'afgewezen')),
   -- Screening, alleen door de beheerder in te vullen.
   id_gecontroleerd boolean not null default false,
@@ -136,11 +136,9 @@ revoke all on public.coaches, public.coach_tijden, public.coach_pakketten, publi
 create or replace function public.coach_commissie_pct() returns int
 language sql immutable as $$ select 20 $$;
 
--- Lesduur per leeftijdsgroep (minuten).
+-- Lesduur (minuten): een les is altijd 60 minuten, voor kinderen en ouders. (Per groep aan te passen.)
 create or replace function public.coach_lesduur(p_groep text) returns int
-language sql immutable as $$
-  select case p_groep when '3-5' then 20 when '6-7' then 25 when '8-9' then 30 when '10-12' then 45 else 60 end
-$$;
+language sql immutable as $$ select 60 $$;
 
 create or replace function public.coach_lesprijs(p_uurprijs_cent int, p_duur int) returns int
 language sql immutable as $$ select (round(p_uurprijs_cent * p_duur / 60.0 / 50.0) * 50)::int $$; -- op 50 cent afgerond

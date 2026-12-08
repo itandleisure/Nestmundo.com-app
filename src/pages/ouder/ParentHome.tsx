@@ -52,6 +52,7 @@ export default function ParentHome() {
           {isOn(member?.home_sections, "kaart") && <Link className="hometile" data-app="kaart" to="/uitjes"><span className="icon">🎡</span>Uitjes</Link>}
           <Link className="hometile" data-app="gids" to="/verhuisgids"><span className="icon">🧳</span>Verhuisgids</Link>
           <Link className="hometile" data-app="coach" to="/taalcoaches"><span className="icon">🗣️</span>Taalcoaches</Link>
+          <Link className="hometile" data-app="community" to="/community"><span className="icon">💬</span>Community</Link>
           <Link className="hometile" data-app="teken" to="/tekenboek"><span className="icon">📒</span>Tekenboek</Link>
           <Link className="hometile" data-app="kinderen" to="/kind-toevoegen"><span className="icon">➕</span>Kind toevoegen</Link>
           <Link className="hometile" data-app="beheer" to="/beheer"><span className="icon">⚙️</span>Beheer</Link>

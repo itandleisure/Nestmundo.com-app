@@ -23,7 +23,8 @@ export const REDENEN = [
 ] as const;
 
 export const euro = (cent: number) => `€ ${(cent / 100).toFixed(2).replace(".", ",")}`;
-export const lesduur = (g: string) => ({ "3-5": 20, "6-7": 25, "8-9": 30, "10-12": 45 } as Record<string, number>)[g] ?? 60;
+// Een les duurt altijd 60 minuten (kennismaking 15). Gelijk aan coach_lesduur in de database.
+export const lesduur = (_g?: string) => 60;
 export const lesprijs = (uurprijs: number, duur: number) => Math.round((uurprijs * duur) / 60 / 50) * 50;
 
 export const tijdTekst = (iso: string) =>

@@ -164,9 +164,10 @@ th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--lijn);
 .vg-label { flex: none; font-size: .8rem; font-weight: 600; padding: .2rem .55rem; border-radius: 8px; background: #edf1f6; color: var(--navy); }
 .vg-label.laat { background: var(--terrabg); color: #a44c26; }
 .vg-label.bezig { background: #fff3d6; color: #8a5a00; }
-.vg-vraagknop { margin-top: .8rem; width: 100%; background: #eef3f9; color: var(--navy); border-radius: 12px; justify-content: flex-start; }
-.vg-vragen { color: var(--navy); font-weight: 600; }
-.gv { margin-top: .6rem; }
+.vg-vraagknop { display: block; margin-top: .8rem; background: #eef3f9; color: var(--navy); border-radius: 12px; padding: .65rem .9rem; font-weight: 600; text-decoration: none; }
+.hometile[data-app="community"] { background: #e6e3f3; }
+.cm-onderwerpen { display: flex; flex-wrap: wrap; gap: .4rem; margin: .75rem 0 1rem; }
+.gv-onderwerp { margin: 0 0 .2rem; font-size: .8rem; font-weight: 600; color: var(--navy); }
 .gv-vraag { border-top: 1px solid var(--lijn); padding: .6rem 0; }
 .gv-antwoorden { margin: .5rem 0 0 .6rem; padding-left: .7rem; border-left: 3px solid #dbe7f3; }
 .gv-antwoord { padding: .35rem 0; }
@@ -367,3 +368,12 @@ img { -webkit-touch-callout: none; }
 .les-banner { display: flex; align-items: center; gap: 1rem; background: var(--terrabg); border: 2px solid var(--terra); border-radius: 18px;
   padding: 1rem; margin: 0 0 1rem; color: var(--ink); text-decoration: none; font-size: 1.2rem; }
 .les-banner .big-emoji { font-size: 3rem; }
+/* Beheer: knoppen als tegels, in dezelfde stijl als het startscherm (altijd 3 naast elkaar, past op elke telefoon). */
+.beheer-tegels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin: .5rem 0 1.25rem; }
+.beheer-tegels button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem;
+  min-height: 92px; border-radius: 22px; border: 3px solid transparent; color: var(--ink); font-weight: 600; font-size: 1rem;
+  padding: .5rem .25rem; min-width: 0; text-align: center; }
+.beheer-tegels button .icon { font-size: 2rem; line-height: 1; }
+.beheer-tegels button[aria-selected="true"] { border-color: var(--navy); box-shadow: 0 3px 10px rgba(31,78,121,.18); }
+.beheer-tegels button:hover { filter: brightness(.97); }
+@media (min-width: 700px) { .beheer-tegels { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
