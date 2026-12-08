@@ -182,16 +182,19 @@ export function PlekReacties({ plekRef }: { plekRef: string }) {
   );
 }
 
-function MeldReactie({ reactie, sluit, gemeld }: { reactie: Reactie; sluit: () => void; gemeld: () => void }) {
+// Meldvenster, ook gebruikt voor vragen in de Verhuisgids (andere rpc).
+export function MeldReactie({ reactie, sluit, gemeld, rpc = "meld_plek_reactie", wat = "reactie" }: {
+  reactie: { id: string; tekst: string }; sluit: () => void; gemeld: () => void; rpc?: string; wat?: string;
+}) {
   const [reden, setReden] = useState("");
   const [toelichting, setToelichting] = useState("");
   const [err, setErr] = useState("");
   const [bezig, setBezig] = useState(false);
 
   async function verstuur() {
-    if (!reden) return setErr("Kies waarom je deze reactie meldt.");
+    if (!reden) return setErr(`Kies waarom je deze ${wat} meldt.`);
     setBezig(true);
-    const { error } = await supabase.rpc("meld_plek_reactie", { p_id: reactie.id, p_reden: reden, p_toelichting: toelichting || null });
+    const { error } = await supabase.rpc(rpc, { p_id: reactie.id, p_reden: reden, p_toelichting: toelichting || null });
     setBezig(false);
     if (error) return setErr(errText(error));
     gemeld();
@@ -200,9 +203,11 @@ function MeldReactie({ reactie, sluit, gemeld }: { reactie: Reactie; sluit: () =
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="meldreactie-titel">
       <div className="card">
-        <h2 id="meldreactie-titel">Reactie melden</h2>
+        <h2 id="meldreactie-titel">{wat === "reactie" ? "Reactie" : "Bericht"} melden</h2>
         <blockquote className="muted" style={{ margin: "0 0 .5rem" }}>{reactie.tekst}</blockquote>
-        <p className="muted">De reactie verdwijnt meteen. Het gezin dat hem schreef of iemand van Nestmundo bekijkt hem daarna. Niemand ziet wie meldde.</p>
+        <p className="muted">{wat === "reactie"
+          ? "De reactie verdwijnt meteen. Het gezin dat hem schreef of iemand van Nestmundo bekijkt hem daarna."
+          : "Het bericht verdwijnt meteen. Het gezin dat het schreef of iemand van Nestmundo bekijkt het daarna."} Niemand ziet wie meldde.</p>
         {REDENEN.map((r) => (
           <label key={r.id} className="plekfoto-vinkje">
             <input type="radio" name="reden" value={r.id} checked={reden === r.id} onChange={() => setReden(r.id)} />
@@ -213,7 +218,7 @@ function MeldReactie({ reactie, sluit, gemeld }: { reactie: Reactie; sluit: () =
         <textarea id="mr-toel" maxLength={300} value={toelichting} onChange={(e) => setToelichting(e.target.value)} style={{ minHeight: 70 }} />
         {err && <div className="error">{err}</div>}
         <div className="row" style={{ marginTop: ".75rem" }}>
-          <button className="terra" disabled={bezig} onClick={verstuur}>Reactie melden</button>
+          <button className="terra" disabled={bezig} onClick={verstuur}>Melden</button>
           <button className="secondary" onClick={sluit}>Annuleren</button>
         </div>
       </div>

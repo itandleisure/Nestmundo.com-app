@@ -51,6 +51,11 @@ voor spelletjes en filmpjes.
   link naar de officiële bron, "Hier ben ik mee bezig" en een vinkje "Klaar". Bovenaan staat waar het gezin mee bezig is.
   De stappen staan in `src/lib/verhuisgids.ts` (met de datum van laatste controle); in de database (`verhuisgids`) staat alleen
   per gezin de vertrekdatum en welke stappen bezig/klaar zijn. Werkt zonder internet met de laatst bewaarde stand.
+- **Vragen van gezinnen in de Verhuisgids**: bij elke stap kunnen ouders een vraag stellen en antwoorden (`gids_berichten`).
+  Andere gezinnen zien geen naam ("Een gezin" / "Jullie"). Bij het plaatsen haalt de database telefoonnummers, e-mailadressen,
+  links en de namen van het eigen gezin (gezinsleden en gezinsnaam) uit de tekst. Eén melding verbergt een bericht meteen; het
+  gezin mag één keer terugzetten, daarna beslist de beheerder (beheer-app). Berichten worden vertaald naar de taal van de lezer
+  via `vertaal-tips` (parameter `stap`), met "Toon origineel".
 - **Hulp en vragen**: supporttickets, beantwoord vanuit het beheer.
 
 Privacy: alleen het e-mailadres van ouders is verplicht. Van kinderen bewaren we een naam of bijnaam,
