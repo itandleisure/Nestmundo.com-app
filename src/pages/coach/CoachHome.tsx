@@ -1,3 +1,4 @@
+import { ROBOT_WACHT, useRobotcheck } from "../../components/Robotcheck";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useSession } from "../../lib/session";
@@ -61,6 +62,7 @@ function Account() {
   const [pw, setPw] = useState("");
   const [fout, setFout] = useState("");
   const [msg, setMsg] = useState("");
+  const rc = useRobotcheck();
   return (
     <>
       <h1>🗣️ Taalcoach bij NestMundo</h1>
@@ -74,22 +76,26 @@ function Account() {
       <form className="card" onSubmit={async (e) => {
         e.preventDefault(); setFout(""); setMsg("");
         try {
+          if (!rc.token) throw new Error(ROBOT_WACHT);
+          const captchaToken = rc.token;
           if (nieuw) {
             { const f = wachtwoordFout(pw); if (f) throw new Error(f); }
-            const { data, error } = await supabase.auth.signUp({ email, password: pw, options: { emailRedirectTo: `${location.origin}/coach` } });
+            const { data, error } = await supabase.auth.signUp({ email, password: pw, options: { emailRedirectTo: `${location.origin}/coach`, captchaToken } });
             if (error) throw error;
             if (!data.session) setMsg("Kijk in je mail en klik op de bevestigingslink. Daarna vul je je profiel in.");
           } else {
-            const { error } = await supabase.auth.signInWithPassword({ email, password: pw });
+            const { error } = await supabase.auth.signInWithPassword({ email, password: pw, options: { captchaToken } });
             if (error) throw error;
           }
         } catch (er) { setFout(errText(er)); }
+        rc.reset();
       }}>
         <h2>{nieuw ? "Aanmelden als coach" : "Inloggen als coach"}</h2>
         <label htmlFor="ce">E-mailadres</label>
         <input id="ce" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         <label htmlFor="cp">Wachtwoord</label>
         <input id="cp" type="password" required value={pw} onChange={(e) => setPw(e.target.value)} autoComplete={nieuw ? "new-password" : "current-password"} />
+        {rc.element}
         {fout && <div className="error">{fout}</div>}
         {msg && <div className="ok">{msg}</div>}
         <button type="submit">{nieuw ? "Account maken" : "Inloggen"}</button>

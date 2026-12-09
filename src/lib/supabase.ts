@@ -75,6 +75,7 @@ export function wachtwoordFout(pw: string): string | null {
 
 export function errText(e: unknown): string {
   const msg = (e as { message?: string })?.message ?? String(e);
+  if (/captcha/i.test(msg)) return "De robotcheck is verlopen of mislukt. Probeer het nog eens.";
   if (/Invalid login credentials/i.test(msg)) return "E-mailadres of wachtwoord klopt niet.";
   if (/Email not confirmed/i.test(msg)) return "Bevestig eerst je e-mailadres via de link in je mail.";
   if (/already registered/i.test(msg)) return "Er bestaat al een account met dit e-mailadres.";
