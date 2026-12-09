@@ -5,6 +5,10 @@ import { useEffect } from "react";
 import { fmtMin, usePlaytimeStatus } from "../../lib/playtime";
 import { flushPending } from "../../lib/leerWachtrij";
 import CoachlesBanner from "./CoachlesBanner";
+import Welkom from "../../huisstijl/Welkom";
+import VakTegel from "../../huisstijl/VakTegel";
+import { nestThema } from "../../huisstijl/kleuren";
+import { speak } from "../../lib/words";
 
 export default function KidHome() {
   const { member, preview } = useSession();
@@ -22,23 +26,24 @@ export default function KidHome() {
   const off = (s: "learn" | "games" | "videos") => sec && (!sec[s]?.enabled || (s !== "learn" && (sec[s]?.remaining_seconds ?? 0) <= 0));
 
   return (
+    <div className={nestThema(member?.age_band)}>
     <div className="wrap">
-      <div className="row" style={{ justifyContent: "space-between", margin: "1rem 0" }}>
-        <h1 style={{ margin: 0 }}>{member?.avatar} Hoi {member?.display_name}!</h1>
-        <span className="clock" title="Speeltijd over vandaag">⏰ {fmtMin(status?.remaining_seconds)}</span>
-      </div>
-      {status && status.earned_minutes < status.max_earn_minutes &&
-        <p>Leer iets en verdien extra speeltijd! Nog {status.max_earn_minutes - status.earned_minutes} minuten te verdienen vandaag.</p>}
+      <Welkom tekst={`Hoi ${member?.display_name ?? ""}!`} stemming="zwaai"
+        sub={status && status.earned_minutes < status.max_earn_minutes
+          ? `Leer iets en verdien extra speeltijd! Nog ${status.max_earn_minutes - status.earned_minutes} minuten te verdienen vandaag.` : undefined}
+        voorlezen={() => speak(`Hoi ${member?.display_name ?? ""}! Wat gaan we doen?`, "nl")}
+        rechts={<span className="clock" title="Speeltijd over vandaag">⏰ {fmtMin(status?.remaining_seconds)}</span>} />
       {!preview && <CoachlesBanner />}
-      <div className="tiles">
-        <Link to="/kind/leren" className={`tile ${off("learn") ? "off" : ""}`}><span className="big-emoji">📚</span>Leren</Link>
-        <Link to="/kind/spelletjes" className={`tile ${off("games") ? "off" : ""}`}><span className="big-emoji">🎮</span>Spelletjes</Link>
-        <Link to="/kind/filmpjes" className={`tile ${off("videos") ? "off" : ""}`}><span className="big-emoji">📺</span>Filmpjes</Link>
-        <Link to="/kind/stickers" className="tile"><span className="big-emoji">⭐</span>Stickerboek</Link>
+      <div className="vaktegels groot">
+        <VakTegel nr={0} to="/kind/leren" icoon="leren" kleur="honing" titel="Leren" uit={!!off("learn")} />
+        <VakTegel nr={1} to="/kind/spelletjes" icoon="spelletjes" kleur="lucht" titel="Spelletjes" uit={!!off("games")} />
+        <VakTegel nr={2} to="/kind/filmpjes" icoon="filmpjes" kleur="terra" titel="Filmpjes" uit={!!off("videos")} />
+        <VakTegel nr={3} to="/kind/stickers" icoon="stickers" kleur="blad" titel="Stickerboek" />
       </div>
       <p style={{ textAlign: "center", marginTop: "2rem" }}>
         <button className="secondary" onClick={async () => { if (preview) { stopPreview(); nav("/"); return; } await supabase.auth.signOut(); nav("/kinderen"); }}>👋 Stoppen</button>
       </p>
+    </div>
     </div>
   );
 }

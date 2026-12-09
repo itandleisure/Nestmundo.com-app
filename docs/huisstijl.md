@@ -1,0 +1,48 @@
+# Huisstijl voor kinderschermen
+
+Eén vaste stijl voor alles wat kinderen zien (leren, spelletjes, stickerboek). Code: `src/huisstijl/`.
+Nooit de stijl van Squla, Duolingo of andere merken nadoen: eigen figuren, eigen kleuren, eigen vormen.
+
+## Kleuren (uit het logo)
+| Naam | Kleur | Gebruik |
+|---|---|---|
+| navy | `#1f4e79` | tekst, avondlucht |
+| diep | `#163a5b` | donkerste tekst, lijntjes in iconen |
+| terra | `#c8643b` | het nest, warme accenten |
+| perzik | `#eba07a` | glimlijn op het nest, zachte accenten |
+| honing | `#efc56b` | sterren, zon, beloning |
+| blad | `#3aa66a` | Pip, heuvels, "goed" |
+| lucht | `#3d8fd1` | lucht, de wereldbol |
+
+Geen andere kleuren toevoegen; lichtere en donkere tinten (in `kleuren.ts`) alleen voor licht en schaduw.
+
+## Twee sferen
+- **Dag** (3-7 jaar, `nest-dag`): lichte lucht, zon, wolkjes.
+- **Avond** (8-12 jaar, `nest-avond`): donkerblauwe lucht, maan en sterretjes. Stoerder, net als de actiespellen.
+Kies met `nestThema(leeftijdsgroep)`.
+
+## Pip, de mascotte
+De groene vogel uit het logo, altijd in zijn terracotta nest. Hij begroet het kind (`stemming="zwaai"`),
+springt bij goed werk (`"blij"`) en zit rustig als het minder ging (`"rustig"`). Pip is nooit boos of verdrietig.
+Tik op Pip: hij leest de tekst in zijn ballon voor (voor kinderen die nog niet lezen).
+
+## Iconen
+- Vlak getekend op een raster van 96 bij 96, alleen de logokleuren.
+- Ronde lijnuiteinden, lijndikte 4-6, geen zwarte omlijning.
+- Eén witte of lichte "glimlijn" per icoon (zoals de streep op het nest).
+- Elk vak heeft een vaste kleur en een vast icoon (`VAK_STIJL` in `kleuren.ts`), overal hetzelfde.
+- Nieuw vak? Voeg een icoon toe in `Iconen.tsx` en een regel in `VAK_STIJL`.
+
+## Tegels
+`<VakTegel>`: wit kaartje met een gekleurd vlak (stippen, wit rondje met het icoon), naam eronder en
+eventueel het niveau als 5 sterren. Dikke onderrand in de donkere tint, zodat hij "indrukbaar" voelt.
+
+## Beweging
+- Tegels ploppen één voor één binnen (veer-effect), wiebelen bij aanraken, zakken in bij indrukken.
+- Pip knippert, dobbert en zwaait. Wolkjes drijven, sterretjes twinkelen.
+- Goed antwoord: knop veert. Fout: knop schudt kort. Ronde goed: confetti in de logokleuren.
+- Kort en vrolijk (onder 0,6 s), nooit flitsend. Vraagt het toestel om minder beweging, dan staat alles stil.
+
+## Techniek
+Alles met code getekend (SVG en CSS): geen plaatjes van internet, werkt zonder internet en blijft scherp op elke tablet.
+Later kan een illustrator Pip en de iconen verfijnen; de namen en kleuren in `src/huisstijl/` blijven dan hetzelfde.
