@@ -6,14 +6,15 @@
 // De inhoud staat hier; in de database staan alleen de keuzes en teksten van het kind (verhuisverhaal_antwoord).
 // Een hoofdstuk-id nooit hergebruiken voor iets anders (oude antwoorden blijven anders hangen).
 //
-// Twee taalniveaus: "jong" (3-7 jaar, verteld door Bram, alles wordt voorgelezen) en "oud" (8-12 jaar, verteld door Lotte).
+// Twee taalniveaus: "jong" (3-7 jaar, verteld door Teo, alles wordt voorgelezen) en "oud" (8-12 jaar, verteld door Mila).
 // In teksten wordt ingevuld: {naam} {land} {van} {taal} {buur} {school} {juf} {hallo} {nachtjes}.
 
 import type { AgeBand } from "./ageBands";
 import type { Land, Vertrekland } from "./verhuisgids";
 import { LANDEN } from "./verhuisgids";
 
-export type Figuur = "pip" | "bram" | "lotte" | "koekje" | "oma" | "buur";
+export type { Karakter as Figuur } from "../huisstijl/karakters";
+import type { Karakter as Figuur } from "../huisstijl/karakters";
 
 export interface Optie { id: string; emoji: string; label: string }
 
@@ -36,7 +37,7 @@ export interface Hoofdstuk {
   icoon: string;
   // Dagen ten opzichte van de vertrekdatum (negatief = ervoor). Bij een kortere aanloop komen ze dichter op elkaar.
   dag: number;
-  // Wie vertelt (standaard Bram voor jong, Lotte voor oud).
+  // Wie vertelt (standaard Teo voor jong, Mila voor oud).
   wie?: { jong?: Figuur; oud?: Figuur };
   jong: string[];
   oud: string[];
@@ -64,18 +65,18 @@ export const HOOFDSTUKKEN: Hoofdstuk[] = [
   {
     id: "groot", titel: "Er komt iets groots", icoon: "🗺️", dag: -180,
     jong: [
-      "Hoi {naam}! Ik ben Bram. Weet je wat? Wij gaan verhuizen. Naar {land}!",
+      "Hoi {naam}! Ik ben Teo. Weet je wat? Wij gaan verhuizen. Naar {land}!",
       "Verhuizen betekent: we gaan in een ander huis wonen. Ver weg, in een ander land.",
-      "Papa, mama, Koekje en al mijn knuffels gaan mee. Jouw gezin gaat ook samen. Kijk maar waar het is.",
+      "Papa, mama, Kiko en al mijn knuffels gaan mee. Jouw gezin gaat ook samen. Kijk maar waar het is.",
     ],
     oud: [
-      "Hoi {naam}, ik ben Lotte. Toen mijn ouders zeiden dat we naar {land} gingen verhuizen, moest ik even slikken.",
+      "Hoi {naam}, ik ben Mila. Toen mijn ouders zeiden dat we naar {land} gingen verhuizen, moest ik even slikken.",
       "Emigreren heet dat: je gaat in een ander land wonen, niet voor een vakantie maar echt.",
       "In dit verhaal neem ik je mee, stap voor stap, tot we er zijn. Eerst: waar gaan we eigenlijk heen?",
     ],
     opdrachten: [{ soort: "route" }, { soort: "gevoel", vraag: "Hoe voel jij je als je aan de verhuizing denkt?" }],
     ouder: {
-      vooraf: "Het verhaal begint. Bram of Lotte vertelt dat ze gaan verhuizen en laat op een kaartje zien waar het nieuwe land ligt. Daarna kiest je kind hoe het zich voelt. Fijn als je er even bij zit: het is het eerste moment dat het echt over de verhuizing gaat.",
+      vooraf: "Het verhaal begint. Teo of Mila vertelt dat ze gaan verhuizen en laat op een kaartje zien waar het nieuwe land ligt. Daarna kiest je kind hoe het zich voelt. Fijn als je er even bij zit: het is het eerste moment dat het echt over de verhuizing gaat.",
       praat: ["Weet je nog waar we heen gaan? Kun je het op de kaart aanwijzen?", "Wat denk jij dat er anders wordt?"],
     },
   },
@@ -137,14 +138,14 @@ export const HOOFDSTUKKEN: Hoofdstuk[] = [
   },
   {
     id: "buur", titel: "{buur} uit de buurt", icoon: "👋", dag: -150,
-    wie: { jong: "buur", oud: "buur" },
+    wie: { jong: "lina", oud: "lina" },
     jong: [
       "{hallo}! Ik ben {buur}. Ik woon in {land}, vlak bij jullie nieuwe huis.",
       "Ik praat {taal}. Zullen we samen een paar woordjes zeggen? Tik erop en zeg ze na!",
     ],
     oud: [
       "{hallo}! Ik ben {buur}, ik woon naast jullie nieuwe huis in {land}.",
-      "Lotte en ik leren elkaar onze taal. Met deze woorden kom je de eerste dag al een heel eind.",
+      "Mila en ik leren elkaar onze taal. Met deze woorden kom je de eerste dag al een heel eind.",
     ],
     opdrachten: [{ soort: "woordjes" }, { soort: "gevoel", vraag: "Hoe vind je het om een nieuwe taal te leren?" }],
     ouder: {
@@ -162,7 +163,7 @@ export const HOOFDSTUKKEN: Hoofdstuk[] = [
     ],
     oud: [
       "Gisteren lag ik in bed en bedacht ik wie ik allemaal ga missen. Het werd een lange lijst.",
-      "Mijn beste vriendin Noor. Oma Riet. Mijn trainer van hockey. Zelfs de buurpoes.",
+      "Mijn beste vriendin Noor. Oma Rosa. Mijn trainer van hockey. Zelfs de buurpoes.",
       "Wie staan er op jouw lijst?",
     ],
     opdrachten: [
@@ -188,11 +189,11 @@ export const HOOFDSTUKKEN: Hoofdstuk[] = [
     id: "gevoelens", titel: "Twee gevoelens tegelijk", icoon: "🌈", dag: -128,
     jong: [
       "Soms ben ik blij dat we gaan. En soms ben ik verdrietig. Op dezelfde dag!",
-      "Pip zegt: dat mag. Je kunt twee gevoelens tegelijk hebben. Hoe is dat bij jou?",
+      "Nesto zegt: dat mag. Je kunt twee gevoelens tegelijk hebben. Hoe is dat bij jou?",
     ],
     oud: [
       "Gisteren vertelde ik het aan Noor. We moesten allebei huilen. En toch kijk ik ook uit naar het strand en naar {buur}.",
-      "Kan dat eigenlijk, verdrietig én blij tegelijk? Pip zegt van wel. Hoe voel jij je?",
+      "Kan dat eigenlijk, verdrietig én blij tegelijk? Nesto zegt van wel. Hoe voel jij je?",
     ],
     opdrachten: [{ soort: "gevoel", vraag: "Hoe voel jij je als je aan de verhuizing denkt? Je mag er meer kiezen." },
       { soort: "dagboek", vraag: "Wanneer voel je je blij over de verhuizing, en wanneer verdrietig?" }],
@@ -203,9 +204,9 @@ export const HOOFDSTUKKEN: Hoofdstuk[] = [
   },
   {
     id: "helpt", titel: "Wat helpt als het moeilijk is?", icoon: "🧸", dag: -116,
-    wie: { jong: "bram", oud: "lotte" },
+    wie: { jong: "teo", oud: "mila" },
     jong: [
-      "Soms ben ik verdrietig. Dan pak ik mijn knuffel. En dan knuffel ik Koekje.",
+      "Soms ben ik verdrietig. Dan pak ik mijn knuffel. En dan knuffel ik Kiko.",
       "Wat helpt jou als je verdrietig bent? Kies maar wat jij fijn vindt.",
     ],
     oud: [
@@ -345,11 +346,11 @@ export const HOOFDSTUKKEN: Hoofdstuk[] = [
     id: "opaoma", titel: "Opa en oma", icoon: "👵", dag: -56,
     wie: { jong: "oma", oud: "oma" },
     jong: [
-      "Hallo lieverd, ik ben Oma Riet. Ik blijf in {van} wonen.",
+      "Hallo lieverd, ik ben Oma Rosa. Ik blijf in {van} wonen.",
       "Ik ga je missen. Maar weet je wat? We kunnen elkaar zien op de tablet. En ik kom op bezoek!",
     ],
     oud: [
-      "Hallo {naam}, ik ben Oma Riet. Ik vind het moeilijk dat Lotte en Bram zo ver weg gaan.",
+      "Hallo {naam}, ik ben Oma Rosa. Ik vind het moeilijk dat Mila en Teo zo ver weg gaan.",
       "Maar we hebben afspraken gemaakt: elke week bellen, en in de zomer kom ik logeren. Wat wil jij met jouw opa en oma afspreken?",
     ],
     opdrachten: [
@@ -365,7 +366,7 @@ export const HOOFDSTUKKEN: Hoofdstuk[] = [
         vraag1012: "Wat wil je opa en oma nog vertellen? En wat wil je dat zij doen als je weg bent?" },
     ],
     ouder: {
-      vooraf: "Morgen vertelt Oma Riet dat zij in het oude land blijft. Je kind kiest wat het met zijn eigen opa en oma wil doen voordat jullie gaan. Een goed moment om opa en oma te bellen en iets te plannen.",
+      vooraf: "Morgen vertelt Oma Rosa dat zij in het oude land blijft. Je kind kiest wat het met zijn eigen opa en oma wil doen voordat jullie gaan. Een goed moment om opa en oma te bellen en iets te plannen.",
       praat: ["Wat wil je nog met opa en oma doen?", "Hoe vaak wil je opa en oma zien als we daar wonen?"],
       link: { label: "Opa en oma uitnodigen", pad: "/uitnodigen" },
     },
@@ -434,7 +435,7 @@ export const HOOFDSTUKKEN: Hoofdstuk[] = [
       "Welke dag zullen we bellen? En hoe kun je mij nog meer iets laten weten?",
     ],
     oud: [
-      "Ik heb met Lotte een vaste belafspraak gemaakt. Zo hoeven we niet steeds te zoeken naar een moment.",
+      "Ik heb met Mila een vaste belafspraak gemaakt. Zo hoeven we niet steeds te zoeken naar een moment.",
       "Kies jij ook een dag? En hoe houd jij contact met je vrienden?",
     ],
     opdrachten: [
@@ -484,7 +485,7 @@ export const HOOFDSTUKKEN: Hoofdstuk[] = [
   },
   {
     id: "nieuwnest", titel: "Ons nieuwe nest", icoon: "🏡", dag: 2,
-    wie: { jong: "buur", oud: "buur" },
+    wie: { jong: "lina", oud: "lina" },
     jong: [
       "{hallo} {naam}! Jullie zijn er! Welkom in {land}.",
       "Alles is nieuw. Het huis, de straat, de geluiden. Wat vind jij het gekste?",
@@ -541,7 +542,8 @@ export const HOOFDSTUKKEN: Hoofdstuk[] = [
 
 // ---------------- Per land ----------------
 
-const BUUR: Record<Land, string> = { ES: "Lucía", IT: "Giulia", NL: "Sanne" };
+// Het buurkind heet in elk land Lina (vaste karakters, zie src/huisstijl/karakters.ts).
+const BUUR: Record<Land, string> = { ES: "Lina", IT: "Lina", NL: "Lina" };
 const WOORDJES: Record<Land, { stem: string; woorden: { emoji: string; nl: string; vreemd: string }[] }> = {
   ES: { stem: "es-ES", woorden: [
     { emoji: "👋", nl: "hallo", vreemd: "hola" }, { emoji: "🙏", nl: "dank je", vreemd: "gracias" },
@@ -595,7 +597,7 @@ export const isJong = (b: AgeBand) => b === "3-5" || b === "6-7";
 export const kanSchrijven = (b: AgeBand) => b === "8-9" || b === "10-12";
 
 export function vertellerVan(h: Hoofdstuk, b: AgeBand): Figuur {
-  return isJong(b) ? h.wie?.jong ?? "bram" : h.wie?.oud ?? "lotte";
+  return isJong(b) ? h.wie?.jong ?? "teo" : h.wie?.oud ?? "mila";
 }
 
 export interface Context {

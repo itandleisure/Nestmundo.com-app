@@ -1,11 +1,11 @@
 import { useEffect, useRef } from "react";
-import Pip from "./Pip";
+import Nesto from "./Nesto";
 import { K, type TegelKleur } from "./kleuren";
 import { AANTAL_STOPS, STOPS, STUKKEN, volgendeBijzonder, type Afloop, type Stop, type StopSoort } from "../lib/leerpad";
 import "./leerpad.css";
 
 // Het leerpad: een slingerend pad van het nest naar de bergtop, met de lessen als stapstenen.
-// Pip zit in zijn nest bij de les waar je nu bent. Vooruit zie je al de snelle ronde en de kroonronde liggen.
+// Nesto zit in zijn nest bij de les waar je nu bent. Vooruit zie je al de snelle ronde en de kroonronde liggen.
 // Ontwerp: docs/huisstijl.md (logokleuren, dikke indrukbare vormen, alles met code getekend).
 
 const RIJ = 136, BORD = 100, BOVEN = 30;
@@ -104,7 +104,7 @@ export default function Leerpad({ klaar, kleur, onKies, onDicht, netKlaar }: {
           const net = netKlaar != null && s.nr >= netKlaar && s.nr < klaar;
           const icoon = status === "klaar" ? (s.soort === "kroon" ? "kroon" : "klaar") : s.soort;
           const ik = status === "klaar" ? (s.soort === "kroon" ? K.honing : "#fff") : status === "nu" ? (s.soort === "les" ? "var(--kd)" : K.honingDonker) : "#b9b2a8";
-          const links = p.x < 50; // Pip en het decor aan de buitenkant van de bocht
+          const links = p.x < 50; // Nesto en het decor aan de buitenkant van de bocht
           return <div key={s.nr} className={`lp-stop lp-${status} lp-${s.soort}${net ? " lp-net" : ""}`} style={{ left: `${p.x}%`, top: p.y }}>
             <button ref={status === "nu" ? nu : undefined} type="button" className="lp-steen"
               aria-label={`${s.titel}${status === "klaar" ? ", klaar" : status === "dicht" ? ", nog dicht" : ", hier ben je"}`}
@@ -113,7 +113,7 @@ export default function Leerpad({ klaar, kleur, onKies, onDicht, netKlaar }: {
               {status === "dicht" && s.soort === "les" && <span className="lp-slotje"><SoortIcoon soort="slot" kleur="#b9b2a8" size={18} /></span>}
             </button>
             <span className="lp-naam">{s.titel}</span>
-            {status === "nu" && <span className={`lp-pip ${links ? "links" : "rechts"}`}><Pip size={84} stemming="zwaai" onClick={() => onKies(s)} />
+            {status === "nu" && <span className={`lp-pip ${links ? "links" : "rechts"}`}><Nesto size={84} stemming="zwaai" onClick={() => onKies(s)} />
               <span className="lp-start">Start!</span></span>}
             {status !== "nu" && i % 2 === 1 && <span className={`lp-decor ${links ? "links" : "rechts"}`}><Decor soort={STUKKEN[s.stuk - 1].decor} /></span>}
           </div>;

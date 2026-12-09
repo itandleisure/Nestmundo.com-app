@@ -13,7 +13,7 @@ import { isTaal, TALEN, tx, VLAG, type Taal } from "./tijd";
 import Wijzerklok, { Digitaal } from "./Wijzerklok";
 import "./klok.css";
 import Welkom from "../../../huisstijl/Welkom";
-import Pip from "../../../huisstijl/Pip";
+import Nesto from "../../../huisstijl/Nesto";
 import { VakIcoon } from "../../../huisstijl/Iconen";
 import { Confetti, SterrenRij } from "../../../huisstijl/Feest";
 import { passMark } from "../../../lib/questions";
@@ -175,7 +175,7 @@ export default function Klok() {
     return (
       <div className="wrap nest-feest">
         {score >= passMark(vragen.length) && <Confetti />}
-        <Pip size={130} stemming={score >= passMark(vragen.length) ? "blij" : "rustig"} />
+        <Nesto size={130} stemming={score >= passMark(vragen.length) ? "blij" : "rustig"} />
         <h1>{score} van de {vragen.length} goed!</h1>
         <SterrenRij aantal={score} van={vragen.length} />
         {result == null && <p>Even opslaan…</p>}

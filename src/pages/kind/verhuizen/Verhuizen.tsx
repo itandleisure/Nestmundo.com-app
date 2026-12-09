@@ -11,7 +11,7 @@ import {
 import { useVerhaalKind } from "../../../lib/verhuisverhaalData";
 import { nestThema } from "../../../huisstijl/kleuren";
 import Welkom from "../../../huisstijl/Welkom";
-import Pip from "../../../huisstijl/Pip";
+import Nesto from "../../../huisstijl/Nesto";
 import Figuurtje from "../../../huisstijl/Figuurtje";
 import { Confetti } from "../../../huisstijl/Feest";
 import "./verhuizen.css";
@@ -74,7 +74,7 @@ export function VerhuisPad() {
           })}
           <div className="vh-eind">{landVlag(ctx.route.naar)} 🏡</div>
         </div>
-        <div className="vh-figuren"><Figuurtje naam={jong ? "bram" : "lotte"} size={120} /><Figuurtje naam="koekje" size={100} /></div>
+        <div className="vh-figuren"><Figuurtje naam={jong ? "teo" : "mila"} size={120} /><Figuurtje naam="kiko" size={100} /></div>
       </div>
     </div>
   );
@@ -141,7 +141,7 @@ export function VerhuisHoofdstuk() {
 
         {stap === laatste && <div className="vh-klaar">
           <Confetti />
-          <Pip size={150} stemming="blij" onClick={() => lees("Goed gedaan! Je krijgt een stempel op je verhaalpad.")} />
+          <Nesto size={150} stemming="blij" onClick={() => lees("Goed gedaan! Je krijgt een stempel op je verhaalpad.")} />
           <div className="vh-ballon"><p>Goed gedaan! Je krijgt een stempel op je verhaalpad.</p></div>
           <div className="vh-stempel-groot">{h.icoon}<span>✓</span></div>
           <p className="vh-ouders">💬 Papa of mama kan zien wat je koos. Praat er samen over!</p>
@@ -184,7 +184,7 @@ function OpdrachtScherm({ o, ctx, band, antwoord, zet, verder, laatste, tekenen 
           </button>;
         })}
       </div>
-      {reactie && <div className="vh-reactie" onClick={() => lees(reactie)}><Pip size={70} stemming="rustig" /><p>{reactie}</p></div>}
+      {reactie && <div className="vh-reactie" onClick={() => lees(reactie)}><Nesto size={70} stemming="rustig" /><p>{reactie}</p></div>}
       {knop}
     </>;
   }
