@@ -2,6 +2,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useSession } from "../../lib/session";
 import { errText, supabase } from "../../lib/supabase";
+import HomeIcoon from "../../huisstijl/HomeIcoon";
+import "../../huisstijl/huisstijl.css";
 
 export interface Tegel {
   id: string; icoon: string; label: string; extra?: ReactNode;
@@ -67,7 +69,7 @@ export default function Startscherm({ tegels, snelkoppelingen }: { tegels: Tegel
     <>
       <div className={`hometiles${bewerk ? " indelen" : ""}`}>
         {lijst.map((t, i) => {
-          const inhoud = <><span className="icon">{t.icoon}</span>{t.label}{!bewerk && t.extra}</>;
+          const inhoud = <><HomeIcoon id={t.id} emoji={t.icoon} /><span className="home-label">{t.label}</span>{!bewerk && t.extra}</>;
           const app = isSnel(t.id) ? "snel" : t.id;
           if (bewerk) return (
             <div key={t.id} className="hometile" data-app={app}>
