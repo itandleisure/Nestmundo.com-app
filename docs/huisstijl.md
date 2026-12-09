@@ -46,3 +46,9 @@ eventueel het niveau als 5 sterren. Dikke onderrand in de donkere tint, zodat hi
 ## Techniek
 Alles met code getekend (SVG en CSS): geen plaatjes van internet, werkt zonder internet en blijft scherp op elke tablet.
 Later kan een illustrator Pip en de iconen verfijnen; de namen en kleuren in `src/huisstijl/` blijven dan hetzelfde.
+
+## Overal in de kinderschermen
+`KindSfeer` (in `App.tsx` om elk kinderscherm) zet de dag- of avondsfeer. Oude `.tile`-tegels, kaarten, knoppen en het
+stickerboek krijgen daardoor vanzelf de huisstijl. Elk menu begint met `<Welkom>` (Pip met tekstballon) en een
+`nest-terug`-knop. Spelletjes hebben ook een vaste kleur en een eigen icoon in `VAK_STIJL`.
+Avond: links en tegels houden donkere tekst op wit; alleen tekst direct op de achtergrond is wit.

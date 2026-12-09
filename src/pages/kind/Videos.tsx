@@ -4,6 +4,8 @@ import { useSession } from "../../lib/session";
 import { supabase } from "../../lib/supabase";
 import { fmtMin, usePlaytimeMeter } from "../../lib/playtime";
 import TimeUp from "../../components/TimeUp";
+import Welkom from "../../huisstijl/Welkom";
+import { VakIcoon } from "../../huisstijl/Iconen";
 
 interface Channel { id: string; channel_id: string; title: string; thumbnail_url: string | null; member_ids: string[] }
 interface Video { id: string; title: string; thumbnail: string }
@@ -51,12 +53,12 @@ export default function Videos() {
   return (
     <div className="wrap">
       <div className="row" style={{ justifyContent: "space-between", margin: ".5rem 0 1rem" }}>
-        {terug ? <button className="link" onClick={terug}>← {video ? "Andere filmpjes" : "Andere kanalen"}</button> : <Link to="/kind">← Terug</Link>}
+        {terug ? <button className="link" onClick={terug}>← {video ? "Andere filmpjes" : "Andere kanalen"}</button> : <Link className="nest-terug" to="/kind">← Terug</Link>}
         {video && remaining != null && <span className="clock">⏰ {fmtMin(remaining)}</span>}
       </div>
 
       {!channel && <>
-        <h1>📺 Filmpjes</h1>
+        <Welkom tekst="Welk filmpje kijken we?" sub="Alleen de kanalen die papa of mama heeft gekozen." rechts={<VakIcoon naam="filmpjes" size={64} />} />
         {channels.length === 0 ? <p>Er staan nog geen kanalen aan. Vraag papa of mama om kanalen aan te zetten.</p> :
           <div className="tiles">
             {channels.map((c) => (

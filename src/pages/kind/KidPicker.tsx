@@ -4,6 +4,8 @@ import PictureCodeInput from "../../components/PictureCodeInput";
 import { functionsUrl, publishableKey, supabase } from "../../lib/supabase";
 import { getDevice } from "../../lib/device";
 import { useSession } from "../../lib/session";
+import Welkom from "../../huisstijl/Welkom";
+import Pip from "../../huisstijl/Pip";
 
 interface Kid { id: string; display_name: string; avatar: string; family_name: string }
 
@@ -67,7 +69,7 @@ export default function KidPicker() {
   return (
     <div className="wrap" style={{ textAlign: "center" }}>
       {!kid ? <>
-        <h1 style={{ marginTop: "1.5rem" }}>Wie ben jij?</h1>
+        <div style={{ textAlign: "left", marginTop: "1rem" }}><Welkom tekst="Wie ben jij?" sub="Tik op je naam." /></div>
         <div className="tiles" style={{ marginTop: "1rem" }}>
           {kids.map((k) => (
             <button key={k.id} className="tile" onClick={() => { setKid(k); setCode([]); setErr(""); }}>
@@ -77,7 +79,7 @@ export default function KidPicker() {
         </div>
         <p style={{ marginTop: "2rem" }}><Link to="/inloggen">Ouder? Hier inloggen</Link></p>
       </> : <>
-        <div className="big-emoji" style={{ marginTop: "1rem", fontSize: "4rem" }}>{kid.avatar}</div>
+        <div style={{ marginTop: "1rem" }}><Pip size={110} /><span className="big-emoji" style={{ fontSize: "4rem" }}>{kid.avatar}</span></div>
         <h1>Hoi {kid.display_name}! Wat is jouw code?</h1>
         <div style={{ display: "flex", justifyContent: "center" }}>
           <PictureCodeInput value={code} onChange={setCode} />

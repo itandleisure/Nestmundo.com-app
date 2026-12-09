@@ -2,6 +2,7 @@ import Beheer from "./pages/ouder/Beheer";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { getPreviewId, useSession } from "./lib/session";
 import KidPreview from "./components/KidPreview";
+import KindSfeer from "./huisstijl/KindSfeer";
 import { isParent } from "./lib/supabase";
 import Login from "./pages/Login";
 import ResetPassword from "./pages/ResetPassword";
@@ -94,10 +95,10 @@ function ChildOnly({ children }: { children: React.ReactNode }) {
   const { loading, session, member } = useSession();
   if (loading) return <Loading />;
   if (session && member && isParent(member.role) && getPreviewId()) {
-    return <div className="kid"><KidPreview>{children}</KidPreview></div>;
+    return <div className="kid"><KidPreview><KindSfeer>{children}</KindSfeer></KidPreview></div>;
   }
   if (!session || member?.role !== "child") return <Navigate to="/kinderen" replace />;
-  return <div className="kid">{children}</div>;
+  return <div className="kid"><KindSfeer>{children}</KindSfeer></div>;
 }
 
 export default function App() {
@@ -126,7 +127,7 @@ export default function App() {
       <Route path="/uitjes" element={<AdultOnly><Uitjes /></AdultOnly>} />
       <Route path="/kaart" element={<Navigate to="/uitjes" replace />} />
       <Route path="/plekfotos" element={<AdultOnly><MijnPlekFotos /></AdultOnly>} />
-      <Route path="/kinderen" element={<div className="kid"><KidPicker /></div>} />
+      <Route path="/kinderen" element={<div className="kid nest-sfeer nest-dag"><KidPicker /></div>} />
       <Route path="/kind" element={<ChildOnly><KidHome /></ChildOnly>} />
       <Route path="/kind/leren" element={<ChildOnly><Learn /></ChildOnly>} />
       <Route path="/kind/leren/kassa" element={<ChildOnly><Kassa /></ChildOnly>} />
