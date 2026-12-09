@@ -6,7 +6,8 @@ import { BOEKJES, type Boekje } from "../kind/voorlezen/boekjes";
 import Plaatje from "../kind/voorlezen/Plaatje";
 import Lezer from "../kind/voorlezen/Lezer";
 
-const MAX_MS = 3 * 60 * 1000;
+// Maximaal 10 minuten per opname. Een groot boek spreek je in per hoofdstuk of bladzijde.
+const MAX_MS = 10 * 60 * 1000;
 type Opnemer = { rec: MediaRecorder; stukjes: Blob[]; start: number };
 
 // Boekjes inspreken, bladzijde voor bladzijde (telefoon). Werkt met een account (ouders, opa/oma) en met alleen
@@ -70,7 +71,8 @@ export default function InspreekStudio({ api, ik, anderen, boven }: {
     try {
       if (!stroom.current) stroom.current = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
       const f = opnameFormaat();
-      const rec = new MediaRecorder(stroom.current, f.mime ? { mimeType: f.mime } : undefined);
+      // 64 kbit/s is ruim genoeg voor een stem: 10 minuten is dan ongeveer 5 MB.
+      const rec = new MediaRecorder(stroom.current, { ...(f.mime ? { mimeType: f.mime } : {}), audioBitsPerSecond: 64000 });
       const o: Opnemer = { rec, stukjes: [], start: Date.now() };
       rec.ondataavailable = (e) => { if (e.data.size) o.stukjes.push(e.data); };
       rec.onstop = () => {
@@ -180,7 +182,7 @@ export default function InspreekStudio({ api, ik, anderen, boven }: {
           )}
         </div>
         {huidige && !nieuw && !opnemer && <p className="ok">✓ Deze bladzijde heb je ingesproken.</p>}
-        {opnemer && <p className="muted">Lees rustig voor. Druk op stop als je klaar bent.</p>}
+        {opnemer && <p className="muted">Lees rustig voor. Druk op stop als je klaar bent. Na 10 minuten stopt de opname vanzelf.</p>}
         {nieuw && !bezig && <p className="muted">Goed zo? Druk op Bewaren. Dan ga je door naar de volgende bladzijde.</p>}
         {bezig && <p className="muted">{bezig}</p>}
         {fout && <div className="error">{fout}</div>}
