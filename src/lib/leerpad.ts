@@ -1,6 +1,6 @@
 // Leerpad: de lessen van een vak op volgorde, als een slingerend pad van het nest naar de bergtop.
-// Per vak en leeftijdsgroep 5 stukken (= niveau 1 t/m 5), elk met 5 stops:
-//   les, les, snelle ronde, les, kroonronde.
+// Per vak en leeftijdsgroep 5 stukken (= niveau 1 t/m 5), elk met 10 stops:
+//   les, les, les, snelle ronde, les, les, herhaalronde, les, les, kroonronde.
 // Zo weet een kind altijd wat er komt ("nog 2 lessen tot de snelle ronde!").
 // Het past zich aan: alles goed bij een gewone les = sprong (de volgende gewone les overslaan);
 // veel fout = dezelfde les nog eens, maar dan iets makkelijker. Eigen ontwerp van Nestmundo.
@@ -12,7 +12,7 @@ import { supabase } from "./supabase";
 import { isSelfPlay } from "./session";
 import { passMark } from "./questions";
 
-export type StopSoort = "les" | "snel" | "kroon";
+export type StopSoort = "les" | "snel" | "herhaal" | "kroon";
 export interface Stop { nr: number; stuk: number; soort: StopSoort; titel: string; lesNr: number }
 
 export const STUKKEN = [
@@ -23,13 +23,13 @@ export const STUKKEN = [
   { naam: "De bergtop", decor: "berg" },
 ] as const;
 
-const PATROON: StopSoort[] = ["les", "les", "snel", "les", "kroon"];
+const PATROON: StopSoort[] = ["les", "les", "les", "snel", "les", "les", "herhaal", "les", "les", "kroon"];
 
 export const STOPS: Stop[] = STUKKEN.flatMap((_, s) => {
   let les = 0;
   return PATROON.map((soort, j) => ({
     nr: s * PATROON.length + j, stuk: s + 1, soort, lesNr: soort === "les" ? ++les : 0,
-    titel: soort === "les" ? `Les ${les}` : soort === "snel" ? "Snelle ronde" : "Kroonronde",
+    titel: soort === "les" ? `Les ${les}` : soort === "snel" ? "Snelle ronde" : soort === "herhaal" ? "Herhaalronde" : "Kroonronde",
   }));
 });
 export const AANTAL_STOPS = STOPS.length;
@@ -37,12 +37,13 @@ export const AANTAL_STOPS = STOPS.length;
 export const SOORT_UITLEG: Record<StopSoort, string> = {
   les: "Een gewone les.",
   snel: "Snelle ronde: antwoord voordat de honingbalk op is!",
+  herhaal: "Herhaalronde: oefen nog eens wat je al geleerd hebt.",
   kroon: "Kroonronde: een beetje moeilijker. Haal je hem, dan krijg je een kroon!",
 };
 
 // Hoe moeilijk de vragen bij deze stop zijn (niveau 1-5). Ging het de vorige keer moeilijk, dan iets makkelijker.
 export function niveauVan(stop: Stop, moeite: boolean): number {
-  const basis = stop.soort === "kroon" ? Math.min(5, stop.stuk + 1) : stop.stuk;
+  const basis = stop.soort === "kroon" ? Math.min(5, stop.stuk + 1) : stop.soort === "herhaal" ? Math.max(1, stop.stuk - 1) : stop.stuk;
   return Math.max(1, moeite ? basis - 1 : basis);
 }
 
@@ -65,7 +66,7 @@ interface Opslag { klaar: number; moeite?: number }
 export const padSleutel = (subject: string, band: string) => (subject.endsWith(band) ? subject : `${subject}|${band}`);
 
 export function useLeerpad(memberId: string | undefined, sleutel: string, startNiveau: number) {
-  const lokaal = memberId ? `nm.leerpad.${memberId}.${sleutel}` : "";
+  const lokaal = memberId ? `nm.leerpad2.${memberId}.${sleutel}` : "";   // 2: pad met 10 stops per stuk
   const [opslag, setOpslag] = useState<Opslag | null>(null);
 
   useEffect(() => {

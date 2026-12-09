@@ -35,7 +35,7 @@
   background: #fff; box-shadow: 0 7px 0 #d8d0c5, 0 12px 20px #1f4e7922; cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: transform .15s var(--nm-veer), box-shadow .15s; }
 .lp-steen:active { transform: translateY(6px); box-shadow: 0 1px 0 #d8d0c5, 0 4px 10px #1f4e7922; }
-.lp-snel .lp-steen, .lp-kroon .lp-steen { --d: 92px; }
+.lp-snel .lp-steen, .lp-herhaal .lp-steen, .lp-kroon .lp-steen { --d: 92px; }
 .lp-naam { font-weight: 800; font-size: .95rem; color: var(--nm-diep); background: #ffffffd9; border-radius: 999px; padding: .05rem .6rem; white-space: nowrap; }
 .nest-avond .lp-naam { background: #ffffff22; color: #fff; }
 
@@ -43,17 +43,17 @@
 .lp-klaar.lp-kroon .lp-steen { background: radial-gradient(circle at 35% 30%, #fff6dc, #fde8b0 70%); box-shadow: 0 7px 0 var(--nm-honing), 0 12px 20px #1f4e7922; }
 .lp-dicht .lp-steen { background: #f3efe9; box-shadow: 0 7px 0 #ddd5ca; }
 .nest-avond .lp-dicht .lp-steen { background: #ffffffd9; box-shadow: 0 7px 0 #ffffff55; }
-.lp-dicht.lp-snel .lp-steen, .lp-dicht.lp-kroon .lp-steen { background: #fff8e6; box-shadow: 0 7px 0 #ecd9a6; }
-.lp-dicht.lp-snel .lp-steen svg, .lp-dicht.lp-kroon .lp-steen svg { opacity: .55; }
+.lp-dicht.lp-snel .lp-steen, .lp-dicht.lp-herhaal .lp-steen, .lp-dicht.lp-kroon .lp-steen { background: #fff8e6; box-shadow: 0 7px 0 #ecd9a6; }
+.lp-dicht.lp-snel .lp-steen svg, .lp-dicht.lp-herhaal .lp-steen svg, .lp-dicht.lp-kroon .lp-steen svg { opacity: .55; }
 .lp-dicht .lp-naam { opacity: .75; }
 .lp-slotje { position: absolute; right: -2px; bottom: -2px; width: 28px; height: 28px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 2px 0 #ddd5ca; }
 
 .lp-nu .lp-steen { --d: 96px; background: #fff; box-shadow: 0 0 0 7px var(--kl), 0 9px 0 7px var(--kd), 0 16px 26px #1f4e7933;
   animation: lp-hier 1.6s ease-in-out infinite; }
-.lp-nu.lp-snel .lp-steen, .lp-nu.lp-kroon .lp-steen { --d: 104px; box-shadow: 0 0 0 7px var(--nm-honing), 0 9px 0 7px #d9a441, 0 16px 26px #1f4e7933; }
+.lp-nu.lp-snel .lp-steen, .lp-nu.lp-herhaal .lp-steen, .lp-nu.lp-kroon .lp-steen { --d: 104px; box-shadow: 0 0 0 7px var(--nm-honing), 0 9px 0 7px #d9a441, 0 16px 26px #1f4e7933; }
 .lp-nu .lp-naam { background: var(--kl); color: #fff; font-size: 1.05rem; }
 
-.lp-pip { position: absolute; top: -34px; display: flex; flex-direction: column; align-items: center; }
+.lp-pip { position: absolute; top: -6px; display: flex; flex-direction: column; align-items: center; }
 .lp-pip.links { right: calc(100% + 4px); } .lp-pip.rechts { left: calc(100% + 4px); }
 .lp-pip.rechts .pip { transform: scaleX(-1); }
 .lp-start { margin-top: -10px; background: var(--nm-honing); color: var(--nm-diep); font-weight: 800; border-radius: 999px; padding: .1rem .7rem; box-shadow: 0 3px 0 #d9a441; }
@@ -79,8 +79,8 @@
   padding: .6rem 1rem; font-weight: 700; box-shadow: 0 4px 0 #1f4e7922; margin: .3rem auto; animation: nm-pop .5s var(--nm-veer) .4s both; }
 
 @media (max-width: 560px) {
-  .lp-steen { --d: 68px; } .lp-snel .lp-steen, .lp-kroon .lp-steen { --d: 78px; } .lp-nu .lp-steen { --d: 82px; }
-  .lp-nu.lp-snel .lp-steen, .lp-nu.lp-kroon .lp-steen { --d: 88px; }
+  .lp-steen { --d: 68px; } .lp-snel .lp-steen, .lp-herhaal .lp-steen, .lp-kroon .lp-steen { --d: 78px; } .lp-nu .lp-steen { --d: 82px; }
+  .lp-nu.lp-snel .lp-steen, .lp-nu.lp-herhaal .lp-steen, .lp-nu.lp-kroon .lp-steen { --d: 88px; }
   .lp-pip .pip { width: 64px; height: 64px; } .lp-decor { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
