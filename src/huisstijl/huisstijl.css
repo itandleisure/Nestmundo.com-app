@@ -170,3 +170,15 @@
 .nest-sfeer .steps span { height: 12px; border-radius: 6px; }
 .nest-sfeer .steps span.on { background: var(--nm-honing); }
 .nest-boekbalk { display: flex; gap: .8rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
+
+/* Vaste karakters (Figuurtje) */
+.figuurtje { overflow: visible; }
+.figuurtje .fg-lijf { transform-origin: 100px 186px; animation: nm-dobber 3.4s ease-in-out infinite; }
+.figuurtje .fg-ogen { animation: nm-knipper 5s infinite; }
+.figuur-mila .fg-ogen, .figuur-lina .fg-ogen { animation-delay: -1.7s; }
+.figuur-teo .fg-ogen, .figuur-oma .fg-ogen { animation-delay: -3.1s; }
+.figuurtje .fg-staart { transform-origin: 154px 140px; animation: nm-kuif 1.6s ease-in-out infinite; }
+.figuur-lina .fg-staart { transform-origin: 134px 84px; animation-duration: 3s; }
+.figuur-mila .fg-zwaai { transform-origin: 128px 132px; animation: nm-zwaai 1.8s ease-in-out 3; }
+.figuur-nesto .fg-zwaai { transform-origin: 134px 106px; animation: nm-zwaai 1.6s ease-in-out 3; }
+@media (prefers-reduced-motion: reduce) { .figuurtje * { animation: none !important; } }

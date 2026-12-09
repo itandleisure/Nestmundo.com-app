@@ -79,7 +79,7 @@ export default function Verhuisverhaal() {
     <p><Link to="/">← Terug</Link></p>
     <h1>📖 Verhuisverhaal voor de kinderen</h1>
     <div className="vv-kaart">
-      <p>In {HOOFDSTUKKEN.length} korte hoofdstukken bereiden Pip, Bram en Lotte je kinderen voor op de verhuizing: wat er gaat gebeuren,
+      <p>In {HOOFDSTUKKEN.length} korte hoofdstukken bereiden Nesto, Teo en Mila je kinderen voor op de verhuizing: wat er gaat gebeuren,
         wie ze gaan missen, gevoelens, afscheid nemen en contact houden. De hoofdstukken gaan vanzelf open in de maanden voor jullie vertrek.</p>
       <p><strong>Vul eerst jullie vertrekdatum in de verhuisgids in.</strong> Dan begint het verhaal.</p>
       <Link className="btn" to="/verhuisgids">Naar de verhuisgids</Link>

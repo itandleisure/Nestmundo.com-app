@@ -12,7 +12,7 @@ import { bandInfo, MAX_LEVEL } from "../../../lib/ageBands";
 import { isOn } from "../../../lib/sections";
 import { flushPending, recordShift, type RecordResult } from "../../../lib/leerWachtrij";
 import Welkom from "../../../huisstijl/Welkom";
-import Pip from "../../../huisstijl/Pip";
+import Nesto from "../../../huisstijl/Nesto";
 import { VakIcoon } from "../../../huisstijl/Iconen";
 import { Confetti, SterrenRij } from "../../../huisstijl/Feest";
 import { nestThema, vakStijl } from "../../../huisstijl/kleuren";
@@ -192,7 +192,7 @@ function VakSpel({ vak }: { vak: Vak }) {
             })}
           </div>
           <Leerpad klaar={pad.klaar} kleur={stijl.kleur} netKlaar={netKlaar} onKies={start}
-            onDicht={() => zeg("Die les is nog dicht. Doe eerst de les bij Pip!")} />
+            onDicht={() => zeg("Die les is nog dicht. Doe eerst de les bij Nesto!")} />
           <p className="nest-tip"><VakIcoon naam="ster" size={28} />Elk goed antwoord is een ster. Verzamel sterren voor stickers en extra speeltijd!</p>
         </div>
       </div>
@@ -209,7 +209,7 @@ function VakSpel({ vak }: { vak: Vak }) {
       <div className={nestThema(eigen)}>
         <div className="wrap nest-feest">
           {blij && <Confetti />}
-          <Pip size={130} stemming={blij ? "blij" : "rustig"} />
+          <Nesto size={130} stemming={blij ? "blij" : "rustig"} />
           <h1>{score} van de {vragen.length} goed!</h1>
           <SterrenRij aantal={score} van={vragen.length} />
           {result == null && <p>Even opslaan…</p>}

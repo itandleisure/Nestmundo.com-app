@@ -12,7 +12,7 @@ import { bandInfo, MAX_LEVEL } from "../../lib/ageBands";
 import { passMark, sumQuestions, wordQuestions } from "../../lib/questions";
 import VakTegel from "../../huisstijl/VakTegel";
 import Welkom from "../../huisstijl/Welkom";
-import Pip from "../../huisstijl/Pip";
+import Nesto from "../../huisstijl/Nesto";
 import { VakIcoon } from "../../huisstijl/Iconen";
 import { Confetti, SterrenRij } from "../../huisstijl/Feest";
 import { nestThema, vakStijl } from "../../huisstijl/kleuren";
@@ -150,11 +150,11 @@ export default function Learn() {
         <div className="wrap">
           <p style={{ marginTop: ".5rem" }}><button className="nest-terug" onClick={() => setSubject(null)}>← Terug</button></p>
           <Welkom tekst={naam} sub={bandInfo(band).canRead ? "Volg het pad: les na les, van het nest tot de bergtop." : undefined}
-            voorlezen={() => speak(`${naam}. Tik op Pip om te beginnen!`, "nl")}
+            voorlezen={() => speak(`${naam}. Tik op Nesto om te beginnen!`, "nl")}
             rechts={<span className={`vk-kop-icoon vt-${st.kleur}`}><VakIcoon naam={st.icoon} size={64} /></span>} />
           {synced > 0 && <div className="ok">Je rondes van zonet zijn bewaard.</div>}
           <Leerpad klaar={pad.klaar} kleur={st.kleur} netKlaar={netKlaar} onKies={start}
-            onDicht={() => speak("Die les is nog dicht. Doe eerst de les bij Pip!", "nl")} />
+            onDicht={() => speak("Die les is nog dicht. Doe eerst de les bij Nesto!", "nl")} />
         </div>
       </div>
     );
@@ -168,7 +168,7 @@ export default function Learn() {
       <div className={nestThema(band)}>
         <div className="wrap nest-feest">
           {goed && <Confetti />}
-          <Pip size={130} stemming={goed ? "blij" : "rustig"} />
+          <Nesto size={130} stemming={goed ? "blij" : "rustig"} />
           <h1>{score} van de {questions.length} goed!</h1>
           <SterrenRij aantal={score} van={questions.length} />
           {result && <StarReward r={result} correct={score} />}

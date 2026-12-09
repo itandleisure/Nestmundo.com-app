@@ -11,7 +11,7 @@ Nooit de stijl van Squla, Duolingo of andere merken nadoen: eigen figuren, eigen
 | terra | `#c8643b` | het nest, warme accenten |
 | perzik | `#eba07a` | glimlijn op het nest, zachte accenten |
 | honing | `#efc56b` | sterren, zon, beloning |
-| blad | `#3aa66a` | Pip, heuvels, "goed" |
+| blad | `#3aa66a` | Nesto, heuvels, "goed" |
 | lucht | `#3d8fd1` | lucht, de wereldbol |
 
 Geen andere kleuren toevoegen; lichtere en donkere tinten (in `kleuren.ts`) alleen voor licht en schaduw.
@@ -21,10 +21,10 @@ Geen andere kleuren toevoegen; lichtere en donkere tinten (in `kleuren.ts`) alle
 - **Avond** (8-12 jaar, `nest-avond`): donkerblauwe lucht, maan en sterretjes. Stoerder, net als de actiespellen.
 Kies met `nestThema(leeftijdsgroep)`.
 
-## Pip, de mascotte
+## Nesto, de mascotte (vroeger Pip)
 De groene vogel uit het logo, altijd in zijn terracotta nest. Hij begroet het kind (`stemming="zwaai"`),
-springt bij goed werk (`"blij"`) en zit rustig als het minder ging (`"rustig"`). Pip is nooit boos of verdrietig.
-Tik op Pip: hij leest de tekst in zijn ballon voor (voor kinderen die nog niet lezen).
+springt bij goed werk (`"blij"`) en zit rustig als het minder ging (`"rustig"`). Nesto is nooit boos of verdrietig.
+Tik op Nesto: hij leest de tekst in zijn ballon voor (voor kinderen die nog niet lezen).
 
 ## Iconen
 - Vlak getekend op een raster van 96 bij 96, alleen de logokleuren.
@@ -39,17 +39,17 @@ eventueel het niveau als 5 sterren. Dikke onderrand in de donkere tint, zodat hi
 
 ## Beweging
 - Tegels ploppen één voor één binnen (veer-effect), wiebelen bij aanraken, zakken in bij indrukken.
-- Pip knippert, dobbert en zwaait. Wolkjes drijven, sterretjes twinkelen.
+- Nesto knippert, dobbert en zwaait. Wolkjes drijven, sterretjes twinkelen.
 - Goed antwoord: knop veert. Fout: knop schudt kort. Ronde goed: confetti in de logokleuren.
 - Kort en vrolijk (onder 0,6 s), nooit flitsend. Vraagt het toestel om minder beweging, dan staat alles stil.
 
 ## Techniek
 Alles met code getekend (SVG en CSS): geen plaatjes van internet, werkt zonder internet en blijft scherp op elke tablet.
-Later kan een illustrator Pip en de iconen verfijnen; de namen en kleuren in `src/huisstijl/` blijven dan hetzelfde.
+Later kan een illustrator Nesto en de iconen verfijnen; de namen en kleuren in `src/huisstijl/` blijven dan hetzelfde.
 
 ## Overal in de kinderschermen
 `KindSfeer` (in `App.tsx` om elk kinderscherm) zet de dag- of avondsfeer. Oude `.tile`-tegels, kaarten, knoppen en het
-stickerboek krijgen daardoor vanzelf de huisstijl. Elk menu begint met `<Welkom>` (Pip met tekstballon) en een
+stickerboek krijgen daardoor vanzelf de huisstijl. Elk menu begint met `<Welkom>` (Nesto met tekstballon) en een
 `nest-terug`-knop. Spelletjes hebben ook een vaste kleur en een eigen icoon in `VAK_STIJL`.
 Avond: links en tegels houden donkere tekst op wit; alleen tekst direct op de achtergrond is wit.
 
@@ -58,6 +58,14 @@ Elk vak in Leren (rekenen, woordjes en de schoolvakken) heeft een slingerend pad
 (`src/huisstijl/Leerpad.tsx`, logica in `src/lib/leerpad.ts`). Vijf stukken (Het nest, De bloemenwei, De rivier, Het bos,
 De bergtop) zijn de niveaus 1 t/m 5; elk stuk heeft tien stops: les, les, les, snelle ronde (honingbalk), les, les, herhaalronde, les, les, kroonronde.
 Geen klassement of ranglijst: kinderen gaan alleen hun eigen pad af.
-Bovenaan staat wat er komt ("Nog 2 lessen tot de snelle ronde!") en de verdiende kroontjes. Pip zit bij de les waar je bent.
+Bovenaan staat wat er komt ("Nog 2 lessen tot de snelle ronde!") en de verdiende kroontjes. Nesto zit bij de les waar je bent.
 Alles goed bij een gewone les = sprong (volgende gewone les overslaan); minder dan de helft goed = dezelfde les iets makkelijker.
 Eigen vorm: stapstenen op een zandpad door een landschap, geen kopie van andere apps.
+
+## Karakters
+Vaste groep (gekozen door Frans), in `src/huisstijl/karakters.ts` en getekend in `Figuurtje.tsx`:
+Nesto (de nestvogel), Mila (8, grote zus), Teo (5, kleine broer), Kiko (de hond, alleen blafjes),
+Oma Rosa (in het oude land) en Lina (9, buurmeisje in het nieuwe land). Later erbij: Opa Max en Samir (11).
+Namen klinken in elke taal hetzelfde. Alleen opa en oma krijgen per taal een aanspreekwoord (`karakterNaam(k, taal)`:
+Oma/Abuela/Nonna/Grandma Rosa). Gebruik altijd deze figuren en namen, nooit nieuwe kinderen of dieren erbij verzinnen.
+Echte ouders zijn geen karakter: die rol heeft het eigen gezin.

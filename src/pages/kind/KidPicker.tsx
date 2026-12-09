@@ -5,7 +5,7 @@ import { functionsUrl, publishableKey, supabase } from "../../lib/supabase";
 import { getDevice } from "../../lib/device";
 import { useSession } from "../../lib/session";
 import Welkom from "../../huisstijl/Welkom";
-import Pip from "../../huisstijl/Pip";
+import Nesto from "../../huisstijl/Nesto";
 
 interface Kid { id: string; display_name: string; avatar: string; family_name: string }
 
@@ -79,7 +79,7 @@ export default function KidPicker() {
         </div>
         <p style={{ marginTop: "2rem" }}><Link to="/inloggen">Ouder? Hier inloggen</Link></p>
       </> : <>
-        <div style={{ marginTop: "1rem" }}><Pip size={110} /><span className="big-emoji" style={{ fontSize: "4rem" }}>{kid.avatar}</span></div>
+        <div style={{ marginTop: "1rem" }}><Nesto size={110} /><span className="big-emoji" style={{ fontSize: "4rem" }}>{kid.avatar}</span></div>
         <h1>Hoi {kid.display_name}! Wat is jouw code?</h1>
         <div style={{ display: "flex", justifyContent: "center" }}>
           <PictureCodeInput value={code} onChange={setCode} />

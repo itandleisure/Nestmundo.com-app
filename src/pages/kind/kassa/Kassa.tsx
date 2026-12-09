@@ -12,7 +12,7 @@ import { supabase } from "../../../lib/supabase";
 import { flushPending, recordShift, type RecordResult } from "../../../lib/leerWachtrij";
 import "./kassa.css";
 import Welkom from "../../../huisstijl/Welkom";
-import Pip from "../../../huisstijl/Pip";
+import Nesto from "../../../huisstijl/Nesto";
 import { VakIcoon } from "../../../huisstijl/Iconen";
 import { Confetti } from "../../../huisstijl/Feest";
 import { passMark } from "../../../lib/questions";
@@ -207,7 +207,7 @@ export default function Kassa() {
   if (n >= CUSTOMERS) return (
     <div className="wrap nest-feest">
       {score >= passMark(CUSTOMERS) && <Confetti />}
-      <Pip size={130} stemming={score >= passMark(CUSTOMERS) ? "blij" : "rustig"} />
+      <Nesto size={130} stemming={score >= passMark(CUSTOMERS) ? "blij" : "rustig"} />
       <h1>Winkel dicht! {score} van de {CUSTOMERS} klanten goed geholpen.</h1>
       {result == null && <p>Even opslaan…</p>}
       {result === "offline" && <p style={{ fontSize: "1.2rem" }}>Je speelt zonder internet. {"Je sterren komen in je stickerboek zodra er weer internet is."}</p>}
