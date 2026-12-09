@@ -9,6 +9,7 @@ import { GemeldeFotosMelding } from "./MijnPlekFotos";
 import { isOn } from "../../lib/sections";
 import { NieuweTekeningenMelding } from "./Tekeningen";
 import { VerhuisgidsTegelTekst } from "./Verhuisgids";
+import { VerhaalMelding, VerhaalTegelTekst } from "./Verhuisverhaal";
 import { useNieuweAntwoorden } from "../../components/CommunityVragen";
 import Startscherm, { type Snelkoppeling, type Tegel } from "./Startscherm";
 
@@ -49,6 +50,7 @@ export default function ParentHome() {
     ...(aan("stickers") ? [{ id: "sticker", icoon: "⭐", label: "Stickerboek", onClick: self("/kind/stickers") }] : []),
     ...(aan("kaart") ? [{ id: "kaart", icoon: "🎡", label: "Uitjes", to: "/uitjes" }] : []),
     { id: "gids", icoon: "🧳", label: "Verhuisgids", to: "/verhuisgids", extra: <VerhuisgidsTegelTekst /> },
+    { id: "verhaal", icoon: "📖", label: "Verhuisverhaal", to: "/verhuisverhaal", extra: <VerhaalTegelTekst /> },
     { id: "coach", icoon: "🗣️", label: "Taalcoaches", to: "/taalcoaches" },
     { id: "community", icoon: "💬", label: "Community", to: "/community",
       extra: aantalNieuw > 0 ? <span className="tile-bolletje" aria-label={`${aantalNieuw} nieuw`}>{aantalNieuw}</span> : null },
@@ -83,6 +85,7 @@ export default function ParentHome() {
       <div className="wrap">
         <GemeldeFotosMelding />
         <NieuweTekeningenMelding />
+        <VerhaalMelding />
         {nieuweAntwoorden.length > 0 && <Link to={`/community?onderwerp=${nieuweAntwoorden[0].onderwerp}`} className="card cm-melding">
           <strong>💬 {aantalNieuw === 1 ? "Er is een antwoord" : `Er zijn ${aantalNieuw} antwoorden`} op {nieuweAntwoorden.length === 1 ? "een vraag die je volgt" : `${nieuweAntwoorden.length} vragen die je volgt`}</strong>
           <p style={{ margin: ".25rem 0 0" }}>"{nieuweAntwoorden[0].vraag.length > 90 ? nieuweAntwoorden[0].vraag.slice(0, 90) + "…" : nieuweAntwoorden[0].vraag}" Bekijk het in de Community →</p>

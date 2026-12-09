@@ -137,6 +137,7 @@ th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--lijn);
 .hometile[data-app="teken"] { background: #fde2cf; }
 .hometile[data-app="voorlezen"] { background: #e3eefc; }
 .hometile[data-app="gids"] { background: #dbe7f3; }
+.hometile[data-app="verhaal"] { background: #fbeedd; }
 .hometile[data-app="coach"] { background: #f6e3d3; }
 /* Verhuisgids (emigratie-checklist) */
 .vg-kaart { display: block; text-decoration: none; color: inherit; margin-top: .75rem; }

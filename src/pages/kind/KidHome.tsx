@@ -9,11 +9,14 @@ import Welkom from "../../huisstijl/Welkom";
 import VakTegel from "../../huisstijl/VakTegel";
 import { nestThema } from "../../huisstijl/kleuren";
 import { speak } from "../../lib/words";
+import { useVerhaalKind } from "../../lib/verhuisverhaalData";
 
 export default function KidHome() {
   const { member, preview } = useSession();
   const nav = useNavigate();
   const { status, refresh } = usePlaytimeStatus(member?.id);
+  // Het verhuisverhaal staat op het startscherm zodra de ouders een vertrekdatum hebben ingevuld.
+  const verhaal = useVerhaalKind(member?.id, preview);
   // Sterren die zonder internet verdiend zijn doorsturen (die geven ook extra speeltijd).
   useEffect(() => {
     if (!member || preview) return;
@@ -39,6 +42,7 @@ export default function KidHome() {
         <VakTegel nr={1} to="/kind/spelletjes" icoon="spelletjes" kleur="lucht" titel="Spelletjes" uit={!!off("games")} />
         <VakTegel nr={2} to="/kind/filmpjes" icoon="filmpjes" kleur="terra" titel="Filmpjes" uit={!!off("videos")} />
         <VakTegel nr={3} to="/kind/stickers" icoon="stickers" kleur="blad" titel="Stickerboek" />
+        {verhaal.gids?.vertrek && <VakTegel nr={4} to="/kind/verhuizen" icoon="verhuizen" kleur="perzik" titel="Ons verhuisavontuur" />}
       </div>
       <p style={{ textAlign: "center", marginTop: "2rem" }}>
         <button className="secondary" onClick={async () => { if (preview) { stopPreview(); nav("/"); return; } await supabase.auth.signOut(); nav("/kinderen"); }}>👋 Stoppen</button>

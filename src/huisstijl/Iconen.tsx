@@ -191,6 +191,14 @@ const iconen: Record<string, () => React.ReactNode> = {
     <path d="M40 30V12" stroke={K.diep} strokeWidth="4" {...S} />
     <path d="M40 12h14l-4 5 4 5H40z" fill={K.honing} />
   </>,
+  verhuizen: () => <>
+    <rect x="34" y="12" width="28" height="16" rx="7" fill="none" stroke={K.diep} strokeWidth="6" />
+    <rect x="12" y="26" width="72" height="56" rx="12" fill={K.terra} />
+    <path d="M12 46h72" stroke={K.terraDonker} strokeWidth="5" />
+    <circle cx="66" cy="62" r="11" fill={K.lucht} /><path d="M58 60c4 2 10 2 16-2M66 51v22" stroke={K.wit} strokeWidth="3" {...S} fill="none" />
+    <rect x="22" y="54" width="22" height="14" rx="4" fill={K.honing} />
+    <path d="M20 34h20" stroke={K.perzik} strokeWidth="5" {...S} />
+  </>,
   ster: () => <path d="M48 10l11 23 25 3-18 17 5 25-23-12-23 12 5-25-18-17 25-3z" fill={K.honing} />,
 };
 
