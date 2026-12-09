@@ -6,7 +6,7 @@ import { corsHeaders, json } from "../_shared/cors.ts";
 const URL_ = Deno.env.get("SUPABASE_URL")!;
 const KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const BUCKET = "voorlezen";
-const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_BYTES = 15 * 1024 * 1024; // maximaal 10 minuten per opname
 
 const basis: Record<string, string> = { apikey: KEY };
 if (KEY.startsWith("eyJ")) basis.Authorization = `Bearer ${KEY}`;
