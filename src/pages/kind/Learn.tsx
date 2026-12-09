@@ -10,6 +10,12 @@ import StarReward, { type Reward } from "../../components/StarReward";
 import { LANG_NAME, speak } from "../../lib/words";
 import { bandInfo, MAX_LEVEL } from "../../lib/ageBands";
 import { passMark, sumQuestions, wordQuestions } from "../../lib/questions";
+import VakTegel from "../../huisstijl/VakTegel";
+import Welkom from "../../huisstijl/Welkom";
+import Pip from "../../huisstijl/Pip";
+import { VakIcoon } from "../../huisstijl/Iconen";
+import { Confetti, SterrenRij } from "../../huisstijl/Feest";
+import { nestThema, vakStijl } from "../../huisstijl/kleuren";
 
 type Subject = "woordjes" | "sommen";
 type Result = Reward & { level: number; level_before: number };
@@ -92,39 +98,49 @@ export default function Learn() {
 
   const on = (id: string) => isOn(member?.learn_subjects, id);
 
+  const ster = (k: string) => levels[k] ?? 1;
+  const groet = `Wat wil je leren, ${member?.display_name ?? ""}?`;
   if (!subject) return (
-    <div className="wrap">
-      <p><Link to="/kind">← Terug</Link></p>
-      <h1>📚 Wat wil je leren?</h1>
-      <div className="tiles">
-        {on("woordjes") && <button className="tile" onClick={() => start("woordjes")}><span className="big-emoji">🗣️</span>{LANG_NAME[lang]} woordjes
-          <span className="muted">{"⭐".repeat(levels[key("woordjes")] ?? 1)}</span></button>}
-        {on("sommen") && <button className="tile" onClick={() => start("sommen")}><span className="big-emoji">🧮</span>{band === "3-5" ? "Tellen" : "Sommen"}
-          <span className="muted">{"⭐".repeat(levels[key("sommen")] ?? 1)}</span></button>}
-        {on("klok") && <Link className="tile" to="/kind/leren/klok"><span className="big-emoji">🕐</span>Klokkijken
-          <span className="muted">{"⭐".repeat(levels[`klok-${band}`] ?? 1)}</span></Link>}
-        {on("kassa") && <Link className="tile" to="/kind/leren/kassa"><span className="big-emoji">🛒</span>Winkeltje spelen</Link>}
-        {on("tekenen") && <Link className="tile" to="/kind/leren/tekenen"><span className="big-emoji">🎨</span>Tekenen</Link>}
-        {on("voorlezen") && <Link className="tile" to="/kind/leren/voorlezen"><span className="big-emoji">📖</span>Voorlezen</Link>}
+    <div className={nestThema(band)}>
+      <div className="wrap">
+        <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind">← Terug</Link></p>
+        <Welkom tekst={groet} sub={bandInfo(band).canRead ? "Kies een vak. Elk goed antwoord is een ster!" : undefined}
+          voorlezen={() => speak(`${groet} Tik op een plaatje.`, "nl")} />
+        <div className={`vaktegels${band === "3-5" ? " groot" : ""}`}>
+          {on("woordjes") && <VakTegel nr={0} {...vakStijl("woordjes")} onClick={() => start("woordjes")}
+            titel={`${LANG_NAME[lang]} woordjes`} sterren={ster(key("woordjes"))} />}
+          {on("sommen") && <VakTegel nr={1} {...vakStijl("sommen")} onClick={() => start("sommen")}
+            titel={band === "3-5" ? "Tellen" : "Sommen"} sterren={ster(key("sommen"))} />}
+          {on("klok") && <VakTegel nr={2} {...vakStijl("klok")} to="/kind/leren/klok" titel="Klokkijken" sterren={ster(`klok-${band}`)} />}
+          {on("kassa") && <VakTegel nr={3} {...vakStijl("kassa")} to="/kind/leren/kassa" titel="Winkeltje spelen" />}
+          {on("tekenen") && <VakTegel nr={4} {...vakStijl("tekenen")} to="/kind/leren/tekenen" titel="Tekenen" />}
+          {on("voorlezen") && <VakTegel nr={5} {...vakStijl("voorlezen")} to="/kind/leren/voorlezen" titel="Voorlezen" />}
+        </div>
+        <p className="nest-tip"><VakIcoon naam="ster" size={28} />Verzamel sterren voor stickers en extra speeltijd!</p>
       </div>
-      <p className="muted" style={{ marginTop: "1rem" }}>Elk goed antwoord is een ⭐. Verzamel sterren voor stickers en extra speeltijd!</p>
     </div>
   );
 
   if (i >= questions.length) {
     const up = result && result.level > result.level_before;
     const down = result && result.level < result.level_before;
+    const goed = score >= passMark(questions.length);
     return (
-      <div className="wrap" style={{ textAlign: "center" }}>
-        <h1 style={{ marginTop: "1.5rem" }}>{score} van de {questions.length} goed!</h1>
-        {result && <StarReward r={result} correct={score} />}
-        {offline && <p style={{ fontSize: "1.2rem" }}>{"⭐".repeat(score)}<br />Je speelt zonder internet. Je sterren komen in je stickerboek zodra er weer internet is.</p>}
-        {up && <p className="ok" style={{ display: "inline-block" }}>🚀 Knap! Volgende keer wordt het iets moeilijker.</p>}
-        {down && <p className="muted">Volgende keer wordt het iets makkelijker.</p>}
-        {err && <div className="error">{err}</div>}
-        <div className="row" style={{ justifyContent: "center", marginTop: "1rem" }}>
-          <button className="opnieuw" onClick={() => start(subject)}>Nog een keer</button>
-          <Link className="btn secondary" to="/kind">Klaar</Link>
+      <div className={nestThema(band)}>
+        <div className="wrap nest-feest">
+          {goed && <Confetti />}
+          <Pip size={130} stemming={goed ? "blij" : "rustig"} />
+          <h1>{score} van de {questions.length} goed!</h1>
+          <SterrenRij aantal={score} van={questions.length} />
+          {result && <StarReward r={result} correct={score} />}
+          {offline && <p style={{ fontSize: "1.2rem" }}>Je speelt zonder internet. Je sterren komen in je stickerboek zodra er weer internet is.</p>}
+          {up && <p className="ok" style={{ display: "inline-block" }}>🚀 Knap! Volgende keer wordt het iets moeilijker.</p>}
+          {down && <p className="muted">Volgende keer wordt het iets makkelijker.</p>}
+          {err && <div className="error">{err}</div>}
+          <div className="row" style={{ justifyContent: "center", marginTop: "1rem" }}>
+            <button className="opnieuw" onClick={() => start(subject)}>Nog een keer</button>
+            <Link className="btn secondary" to="/kind">Klaar</Link>
+          </div>
         </div>
       </div>
     );
@@ -133,6 +149,7 @@ export default function Learn() {
   const q = questions[i];
   const reverse = !q.say && subject === "woordjes";
   return (
+    <div className={nestThema(band)}>
     <div className="wrap">
       <GameHeader onStop={() => setSubject(null)} step={i} total={questions.length}
         right={<span title="Niveau">{"⭐".repeat(level)}{"☆".repeat(MAX_LEVEL - level)}</span>} />
@@ -151,6 +168,7 @@ export default function Learn() {
         <div className="answer-grid" style={{ margin: "1.5rem auto" }}>
           {q.answers.map((a) => (
             <button key={a} onClick={() => { choose(a); if (reverse) speak(a, lang); }}
+              className={picked && a === q.correct ? "nm-goed" : picked && a === picked ? "nm-fout" : undefined}
               style={{ background: picked ? (a === q.correct ? "var(--groen)" : a === picked ? "var(--rood)" : "#fff") : "#fff",
                 color: picked && (a === q.correct || a === picked) ? "#fff" : "var(--ink)", border: "2px solid var(--lijn)",
                 fontSize: reverse ? "1.3rem" : undefined }}>
@@ -159,6 +177,7 @@ export default function Learn() {
           ))}
         </div>
       </div>
+    </div>
     </div>
   );
 }

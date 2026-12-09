@@ -1,0 +1,28 @@
+// Nestmundo-huisstijl: de kleuren komen uit het logo (zie docs/huisstijl.md).
+export const K = {
+  navy: "#1f4e79", diep: "#163a5b", terra: "#c8643b", perzik: "#eba07a", honing: "#efc56b",
+  blad: "#3aa66a", lucht: "#3d8fd1", zand: "#f7f3ee", wit: "#ffffff",
+  // Afgeleide tinten (alleen voor schaduw en licht in tekeningen)
+  bladDonker: "#2b8253", honingDonker: "#d9a441", luchtLicht: "#a9d0f0", perzikLicht: "#f8d6c2", terraDonker: "#a54f2c",
+} as const;
+
+// Tegelkleuren, in deze volgorde rondom gebruikt.
+export type TegelKleur = "lucht" | "blad" | "honing" | "terra" | "perzik" | "navy";
+
+// Vaste kleur en icoon per vak, zodat een kind een vak overal aan dezelfde kleur herkent.
+export const VAK_STIJL: Record<string, { icoon: string; kleur: TegelKleur }> = {
+  woordjes: { icoon: "woordjes", kleur: "lucht" },
+  sommen: { icoon: "sommen", kleur: "honing" },
+  klok: { icoon: "klok", kleur: "terra" },
+  kassa: { icoon: "kassa", kleur: "blad" },
+  tekenen: { icoon: "tekenen", kleur: "perzik" },
+  voorlezen: { icoon: "voorlezen", kleur: "navy" },
+  aardrijkskunde: { icoon: "aardrijkskunde", kleur: "blad" },
+  topografie: { icoon: "topografie", kleur: "perzik" },
+  geschiedenis: { icoon: "geschiedenis", kleur: "terra" },
+  natuur: { icoon: "natuur", kleur: "honing" },
+};
+export const vakStijl = (id: string) => VAK_STIJL[id] ?? { icoon: "ster", kleur: "lucht" as TegelKleur };
+
+// 3-7 jaar: lichte dagstijl. 8-12 jaar: stoerdere avondstijl (net als bij de actiespellen).
+export const nestThema = (band: string | null | undefined) => (band === "8-9" || band === "10-12" ? "nest-avond" : "nest-dag");

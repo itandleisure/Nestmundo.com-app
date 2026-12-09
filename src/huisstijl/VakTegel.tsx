@@ -1,0 +1,27 @@
+import { Link } from "react-router-dom";
+import { VakIcoon } from "./Iconen";
+import type { TegelKleur } from "./kleuren";
+import "./huisstijl.css";
+
+// Tegel in de Nestmundo-huisstijl: gekleurd vlak met een getekend icoon en de naam eronder.
+// Gebruik `to` voor een link of `onClick` voor een knop. `sterren` (0-5) toont het niveau.
+export default function VakTegel({ to, onClick, icoon, kleur, titel, sterren, max = 5, nr = 0, uit }: {
+  to?: string; onClick?: () => void; icoon: string; kleur: TegelKleur; titel: string;
+  sterren?: number; max?: number; nr?: number; uit?: boolean;
+}) {
+  const inhoud = <>
+    <span className="vt-vlak"><span className="vt-stip" /><VakIcoon naam={icoon} /></span>
+    <span className="vt-naam">{titel}</span>
+    {sterren != null && <span className="vt-sterren" aria-label={`Niveau ${sterren} van ${max}`}>
+      {Array.from({ length: max }, (_, i) => <svg key={i} viewBox="0 0 24 24" className={i < sterren ? "aan" : ""}>
+        <path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z" /></svg>)}
+    </span>}
+  </>;
+  const cls = `vaktegel vt-${kleur}${uit ? " uit" : ""}`;
+  const style = { "--i": nr } as React.CSSProperties;
+  return to ? <Link to={to} className={cls} style={style}>{inhoud}</Link>
+    : <button type="button" className={cls} style={style} onClick={onClick}>{inhoud}</button>;
+}
+
+const VOLGORDE: TegelKleur[] = ["lucht", "honing", "blad", "terra", "perzik", "navy"];
+export const tegelKleur = (i: number) => VOLGORDE[i % VOLGORDE.length];
