@@ -155,15 +155,15 @@ een plaatje en optioneel het geboortejaar. Geen locatie.
 
 ## Menselijke stemmen (ElevenLabs)
 Voorlezen in Leren, de spelletjes, tekenen en het verhuisverhaal gaat via `spreek()` in `src/lib/stem.ts`:
-1. Eerst de opnames uit het leren-portaal in `public/geluid` (Ruth voor Nederlands, Lydia voor Spaans, ca. 3.200 zinnen en woorden).
-2. Anders de serverfunctie `stem`: die laat een zin één keer inspreken door ElevenLabs en bewaart de mp3 in de openbare bucket
-   `stemmen`. Daarna hoort elk gezin dezelfde opname, dus elke zin kost maar één keer tegoed.
-3. Lukt dat niet (geen internet, daglimiet, geen sleutel), dan de stem van het toestel.
+1. De serverfunctie `stem` laat een zin één keer inspreken door ElevenLabs (model Eleven v4; Daantje voor Nederlands,
+   Lydia voor Spaans) en bewaart de mp3 in de openbare bucket `stemmen`. Daarna hoort elk gezin dezelfde opname,
+   dus elke zin kost maar één keer tegoed.
+2. Lukt dat niet (geen internet, daglimiet, geen sleutel), dan de stem van het toestel.
 
 Privacy: een zin met de naam van een gezinslid gaat nooit naar ElevenLabs; die leest het toestel zelf voor. Naar ElevenLabs
 gaat alleen de zin, zonder gebruiker of gezin. Beluisterde opnames blijven op het toestel bewaard, zodat ze ook offline klinken.
 
-Stemmen per karakter staan in `supabase/functions/stem/index.ts` (`STEMMEN`). Nu spreekt Nesto (Ruth/Lydia) alles;
+Stemmen per karakter staan in `supabase/functions/stem/index.ts` (`STEMMEN`). Nu spreekt Nesto (Daantje/Lydia) alles;
 Mila, Teo, Lina en Oma Rosa krijgen een eigen stem zodra die gekozen is. Kiko blaft alleen en heeft geen stem.
 De voorleesboekjes (met meelezende woorden) gebruiken nog de stem van het toestel of een opname van opa en oma.
 
@@ -176,7 +176,7 @@ De voorleesboekjes (met meelezende woorden) gebruiken nog de stem van het toeste
 | Supabase, Edge Functions, Secrets | `YOUTUBE_API_KEY` | sleutel van de YouTube Data API (optioneel; zonder sleutel plakken ouders de kanaal-link met `/channel/UC…`) |
 | Supabase, Edge Functions, Secrets | `DEEPL_API_KEY` | sleutel van DeepL API Pro (aanbevolen: dan bewaart DeepL de teksten niet; een Free-sleutel eindigt op `:fx` en werkt ook). Zonder sleutel blijven tips onvertaald. |
 | Supabase, Edge Functions, Secrets | `ALLOWED_ORIGINS` | `https://app.nestmundo.com` (optioneel, dit is de standaard) |
-| Supabase, Edge Functions, Secrets | `ELEVENLABS_API_KEY` | sleutel van ElevenLabs (Developers → API Keys, rechten *Text to Speech* en *Voices* lezen; zet er een maandlimiet op). Zonder sleutel leest het toestel zelf voor, behalve de opnames uit `public/geluid`. |
+| Supabase, Edge Functions, Secrets | `ELEVENLABS_API_KEY` | sleutel van ElevenLabs (Developers → API Keys, rechten *Text to Speech* en *Voices* lezen; zet er een maandlimiet op). Zonder sleutel leest het toestel zelf voor. |
 | Supabase, Edge Functions, Secrets | `STEM_DAGLIMIET` | hoeveel tekens per dag de app hooguit nieuw laat inspreken (optioneel, standaard 5000) |
 
 ## Lokaal draaien

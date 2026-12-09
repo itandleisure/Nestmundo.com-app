@@ -1,22 +1,17 @@
 import { supabase } from "./supabase";
 import type { Karakter } from "../huisstijl/karakters";
 
-// Voorlezen met een menselijke stem (ElevenLabs), anders de stem van het toestel.
-// 1. Opnames uit het leren-portaal (public/geluid, Ruth en Lydia): kosten niets, werken meteen.
-// 2. Anders vraagt de app de serverfunctie `stem`: die maakt een zin één keer en bewaart hem voor iedereen.
-// 3. Lukt dat niet (geen internet, daglimiet, een zin met een naam erin), dan leest het toestel zelf voor.
+// Voorlezen met een menselijke stem (ElevenLabs, Eleven v4: Daantje in het Nederlands, Lydia in het Spaans),
+// anders de stem van het toestel.
+// 1. De app vraagt de serverfunctie `stem`: die maakt een zin één keer en bewaart hem voor iedereen.
+// 2. Lukt dat niet (geen internet, daglimiet, een zin met een naam erin), dan leest het toestel zelf voor.
 // Beluisterde opnames blijven op het toestel bewaard, zodat ze ook zonder internet klinken.
 
 export type StemKarakter = Exclude<Karakter, "kiko">;
 const MENSELIJK = ["nl", "es"]; // talen met een gekozen stem
 const BCP47: Record<string, string> = { nl: "nl-NL", es: "es-ES", en: "en-GB", de: "de-DE", fr: "fr-FR", it: "it-IT", pt: "pt-PT" };
 const CACHE = "nestmundo-stemmen";
-const ONTHOUD = "nestmundo.stemmen";
-
-type Lijst = Record<string, Record<string, { f: string }>>;
-let lijst: Lijst | null = null;
-const lijstBelofte: Promise<Lijst | null> = typeof window === "undefined" ? Promise.resolve(null)
-  : fetch("/geluid/lijst.json").then((r) => (r.ok ? r.json() : null)).catch(() => null).then((l) => (lijst = l));
+const ONTHOUD = "nestmundo.stemmen.v4";
 
 // Waar de opname van een zin staat ("x" = persoonlijk, altijd het toestel).
 let onthouden: Record<string, string> = {};
@@ -77,11 +72,6 @@ async function zeg(t: string, taal: string, karakter: StemKarakter, snelheid: nu
 }
 
 async function opnameVoor(t: string, taal: string, karakter: StemKarakter): Promise<string | null> {
-  if (karakter === "nesto") {
-    const l = lijst ?? (await Promise.race([lijstBelofte, new Promise<null>((ok) => setTimeout(() => ok(null), 1500))]));
-    const e = l?.[taal]?.[t];
-    if (e) return `/geluid/${e.f}`;
-  }
   const k = `${karakter}|${taal}|${t}`;
   if (onthouden[k]) return onthouden[k] === "x" ? null : onthouden[k];
   if (!navigator.onLine) return null;

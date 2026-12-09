@@ -11,13 +11,13 @@ const URL_ = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const SLEUTEL = Deno.env.get("ELEVENLABS_API_KEY");
 const DAGLIMIET = Number(Deno.env.get("STEM_DAGLIMIET") ?? "5000");
-const MODEL = "eleven_multilingual_v2";
-const INSTELLINGEN = { stability: 0.6, similarity_boost: 0.75, style: 0, use_speaker_boost: true, speed: 0.9 };
+const MODEL = "eleven_v4";
+const INSTELLINGEN = { stability: 0.5, similarity_boost: 0.75 };
 
 // Stem per karakter en taal (voice_id uit ElevenLabs). Nesto is de gids en spreekt alles zonder eigen karakter.
-// Ruth en Lydia zijn dezelfde stemmen als in het leren-portaal, zodat die opnames (public/geluid) erbij passen.
+// Nederlands: Daantje (warme, jonge vrouwenstem). Spaans: Lydia (Spaans uit Spanje). Model: Eleven v4.
 // Andere karakters krijgen hun eigen stem zodra die gekozen is; tot dan spreekt Nesto.
-const NESTO = { nl: "yO6w2xlECAQRFP6pX7Hw", es: "SDVJaMLoJa7wc3s2sn7d" };
+const NESTO = { nl: "5pgkLSuItdAOUCjok3EW", es: "SDVJaMLoJa7wc3s2sn7d" };
 const STEMMEN: Record<string, Record<string, string>> = {
   nesto: NESTO,
   mila: NESTO,
