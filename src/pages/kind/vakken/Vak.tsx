@@ -2,6 +2,7 @@
 // Per leeftijdsgroep een eigen leerlijn (groep 1-2 t/m 7-8) met 5 niveaus. Werkt zonder internet;
 // de uitslag gaat via record_learning (de server bepaalt sterren, speeltijd en het nieuwe niveau).
 import { useEffect, useRef, useState } from "react";
+import { spreek, stilte } from "../../../lib/stem";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { Feedback, GameHeader } from "../../../components/GameUi";
 import StarReward from "../../../components/StarReward";
@@ -36,12 +37,8 @@ export function maakRonde(vak: VakId, groep: AgeLevel, niveau: number): VakVraag
 }
 
 function zeg(text: string, cancel = true) {
-  if (!("speechSynthesis" in window) || !text) return;
-  if (cancel) speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text.replace(/\p{Extended_Pictographic}|\p{Regional_Indicator}|️|‍/gu, "").trim());
-  u.lang = "nl-NL";
-  u.rate = 0.9;
-  speechSynthesis.speak(u);
+  if (!text) return;
+  void spreek(text.replace(/\p{Regional_Indicator}|\u200D/gu, ""), "nl", { wacht: !cancel, snelheid: 0.9 });
 }
 
 const GOED = ["Goed zo!", "Super!", "Knap gedaan!", "Helemaal goed!", "Top!"];
@@ -103,7 +100,7 @@ function VakSpel({ vak }: { vak: Vak }) {
     return () => window.removeEventListener("online", go);
   }, [member]);
 
-  useEffect(() => () => { window.clearTimeout(timer.current); window.speechSynthesis?.cancel(); }, []);
+  useEffect(() => () => { window.clearTimeout(timer.current); stilte(); }, []);
 
   const v = vragen?.[i];
   useEffect(() => {
@@ -119,7 +116,7 @@ function VakSpel({ vak }: { vak: Vak }) {
     if (st.soort !== "les") zeg(SOORT_UITLEG[st.soort]);
   }
   function terugNaarPad() {
-    window.clearTimeout(timer.current); window.speechSynthesis?.cancel();
+    window.clearTimeout(timer.current); stilte();
     setNetKlaar(afloop && afloop.klaarNa > afloop.klaarVoor ? afloop.klaarVoor : undefined);
     setVragen(null); setStop(null);
   }
@@ -156,7 +153,7 @@ function VakSpel({ vak }: { vak: Vak }) {
 
   async function volgende() {
     window.clearTimeout(timer.current);
-    window.speechSynthesis?.cancel();
+    stilte();
     if (!vragen) return;
     if (i + 1 < vragen.length) { setI(i + 1); return; }
     setI(vragen.length);
@@ -242,7 +239,7 @@ function VakSpel({ vak }: { vak: Vak }) {
   return (
     <div className={nestThema(eigen)}>
       <div className="wrap vk">
-        <GameHeader onStop={() => { window.clearTimeout(timer.current); window.speechSynthesis?.cancel(); setVragen(null); setStop(null); }} step={i} total={vragen.length}
+        <GameHeader onStop={() => { window.clearTimeout(timer.current); stilte(); setVragen(null); setStop(null); }} step={i} total={vragen.length}
           right={<span title={`Niveau ${niveau} van ${MAX_LEVEL}`}>{stop?.titel}</span>} />
         {stop && <RondeTitel stop={stop} />}
         {stop?.soort === "snel" && <Tijdbalk key={`${ronde}-${i}`} seconden={SNEL_SECONDEN[groep] ?? 12} stil={goed !== null} onOp={tijdOp} />}

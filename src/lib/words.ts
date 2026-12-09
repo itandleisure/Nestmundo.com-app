@@ -1,3 +1,4 @@
+import { spreek } from "./stem";
 // Woordjes voor het leren van een taal. Werkt ook voor kinderen die nog niet lezen:
 // de app spreekt het woord uit en het kind kiest het juiste plaatje.
 export interface Word { emoji: string; nl: string; es: string; en: string }
@@ -39,10 +40,5 @@ export const VOICE: Record<string, string> = { es: "es-ES", en: "en-GB", nl: "nl
 export const LANG_NAME: Record<string, string> = { es: "Spaans", en: "Engels", nl: "Nederlands" };
 
 export function speak(text: string, lang: string) {
-  if (!("speechSynthesis" in window)) return;
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = VOICE[lang] ?? "es-ES";
-  u.rate = 0.85;
-  speechSynthesis.cancel();
-  speechSynthesis.speak(u);
+  void spreek(text, lang);
 }

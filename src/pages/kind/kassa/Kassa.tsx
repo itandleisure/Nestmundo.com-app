@@ -4,7 +4,7 @@ import { Feedback, GameHeader } from "../../../components/GameUi";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useSession } from "../../../lib/session";
-import { VOICE } from "../../../lib/words";
+import { spreek } from "../../../lib/stem";
 import { euro } from "./products";
 import { AGE_LEVELS } from "../../../lib/ageLevel";
 import { LEVELS, levelForMember, boostForLevel, makeCustomer, productName, splitMoney, type Customer, type Level } from "./game";
@@ -21,21 +21,8 @@ const CUSTOMERS = 8;
 
 // Uitspreken zonder de vorige zin af te breken, zodat "De klant vraagt:" en het Spaanse woord achter elkaar komen.
 function say(text: string, lang: string, cancel = false) {
-  if (!("speechSynthesis" in window)) return;
-  const u = new SpeechSynthesisUtterance(text.replace(/\p{Extended_Pictographic}/gu, "").replace(/[«»]/g, ""));
-  u.lang = VOICE[lang] ?? "nl-NL";
-  u.rate = 0.9;
-  // iOS Safari slaat een zin soms over als die direct na cancel() komt: dan even wachten.
-  // Zinnen die daarna komen wachten mee, zodat de volgorde klopt.
-  if (cancel && (speechSynthesis.speaking || speechSynthesis.pending)) {
-    speechSynthesis.cancel();
-    resumeAt = Date.now() + 120;
-  }
-  const wait = resumeAt - Date.now();
-  if (wait > 0) setTimeout(() => speechSynthesis.speak(u), wait);
-  else speechSynthesis.speak(u);
+  void spreek(text, lang, { wacht: !cancel, snelheid: 0.9 });
 }
-let resumeAt = 0;
 
 // Kleine geluidjes, in de app zelf gemaakt (geen bestanden of internet nodig).
 let audio: AudioContext | null = null;
