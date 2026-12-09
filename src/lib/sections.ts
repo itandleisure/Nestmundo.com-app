@@ -14,6 +14,10 @@ export const LEARN_SUBJECTS = [
   { id: "kassa", label: "🛒 Winkeltje spelen (geld)" },
   { id: "tekenen", label: "🎨 Tekenen" },
   { id: "voorlezen", label: "📖 Voorlezen" },
+  { id: "aardrijkskunde", label: "🌍 Aardrijkskunde" },
+  { id: "topografie", label: "🗺️ Topografie" },
+  { id: "geschiedenis", label: "🏰 Geschiedenis" },
+  { id: "natuur", label: "🔬 Natuur en techniek" },
 ] as const;
 
 // Leeg (null) betekent: alles aan.

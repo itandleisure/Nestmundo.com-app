@@ -36,6 +36,7 @@ import CoachHome from "./pages/coach/CoachHome";
 import Les from "./pages/Les";
 import Community from "./pages/ouder/Community";
 import Voorlezen from "./pages/kind/voorlezen/Voorlezen";
+import VakPagina from "./pages/kind/vakken/Vak";
 import Inspreken from "./pages/ouder/Inspreken";
 import GastInspreken from "./pages/GastInspreken";
 
@@ -132,6 +133,7 @@ export default function App() {
       <Route path="/kind/leren/klok" element={<ChildOnly><Klok /></ChildOnly>} />
       <Route path="/kind/leren/tekenen" element={<ChildOnly><Tekenen /></ChildOnly>} />
       <Route path="/kind/leren/voorlezen" element={<ChildOnly><Voorlezen /></ChildOnly>} />
+      <Route path="/kind/leren/vak/:vak" element={<ChildOnly><VakPagina /></ChildOnly>} />
       <Route path="/opname/:token" element={<GastInspreken />} />
       <Route path="/voorlezen" element={<AdultOnly><Inspreken /></AdultOnly>} />
       <Route path="/kind/tekenboek" element={<ChildOnly><TekenBoek kind /></ChildOnly>} />

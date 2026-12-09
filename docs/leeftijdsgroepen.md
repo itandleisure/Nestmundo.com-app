@@ -138,3 +138,19 @@ knijpen en schuiven; zijn de vakjes te klein, dan zoomt een tik eerst in. Extra'
 kleur nog moet, 🪣 verfemmer vult een heel vlak (1 bij de start, +1 per 40 goede vakjes, max 3).
 Eigen foto of tekening (vanaf 6 jaar): wordt op het apparaat omgezet naar 32-48 vakjes met 8-12 kleuren. De foto zelf
 wordt niet verstuurd en niet bewaard; alleen het raster staat in de browser (max 6). Voortgang staat ook alleen op het apparaat.
+
+## Schoolvakken (Aardrijkskunde, Topografie, Geschiedenis, Natuur en techniek)
+
+Onder Leren. De leeftijdsgroepen volgen de groepen van de basisschool:
+
+| Groep app | Basisschool | Bouw |
+| --- | --- | --- |
+| 3-5 | groep 1-2 | onderbouw (kleuters) |
+| 6-7 | groep 3-4 | onderbouw |
+| 8-9 | groep 5-6 | middenbouw |
+| 10-12 | groep 7-8 | bovenbouw |
+
+Uitslag via `record_learning` met subject `<vak>-<groep>` (bijv. `geschiedenis-10-12`). De vragen staan in
+`src/pages/kind/vakken/` als vraagbank: `[niveau, vraag, antwoorden (eerste is goed), uitleg]`. Een ronde kiest vooral
+vragen van het huidige niveau en het niveau eronder; vragen van de laatste rondes komen pas later terug.
+Nieuwe vragen toevoegen kan zonder iets anders te veranderen. Leerlijn per groep: `vakken.ts`.

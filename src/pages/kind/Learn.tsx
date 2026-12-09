@@ -16,6 +16,7 @@ import Pip from "../../huisstijl/Pip";
 import { VakIcoon } from "../../huisstijl/Iconen";
 import { Confetti, SterrenRij } from "../../huisstijl/Feest";
 import { nestThema, vakStijl } from "../../huisstijl/kleuren";
+import { VAKKEN, vakSubject } from "./vakken/vakken";
 
 type Subject = "woordjes" | "sommen";
 type Result = Reward & { level: number; level_before: number };
@@ -115,6 +116,9 @@ export default function Learn() {
           {on("kassa") && <VakTegel nr={3} {...vakStijl("kassa")} to="/kind/leren/kassa" titel="Winkeltje spelen" />}
           {on("tekenen") && <VakTegel nr={4} {...vakStijl("tekenen")} to="/kind/leren/tekenen" titel="Tekenen" />}
           {on("voorlezen") && <VakTegel nr={5} {...vakStijl("voorlezen")} to="/kind/leren/voorlezen" titel="Voorlezen" />}
+          {VAKKEN.filter((v) => on(v.id)).map((v, n) => (
+            <VakTegel key={v.id} nr={6 + n} {...vakStijl(v.id)} to={`/kind/leren/vak/${v.id}`} titel={v.naam} sterren={ster(vakSubject(v.id, band))} />
+          ))}
         </div>
         <p className="nest-tip"><VakIcoon naam="ster" size={28} />Verzamel sterren voor stickers en extra speeltijd!</p>
       </div>

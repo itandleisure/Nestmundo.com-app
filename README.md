@@ -34,6 +34,15 @@ voor spelletjes en filmpjes.
   De inspreeklink blijft werken zolang hij gebruikt wordt (elke keer openen: weer 90 dagen). **Stemmen bewaren** (ouders):
   een ingesproken boekje als één WAV-bestand op de telefoon zetten, gemaakt op het toestel zelf.
   Geen bestaande boeken: die mogen niet zonder licentie van de uitgever aan andere gezinnen worden aangeboden.
+- **Schoolvakken** (Leren → Aardrijkskunde, Topografie, Geschiedenis, Natuur en techniek; route `/kind/leren/vak/<vak>`):
+  per vak een leerlijn zoals op de basisschool: 3-5 = groep 1-2, 6-7 = groep 3-4 (onderbouw), 8-9 = groep 5-6 (middenbouw),
+  10-12 = groep 7-8 (bovenbouw). Binnen elke groep 5 niveaus via `record_learning` met subject `<vak>-<groep>`
+  (bijv. `topografie-8-9`), dus sticker, speeltijd en niveau werken zoals bij sommen. Het kind begint in zijn eigen groep en
+  kan een andere groep kiezen. Eigen vragen van Nestmundo in `src/pages/kind/vakken/` (een vraagbank per vak), voor kleuters
+  alles met plaatjes en voorgelezen. Topografie werkt met landkaarten in de app (tikken op de kaart of het gele gebied
+  benoemen): werelddelen, provincies en hoofdsteden, regio's en steden van Spanje, landen en hoofdsteden van Europa.
+  Kaarten met code gemaakt uit Natural Earth (publiek domein) en CBS/PDOK (provincies, CC BY 4.0) met
+  `scripts/kaarten/maak.py`; werkt zonder internet. Ouders zetten de vakken aan of uit en zien de leerlijn bij **Leerstof**.
 - **Speeltijdklok** per kind per dag, instelbaar per onderdeel (spelletjes, filmpjes), plus extra minuten van ouders.
 - **Spelletjes**: Memory, Ballonnen prikken en Tanden poetsen (volgt de leeftijdsgroep van het kind, met niveau 1-5; werkt zonder internet).
   Actiespellen in eigen ontwerp (`src/pages/kind/games/actie/`, alles met code getekend op een canvas, geen plaatjes, geen reclame, offline):

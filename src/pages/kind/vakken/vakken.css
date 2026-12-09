@@ -1,0 +1,80 @@
+/* Schoolvakken in Leren. Kleuren uit de huisstijl (docs/huisstijl.md). */
+.vk-kop-icoon { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 24px; background: var(--kl); box-shadow: 0 5px 0 var(--kd); }
+.vk-kop-icoon .vak-icoon { width: 64px; height: 64px; }
+
+/* Leerlijn kiezen */
+.vk-groepen { display: grid; gap: .8rem; grid-template-columns: repeat(4, 1fr); margin-top: .4rem; }
+@media (max-width: 720px) { .vk-groepen { grid-template-columns: repeat(2, 1fr); } }
+.vk-groep { display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: 1rem .6rem; border-radius: 22px;
+  background: #fff; color: var(--nm-diep); border: 3px solid transparent; box-shadow: 0 5px 0 #1f4e7926; font: inherit; cursor: pointer;
+  transition: transform .15s var(--nm-veer); }
+.vk-groep:active { transform: translateY(3px); box-shadow: 0 2px 0 #1f4e7926; }
+.vk-groep strong { font-size: 1.3rem; }
+.vk-groep-bouw { font-size: .85rem; color: #5f6672; }
+.vk-groep-sterren { color: var(--nm-honing); font-size: 1.2rem; letter-spacing: .05em; }
+.vk-groep-sterren i { font-style: normal; color: #d8d3cc; }
+.vk-groep.aan { border-color: var(--nm-honing); background: #fff8e6; box-shadow: 0 5px 0 #d9a441; }
+.vk-start { text-align: center; margin: 1.2rem 0 .4rem; }
+.vk-start button { font-size: 1.4rem; padding: 1rem 2.4rem; border-radius: 999px; }
+
+/* Vraag */
+.vk-vraag { display: flex; align-items: center; justify-content: center; gap: .6rem; font-size: 1.4rem; font-weight: 700;
+  text-align: center; margin: .5rem 0 .6rem; }
+.vk-vraag-klein { font-size: 1.05rem; font-weight: 500; opacity: .8; }
+.vk-luister { font-size: 1.6rem; padding: .3rem .6rem; border-radius: 50%; background: #fff8e6; border: 3px solid var(--nm-honing); flex: none; }
+.vk-plaatje { text-align: center; font-size: 4.5rem; line-height: 1.1; margin: .2rem 0 .6rem; }
+.vk-lees-op { font-size: 1rem; }
+.nest-avond .vk-lees-op { color: #fff; }
+
+.vk-opties { display: grid; gap: .8rem; grid-template-columns: repeat(2, 1fr); max-width: 640px; margin: .6rem auto 1rem; }
+.vk-opties.n3.plaatjes { grid-template-columns: repeat(3, 1fr); }
+.vk-opties.n3:not(.plaatjes) { grid-template-columns: 1fr; max-width: 560px; }
+.vk-optie { font-size: 1.2rem; font-weight: 700; padding: 1rem .7rem; border-radius: 22px; background: #fff; color: var(--nm-diep);
+  border: 3px solid transparent; box-shadow: 0 5px 0 #1f4e7926; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: .3rem; min-height: 4.2rem; line-height: 1.25; transition: transform .12s; }
+.vk-optie:active { transform: translateY(4px); box-shadow: 0 1px 0 #1f4e7926; }
+.vk-optie.goed { border-color: var(--nm-blad); background: #dcf2e5; }
+.vk-optie.fout { border-color: var(--nm-terra); background: #fbe3d7; }
+.vk-optie.uit { opacity: .5; }
+.vk-optie.nm-goed { animation: nm-pop .45s var(--nm-veer); }
+.vk-optie.nm-fout { animation: nm-schud .4s ease; }
+.vk-emoji { font-size: 3rem; line-height: 1; }
+@media (max-width: 520px) { .vk-opties.n3.plaatjes { grid-template-columns: repeat(3, 1fr); }
+.vk-opties.n3:not(.plaatjes) { grid-template-columns: 1fr; max-width: 560px; } .vk-emoji { font-size: 2.4rem; } }
+
+.vk-uitleg { text-align: center; margin-top: .4rem; }
+.vk-uitleg .game-feedback { color: var(--ink, #1d2430); }
+.vk-uitleg button { margin-top: .6rem; font-size: 1.2rem; }
+
+/* Landkaart */
+.vk-kaart-vak { display: flex; justify-content: center; margin: .2rem 0 .6rem; }
+.vk-kaart { width: min(100%, 720px, calc(56vh * var(--verhouding))); height: auto; border-radius: 22px; background: #a9d0f0;
+  box-shadow: 0 5px 0 #1f4e7926; touch-action: manipulation; user-select: none; -webkit-tap-highlight-color: transparent; }
+.vk-zee { fill: #a9d0f0; }
+.vk-water { fill: #a9d0f0; }
+.vk-achter { fill: #ebe5dc; stroke: #ebe5dc; stroke-width: 2; }
+.vk-gebied { fill: #9fd8b5; stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; transition: fill .2s; }
+.vk-kaart.tikbaar .vk-gebied, .vk-kaart.tikbaar .vk-zee, .vk-kaart.tikbaar .vk-water { cursor: pointer; }
+.vk-kaart.tikbaar .vk-gebied:active { fill: #7cc79a; }
+.vk-gebied.doel { fill: var(--nm-honing); }
+.vk-gebied.goed { fill: var(--nm-blad); }
+.vk-gebied.fout { fill: var(--nm-terra); }
+.vk-gebied.zacht { fill: #cfeadb; }
+.vk-kader { fill: none; stroke: #1f4e7966; stroke-width: 2; stroke-dasharray: 6 5; }
+.vk-kaart.silhouet .vk-achter, .vk-kaart.silhouet .vk-kader { display: none; }
+.vk-kaart.silhouet .vk-gebied { fill: var(--nm-blad); stroke: var(--nm-blad); }
+.vk-punt-stip { fill: var(--nm-terra); stroke: #fff; stroke-width: 3; }
+.vk-punt-golf { fill: none; stroke: var(--nm-terra); stroke-width: 3; animation: vk-golf 1.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.vk-naam { fill: var(--nm-diep); font-weight: 800; text-anchor: middle; dominant-baseline: central; paint-order: stroke;
+  stroke: #fff; stroke-width: 5px; stroke-linejoin: round; pointer-events: none; }
+@keyframes vk-golf { from { transform: scale(.5); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .vk-punt-golf, .vk-optie { animation: none !important; } }
+
+/* Tablet liggend: kaart links, antwoorden rechts, zodat alles zonder scrollen past. */
+@media (min-width: 900px) and (orientation: landscape) {
+  .vk-veld.met-kaart { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); gap: 1.2rem; align-items: center; }
+  .vk-veld.met-kaart .vk-kaart { width: min(100%, calc(74vh * var(--verhouding))); }
+  .vk-veld.met-kaart .vk-opties { grid-template-columns: 1fr; margin-top: 0; }
+  .vk-veld.met-kaart .vk-opties.plaatjes { grid-template-columns: repeat(2, 1fr); }
+  .vk-veld.met-kaart .vk-optie { min-height: 3.4rem; padding: .7rem; }
+}
