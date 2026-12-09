@@ -182,3 +182,36 @@
 .figuur-mila .fg-zwaai { transform-origin: 128px 132px; animation: nm-zwaai 1.8s ease-in-out 3; }
 .figuur-nesto .fg-zwaai { transform-origin: 134px 106px; animation: nm-zwaai 1.6s ease-in-out 3; }
 @media (prefers-reduced-motion: reduce) { .figuurtje * { animation: none !important; } }
+
+/* Startscherm van ouders en opa/oma: volle tegels in logokleuren, eigen icoon in een wit rondje. Mobile first. */
+.hometiles .hometile[data-app] { --a: #3d8fd1; --b: #2f74ad; --rand: #285f8f;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--a) 70%, #fff), var(--a) 55%, var(--b));
+  box-shadow: 0 6px 0 var(--rand), 0 10px 20px #1f4e7926; color: #fff; font-weight: 800; letter-spacing: .01em;
+  text-shadow: 0 1px 2px #0000004d; gap: .55rem; transition: transform .15s var(--nm-veer), box-shadow .15s;
+  animation: nm-pop .45s var(--nm-veer) both; }
+.hometiles .hometile:nth-child(2) { animation-delay: 40ms; } .hometiles .hometile:nth-child(3) { animation-delay: 80ms; }
+.hometiles .hometile:nth-child(4) { animation-delay: 120ms; } .hometiles .hometile:nth-child(n+5) { animation-delay: 160ms; }
+.hometiles .hometile:hover { filter: none; transform: translateY(-2px); }
+.hometiles .hometile:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--rand), 0 4px 10px #1f4e7926; }
+.home-rondje { display: grid; place-items: center; width: 44%; aspect-ratio: 1; border-radius: 50%; background: #fff;
+  box-shadow: 0 3px 0 #0000001a, inset 0 -3px 0 #0000000d; font-size: 2.2rem; text-shadow: none; }
+.home-rondje .vak-icoon { width: 72%; height: auto; }
+.hometiles .hometile:hover .vak-icoon { animation: nm-wiebel .6s ease-in-out; }
+.home-label { line-height: 1.15; }
+.hometiles .hometile :is(.tile-sub, .muted) { color: #ffffffe0; font-weight: 600; text-shadow: none; }
+.hometiles .hometile .tile-bolletje { background: #fff; color: var(--nm-terra); box-shadow: 0 2px 0 #0002; text-shadow: none; }
+.hometiles .hometile[data-app="spel"], .hometiles .hometile[data-app="coach"] { --a: #3d8fd1; --b: #2f74ad; --rand: #285f8f; }
+.hometiles .hometile[data-app="leren"], .hometiles .hometile[data-app="kaart"] { --a: #e9ae3f; --b: #d4922a; --rand: #b67a1f; }
+.hometiles .hometile[data-app="film"], .hometiles .hometile[data-app="voorlezen"] { --a: #d8714a; --b: #c25a32; --rand: #9c4626; }
+.hometiles .hometile[data-app="sticker"], .hometiles .hometile[data-app="kinderen"] { --a: #3aa66a; --b: #2e9058; --rand: #247447; }
+.hometiles .hometile[data-app="gids"], .hometiles .hometile[data-app="community"] { --a: #2a6398; --b: #1f4e79; --rand: #163a5b; }
+.hometiles .hometile[data-app="verhaal"], .hometiles .hometile[data-app="teken"] { --a: #ec9a72; --b: #db8058; --rand: #bb6844; }
+.hometiles .hometile[data-app="beheer"] { --a: #8a9bb0; --b: #73859b; --rand: #5d6d81; }
+.hometiles .hometile[data-app="snel"] { --a: #ffffff; --b: #f7f3ee; --rand: #d8d0c5; color: var(--nm-diep); text-shadow: none; }
+.hometiles .hometile[data-app="snel"] .home-rondje { background: var(--nm-zand); }
+.hometiles.indelen .hometile { animation: none; }
+@media (max-width: 520px) {
+  .hometiles .hometile { border-radius: 22px; font-size: 1rem; }
+  .home-rondje { width: 48%; font-size: 1.9rem; }
+}
+@media (prefers-reduced-motion: reduce) { .hometiles .hometile { animation: none; } }

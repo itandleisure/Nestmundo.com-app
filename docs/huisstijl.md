@@ -69,3 +69,7 @@ Oma Rosa (in het oude land) en Lina (9, buurmeisje in het nieuwe land). Later er
 Namen klinken in elke taal hetzelfde. Alleen opa en oma krijgen per taal een aanspreekwoord (`karakterNaam(k, taal)`:
 Oma/Abuela/Nonna/Grandma Rosa). Gebruik altijd deze figuren en namen, nooit nieuwe kinderen of dieren erbij verzinnen.
 Echte ouders zijn geen karakter: die rol heeft het eigen gezin.
+
+## Startscherm van ouders en opa/oma
+Volle tegels in de logokleuren (verloop, dikke onderrand), witte naam en een eigen icoon in een wit rondje (`HomeIcoon`).
+Snelkoppelingen naar instellingen blijven wit, zodat ze opvallen als "eigen" tegel. Mobile first: 2 kolommen op de telefoon.

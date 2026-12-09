@@ -199,6 +199,59 @@ const iconen: Record<string, () => React.ReactNode> = {
     <rect x="22" y="54" width="22" height="14" rx="4" fill={K.honing} />
     <path d="M20 34h20" stroke={K.perzik} strokeWidth="5" {...S} />
   </>,
+  uitjes: () => <>
+    <path d="M48 46L26 86M48 46l22 40" stroke={K.diep} strokeWidth="6" {...S} />
+    <circle cx="48" cy="44" r="30" fill="none" stroke={K.lucht} strokeWidth="6" />
+    <path d="M48 14v60M18 44h60M27 23l42 42M69 23L27 65" stroke={K.luchtLicht} strokeWidth="3" />
+    <rect x="40" y="6" width="16" height="12" rx="4" fill={K.terra} /><rect x="74" y="36" width="16" height="12" rx="4" fill={K.honing} />
+    <rect x="40" y="70" width="16" height="12" rx="4" fill={K.blad} /><rect x="6" y="36" width="16" height="12" rx="4" fill={K.perzik} />
+    <circle cx="48" cy="44" r="6" fill={K.diep} /><path d="M18 86h60" stroke={K.diep} strokeWidth="6" {...S} />
+  </>,
+  koffer: () => <>
+    <path d="M36 26v-8a6 6 0 0 1 6-6h12a6 6 0 0 1 6 6v8" stroke={K.diep} strokeWidth="6" fill="none" {...S} />
+    <rect x="12" y="26" width="72" height="54" rx="12" fill={K.terra} />
+    <path d="M32 26v54M64 26v54" stroke={K.terraDonker} strokeWidth="6" />
+    <circle cx="26" cy="84" r="5" fill={K.diep} /><circle cx="70" cy="84" r="5" fill={K.diep} />
+    <circle cx="48" cy="52" r="11" fill={K.lucht} /><path d="M37 52h22M48 41c-5 6-5 16 0 22M48 41c5 6 5 16 0 22" stroke={K.wit} strokeWidth="2.5" fill="none" />
+    <path d="M20 34h6" stroke={K.perzik} strokeWidth="4" {...S} />
+  </>,
+  verhaal: () => <>
+    <path d="M48 34c-10-8-26-10-38-8v52c12-2 28 0 38 8 10-8 26-10 38-8V26c-12-2-28 0-38 8z" fill={K.perzik} />
+    <path d="M48 36c-8-6-20-8-32-6v42c12-2 24 0 32 6zM48 36c8-6 20-8 32-6v42c-12-2-24 0-32 6z" fill={K.wit} />
+    <path d="M22 62l10-10 8 8 6-6" stroke={K.blad} strokeWidth="4" fill="none" {...S} />
+    <path d="M56 58c8-2 14-8 18-14" stroke={K.lucht} strokeWidth="3" strokeDasharray="1 6" {...S} fill="none" />
+    <path d="M72 38l8 2-5 6z" fill={K.terra} />
+    <path d="M48 8l9 7v11H39V15z" fill={K.honing} /><rect x="45" y="18" width="6" height="8" fill={K.terra} />
+  </>,
+  community: () => <>
+    <circle cx="30" cy="40" r="12" fill={K.honing} /><path d="M12 76a18 18 0 0 1 36 0z" fill={K.honing} />
+    <circle cx="66" cy="40" r="12" fill={K.blad} /><path d="M48 76a18 18 0 0 1 36 0z" fill={K.blad} />
+    <circle cx="48" cy="34" r="13" fill={K.terra} /><path d="M28 80a20 20 0 0 1 40 0z" fill={K.terra} />
+    <path d="M58 6h26a6 6 0 0 1 6 6v10a6 6 0 0 1-6 6h-4l-6 6v-6H58a6 6 0 0 1-6-6V12a6 6 0 0 1 6-6z" fill={K.lucht} />
+    <path d="M62 15h18" stroke={K.wit} strokeWidth="4" {...S} />
+  </>,
+  microfoon: () => <>
+    <rect x="34" y="8" width="28" height="48" rx="14" fill={K.terra} />
+    <path d="M34 26h10M34 36h10M52 26h10M52 36h10" stroke={K.terraDonker} strokeWidth="3" {...S} />
+    <path d="M22 42a26 26 0 0 0 52 0" stroke={K.diep} strokeWidth="6" fill="none" {...S} />
+    <path d="M48 68v14M34 84h28" stroke={K.diep} strokeWidth="6" {...S} />
+    <path d="M40 16v14" stroke={K.perzik} strokeWidth="4" {...S} />
+    <path d="M80 20c4 4 4 12 0 16M86 14c8 8 8 20 0 28" stroke={K.honing} strokeWidth="4" fill="none" {...S} />
+  </>,
+  kindplus: () => <>
+    <circle cx="40" cy="34" r="16" fill={K.honing} />
+    <path d="M14 84a26 26 0 0 1 52 0z" fill={K.lucht} />
+    <path d="M30 30c2-8 14-10 20-4" stroke={K.honingDonker} strokeWidth="5" fill="none" {...S} />
+    <circle cx="70" cy="56" r="16" fill={K.blad} />
+    <path d="M70 48v16M62 56h16" stroke={K.wit} strokeWidth="5" {...S} />
+  </>,
+  tandwiel: () => <>
+    <g transform="translate(48 48)">
+      {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <rect key={a} x="-7" y="-40" width="14" height="18" rx="4" fill={K.navy} transform={`rotate(${a})`} />)}
+      <circle r="28" fill={K.navy} /><circle r="13" fill={K.honing} /><circle r="6" fill={K.navy} />
+      <path d="M-18-12a22 22 0 0 1 10-8" stroke={K.luchtLicht} strokeWidth="4" fill="none" {...S} />
+    </g>
+  </>,
   ster: () => <path d="M48 10l11 23 25 3-18 17 5 25-23-12-23 12 5-25-18-17 25-3z" fill={K.honing} />,
 };
 
