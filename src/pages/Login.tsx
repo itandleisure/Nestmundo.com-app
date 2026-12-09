@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { errText, supabase, wachtwoordFout } from "../lib/supabase";
 import { useSession } from "../lib/session";
+import { ROBOT_WACHT, useRobotcheck } from "../components/Robotcheck";
 
 export default function Login() {
   const { session, loading } = useSession();
@@ -13,6 +14,7 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [msg, setMsg] = useState("");
+  const rc = useRobotcheck();
 
   if (!loading && session) return <Navigate to={from} replace />;
 
@@ -20,24 +22,27 @@ export default function Login() {
     e.preventDefault();
     setErr(""); setMsg(""); setBusy(true);
     try {
+      if (!rc.token) throw new Error(ROBOT_WACHT);
+      const captchaToken = rc.token;
       if (mode === "in") {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } });
         if (error) throw error;
       } else if (mode === "nieuw") {
         { const f = wachtwoordFout(password); if (f) throw new Error(f); }
         const { data, error } = await supabase.auth.signUp({
-          email, password, options: { emailRedirectTo: `${location.origin}${from}` },
+          email, password, options: { emailRedirectTo: `${location.origin}${from}`, captchaToken },
         });
         if (error) throw error;
         if (!data.session) setMsg("Gelukt! Kijk in je mail en klik op de bevestigingslink.");
       } else {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/wachtwoord` });
+        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/wachtwoord`, captchaToken });
         if (error) throw error;
         setMsg("Als dit e-mailadres bij ons bekend is, krijg je een mail met een link.");
       }
     } catch (e) {
       setErr(errText(e));
     } finally {
+      rc.reset();
       setBusy(false);
     }
   }
@@ -58,6 +63,7 @@ export default function Login() {
             value={password} onChange={(e) => setPassword(e.target.value)} />
           {mode === "nieuw" && <p className="muted" style={{ fontSize: ".85rem", margin: ".25rem 0 0" }}>Minstens 10 tekens, met een hoofdletter, een kleine letter en een cijfer.</p>}
         </>}
+        {rc.element}
         {err && <div className="error">{err}</div>}
         {msg && <div className="ok">{msg}</div>}
         <div className="row" style={{ marginTop: "1rem" }}>
