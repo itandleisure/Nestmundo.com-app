@@ -7,11 +7,18 @@ import { useCommunityAantallen } from "../../components/CommunityVragen";
 import { onderwerpVan, onderwerpVanStap } from "../../lib/community";
 import { bewaarOffline, isNetwerkFout, leesOffline, metLimiet } from "../../lib/offline";
 import {
-  dagenTot, datumVanStap, FASES, GECONTROLEERD, huidigeFase, STAPPEN, telling,
-  type Fase, type Stap, type StapStatus, type Voortgang,
+  BESTEMMINGEN, dagenTot, datumVanStap, fasesVoor, GECONTROLEERD, huidigeFase, LANDEN, landNaam, landVlag, STANDAARD_ROUTE,
+  stappenVoor, telling, VERTREKLANDEN, type Fase, type Land, type Route, type Stap, type StapStatus, type Vertrekland, type Voortgang,
 } from "../../lib/verhuisgids";
 
-type Gids = { vertrekdatum: string | null; stappen: Voortgang };
+type Gids = { vertrekdatum: string | null; stappen: Voortgang; van_land?: string | null; naar_land?: string | null };
+
+// Route van het gezin; zonder keuze (of met een land dat deze versie van de app niet kent) de oorspronkelijke route NL -> ES.
+export function routeVan(g: Gids | null): Route {
+  const naar = BESTEMMINGEN.includes(g?.naar_land as Land) ? (g!.naar_land as Land) : STANDAARD_ROUTE.naar;
+  const van = VERTREKLANDEN.includes(g?.van_land as Vertrekland) ? (g!.van_land as Vertrekland) : STANDAARD_ROUTE.van;
+  return van === naar ? STANDAARD_ROUTE : { van, naar };
+}
 const OFFLINE_NAAM = "verhuisgids";
 const kortTekst = (d: Date) => d.toLocaleDateString("nl-NL", { day: "numeric", month: "short" });
 const dagTekst = (d: Date) => d.toLocaleDateString("nl-NL", { day: "numeric", month: "long" });
@@ -32,8 +39,8 @@ export function useVerhuisgids() {
         if (isNetwerkFout(error)) setOffline(true); else setFout(errText(error));
         return;
       }
-      const rij = (data as { vertrekdatum: string | null; stappen: Voortgang }[] | null)?.[0];
-      const g: Gids = { vertrekdatum: rij?.vertrekdatum ?? null, stappen: rij?.stappen ?? {} };
+      const rij = (data as Gids[] | null)?.[0];
+      const g: Gids = { vertrekdatum: rij?.vertrekdatum ?? null, stappen: rij?.stappen ?? {}, van_land: rij?.van_land ?? null, naar_land: rij?.naar_land ?? null };
       setGids(g); setOffline(false);
       bewaarOffline(uid, OFFLINE_NAAM, g);
     })();
@@ -61,28 +68,40 @@ export function useVerhuisgids() {
     bewaarOffline(uid, OFFLINE_NAAM, nieuw);
   }, [family, gids, uid]);
 
-  return { gids, offline, fout, zetStap, zetVertrek };
+  const zetRoute = useCallback(async (r: Route) => {
+    if (!family || !gids) return;
+    const oud = gids;
+    const nieuw = { ...gids, van_land: r.van, naar_land: r.naar };
+    setGids(nieuw); setFout("");
+    const { error } = await metLimiet(supabase.rpc("zet_verhuisroute", { p_family_id: family.id, p_van: r.van, p_naar: r.naar }));
+    if (error) { setGids(oud); setFout(isNetwerkFout(error) ? "Geen internet: landen niet bewaard." : errText(error)); return; }
+    bewaarOffline(uid, OFFLINE_NAAM, nieuw);
+  }, [family, gids, uid]);
+
+  return { gids, offline, fout, zetStap, zetVertrek, zetRoute };
 }
 
-function vertrekTekst(vertrek: string | null) {
-  if (!vertrek) return "Verhuisgids Nederland → Spanje";
+function vertrekTekst(vertrek: string | null, r: Route) {
+  if (!vertrek) return `Verhuisgids ${landNaam(r.van)} → ${LANDEN[r.naar].naam}`;
   const n = dagenTot(new Date(vertrek + "T12:00:00"));
   if (n > 1) return `Vertrek over ${n} dagen`;
   if (n === 1) return "Morgen vertrekken jullie";
   if (n === 0) return "Vandaag vertrekken jullie!";
-  return `${-n} dagen in Spanje`;
+  return `${-n} dagen in ${LANDEN[r.naar].naam}`;
 }
 
 // Kaart op het ouderscherm: voortgang in één oogopslag, tik om de gids te openen.
 export function VerhuisgidsKaart() {
   const { gids } = useVerhuisgids();
-  const t = telling(gids?.stappen ?? {});
+  const route = routeVan(gids);
+  const stappen = stappenVoor(route);
+  const t = telling(gids?.stappen ?? {}, stappen);
   const pct = Math.round((t.klaar / t.totaal) * 100);
-  const bezig = STAPPEN.filter((s) => gids?.stappen[s.id] === "bezig").slice(0, 2);
+  const bezig = stappen.filter((s) => gids?.stappen[s.id] === "bezig").slice(0, 2);
   return (
     <Link to="/verhuisgids" className="card vg-kaart">
       <div className="vg-kop">
-        <span className="vg-titel">🧳 {vertrekTekst(gids?.vertrekdatum ?? null)}</span>
+        <span className="vg-titel">🧳 {vertrekTekst(gids?.vertrekdatum ?? null, route)}</span>
         <span className="vg-teller">{t.klaar} van {t.totaal} klaar</span>
       </div>
       <div className="vg-balk"><span style={{ width: `${pct}%` }} /></div>
@@ -99,8 +118,29 @@ export function VerhuisgidsKaart() {
 export function VerhuisgidsTegelTekst() {
   const { gids } = useVerhuisgids();
   if (!gids) return null;
-  const t = telling(gids.stappen ?? {});
+  const t = telling(gids.stappen ?? {}, stappenVoor(routeVan(gids)));
   return <span className="tile-sub">{t.klaar} van {t.totaal} klaar</span>;
+}
+
+function RouteKiezen({ route, onKies, onSluit }: { route: Route; onKies: (r: Route) => void; onSluit: () => void }) {
+  const [van, setVan] = useState<Vertrekland>(route.van);
+  const [naar, setNaar] = useState<Land>(route.naar);
+  return <div style={{ marginTop: ".75rem" }}>
+    <label htmlFor="vg-van" style={{ marginTop: 0 }}>Waar wonen jullie nu?</label>
+    <select id="vg-van" value={van} onChange={(e) => setVan(e.target.value as Vertrekland)}>
+      {VERTREKLANDEN.map((l) => <option key={l} value={l}>{landVlag(l)} {l === "anders" ? "Ander land" : LANDEN[l].naam}</option>)}
+    </select>
+    <label htmlFor="vg-naar">Waar gaan jullie heen?</label>
+    <select id="vg-naar" value={naar} onChange={(e) => setNaar(e.target.value as Land)}>
+      {BESTEMMINGEN.map((l) => <option key={l} value={l} disabled={l === van}>{LANDEN[l].vlag} {LANDEN[l].naam}</option>)}
+    </select>
+    {van === naar && <p className="error">Kies twee verschillende landen.</p>}
+    <div className="row" style={{ marginTop: ".5rem" }}>
+      <button disabled={van === naar} onClick={() => onKies({ van, naar })}>Bewaren</button>
+      <button className="link" onClick={onSluit}>Annuleren</button>
+    </div>
+    <p className="muted">De stappen passen zich aan. Vinkjes die je al zette, blijven bewaard. Staat jullie land er nog niet bij? Laat het ons weten via Hulp en vragen.</p>
+  </div>;
 }
 
 function StapKaart({ stap, status, vertrek, open, onOpen, onZet, vragen }: {
@@ -152,7 +192,11 @@ function StapKaart({ stap, status, vertrek, open, onOpen, onZet, vragen }: {
 
 // Verhuisgids: emigratie-checklist voor ouders, met tijdlijn per fase.
 export default function Verhuisgids() {
-  const { gids, offline, fout, zetStap, zetVertrek } = useVerhuisgids();
+  const { gids, offline, fout, zetStap, zetVertrek, zetRoute } = useVerhuisgids();
+  const [routeOpen, setRouteOpen] = useState(false);
+  const route = routeVan(gids);
+  const stappen = useMemo(() => stappenVoor(route), [route.van, route.naar]); // eslint-disable-line react-hooks/exhaustive-deps
+  const fases = fasesVoor(route);
   const aantalVragen = useCommunityAantallen();
   const [fase, setFase] = useState<Fase | null>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -160,24 +204,28 @@ export default function Verhuisgids() {
   const vertrek = gids?.vertrekdatum ?? null;
   const actief = fase ?? huidigeFase(vertrek);
   const v = gids?.stappen ?? {};
-  const t = telling(v);
+  const t = telling(v, stappen);
   const pct = Math.round((t.klaar / t.totaal) * 100);
-  const lijst = useMemo(() => STAPPEN.filter((s) => s.fase === actief).sort((a, b) => a.dag - b.dag), [actief]);
-  const bezig = STAPPEN.filter((s) => v[s.id] === "bezig");
+  const lijst = useMemo(() => stappen.filter((s) => s.fase === actief).sort((a, b) => a.dag - b.dag), [actief, stappen]);
+  const bezig = stappen.filter((s) => v[s.id] === "bezig");
 
   return (
     <>
       <TopBar />
       <div className="wrap verhuisgids">
         <p><Link to="/">← Terug</Link></p>
-        <h1>🧳 Verhuisgids 🇳🇱 → 🇪🇸</h1>
+        <h1>🧳 Verhuisgids {landVlag(route.van)} → {LANDEN[route.naar].vlag}</h1>
 
         <div className="card">
           <div className="vg-kop">
-            <span className="vg-titel">{vertrekTekst(vertrek)}</span>
+            <span className="vg-titel">{vertrekTekst(vertrek, route)}</span>
             <span className="vg-teller">{t.klaar} van {t.totaal} klaar</span>
           </div>
           <div className="vg-balk"><span style={{ width: `${pct}%` }} /></div>
+          {routeOpen ? <RouteKiezen route={route} onKies={(r) => { zetRoute(r); setRouteOpen(false); setFase(null); setOpen(null); }} onSluit={() => setRouteOpen(false)} />
+            : <p className="muted" style={{ margin: ".5rem 0 0" }}>
+              Van {landVlag(route.van)} {landNaam(route.van)} naar {LANDEN[route.naar].vlag} {LANDEN[route.naar].naam} · <button className="link" onClick={() => setRouteOpen(true)}>Ander land kiezen</button>
+            </p>}
           {(!vertrek || datumOpen) ? <div style={{ marginTop: ".75rem" }}>
             <label htmlFor="vertrek" style={{ marginTop: 0 }}>Wanneer vertrekken jullie (ongeveer)?</label>
             <div className="row">
@@ -200,14 +248,14 @@ export default function Verhuisgids() {
         </div>}
 
         <div className="vg-tabs" role="tablist">
-          {FASES.map((f) => {
-            const n = STAPPEN.filter((s) => s.fase === f.id);
+          {fases.map((f) => {
+            const n = stappen.filter((s) => s.fase === f.id);
             const k = n.filter((s) => v[s.id] === "klaar").length;
             return <button key={f.id} role="tab" aria-selected={actief === f.id} className={actief === f.id ? "on" : ""}
               onClick={() => setFase(f.id)}>{f.label}<span>{k}/{n.length}</span></button>;
           })}
         </div>
-        <p className="muted">{FASES.find((f) => f.id === actief)?.uitleg} Tik op een stap voor uitleg.</p>
+        <p className="muted">{fases.find((f) => f.id === actief)?.uitleg} Tik op een stap voor uitleg.</p>
 
         <div className="vg-lijn">
           {lijst.map((s) => <StapKaart key={s.id} stap={s} status={v[s.id]} vertrek={vertrek} open={open === s.id}
@@ -215,9 +263,9 @@ export default function Verhuisgids() {
         </div>
 
         <p className="muted" style={{ marginTop: "1.5rem" }}>
-          Lijst nagekeken in {GECONTROLEERD}. Regels in Spanje verschillen per regio en veranderen: check altijd de
-          officiële bron of vraag een gestoría. Dit is uitleg, geen juridisch of belastingadvies. We bewaren alleen
-          jullie vertrekdatum en welke stappen klaar zijn, geen documenten of nummers. Vragen stel je in de <Link to="/community">Community</Link>.
+          Lijst nagekeken in {GECONTROLEERD}. Regels in {LANDEN[route.naar].naam} verschillen per regio en veranderen: check altijd de
+          officiële bron of vraag een expert ter plaatse. Dit is uitleg, geen juridisch of belastingadvies. We bewaren alleen
+          de landen, jullie vertrekdatum en welke stappen klaar zijn, geen documenten of nummers. Vragen stel je in de <Link to="/community">Community</Link>.
         </p>
       </div>
     </>

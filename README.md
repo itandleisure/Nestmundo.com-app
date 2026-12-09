@@ -80,11 +80,14 @@ voor spelletjes en filmpjes.
   de foto plaatste. Eén melding is genoeg om een foto te verbergen; het gezin kan hem één keer terugzetten, daarna
   beslist de beheerder. Overzicht voor het gezin: `/plekfotos`.
 - **Verhuisgids** (`/verhuisgids`, ook `/checklist`; tegel op het ouderscherm met de voortgang; alleen ouders):
-  emigratie-checklist Nederland → Spanje in drie fases (Voor vertrek, Eerste maanden, Jaar 1-2) op een tijdlijn. Ouders vullen
+  emigratie-checklist per route: het gezin kiest waar het nu woont (Nederland, Spanje, Italië of een ander land) en waar het
+  heen gaat (Spanje, Italië of Nederland). Zonder keuze is het Nederland → Spanje. De lijst bestaat uit algemene stappen, stappen
+  voor vertrek uit het ene land en stappen voor aankomst in het andere, in drie fases (Voor vertrek, Eerste maanden, Jaar 1-2) op een tijdlijn. Ouders vullen
   (ongeveer) hun vertrekdatum in; dan staat bij elke stap wanneer hij aan de beurt is en wat "Binnenkort" is. Per stap: uitleg,
   link naar de officiële bron, "Hier ben ik mee bezig" en een vinkje "Klaar". Bovenaan staat waar het gezin mee bezig is.
   De stappen staan in `src/lib/verhuisgids.ts` (met de datum van laatste controle); in de database (`verhuisgids`) staat alleen
-  per gezin de vertrekdatum en welke stappen bezig/klaar zijn. Werkt zonder internet met de laatst bewaarde stand.
+  per gezin de route (`van_land`, `naar_land`), de vertrekdatum en welke stappen bezig/klaar zijn. Een land toevoegen: zie de
+  uitleg bovenin `src/lib/verhuisgids.ts`. Werkt zonder internet met de laatst bewaarde stand.
 - **Vragen van gezinnen in de Verhuisgids**: bij elke stap kunnen ouders een vraag stellen en antwoorden (`gids_berichten`).
   Andere gezinnen zien geen naam ("Een gezin" / "Jullie"). Bij het plaatsen haalt de database telefoonnummers, e-mailadressen,
   links en de namen van het eigen gezin (gezinsleden en gezinsnaam) uit de tekst. Eén melding verbergt een bericht meteen; het
