@@ -40,6 +40,8 @@ import Voorlezen from "./pages/kind/voorlezen/Voorlezen";
 import VakPagina from "./pages/kind/vakken/Vak";
 import Inspreken from "./pages/ouder/Inspreken";
 import GastInspreken from "./pages/GastInspreken";
+import { VerhuisHoofdstuk, VerhuisPad } from "./pages/kind/verhuizen/Verhuizen";
+import Verhuisverhaal from "./pages/ouder/Verhuisverhaal";
 
 function Loading() {
   return <div className="wrap"><p className="muted">Even laden…</p></div>;
@@ -140,6 +142,9 @@ export default function App() {
       <Route path="/kind/tekenboek" element={<ChildOnly><TekenBoek kind /></ChildOnly>} />
       <Route path="/tekenboek" element={<AdultOnly><TekenBoek /></AdultOnly>} />
       <Route path="/tekeningen" element={<ParentOnly><Tekeningen /></ParentOnly>} />
+      <Route path="/kind/verhuizen" element={<ChildOnly><VerhuisPad /></ChildOnly>} />
+      <Route path="/kind/verhuizen/:id" element={<ChildOnly><VerhuisHoofdstuk /></ChildOnly>} />
+      <Route path="/verhuisverhaal" element={<ParentOnly><Verhuisverhaal /></ParentOnly>} />
       <Route path="/kind/stickers" element={<ChildOnly><StickerBook /></ChildOnly>} />
       <Route path="/kind/spelletjes" element={<ChildOnly><Games /></ChildOnly>} />
       <Route path="/kind/filmpjes" element={<ChildOnly><Videos /></ChildOnly>} />

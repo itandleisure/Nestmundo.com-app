@@ -88,6 +88,16 @@ voor spelletjes en filmpjes.
   De stappen staan in `src/lib/verhuisgids.ts` (met de datum van laatste controle); in de database (`verhuisgids`) staat alleen
   per gezin de route (`van_land`, `naar_land`), de vertrekdatum en welke stappen bezig/klaar zijn. Een land toevoegen: zie de
   uitleg bovenin `src/lib/verhuisgids.ts`. Werkt zonder internet met de laatst bewaarde stand.
+- **Verhuisverhaal** (kind: `/kind/verhuizen`, tegel "Ons verhuisavontuur" zodra er een vertrekdatum is; ouders: `/verhuisverhaal`):
+  18 korte hoofdstukken die kinderen voorbereiden op de verhuizing (waarom we gaan, het nieuwe land, wie ga ik missen, gevoelens,
+  herinneringen-doos, koffer, afscheid, contact houden, de reis, de eerste weken). Ze gaan vanzelf open naar de vertrekdatum uit de
+  verhuisgids, ongeveer één per tien dagen in het half jaar ervoor; bij een kortere aanloop worden ze eerlijk over de tijd verdeeld.
+  Twee taalniveaus: 3-7 jaar (Bram vertelt, alles voorgelezen, kiezen met plaatjes, tekenen in plaats van schrijven) en 8-12 jaar
+  (Lotte vertelt, met dagboekvragen; 10-12 krijgt diepere vragen). Geen speeltijd of sterren: een stempel op het eigen pad.
+  Ouders zien per hoofdstuk wat elk kind koos en schreef, krijgen een praatkaartje voor aan tafel, en de dag ervoor een
+  vooraankondiging (melding op het ouderstartscherm) met uitleg hoe ze hun kind kunnen begeleiden. Ouders kunnen een hoofdstuk
+  eerder openzetten. Inhoud: `src/lib/verhuisverhaal.ts`; figuren (voorlopige schetsen): `src/huisstijl/Figuurtje.tsx`.
+  Database: `verhuisverhaal_antwoord` (per kind) en `verhaal_start`/`verhaal_open` in `verhuisgids`. Werkt zonder internet.
 - **Vragen van gezinnen in de Verhuisgids**: bij elke stap kunnen ouders een vraag stellen en antwoorden (`gids_berichten`).
   Andere gezinnen zien geen naam ("Een gezin" / "Jullie"). Bij het plaatsen haalt de database telefoonnummers, e-mailadressen,
   links en de namen van het eigen gezin (gezinsleden en gezinsnaam) uit de tekst. Eén melding verbergt een bericht meteen; het
