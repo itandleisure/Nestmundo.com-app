@@ -52,3 +52,11 @@ Later kan een illustrator Pip en de iconen verfijnen; de namen en kleuren in `sr
 stickerboek krijgen daardoor vanzelf de huisstijl. Elk menu begint met `<Welkom>` (Pip met tekstballon) en een
 `nest-terug`-knop. Spelletjes hebben ook een vaste kleur en een eigen icoon in `VAK_STIJL`.
 Avond: links en tegels houden donkere tekst op wit; alleen tekst direct op de achtergrond is wit.
+
+## Leerpad
+Elk vak in Leren (rekenen, woordjes en de schoolvakken) heeft een slingerend pad van het nest naar de bergtop
+(`src/huisstijl/Leerpad.tsx`, logica in `src/lib/leerpad.ts`). Vijf stukken (Het nest, De bloemenwei, De rivier, Het bos,
+De bergtop) zijn de niveaus 1 t/m 5; elk stuk heeft vijf stops: les, les, snelle ronde (honingbalk), les, kroonronde.
+Bovenaan staat wat er komt ("Nog 2 lessen tot de snelle ronde!") en de verdiende kroontjes. Pip zit bij de les waar je bent.
+Alles goed bij een gewone les = sprong (volgende gewone les overslaan); minder dan de helft goed = dezelfde les iets makkelijker.
+Eigen vorm: stapstenen op een zandpad door een landschap, geen kopie van andere apps.

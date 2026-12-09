@@ -17,6 +17,8 @@ import { VakIcoon } from "../../huisstijl/Iconen";
 import { Confetti, SterrenRij } from "../../huisstijl/Feest";
 import { nestThema, vakStijl } from "../../huisstijl/kleuren";
 import { VAKKEN, vakSubject } from "./vakken/vakken";
+import Leerpad, { PadAfloop, RondeTitel, Tijdbalk } from "../../huisstijl/Leerpad";
+import { niveauVan, padSleutel, SNEL_SECONDEN, SOORT_UITLEG, useLeerpad, type Afloop, type Stop } from "../../lib/leerpad";
 
 type Subject = "woordjes" | "sommen";
 type Result = Reward & { level: number; level_before: number };
@@ -26,6 +28,9 @@ export default function Learn() {
   const lang = learnLang(member, family);
   const band = bandInfo(member?.age_band).key;
   const [subject, setSubject] = useState<Subject | null>(null);
+  const [stop, setStop] = useState<Stop | null>(null);
+  const [afloop, setAfloop] = useState<Afloop | null>(null);
+  const [netKlaar, setNetKlaar] = useState<number | undefined>(undefined);
   const [levels, setLevels] = useState<Record<string, number>>({});
   const [round, setRound] = useState(0);
   const [i, setI] = useState(0);
@@ -37,7 +42,8 @@ export default function Learn() {
   const [synced, setSynced] = useState(0);
 
   const key = (s: Subject) => (s === "woordjes" ? `woordjes-${lang}` : "sommen");
-  const level = subject ? levels[key(subject)] ?? 1 : 1;
+  const pad = useLeerpad(subject ? member?.id : undefined, subject ? padSleutel(key(subject), band) : "", subject ? levels[key(subject)] ?? 1 : 1);
+  const level = stop ? niveauVan(stop, pad.moeiteBij === stop.nr) : 1;
 
   // Niveaus van de server; zonder internet die van de vorige keer (op dit toestel bewaard).
   useEffect(() => {
@@ -64,7 +70,7 @@ export default function Learn() {
 
   const questions = useMemo(
     () => (subject === "woordjes" ? wordQuestions(band, level, lang) : subject === "sommen" ? sumQuestions(band, level) : []),
-    [subject, band, level, lang, round], // eslint-disable-line react-hooks/exhaustive-deps
+    [subject, stop, band, level, lang, round], // eslint-disable-line react-hooks/exhaustive-deps
   );
 
   useEffect(() => {
@@ -72,8 +78,18 @@ export default function Learn() {
     if (q?.say) speak(q.say, subject === "woordjes" ? lang : "nl");
   }, [questions, i, subject, lang]);
 
-  function start(s: Subject) {
-    setSubject(s); setRound((r) => r + 1); setI(0); setScore(0); setPicked(null); setResult(null); setErr(""); setOffline(false);
+  // Vak kiezen: eerst het leerpad. Een stop op het pad kiezen: de les begint.
+  function kiesVak(s: Subject) {
+    setSubject(s); setStop(null); setNetKlaar(undefined);
+    speak(s === "sommen" ? (band === "3-5" ? "Tellen" : "Sommen") : `${LANG_NAME[lang]} woordjes`, "nl");
+  }
+  function start(st: Stop) {
+    setStop(st); setRound((r) => r + 1); setI(0); setScore(0); setPicked(null); setResult(null); setErr(""); setOffline(false); setAfloop(null);
+    if (st.soort !== "les") speak(SOORT_UITLEG[st.soort], "nl");
+  }
+  function terugNaarPad() {
+    setNetKlaar(afloop && afloop.klaarNa > afloop.klaarVoor ? afloop.klaarVoor : undefined);
+    setStop(null);
   }
 
   function choose(a: string) {
@@ -85,6 +101,7 @@ export default function Learn() {
     setTimeout(async () => {
       setPicked(null);
       if (i + 1 < questions.length) { setI(i + 1); return; }
+      setAfloop(pad.afronden(stop!.nr, newScore, questions.length));
       const uit = await recordShift({ member_id: member!.id, subject: key(subject!), correct: newScore, total: questions.length });
       if (uit === "offline") setOffline(true);
       else if (uit === "error") setErr("Opslaan lukte niet. Probeer het later nog eens.");
@@ -108,9 +125,9 @@ export default function Learn() {
         <Welkom tekst={groet} sub={bandInfo(band).canRead ? "Kies een vak. Elk goed antwoord is een ster!" : undefined}
           voorlezen={() => speak(`${groet} Tik op een plaatje.`, "nl")} />
         <div className={`vaktegels${band === "3-5" ? " groot" : ""}`}>
-          {on("woordjes") && <VakTegel nr={0} {...vakStijl("woordjes")} onClick={() => start("woordjes")}
+          {on("woordjes") && <VakTegel nr={0} {...vakStijl("woordjes")} onClick={() => kiesVak("woordjes")}
             titel={`${LANG_NAME[lang]} woordjes`} sterren={ster(key("woordjes"))} />}
-          {on("sommen") && <VakTegel nr={1} {...vakStijl("sommen")} onClick={() => start("sommen")}
+          {on("sommen") && <VakTegel nr={1} {...vakStijl("sommen")} onClick={() => kiesVak("sommen")}
             titel={band === "3-5" ? "Tellen" : "Sommen"} sterren={ster(key("sommen"))} />}
           {on("klok") && <VakTegel nr={2} {...vakStijl("klok")} to="/kind/leren/klok" titel="Klokkijken" sterren={ster(`klok-${band}`)} />}
           {on("kassa") && <VakTegel nr={3} {...vakStijl("kassa")} to="/kind/leren/kassa" titel="Winkeltje spelen" />}
@@ -125,6 +142,24 @@ export default function Learn() {
     </div>
   );
 
+  if (!stop) {
+    const naam = subject === "sommen" ? (band === "3-5" ? "Tellen" : "Sommen") : `${LANG_NAME[lang]} woordjes`;
+    const st = vakStijl(subject);
+    return (
+      <div className={nestThema(band)}>
+        <div className="wrap">
+          <p style={{ marginTop: ".5rem" }}><button className="nest-terug" onClick={() => setSubject(null)}>← Terug</button></p>
+          <Welkom tekst={naam} sub={bandInfo(band).canRead ? "Volg het pad: les na les, van het nest tot de bergtop." : undefined}
+            voorlezen={() => speak(`${naam}. Tik op Pip om te beginnen!`, "nl")}
+            rechts={<span className={`vk-kop-icoon vt-${st.kleur}`}><VakIcoon naam={st.icoon} size={64} /></span>} />
+          {synced > 0 && <div className="ok">Je rondes van zonet zijn bewaard.</div>}
+          <Leerpad klaar={pad.klaar} kleur={st.kleur} netKlaar={netKlaar} onKies={start}
+            onDicht={() => speak("Die les is nog dicht. Doe eerst de les bij Pip!", "nl")} />
+        </div>
+      </div>
+    );
+  }
+
   if (i >= questions.length) {
     const up = result && result.level > result.level_before;
     const down = result && result.level < result.level_before;
@@ -137,13 +172,14 @@ export default function Learn() {
           <h1>{score} van de {questions.length} goed!</h1>
           <SterrenRij aantal={score} van={questions.length} />
           {result && <StarReward r={result} correct={score} />}
+          {afloop && <div><PadAfloop afloop={afloop} /></div>}
           {offline && <p style={{ fontSize: "1.2rem" }}>Je speelt zonder internet. Je sterren komen in je stickerboek zodra er weer internet is.</p>}
           {up && <p className="ok" style={{ display: "inline-block" }}>🚀 Knap! Volgende keer wordt het iets moeilijker.</p>}
           {down && <p className="muted">Volgende keer wordt het iets makkelijker.</p>}
           {err && <div className="error">{err}</div>}
           <div className="row" style={{ justifyContent: "center", marginTop: "1rem" }}>
-            <button className="opnieuw" onClick={() => start(subject)}>Nog een keer</button>
-            <Link className="btn secondary" to="/kind">Klaar</Link>
+            <button className="opnieuw" onClick={terugNaarPad}>Verder op het pad ▶</button>
+            <button className="secondary" onClick={() => start(stop)}>Nog een keer</button>
           </div>
         </div>
       </div>
@@ -155,8 +191,10 @@ export default function Learn() {
   return (
     <div className={nestThema(band)}>
     <div className="wrap">
-      <GameHeader onStop={() => setSubject(null)} step={i} total={questions.length}
-        right={<span title="Niveau">{"⭐".repeat(level)}{"☆".repeat(MAX_LEVEL - level)}</span>} />
+      <GameHeader onStop={() => setStop(null)} step={i} total={questions.length}
+        right={<span title={`Niveau ${level} van ${MAX_LEVEL}`}>{stop.titel}</span>} />
+      <RondeTitel stop={stop} />
+      {stop.soort === "snel" && <Tijdbalk key={`${round}-${i}`} seconden={SNEL_SECONDEN[band] ?? 12} stil={picked !== null} onOp={() => choose("⏱")} />}
       <div style={{ textAlign: "center" }}>
         {subject === "woordjes" && q.say ? <>
           <p>Welk plaatje hoort bij dit woord?</p>

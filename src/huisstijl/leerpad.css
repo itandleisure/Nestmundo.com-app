@@ -1,0 +1,88 @@
+/* Leerpad: slingerend pad met stapstenen. Regels: docs/huisstijl.md */
+.leerpad { max-width: 620px; margin: 0 auto; }
+
+/* Bovenaan: kroontjes en wat er komt */
+.lp-stand { position: sticky; top: .4rem; z-index: 4; display: flex; align-items: center; gap: .8rem; flex-wrap: wrap;
+  background: #fff; color: var(--nm-diep); border-radius: 22px; padding: .6rem .9rem; box-shadow: 0 4px 0 #1f4e7922, 0 8px 18px #1f4e7914; }
+.lp-kroontjes { display: flex; gap: 2px; }
+.lp-kroontjes span.aan { animation: nm-pop .5s var(--nm-veer) both; }
+.lp-vooruit { display: flex; align-items: center; gap: .45rem; font-size: 1.05rem; flex: 1; min-width: 200px; }
+.lp-vooruit svg { flex: none; animation: nm-wiebel 1.2s ease-in-out 2; }
+
+.lp-veld { position: relative; margin-top: .6rem; overflow: hidden; }
+.lp-spoor { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lp-spoor path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.lp-spoor-rand { stroke: #e6d9c6; stroke-width: 46px; }
+.lp-spoor-zand { stroke: #f6ecdd; stroke-width: 36px; }
+.lp-spoor-klaar { stroke: var(--kl); stroke-width: 36px; opacity: .35; }
+.lp-spoor-stip { stroke: #fff; stroke-width: 5px; stroke-dasharray: 2 16; opacity: .9; }
+.nest-avond .lp-spoor-rand { stroke: #ffffff1c; }
+.nest-avond .lp-spoor-zand { stroke: #ffffff26; }
+.nest-avond .lp-spoor-klaar { opacity: .6; }
+.nest-avond .lp-spoor-stip { opacity: .4; }
+
+/* Bordje aan het begin van elk stuk */
+.lp-bord { position: absolute; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: .5rem;
+  background: var(--nm-terra); color: #fff; font-weight: 800; font-size: 1.15rem; padding: .35rem 1.1rem .35rem .45rem;
+  border-radius: 16px; box-shadow: 0 5px 0 var(--nm-terra-d, #a54f2c); white-space: nowrap; margin-top: 18px; z-index: 1; }
+.lp-bord small { display: block; font-size: .72rem; font-weight: 700; opacity: .85; text-transform: uppercase; letter-spacing: .06em; }
+.lp-bord-decor { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; background: #fff; }
+.lp-bord-decor svg { width: 38px; height: 38px; }
+
+/* Stops */
+.lp-stop { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: .25rem; z-index: 2; }
+.lp-steen { --d: 80px; position: relative; width: var(--d); height: var(--d); border-radius: 50%; border: 0; padding: 0; display: grid; place-items: center;
+  background: #fff; box-shadow: 0 7px 0 #d8d0c5, 0 12px 20px #1f4e7922; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform .15s var(--nm-veer), box-shadow .15s; }
+.lp-steen:active { transform: translateY(6px); box-shadow: 0 1px 0 #d8d0c5, 0 4px 10px #1f4e7922; }
+.lp-snel .lp-steen, .lp-kroon .lp-steen { --d: 92px; }
+.lp-naam { font-weight: 800; font-size: .95rem; color: var(--nm-diep); background: #ffffffd9; border-radius: 999px; padding: .05rem .6rem; white-space: nowrap; }
+.nest-avond .lp-naam { background: #ffffff22; color: #fff; }
+
+.lp-klaar .lp-steen { background: var(--kl); box-shadow: 0 7px 0 var(--kd), 0 12px 20px #1f4e7922; }
+.lp-klaar.lp-kroon .lp-steen { background: radial-gradient(circle at 35% 30%, #fff6dc, #fde8b0 70%); box-shadow: 0 7px 0 var(--nm-honing), 0 12px 20px #1f4e7922; }
+.lp-dicht .lp-steen { background: #f3efe9; box-shadow: 0 7px 0 #ddd5ca; }
+.nest-avond .lp-dicht .lp-steen { background: #ffffffd9; box-shadow: 0 7px 0 #ffffff55; }
+.lp-dicht.lp-snel .lp-steen, .lp-dicht.lp-kroon .lp-steen { background: #fff8e6; box-shadow: 0 7px 0 #ecd9a6; }
+.lp-dicht.lp-snel .lp-steen svg, .lp-dicht.lp-kroon .lp-steen svg { opacity: .55; }
+.lp-dicht .lp-naam { opacity: .75; }
+.lp-slotje { position: absolute; right: -2px; bottom: -2px; width: 28px; height: 28px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 2px 0 #ddd5ca; }
+
+.lp-nu .lp-steen { --d: 96px; background: #fff; box-shadow: 0 0 0 7px var(--kl), 0 9px 0 7px var(--kd), 0 16px 26px #1f4e7933;
+  animation: lp-hier 1.6s ease-in-out infinite; }
+.lp-nu.lp-snel .lp-steen, .lp-nu.lp-kroon .lp-steen { --d: 104px; box-shadow: 0 0 0 7px var(--nm-honing), 0 9px 0 7px #d9a441, 0 16px 26px #1f4e7933; }
+.lp-nu .lp-naam { background: var(--kl); color: #fff; font-size: 1.05rem; }
+
+.lp-pip { position: absolute; top: -34px; display: flex; flex-direction: column; align-items: center; }
+.lp-pip.links { right: calc(100% + 4px); } .lp-pip.rechts { left: calc(100% + 4px); }
+.lp-pip.rechts .pip { transform: scaleX(-1); }
+.lp-start { margin-top: -10px; background: var(--nm-honing); color: var(--nm-diep); font-weight: 800; border-radius: 999px; padding: .1rem .7rem; box-shadow: 0 3px 0 #d9a441; }
+
+.lp-decor { position: absolute; top: -6px; opacity: .95; pointer-events: none; }
+.lp-decor.links { left: calc(100% + 60px); } .lp-decor.rechts { right: calc(100% + 60px); }
+.lp-decor-svg { width: 64px; height: 64px; }
+
+.lp-net .lp-steen { animation: lp-net .8s var(--nm-veer) both; }
+@keyframes lp-hier { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes lp-net { 0% { transform: scale(.6); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+
+/* Snelle ronde: honingbalk */
+.lp-tijd { height: 16px; border-radius: 999px; background: #ffffff99; box-shadow: inset 0 0 0 2px #efc56b88; overflow: hidden; margin: .2rem auto .6rem; max-width: 640px; }
+.lp-tijd i { display: block; height: 100%; width: 100%; border-radius: inherit; background: linear-gradient(90deg, #d9a441, var(--nm-honing));
+  transform-origin: left; animation: lp-tijd linear forwards; }
+.lp-tijd.stil i { animation-play-state: paused; }
+@keyframes lp-tijd { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.lp-ronde-titel { display: flex; align-items: center; justify-content: center; gap: .4rem; font-weight: 800; font-size: 1.1rem; margin: .2rem 0; }
+
+/* Na de les */
+.lp-afloop { display: inline-flex; align-items: center; gap: .5rem; background: #fff; color: var(--nm-diep); border-radius: 18px;
+  padding: .6rem 1rem; font-weight: 700; box-shadow: 0 4px 0 #1f4e7922; margin: .3rem auto; animation: nm-pop .5s var(--nm-veer) .4s both; }
+
+@media (max-width: 560px) {
+  .lp-steen { --d: 68px; } .lp-snel .lp-steen, .lp-kroon .lp-steen { --d: 78px; } .lp-nu .lp-steen { --d: 82px; }
+  .lp-nu.lp-snel .lp-steen, .lp-nu.lp-kroon .lp-steen { --d: 88px; }
+  .lp-pip .pip { width: 64px; height: 64px; } .lp-decor { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-steen, .lp-kroontjes span, .lp-vooruit svg, .lp-afloop { animation: none !important; }
+}
