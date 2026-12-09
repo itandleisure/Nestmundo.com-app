@@ -34,3 +34,7 @@ verify_jwt = true
 [functions.stripe-webhook]
 # Stripe stuurt geen Supabase-token mee; de functie controleert zelf de handtekening van Stripe.
 verify_jwt = false
+
+[functions.stem]
+# Alleen ingelogde gebruikers; de functie maakt een zin één keer en bewaart hem.
+verify_jwt = true

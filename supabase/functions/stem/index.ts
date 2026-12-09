@@ -1,0 +1,109 @@
+// Menselijke stem (ElevenLabs, geheime sleutel ELEVENLABS_API_KEY in Supabase).
+// Een vaste app-zin wordt per taal en per karakter maar één keer gemaakt en bewaard in de openbare bucket 'stemmen';
+// daarna krijgt elk gezin dezelfde opname terug en kost hij niets meer.
+// Privacy: zinnen met de naam van een gezinslid gaan nooit naar ElevenLabs (antwoord "persoonlijk": het toestel leest
+// ze zelf voor). Naar ElevenLabs gaat alleen de zin zelf, zonder gebruiker of gezin.
+// Daglimiet: STEM_DAGLIMIET tekens per dag voor nieuwe opnames (standaard 5000).
+import { corsHeaders, json } from "../_shared/cors.ts";
+import { gebruikerId, rpcService } from "../_shared/db.ts";
+
+const URL_ = Deno.env.get("SUPABASE_URL")!;
+const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const SLEUTEL = Deno.env.get("ELEVENLABS_API_KEY");
+const DAGLIMIET = Number(Deno.env.get("STEM_DAGLIMIET") ?? "5000");
+const MODEL = "eleven_multilingual_v2";
+const INSTELLINGEN = { stability: 0.6, similarity_boost: 0.75, style: 0, use_speaker_boost: true, speed: 0.9 };
+
+// Stem per karakter en taal (voice_id uit ElevenLabs). Nesto is de gids en spreekt alles zonder eigen karakter.
+// Ruth en Lydia zijn dezelfde stemmen als in het leren-portaal, zodat die opnames (public/geluid) erbij passen.
+// Andere karakters krijgen hun eigen stem zodra die gekozen is; tot dan spreekt Nesto.
+const NESTO = { nl: "yO6w2xlECAQRFP6pX7Hw", es: "SDVJaMLoJa7wc3s2sn7d" };
+const STEMMEN: Record<string, Record<string, string>> = {
+  nesto: NESTO,
+  mila: NESTO,
+  teo: NESTO,
+  lina: NESTO,
+  oma: NESTO,
+};
+
+function dienst(extra: Record<string, string> = {}): Record<string, string> {
+  const h: Record<string, string> = { apikey: SERVICE, ...extra };
+  if (SERVICE.startsWith("eyJ")) h.Authorization = `Bearer ${SERVICE}`;
+  return h;
+}
+
+async function sha1(t: string) {
+  const b = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(t));
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 20);
+}
+
+const openbaar = (pad: string) => `${URL_}/storage/v1/object/public/stemmen/${pad}`;
+
+// Namen van de gezinsleden van deze gebruiker (om persoonlijke zinnen te herkennen).
+async function gezinsnamen(uid: string): Promise<string[]> {
+  const r = await fetch(`${URL_}/rest/v1/family_members?select=family_id&user_id=eq.${uid}`, { headers: dienst() });
+  const eigen = r.ok ? ((await r.json()) as { family_id: string }[]).map((x) => x.family_id) : [];
+  if (!eigen.length) return [];
+  const q = `family_id=in.(${eigen.join(",")})`;
+  const n = await fetch(`${URL_}/rest/v1/family_members?select=display_name&${q}`, { headers: dienst() });
+  return n.ok ? ((await n.json()) as { display_name: string }[]).map((x) => x.display_name) : [];
+}
+
+const klein = (s: string) => s.toLocaleLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+function bevatNaam(tekst: string, namen: string[]) {
+  const t = ` ${klein(tekst).replace(/[^\p{L}\p{N}]+/gu, " ")} `;
+  return namen.some((n) => {
+    const w = klein(n).replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    return w.length >= 2 && t.includes(` ${w} `);
+  });
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders(req) });
+  if (req.method !== "POST") return json(req, { error: "method" }, 405);
+
+  const body = await req.json().catch(() => null) as { tekst?: string; taal?: string; karakter?: string } | null;
+  const tekst = String(body?.tekst ?? "").replace(/\s+/g, " ").trim();
+  const taal = String(body?.taal ?? "").slice(0, 2).toLowerCase();
+  const karakter = STEMMEN[String(body?.karakter ?? "nesto")] ? String(body?.karakter ?? "nesto") : "nesto";
+  const stem = STEMMEN[karakter][taal];
+  if (!tekst || tekst.length > 300 || !stem) return json(req, { error: "bad_request" }, 400);
+
+  const uid = await gebruikerId(req);
+  if (!uid) return json(req, { error: "geen_toegang" }, 401);
+
+  const sleutel = await sha1(`${taal}|${tekst}|${stem}|${MODEL}`);
+  const pad = `${taal}/${sleutel}.mp3`;
+
+  // Al eens gemaakt? Dan direct terug.
+  const bestaand = await fetch(`${URL_}/rest/v1/stem_opnames?select=bestand&sleutel=eq.${sleutel}`, { headers: dienst() });
+  if (bestaand.ok && ((await bestaand.json()) as unknown[]).length) return json(req, { url: openbaar(pad) });
+
+  if (bevatNaam(tekst, await gezinsnamen(uid))) return json(req, { persoonlijk: true });
+  if (!SLEUTEL) return json(req, { error: "geen_sleutel" }, 503);
+
+  const totaal = await rpcService<number>("stem_tel", { p_tekens: tekst.length }).catch(() => Infinity);
+  if (totaal > DAGLIMIET) return json(req, { limiet: true });
+
+  const e = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${stem}?output_format=mp3_44100_128`, {
+    method: "POST",
+    headers: { "xi-api-key": SLEUTEL, "Content-Type": "application/json", Accept: "audio/mpeg" },
+    body: JSON.stringify({ text: tekst, model_id: MODEL, voice_settings: INSTELLINGEN, seed: 7 }),
+  }).catch(() => null);
+  if (!e?.ok) return json(req, { error: "stem_mislukt" }, 502);
+  const mp3 = new Uint8Array(await e.arrayBuffer());
+
+  const up = await fetch(`${URL_}/storage/v1/object/stemmen/${pad}`, {
+    method: "POST",
+    headers: dienst({ "Content-Type": "audio/mpeg", "x-upsert": "true", "Cache-Control": "31536000" }),
+    body: mp3,
+  });
+  if (!up.ok) return json(req, { error: "opslaan_mislukt" }, 500);
+
+  await fetch(`${URL_}/rest/v1/stem_opnames`, {
+    method: "POST",
+    headers: dienst({ "Content-Type": "application/json", Prefer: "resolution=ignore-duplicates" }),
+    body: JSON.stringify({ sleutel, taal, karakter, tekst, stem, model: MODEL, bestand: pad, tekens: tekst.length }),
+  });
+  return json(req, { url: openbaar(pad) });
+});

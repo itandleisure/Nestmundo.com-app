@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useSession } from "../../../lib/session";
 import { supabase } from "../../../lib/supabase";
-import { VOICE } from "../../../lib/words";
+import { spreek, stilte } from "../../../lib/stem";
 import { AGE_LEVELS, memberAgeLevel, type AgeLevel } from "../../../lib/ageLevel";
 import { MAX_LEVEL } from "../../../lib/ageBands";
 import { flushPending, recordShift, type RecordResult } from "../../../lib/leerWachtrij";
@@ -22,13 +22,7 @@ const TAAL_KEY = "nm-klok-taal";
 const subject = (g: AgeLevel) => `klok-${g}`;
 
 function say(text: string, taal: Taal, cancel = true) {
-  if (!("speechSynthesis" in window)) return;
-  if (cancel) speechSynthesis.cancel();
-  // Plaatjes en pijltjes niet voorlezen.
-  const u = new SpeechSynthesisUtterance(text.replace(/\p{Extended_Pictographic}/gu, "").replace(/→/g, ",").trim());
-  u.lang = VOICE[taal] ?? "nl-NL";
-  u.rate = 0.88;
-  speechSynthesis.speak(u);
+  void spreek(text, taal, { wacht: !cancel });
 }
 
 // Tik-geluidjes, in de app gemaakt (geen bestanden of internet nodig).
@@ -94,7 +88,7 @@ export default function Klok() {
     return () => window.removeEventListener("online", go);
   }, [member]);
 
-  useEffect(() => () => { window.clearTimeout(timer.current); speechSynthesis?.cancel(); }, []);
+  useEffect(() => () => { window.clearTimeout(timer.current); stilte(); }, []);
 
   const v = vragen?.[i];
   useEffect(() => {

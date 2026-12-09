@@ -5,6 +5,7 @@ import { useSession } from "../../../lib/session";
 import { supabase } from "../../../lib/supabase";
 import { bandInfo, type AgeBand } from "../../../lib/ageBands";
 import { speak } from "../../../lib/words";
+import { stilte } from "../../../lib/stem";
 import { GameHeader } from "../../../components/GameUi";
 import { maakTekeningFoto, stuurTekening, tekeningLinks, type Tekening } from "../../../lib/tekeningen";
 import { lesById, lessenVoor, stappenVoor, type Les } from "./lessen";
@@ -61,7 +62,7 @@ export default function Tekenen() {
   }, [les, stap, herhaal, foto]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function begin(l: Les) { setLes(l); setStap(0); setFoto(false); setLevend(null); setFout(""); setHerhaal((h) => h + 1); }
-  function stoppen() { speechSynthesis?.cancel(); setLes(null); setFoto(false); }
+  function stoppen() { stilte(); setLes(null); setFoto(false); }
   function volgende() {
     if (stap + 1 < stappen.length) setStap(stap + 1);
     else { setFoto(true); speak("Klaar! Maak nu een foto van je tekening.", "nl"); }

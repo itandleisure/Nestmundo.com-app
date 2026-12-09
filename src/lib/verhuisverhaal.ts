@@ -12,6 +12,7 @@
 import type { AgeBand } from "./ageBands";
 import type { Land, Vertrekland } from "./verhuisgids";
 import { LANDEN } from "./verhuisgids";
+import { spreek } from "./stem";
 
 export type { Karakter as Figuur } from "../huisstijl/karakters";
 import type { Karakter as Figuur } from "../huisstijl/karakters";
@@ -583,12 +584,7 @@ export const weetjesVoor = (l: Land) => WEETJES[l];
 export const buurNaam = (l: Land) => BUUR[l];
 
 export function spreekIn(tekst: string, stem: string) {
-  if (!("speechSynthesis" in window)) return;
-  const u = new SpeechSynthesisUtterance(tekst.replace(/…/g, ""));
-  u.lang = stem;
-  u.rate = 0.85;
-  speechSynthesis.cancel();
-  speechSynthesis.speak(u);
+  void spreek(tekst.replace(/…/g, ""), stem.slice(0, 2), { snelheid: 0.85 });
 }
 
 // ---------------- Wie, wat en wanneer ----------------
