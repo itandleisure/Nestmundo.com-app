@@ -23,6 +23,8 @@ import { NATUUR } from "./natuur";
 import { topografieRonde } from "./topografie";
 import { KaartBeeld, type Kleur } from "./kaart";
 import { vakInfo, vakSubject, VRAGEN_PER_RONDE, type Vak, type VakId, type VakVraag } from "./vakken";
+import Leerpad, { PadAfloop, RondeTitel, Tijdbalk } from "../../../huisstijl/Leerpad";
+import { niveauVan, padSleutel, SNEL_SECONDEN, SOORT_UITLEG, useLeerpad, type Afloop, type Stop } from "../../../lib/leerpad";
 import "./vakken.css";
 
 const BANKEN: Record<Exclude<VakId, "topografie">, Bank> = { aardrijkskunde: AARDRIJKSKUNDE, geschiedenis: GESCHIEDENIS, natuur: NATUUR };
@@ -65,12 +67,17 @@ function VakSpel({ vak }: { vak: Vak }) {
   const [goed, setGoed] = useState<boolean | null>(null);
   const [result, setResult] = useState<RecordResult | null>(null);
   const [synced, setSynced] = useState(0);
+  const [stop, setStop] = useState<Stop | null>(null);
+  const [afloop, setAfloop] = useState<Afloop | null>(null);
+  const [netKlaar, setNetKlaar] = useState<number | undefined>(undefined);
+  const [ronde, setRonde] = useState(0);
   const timer = useRef<number | undefined>(undefined);
   const scoreRef = useRef(0);
   scoreRef.current = score;
 
   const subject = vakSubject(vak.id, groep);
-  const niveau = sterren[subject] ?? 1;
+  const pad = useLeerpad(member?.id, padSleutel(subject, groep), sterren[subject] ?? 1);
+  const niveau = stop ? niveauVan(stop, pad.moeiteBij === stop.nr) : 1;
   const leest = bandInfo(groep).canRead;
   const kleuter = groep === "3-5";
 
@@ -105,9 +112,22 @@ function VakSpel({ vak }: { vak: Vak }) {
     zeg(v.vraag);
   }, [v]);
 
-  function start() {
+  function start(st: Stop) {
     window.clearTimeout(timer.current);
-    setVragen(maakRonde(vak.id, groep, niveau)); setI(0); setScore(0); setResult(null);
+    setStop(st); setAfloop(null); setRonde((r) => r + 1);
+    setVragen(maakRonde(vak.id, groep, niveauVan(st, pad.moeiteBij === st.nr))); setI(0); setScore(0); setResult(null);
+    if (st.soort !== "les") zeg(SOORT_UITLEG[st.soort]);
+  }
+  function terugNaarPad() {
+    window.clearTimeout(timer.current); window.speechSynthesis?.cancel();
+    setNetKlaar(afloop && afloop.klaarNa > afloop.klaarVoor ? afloop.klaarVoor : undefined);
+    setVragen(null); setStop(null);
+  }
+  // Tijd op in de snelle ronde: telt als fout, het goede antwoord komt in beeld.
+  function tijdOp() {
+    if (goed !== null || !v) return;
+    setKeuze(-1);
+    antwoord(false);
   }
 
   function antwoord(ok: boolean) {
@@ -140,6 +160,7 @@ function VakSpel({ vak }: { vak: Vak }) {
     if (!vragen) return;
     if (i + 1 < vragen.length) { setI(i + 1); return; }
     setI(vragen.length);
+    if (stop) setAfloop(pad.afronden(stop.nr, scoreRef.current, vragen.length));
     setResult(await recordShift({ member_id: member!.id, subject, correct: scoreRef.current, total: vragen.length }));
   }
 
@@ -162,7 +183,7 @@ function VakSpel({ vak }: { vak: Vak }) {
               const lv = sterren[vakSubject(vak.id, g)] ?? 1;
               return (
                 <button key={g} type="button" className={`vk-groep ${g === groep ? "aan" : ""}`} aria-pressed={g === groep}
-                  onClick={() => { setGroep(g); zeg(ll.groep); }}>
+                  onClick={() => { setGroep(g); setNetKlaar(undefined); zeg(ll.groep); }}>
                   <strong>{ll.groep}</strong>
                   <span className="vk-groep-bouw">{ll.bouw}{g === eigen ? " · jouw groep" : ""}</span>
                   <span className="vk-groep-sterren" aria-label={`Niveau ${lv} van ${MAX_LEVEL}`}>{"★".repeat(lv)}<i>{"★".repeat(MAX_LEVEL - lv)}</i></span>
@@ -170,9 +191,8 @@ function VakSpel({ vak }: { vak: Vak }) {
               );
             })}
           </div>
-          <p className="vk-start">
-            <button className="opnieuw" onClick={start}>Start! ▶</button>
-          </p>
+          <Leerpad klaar={pad.klaar} kleur={stijl.kleur} netKlaar={netKlaar} onKies={start}
+            onDicht={() => zeg("Die les is nog dicht. Doe eerst de les bij Pip!")} />
           <p className="nest-tip"><VakIcoon naam="ster" size={28} />Elk goed antwoord is een ster. Verzamel sterren voor stickers en extra speeltijd!</p>
         </div>
       </div>
@@ -196,12 +216,12 @@ function VakSpel({ vak }: { vak: Vak }) {
           {result === "offline" && <p style={{ fontSize: "1.2rem" }}>Je speelt zonder internet. Je sterren komen in je stickerboek zodra er weer internet is.</p>}
           {result === "error" && <div className="error">Opslaan lukte niet. Probeer het later nog eens.</div>}
           {r && <StarReward r={r} correct={scoreRef.current} />}
+          {afloop && <div><PadAfloop afloop={afloop} /></div>}
           {up && <p className="ok" style={{ display: "inline-block" }}>🚀 Knap! Volgende keer wordt het iets moeilijker.</p>}
           {down && <p className="muted">Volgende keer wordt het iets makkelijker.</p>}
           <div className="row" style={{ justifyContent: "center", marginTop: "1rem" }}>
-            <button className="opnieuw" onClick={start}>Nog een keer</button>
-            <button className="secondary" onClick={() => setVragen(null)}>Andere groep</button>
-            <Link className="btn secondary" to="/kind/leren">Klaar</Link>
+            <button className="opnieuw" onClick={terugNaarPad}>Verder op het pad ▶</button>
+            {stop && <button className="secondary" onClick={() => start(stop)}>Nog een keer</button>}
           </div>
         </div>
       </div>
@@ -222,8 +242,10 @@ function VakSpel({ vak }: { vak: Vak }) {
   return (
     <div className={nestThema(eigen)}>
       <div className="wrap vk">
-        <GameHeader onStop={() => { window.clearTimeout(timer.current); window.speechSynthesis?.cancel(); setVragen(null); }} step={i} total={vragen.length}
-          right={<span title="Niveau">{"⭐".repeat(niveau)}{"☆".repeat(MAX_LEVEL - niveau)}</span>} />
+        <GameHeader onStop={() => { window.clearTimeout(timer.current); window.speechSynthesis?.cancel(); setVragen(null); setStop(null); }} step={i} total={vragen.length}
+          right={<span title={`Niveau ${niveau} van ${MAX_LEVEL}`}>{stop?.titel}</span>} />
+        {stop && <RondeTitel stop={stop} />}
+        {stop?.soort === "snel" && <Tijdbalk key={`${ronde}-${i}`} seconden={SNEL_SECONDEN[groep] ?? 12} stil={goed !== null} onOp={tijdOp} />}
 
         <p className="vk-vraag">
           <button className="vk-luister" aria-label="Nog een keer horen" onClick={() => zeg(v.vraag)}>🔊</button>
