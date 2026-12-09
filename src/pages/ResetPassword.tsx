@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { errText, supabase } from "../lib/supabase";
+import { errText, supabase, wachtwoordFout } from "../lib/supabase";
 
 export default function ResetPassword() {
   const [pw, setPw] = useState("");
@@ -8,7 +8,7 @@ export default function ResetPassword() {
   const nav = useNavigate();
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    if (pw.length < 8) return setErr("Kies een wachtwoord van minstens 8 tekens.");
+    { const f = wachtwoordFout(pw); if (f) return setErr(f); }
     const { error } = await supabase.auth.updateUser({ password: pw });
     if (error) return setErr(errText(error));
     nav("/");

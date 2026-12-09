@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
-import { errText, supabase } from "../lib/supabase";
+import { errText, supabase, wachtwoordFout } from "../lib/supabase";
 import { useSession } from "../lib/session";
 
 export default function Login() {
@@ -24,7 +24,7 @@ export default function Login() {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
       } else if (mode === "nieuw") {
-        if (password.length < 8) throw new Error("Kies een wachtwoord van minstens 8 tekens.");
+        { const f = wachtwoordFout(password); if (f) throw new Error(f); }
         const { data, error } = await supabase.auth.signUp({
           email, password, options: { emailRedirectTo: `${location.origin}${from}` },
         });
@@ -56,6 +56,7 @@ export default function Login() {
           <label htmlFor="pw">Wachtwoord</label>
           <input id="pw" type="password" autoComplete={mode === "in" ? "current-password" : "new-password"} required
             value={password} onChange={(e) => setPassword(e.target.value)} />
+          {mode === "nieuw" && <p className="muted" style={{ fontSize: ".85rem", margin: ".25rem 0 0" }}>Minstens 10 tekens, met een hoofdletter, een kleine letter en een cijfer.</p>}
         </>}
         {err && <div className="error">{err}</div>}
         {msg && <div className="ok">{msg}</div>}

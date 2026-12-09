@@ -66,6 +66,13 @@ export interface PlaytimeStatus {
 export const isParent = (r?: Role) => r === "owner" || r === "parent";
 
 // Vriendelijke foutmelding in het Nederlands.
+// Zelfde regels als in Supabase (Authentication > Email): minstens 10 tekens, met een kleine letter,
+// een hoofdletter en een cijfer. Supabase weigert daarnaast wachtwoorden die eerder zijn uitgelekt.
+export const WACHTWOORD_REGELS = "Kies een wachtwoord van minstens 10 tekens, met een hoofdletter, een kleine letter en een cijfer.";
+export function wachtwoordFout(pw: string): string | null {
+  return pw.length >= 10 && /[a-z]/.test(pw) && /[A-Z]/.test(pw) && /[0-9]/.test(pw) ? null : WACHTWOORD_REGELS;
+}
+
 export function errText(e: unknown): string {
   const msg = (e as { message?: string })?.message ?? String(e);
   if (/Invalid login credentials/i.test(msg)) return "E-mailadres of wachtwoord klopt niet.";
@@ -74,6 +81,7 @@ export function errText(e: unknown): string {
   // Supabase controleert nieuwe wachtwoorden tegen bekende gelekte wachtwoorden (HaveIBeenPwned).
   if (/known to be weak|pwned|leaked/i.test(msg))
     return "Dit wachtwoord is eerder uitgelekt bij een ander bedrijf en is daardoor niet veilig. Kies een ander wachtwoord.";
-  if (/Password should be/i.test(msg)) return "Kies een wachtwoord van minstens 8 tekens.";
+  if (/Password should contain/i.test(msg)) return WACHTWOORD_REGELS;
+  if (/Password should be/i.test(msg)) return WACHTWOORD_REGELS;
   return msg;
 }

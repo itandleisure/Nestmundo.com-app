@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useSession } from "../../lib/session";
 import Weekrooster from "./Weekrooster";
-import { errText, supabase } from "../../lib/supabase";
+import { errText, supabase, wachtwoordFout } from "../../lib/supabase";
 import { LEARN_SUBJECTS } from "../../lib/sections";
 import { euro, GROEPEN, groepLabel, LAND, lesduur, lesprijs, serverFunctie, TALEN, tijdTekst, verwerkGeld } from "../../lib/coaches";
 
@@ -75,7 +75,7 @@ function Account() {
         e.preventDefault(); setFout(""); setMsg("");
         try {
           if (nieuw) {
-            if (pw.length < 8) throw new Error("Kies een wachtwoord van minstens 8 tekens.");
+            { const f = wachtwoordFout(pw); if (f) throw new Error(f); }
             const { data, error } = await supabase.auth.signUp({ email, password: pw, options: { emailRedirectTo: `${location.origin}/coach` } });
             if (error) throw error;
             if (!data.session) setMsg("Kijk in je mail en klik op de bevestigingslink. Daarna vul je je profiel in.");
