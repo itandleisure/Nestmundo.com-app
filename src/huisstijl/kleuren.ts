@@ -21,6 +21,17 @@ export const VAK_STIJL: Record<string, { icoon: string; kleur: TegelKleur }> = {
   topografie: { icoon: "topografie", kleur: "perzik" },
   geschiedenis: { icoon: "geschiedenis", kleur: "terra" },
   natuur: { icoon: "natuur", kleur: "honing" },
+  // Spelletjes
+  paartjes: { icoon: "paartjes", kleur: "lucht" },
+  ballonnen: { icoon: "ballonnen", kleur: "perzik" },
+  poetsen: { icoon: "poetsen", kleur: "blad" },
+  vlieguit: { icoon: "vlieguit", kleur: "lucht" },
+  kiezels: { icoon: "kiezels", kleur: "navy" },
+  puzzels: { icoon: "puzzels", kleur: "terra" },
+  pixels: { icoon: "pixels", kleur: "navy" },
+  salto: { icoon: "salto", kleur: "terra" },
+  oogst: { icoon: "oogst", kleur: "honing" },
+  landjepik: { icoon: "landjepik", kleur: "blad" },
 };
 export const vakStijl = (id: string) => VAK_STIJL[id] ?? { icoon: "ster", kleur: "lucht" as TegelKleur };
 

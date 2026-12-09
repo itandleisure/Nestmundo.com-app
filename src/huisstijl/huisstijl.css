@@ -9,7 +9,8 @@
 /* Achtergrond: dag (3-7 jaar) en avond (8-12 jaar, stoerder) */
 .nest-dag { min-height: 100vh; background: linear-gradient(180deg, #d9ecfb 0, #eef6fd 260px, #fbf4ec 100%); }
 .nest-avond { min-height: 100vh; background: radial-gradient(circle at 80% 0, #2d6aa0 0, transparent 50%), linear-gradient(180deg, #163a5b 0, #1f4e79 60%, #24577f 100%); color: #fff; }
-.nest-avond a { color: #fff; }
+.nest-avond a:not(.vaktegel):not(.tile):not(.btn) { color: #fff; }
+.nest-avond .clock { color: var(--nm-diep); }
 .nest-dag .wrap, .nest-avond .wrap { max-width: 980px; }
 .nest-terug { display: inline-flex; align-items: center; gap: .4rem; font-weight: 700; text-decoration: none;
   background: #fff; color: var(--nm-navy); border-radius: 999px; padding: .5rem 1rem .5rem .8rem; box-shadow: 0 3px 0 #0001; }
@@ -135,3 +136,37 @@
 :is(.nest-dag, .nest-avond) .answer-grid button { border-radius: 22px; font-weight: 800; border-color: transparent !important;
   box-shadow: 0 5px 0 #1f4e7933; transition: transform .12s; }
 :is(.nest-dag, .nest-avond) .answer-grid button:active { transform: translateY(4px); box-shadow: 0 1px 0 #1f4e7933; }
+
+/* Alle kinderschermen: oude tegels, terugknoppen en kaarten in de huisstijl */
+.nest-sfeer .wrap { max-width: 980px; }
+.nest-sfeer .wrap > h1:first-child, .nest-sfeer .wrap > p + h1 { font-size: 1.9rem; }
+.nest-sfeer .tile { border: 0; border-radius: var(--nm-rond); background: #fff; color: var(--nm-diep); font-weight: 800;
+  box-shadow: 0 6px 0 #d8d0c5, 0 10px 22px #1f4e7922; animation: nm-pop .5s var(--nm-veer) both;
+  transition: transform .15s var(--nm-veer), box-shadow .15s; }
+.nest-sfeer .tiles > .tile:nth-child(2) { animation-delay: 60ms; } .nest-sfeer .tiles > .tile:nth-child(3) { animation-delay: 120ms; }
+.nest-sfeer .tiles > .tile:nth-child(4) { animation-delay: 180ms; } .nest-sfeer .tiles > .tile:nth-child(n+5) { animation-delay: 240ms; }
+.nest-sfeer .tile:hover { transform: translateY(-3px) rotate(-1deg); }
+.nest-sfeer .tile:active { transform: translateY(5px) scale(.97); box-shadow: 0 1px 0 #d8d0c5, 0 4px 10px #1f4e7922; }
+.nest-sfeer .card, .nest-sfeer .sticker { border: 0; border-radius: 22px; box-shadow: 0 4px 0 #0000000f, 0 8px 18px #1f4e7914; }
+.nest-sfeer button:not(.secondary):not(.link):not(.chip):not(.tile):not(.vaktegel):not([class*="nm-"]) { box-shadow: 0 4px 0 #00000026; }
+.nest-sfeer button:not(.link):active { transform: translateY(2px); }
+.nest-sfeer .clock { border: 0; box-shadow: 0 4px 0 #0000001a; color: var(--nm-diep); }
+
+/* Avond: lichte tekst op donker, maar kaarten en tegels houden donkere tekst */
+.nest-avond .muted { color: #c6d4e4; }
+.nest-avond button.link { color: #fff; }
+.nest-avond :is(.card, .tile, .sticker, .ok, .error, .overlay .card, .vid, .chip, input, select, textarea) { color: var(--nm-diep); }
+.nest-avond :is(.card, .tile) .muted { color: #5f6672; }
+.nest-avond button.secondary, .nest-avond .btn.secondary { background: #fff; color: var(--nm-navy); }
+.nest-avond .steps span { background: #ffffff33; }
+.nest-avond .vidlist .vid span { color: #fff; }
+
+/* Stickerboek */
+.nest-sfeer .stickers { gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.nest-sfeer .sticker { background: #fff; font-size: 2.8rem; aspect-ratio: 1; display: grid; place-items: center; padding: .3rem; }
+.nest-sfeer .sticker:not(.got) { background: #ffffff8c; box-shadow: inset 0 0 0 3px #1f4e7920; color: #1f4e7966; font-weight: 800; font-size: 1.8rem; }
+.nest-sfeer .sticker.got { border: 0; animation: nm-pop .5s var(--nm-veer) both; transform: rotate(var(--draai, -3deg)); }
+.nest-sfeer .sticker.got:nth-child(even) { --draai: 3deg; }
+.nest-sfeer .steps span { height: 12px; border-radius: 6px; }
+.nest-sfeer .steps span.on { background: var(--nm-honing); }
+.nest-boekbalk { display: flex; gap: .8rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }

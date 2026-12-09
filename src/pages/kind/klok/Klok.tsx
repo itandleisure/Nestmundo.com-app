@@ -12,6 +12,11 @@ import { GROEPEN, ronde, toonMinuten, VRAGEN_PER_RONDE, type Optie, type Vraag }
 import { isTaal, TALEN, tx, VLAG, type Taal } from "./tijd";
 import Wijzerklok, { Digitaal } from "./Wijzerklok";
 import "./klok.css";
+import Welkom from "../../../huisstijl/Welkom";
+import Pip from "../../../huisstijl/Pip";
+import { VakIcoon } from "../../../huisstijl/Iconen";
+import { Confetti, SterrenRij } from "../../../huisstijl/Feest";
+import { passMark } from "../../../lib/questions";
 
 const TAAL_KEY = "nm-klok-taal";
 const subject = (g: AgeLevel) => `klok-${g}`;
@@ -135,9 +140,9 @@ export default function Klok() {
 
   if (!vragen) return (
     <div className="wrap klok">
-      <p><Link to="/kind/leren">← Terug</Link></p>
-      <h1>🕐 Klokkijken</h1>
-      <p>Hoe laat is het? Lees de klok, zet de wijzers goed en reken met tijd.</p>
+      <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind/leren">← Terug</Link></p>
+      <Welkom tekst="Hoe laat is het?" sub="Lees de klok, zet de wijzers goed en reken met tijd."
+        rechts={<VakIcoon naam="klok" size={64} />} voorlezen={() => say("Hoe laat is het? Kies je klok en druk op start.", "nl")} />
       {synced > 0 && <div className="ok">Je rondes van zonet zijn bewaard. {synced === 1 ? "Je hebt een nieuwe sticker!" : `Je hebt ${synced} nieuwe stickers!`}</div>}
       <div className="klok-talen" role="group" aria-label="Taal">
         {TALEN.map((t) => (
@@ -168,8 +173,11 @@ export default function Klok() {
     const up = r && r.level != null && r.level_before != null && r.level > r.level_before;
     const down = r && r.level != null && r.level_before != null && r.level < r.level_before;
     return (
-      <div className="wrap" style={{ textAlign: "center" }}>
-        <h1 style={{ marginTop: "1.5rem" }}>{score} van de {vragen.length} goed!</h1>
+      <div className="wrap nest-feest">
+        {score >= passMark(vragen.length) && <Confetti />}
+        <Pip size={130} stemming={score >= passMark(vragen.length) ? "blij" : "rustig"} />
+        <h1>{score} van de {vragen.length} goed!</h1>
+        <SterrenRij aantal={score} van={vragen.length} />
         {result == null && <p>Even opslaan…</p>}
         {result === "offline" && <p style={{ fontSize: "1.2rem" }}>Je speelt zonder internet. {"Je sterren komen in je stickerboek zodra er weer internet is."}</p>}
         {result === "error" && <div className="error">Opslaan lukte niet. Probeer het later nog eens.</div>}

@@ -16,6 +16,10 @@ import Landjepik from "./games/actie/Landjepik";
 import { memberAgeLevel } from "../../lib/ageLevel";
 import { telSpelStart, useGameLevel } from "../../lib/gameLevel";
 import { SPELLEN, zichtbareSpellen, type SpelId } from "../../lib/games";
+import Welkom from "../../huisstijl/Welkom";
+import VakTegel from "../../huisstijl/VakTegel";
+import { VakIcoon } from "../../huisstijl/Iconen";
+import { vakStijl } from "../../huisstijl/kleuren";
 
 const EMOJI = ["🐶", "🐱", "🦊", "🐸", "🐵", "🦄", "🐙", "🐢", "🐳", "🦋", "🍓", "🚀",
   "🐼", "🐨", "🦁", "🐯", "🐷", "🐮", "🐔", "🐧", "🦉", "🐝", "🐞", "🦀",
@@ -99,17 +103,16 @@ export default function Games() {
   return (
     <div className="wrap">
       <div className="row" style={{ justifyContent: "space-between", margin: ".5rem 0 1rem" }}>
-        {game ? <button className="link" onClick={() => setGame(null)}>← Andere spelletjes</button> : <Link to="/kind">← Terug</Link>}
+        {game ? <button className="link" onClick={() => setGame(null)}>← Andere spelletjes</button> : <Link className="nest-terug" to="/kind">← Terug</Link>}
         {game && <span className="clock">⏰ {fmtMin(remaining)}</span>}
       </div>
       {!game && <>
-        <h1>🎮 Spelletjes</h1>
-        <div className="tiles">
-          {SPELLEN.filter((sp) => zichtbaar.includes(sp.id)).map((sp) => (
-            <button key={sp.id} className="tile" onClick={() => { setGame(sp.id); telSpelStart(member?.id, sp.id); }}><span className="big-emoji">{sp.emoji}</span>{sp.naam}</button>
+        <Welkom tekst="Waar heb je zin in?" sub="Spelletjes kosten speeltijd. Speel lekker!" rechts={<VakIcoon naam="spelletjes" size={64} />} />
+        <div className="vaktegels">
+          {SPELLEN.filter((sp) => zichtbaar.includes(sp.id)).map((sp, n) => (
+            <VakTegel key={sp.id} nr={n} {...vakStijl(sp.id)} titel={sp.naam} onClick={() => { setGame(sp.id); telSpelStart(member?.id, sp.id); }} />
           ))}
         </div>
-        <p className="muted" style={{ marginTop: "1rem" }}>Spelletjes kosten speeltijd. Het racespel en meer spelletjes komen later.</p>
       </>}
       {game === "paartjes" && <Paartjes start={MEMORY_PAIRS[memberAgeLevel(member)] ?? 6} memberId={member?.id} onSluit={() => setGame(null)} />}
       {game === "ballonnen" && <Ballonnen memberId={member?.id} startOffset={BAND_OFFSET[memberAgeLevel(member)] ?? 0} />}

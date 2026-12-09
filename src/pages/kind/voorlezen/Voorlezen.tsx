@@ -9,6 +9,9 @@ import { laadOpnames, stemmenVoor, type Opname, type Stem } from "../../../lib/v
 import { boekjesVoor, type Boekje } from "./boekjes";
 import Plaatje from "./Plaatje";
 import Lezer from "./Lezer";
+import Welkom from "../../../huisstijl/Welkom";
+import { VakIcoon } from "../../../huisstijl/Iconen";
+import { Confetti } from "../../../huisstijl/Feest";
 
 export interface Lid { id: string; display_name: string; avatar: string }
 
@@ -61,8 +64,9 @@ export default function Voorlezen() {
   }
 
   if (boek && einde) return (
-    <div className="wrap" style={{ textAlign: "center" }}>
-      <h1 style={{ marginTop: "1.5rem" }}>🎉 Einde!</h1>
+    <div className="wrap nest-feest">
+      <Confetti aantal={30} />
+      <h1>Einde!</h1>
       <div className="einde-plaatje"><Plaatje p={boek.bladzijden[boek.bladzijden.length - 1].plaatje} /></div>
       <p className="lezer-titel">{boek.titel}</p>
       <div className="row" style={{ justifyContent: "center", marginTop: "1rem" }}>
@@ -111,9 +115,9 @@ export default function Voorlezen() {
 
   return (
     <div className="wrap">
-      <p><Link to="/kind/leren">← Terug</Link></p>
-      <h1>📖 Voorlezen</h1>
-      <p className="muted">Kies een boekje. Ik lees het voor en sla de bladzijden om.</p>
+      <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind/leren">← Terug</Link></p>
+      <Welkom tekst="Welk boekje lezen we?" sub="Kies een boekje. Ik lees het voor en sla de bladzijden om."
+        rechts={<VakIcoon naam="voorlezen" size={64} />} />
       <div className="tiles boek-tegels">{eigen.map(tegel)}</div>
       {meer.length > 0 && <>
         <h2 style={{ marginTop: "1.5rem" }}>Nog meer boekjes</h2>

@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { useSession } from "../../lib/session";
 import { supabase } from "../../lib/supabase";
 import { STICKERS } from "../../lib/pictures";
+import Welkom from "../../huisstijl/Welkom";
+import { VakIcoon } from "../../huisstijl/Iconen";
 
 interface Book { stars: number; stars_per_sticker: number; stickers_in_book: number; stickers_per_book: number; books_full: number; book_bonus_minutes: number }
 
@@ -32,10 +34,11 @@ export default function StickerBook() {
   const nog = book.stars_per_sticker - book.stars;
   return (
     <div className="wrap">
-      <p><Link to="/kind">← Terug</Link></p>
-      <h1>⭐ Mijn stickerboek</h1>
-      <p><Link className="btn secondary" to="/kind/tekenboek">📒 Ons tekenboek: alle tekeningen van ons gezin</Link></p>
-      <p style={{ fontSize: "1.2rem" }}>{book.stickers_in_book} van {book.stickers_per_book} stickers · nog {nog} ⭐ tot je volgende sticker</p>
+      <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind">← Terug</Link></p>
+      <Welkom tekst="Mijn stickerboek" stemming={book.stickers_in_book > 0 ? "blij" : "zwaai"}
+        sub={`${book.stickers_in_book} van ${book.stickers_per_book} stickers · nog ${nog} sterren tot je volgende sticker`}
+        rechts={<VakIcoon naam="stickers" size={64} />} />
+      <div className="nest-boekbalk"><Link className="btn secondary" to="/kind/tekenboek">📒 Ons tekenboek: alle tekeningen van ons gezin</Link></div>
       <div className="steps" style={{ marginBottom: "1rem" }}>
         {Array.from({ length: book.stars_per_sticker }, (_, i) => <span key={i} className={i < book.stars ? "on" : ""} />)}
       </div>

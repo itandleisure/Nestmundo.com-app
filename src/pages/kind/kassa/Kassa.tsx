@@ -11,6 +11,11 @@ import { LEVELS, levelForMember, boostForLevel, makeCustomer, productName, split
 import { supabase } from "../../../lib/supabase";
 import { flushPending, recordShift, type RecordResult } from "../../../lib/leerWachtrij";
 import "./kassa.css";
+import Welkom from "../../../huisstijl/Welkom";
+import Pip from "../../../huisstijl/Pip";
+import { VakIcoon } from "../../../huisstijl/Iconen";
+import { Confetti } from "../../../huisstijl/Feest";
+import { passMark } from "../../../lib/questions";
 
 const CUSTOMERS = 8;
 
@@ -180,9 +185,9 @@ export default function Kassa() {
 
   if (!playing) return (
     <div className="wrap">
-      <p><Link to="/kind/leren">← Terug</Link></p>
-      <h1>🛒 Winkeltje spelen</h1>
-      <p>Jij staat achter de kassa! Scan de boodschappen op de lopende band en help de klanten.</p>
+      <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind/leren">← Terug</Link></p>
+      <Welkom tekst="Jij staat achter de kassa!" sub="Scan de boodschappen op de lopende band en help de klanten."
+        rechts={<VakIcoon naam="kassa" size={64} />} voorlezen={() => say("Jij staat achter de kassa! Kies je niveau.", "nl", true)} />
       {synced > 0 && <div className="ok">Je spelletjes van zonet zijn bewaard. {synced === 1 ? "Je hebt een nieuwe sticker!" : `Je hebt ${synced} nieuwe stickers!`}</div>}
       <h2 style={{ marginTop: "1rem" }}>Kies je niveau</h2>
       <div className="kassa-niveaus">
@@ -200,8 +205,10 @@ export default function Kassa() {
   );
 
   if (n >= CUSTOMERS) return (
-    <div className="wrap" style={{ textAlign: "center" }}>
-      <h1 style={{ marginTop: "1.5rem" }}>Winkel dicht! {score} van de {CUSTOMERS} klanten goed geholpen.</h1>
+    <div className="wrap nest-feest">
+      {score >= passMark(CUSTOMERS) && <Confetti />}
+      <Pip size={130} stemming={score >= passMark(CUSTOMERS) ? "blij" : "rustig"} />
+      <h1>Winkel dicht! {score} van de {CUSTOMERS} klanten goed geholpen.</h1>
       {result == null && <p>Even opslaan…</p>}
       {result === "offline" && <p style={{ fontSize: "1.2rem" }}>Je speelt zonder internet. {"Je sterren komen in je stickerboek zodra er weer internet is."}</p>}
       {result === "error" && <div className="error">Opslaan lukte niet. Probeer het later nog eens.</div>}

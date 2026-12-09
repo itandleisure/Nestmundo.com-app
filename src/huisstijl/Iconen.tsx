@@ -115,6 +115,82 @@ const iconen: Record<string, () => React.ReactNode> = {
     <circle cx="38" cy="70" r="8" fill={K.lucht} /><circle cx="64" cy="70" r="8" fill={K.terra} />
     <path d="M82 66v10a10 10 0 0 1-10 10H62z" fill={K.luchtLicht} />
   </>,
+  paartjes: () => <>
+    <rect x="12" y="20" width="40" height="56" rx="8" fill={K.lucht} transform="rotate(-10 32 48)" />
+    <rect x="44" y="20" width="40" height="56" rx="8" fill={K.wit} stroke={K.terra} strokeWidth="4" transform="rotate(8 64 48)" />
+    <path d="M64 40c-4-6-14-2-10 6l10 10 10-10c4-8-6-12-10-6z" fill={K.terra} transform="rotate(8 64 48)" />
+    <path d="M22 34l4 14M30 30l4 14" stroke={K.luchtLicht} strokeWidth="4" {...S} transform="rotate(-10 32 48)" />
+  </>,
+  ballonnen: () => <>
+    <path d="M34 62c-2 10 6 14 2 26M62 58c2 10-6 16-2 28" stroke={K.diep} strokeWidth="3" {...S} fill="none" />
+    <ellipse cx="34" cy="38" rx="20" ry="24" fill={K.terra} />
+    <ellipse cx="62" cy="34" rx="20" ry="24" fill={K.lucht} />
+    <path d="M30 62l4-2 4 2-4 4zM58 58l4-2 4 2-4 4z" fill={K.diep} />
+    <path d="M54 20c-4 2-6 6-6 10M26 24c-4 2-6 6-6 10" stroke={K.wit} strokeWidth="4" {...S} fill="none" />
+  </>,
+  poetsen: () => <>
+    <g transform="rotate(-35 48 48)">
+      <rect x="42" y="30" width="12" height="62" rx="6" fill={K.lucht} />
+      <rect x="40" y="10" width="16" height="24" rx="4" fill={K.wit} stroke={K.luchtLicht} strokeWidth="3" />
+      <path d="M44 14v16M48 14v16M52 14v16" stroke={K.luchtLicht} strokeWidth="2" />
+      <path d="M46 44v36" stroke={K.wit} strokeWidth="3" {...S} opacity=".7" />
+    </g>
+    <circle cx="22" cy="24" r="7" fill={K.wit} stroke={K.luchtLicht} strokeWidth="3" /><circle cx="14" cy="40" r="4" fill={K.wit} stroke={K.luchtLicht} strokeWidth="2" />
+    <circle cx="78" cy="70" r="6" fill={K.wit} stroke={K.luchtLicht} strokeWidth="3" />
+  </>,
+  vlieguit: () => <>
+    <path d="M12 66h52c-2 14-12 22-26 22S14 80 12 66z" fill={K.terra} />
+    <path d="M20 76c12 3 24 3 36 0" stroke={K.perzik} strokeWidth="4" {...S} fill="none" />
+    <ellipse cx="64" cy="34" rx="16" ry="14" fill={K.blad} />
+    <path d="M60 30c-8-10-22-8-24 0 8 2 16 4 24 0z" fill={K.bladDonker} />
+    <circle cx="70" cy="30" r="4" fill={K.wit} /><circle cx="71" cy="30" r="2" fill={K.diep} />
+    <path d="M79 30l9 3-9 3z" fill={K.honing} />
+    <path d="M40 56c6-4 10-8 14-12" stroke={K.luchtLicht} strokeWidth="4" strokeDasharray="1 8" {...S} />
+  </>,
+  kiezels: () => <>
+    <ellipse cx="30" cy="66" rx="20" ry="14" fill={K.lucht} />
+    <ellipse cx="66" cy="68" rx="18" ry="12" fill={K.terra} />
+    <ellipse cx="48" cy="40" rx="18" ry="14" fill={K.honing} />
+    <circle cx="66" cy="22" r="9" fill={K.blad} />
+    <path d="M20 60c4-4 10-5 14-4M40 34c4-4 10-4 14-3" stroke={K.wit} strokeWidth="4" {...S} fill="none" />
+  </>,
+  puzzels: () => <>
+    <path d="M14 30h20a8 8 0 1 1 16 0h16v18a8 8 0 1 1 0 16v18H14z" fill={K.honing} />
+    <path d="M66 48a8 8 0 1 1 0 16" fill={K.honing} />
+    <path d="M50 14h32v32H66a8 8 0 1 0-16 0z" fill={K.blad} transform="translate(4 -4)" />
+    <path d="M22 40v20" stroke={K.wit} strokeWidth="5" {...S} />
+  </>,
+  pixels: () => <>
+    {[0, 1, 2, 3].flatMap((r) => [0, 1, 2, 3].map((c) => {
+      const kl = [K.lucht, K.honing, K.terra, K.blad, K.perzik, K.wit][(r * 3 + c * 2 + (r === c ? 2 : 0)) % 6];
+      return <rect key={`${r}${c}`} x={14 + c * 17} y={14 + r * 17} width="15" height="15" rx="3" fill={kl} stroke={kl === K.wit ? K.luchtLicht : "none"} strokeWidth="2" />;
+    }))}
+  </>,
+  salto: () => <>
+    <path d="M14 18c20-12 50-12 68 6" stroke={K.perzik} strokeWidth="4" strokeDasharray="2 8" {...S} fill="none" />
+    <rect x="30" y="34" width="34" height="50" rx="6" fill={K.honing} />
+    <path d="M30 46h34" stroke={K.honingDonker} strokeWidth="4" />
+    <rect x="52" y="20" width="5" height="18" rx="2" fill={K.terra} transform="rotate(12 54 28)" />
+    <circle cx="41" cy="60" r="3.5" fill={K.diep} /><circle cx="53" cy="60" r="3.5" fill={K.diep} />
+    <path d="M41 70c4 4 8 4 12 0" stroke={K.diep} strokeWidth="3.5" {...S} fill="none" />
+    <path d="M36 52v24" stroke={K.wit} strokeWidth="3" {...S} opacity=".7" />
+  </>,
+  oogst: () => <>
+    <path d="M8 84c20-6 60-6 80 0" stroke={K.honing} strokeWidth="8" {...S} />
+    <rect x="14" y="44" width="50" height="22" rx="8" fill={K.terra} />
+    <path d="M40 44V28h20l10 16z" fill={K.lucht} />
+    <path d="M44 32h12l6 10H44z" fill={K.luchtLicht} />
+    <circle cx="26" cy="70" r="12" fill={K.diep} /><circle cx="26" cy="70" r="5" fill={K.honing} />
+    <circle cx="66" cy="72" r="9" fill={K.diep} /><circle cx="66" cy="72" r="4" fill={K.honing} />
+    <path d="M70 52h14" stroke={K.diep} strokeWidth="5" {...S} />
+  </>,
+  landjepik: () => <>
+    <rect x="10" y="10" width="76" height="76" rx="12" fill={K.luchtLicht} />
+    <path d="M10 50h30V30h30v36H86v8a12 12 0 0 1-12 12H22a12 12 0 0 1-12-12z" fill={K.blad} />
+    <path d="M70 30v36" stroke={K.terra} strokeWidth="5" strokeDasharray="2 7" {...S} />
+    <path d="M40 30V12" stroke={K.diep} strokeWidth="4" {...S} />
+    <path d="M40 12h14l-4 5 4 5H40z" fill={K.honing} />
+  </>,
   ster: () => <path d="M48 10l11 23 25 3-18 17 5 25-23-12-23 12 5-25-18-17 25-3z" fill={K.honing} />,
 };
 

@@ -11,6 +11,8 @@ import { lesById, lessenVoor, stappenVoor, type Les } from "./lessen";
 import LesTekening, { tekenDuur } from "./LesTekening";
 import Scene from "./Scene";
 import { knipUit, laadCanvas } from "./uitknippen";
+import Welkom from "../../../huisstijl/Welkom";
+import { VakIcoon } from "../../../huisstijl/Iconen";
 
 type Fase = "kijk" | "jij";
 
@@ -162,9 +164,9 @@ export default function Tekenen() {
 
   return (
     <div className="wrap">
-      <p><Link to="/kind/leren">← Terug</Link></p>
-      <h1>🎨 Wat wil je tekenen?</h1>
-      <p className="muted">Pak een papier en een potlood. Ik teken het stap voor stap voor, en jij tekent het na!</p>
+      <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind/leren">← Terug</Link></p>
+      <Welkom tekst="Wat wil je tekenen?" sub="Pak een papier en een potlood. Ik teken het stap voor stap voor, en jij tekent het na!"
+        rechts={<VakIcoon naam="tekenen" size={64} />} />
       <div className="tiles">
         {lessenVoor(band).map((l) => (
           <button key={l.id} className="tile les-tegel" onClick={() => { begin(l); }}>
