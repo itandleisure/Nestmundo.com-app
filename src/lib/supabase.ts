@@ -71,6 +71,9 @@ export function errText(e: unknown): string {
   if (/Invalid login credentials/i.test(msg)) return "E-mailadres of wachtwoord klopt niet.";
   if (/Email not confirmed/i.test(msg)) return "Bevestig eerst je e-mailadres via de link in je mail.";
   if (/already registered/i.test(msg)) return "Er bestaat al een account met dit e-mailadres.";
+  // Supabase controleert nieuwe wachtwoorden tegen bekende gelekte wachtwoorden (HaveIBeenPwned).
+  if (/known to be weak|pwned|leaked/i.test(msg))
+    return "Dit wachtwoord is eerder uitgelekt bij een ander bedrijf en is daardoor niet veilig. Kies een ander wachtwoord.";
   if (/Password should be/i.test(msg)) return "Kies een wachtwoord van minstens 8 tekens.";
   return msg;
 }
