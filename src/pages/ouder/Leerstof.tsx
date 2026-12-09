@@ -10,6 +10,7 @@ import Vinkjes from "../../components/Vinkjes";
 import SpelVinkjes from "../../components/SpelVinkjes";
 import { PersoonTalen } from "../../components/Talen";
 import { LEARN_SUBJECTS } from "../../lib/sections";
+import { VAKKEN, vakSubject } from "../kind/vakken/vakken";
 
 const GAMES: Record<string, string> = {
   "spel-poetsen": "🪥 Tandenpoetsen", "spel-sudoku": "🔢 Sudoku", "spel-woordzoeker": "🔎 Woordzoeker",
@@ -37,6 +38,7 @@ export default function Leerstof({ kid, onChanged }: { kid: Member; onChanged: (
     [`woordjes-${lang}`, `🗣️ ${LANG_NAME[lang] ?? lang} woordjes`],
     [`klok-${band}`, "🕐 Klokkijken"],
     [`kassa-${band}`, "🛒 Winkeltje spelen"],
+    ...VAKKEN.map((v) => [vakSubject(v.id, band), `${LEARN_SUBJECTS.find((x) => x.id === v.id)?.label ?? v.naam} (${v.leerlijn[band].groep})`] as [string, string]),
     ...Object.keys(levels).filter((s) => s.startsWith("spel-")).map((s) => [s, GAMES[s] ?? s] as [string, string]),
   ];
 
@@ -84,6 +86,19 @@ export default function Leerstof({ kid, onChanged }: { kid: Member; onChanged: (
         {err && <div className="error">{err}</div>}
         {msg && <div className="ok">{msg}</div>}
       </div>
+      <details className="card">
+        <summary><h2 style={{ display: "inline" }}>Wat leert {kid.display_name} bij de schoolvakken?</h2></summary>
+        <p className="muted">Elk vak volgt een leerlijn zoals op de basisschool. {kid.display_name} zit nu in {VAKKEN[0].leerlijn[band].groep}.
+          Kinderen kunnen in het vak zelf ook een andere groep kiezen.</p>
+        {VAKKEN.map((v) => (
+          <div key={v.id} style={{ marginTop: ".6rem" }}>
+            <strong>{LEARN_SUBJECTS.find((x) => x.id === v.id)?.label ?? v.naam}</strong>
+            <ul style={{ margin: ".2rem 0 0", paddingLeft: "1.2rem" }}>
+              {Object.values(v.leerlijn).map((l) => <li key={l.groep}><b>{l.groep}</b>: {l.themas}</li>)}
+            </ul>
+          </div>
+        ))}
+      </details>
       <div className="card">
         <h2>Leeftijdsgroep</h2>
         <p className="muted">Bepaalt welke oefeningen en spelletjes {kid.display_name} krijgt. Als je de groep wijzigt, begint het niveau opnieuw.</p>
