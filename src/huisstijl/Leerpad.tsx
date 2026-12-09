@@ -8,7 +8,7 @@ import "./leerpad.css";
 // Pip zit in zijn nest bij de les waar je nu bent. Vooruit zie je al de snelle ronde en de kroonronde liggen.
 // Ontwerp: docs/huisstijl.md (logokleuren, dikke indrukbare vormen, alles met code getekend).
 
-const RIJ = 118, BORD = 96, BOVEN = 30;
+const RIJ = 136, BORD = 100, BOVEN = 30;
 const xVan = (nr: number) => 50 + 27 * Math.sin(nr * 1.05 + 0.4);
 
 export function SoortIcoon({ soort, kleur = K.diep, size = 34 }: { soort: StopSoort | "klaar" | "slot"; kleur?: string; size?: number }) {
@@ -16,6 +16,7 @@ export function SoortIcoon({ soort, kleur = K.diep, size = 34 }: { soort: StopSo
   return <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden="true">
     {soort === "snel" && <path d="M27 4L10 27h12l-3 17 19-25H26z" fill={kleur} strokeLinejoin="round" stroke={kleur} strokeWidth="2" />}
     {soort === "kroon" && <path d="M6 16l9 8 9-14 9 14 9-8-4 22H10z" fill={kleur} stroke={kleur} strokeWidth="3" strokeLinejoin="round" />}
+    {soort === "herhaal" && <><path d="M38 20a15 15 0 0 0-27-4M10 28a15 15 0 0 0 27 4" {...S} /><path d="M12 7v10h10M36 41V31H26" {...S} /></>}
     {soort === "klaar" && <path d="M11 25l9 9 17-19" {...S} strokeWidth={7} />}
     {soort === "slot" && <><rect x="11" y="21" width="26" height="20" rx="5" fill={kleur} /><path d="M17 21v-5a7 7 0 0 1 14 0v5" {...S} /></>}
     {soort === "les" && <path d="M8 12c6-3 11-3 16 1 5-4 10-4 16-1v26c-6-3-11-3-16 1-5-4-10-4-16-1z M24 13v26" {...S} strokeWidth={4.5} />}
@@ -47,7 +48,7 @@ export default function Leerpad({ klaar, kleur, onKies, onDicht, netKlaar }: {
   const nu = useRef<HTMLButtonElement>(null);
   useEffect(() => { nu.current?.scrollIntoView({ block: "center", behavior: "smooth" }); }, [klaar]);
 
-  // Posities: per stuk eerst een bordje, dan 5 stops.
+  // Posities: per stuk eerst een bordje, dan de stops van dat stuk.
   const pos: { x: number; y: number }[] = [];
   const borden: { y: number; stuk: number }[] = [];
   let y = BOVEN;

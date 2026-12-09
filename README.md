@@ -44,7 +44,7 @@ voor spelletjes en filmpjes.
   Kaarten met code gemaakt uit Natural Earth (publiek domein) en CBS/PDOK (provincies, CC BY 4.0) met
   `scripts/kaarten/maak.py`; werkt zonder internet. Ouders zetten de vakken aan of uit en zien de leerlijn bij **Leerstof**.
 - **Leerpad** (Leren → een vak): de lessen op volgorde als een slingerend pad van het nest naar de bergtop, 5 stukken (= niveau 1-5)
-  met elk les, les, snelle ronde, les en kroonronde. Het kind ziet wat er komt ("nog 2 lessen tot de snelle ronde"). Alles goed =
+  met elk 10 stops: 6 lessen, een snelle ronde, een herhaalronde en een kroonronde. Geen klassement. Het kind ziet wat er komt ("nog 2 lessen tot de snelle ronde"). Alles goed =
   een les overslaan, veel fout = dezelfde les iets makkelijker. Voortgang op het toestel (werkt offline) en in `learn_path`
   (via `leerpad_stap`); sterren, stickers en speeltijd blijven via `record_learning`. Kinderen die al een niveau hadden, beginnen op dat stuk.
 - **Speeltijdklok** per kind per dag, instelbaar per onderdeel (spelletjes, filmpjes), plus extra minuten van ouders.

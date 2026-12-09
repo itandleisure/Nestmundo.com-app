@@ -56,7 +56,8 @@ Avond: links en tegels houden donkere tekst op wit; alleen tekst direct op de ac
 ## Leerpad
 Elk vak in Leren (rekenen, woordjes en de schoolvakken) heeft een slingerend pad van het nest naar de bergtop
 (`src/huisstijl/Leerpad.tsx`, logica in `src/lib/leerpad.ts`). Vijf stukken (Het nest, De bloemenwei, De rivier, Het bos,
-De bergtop) zijn de niveaus 1 t/m 5; elk stuk heeft vijf stops: les, les, snelle ronde (honingbalk), les, kroonronde.
+De bergtop) zijn de niveaus 1 t/m 5; elk stuk heeft tien stops: les, les, les, snelle ronde (honingbalk), les, les, herhaalronde, les, les, kroonronde.
+Geen klassement of ranglijst: kinderen gaan alleen hun eigen pad af.
 Bovenaan staat wat er komt ("Nog 2 lessen tot de snelle ronde!") en de verdiende kroontjes. Pip zit bij de les waar je bent.
 Alles goed bij een gewone les = sprong (volgende gewone les overslaan); minder dan de helft goed = dezelfde les iets makkelijker.
 Eigen vorm: stapstenen op een zandpad door een landschap, geen kopie van andere apps.
