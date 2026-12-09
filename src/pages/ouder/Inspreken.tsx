@@ -6,6 +6,8 @@ import { isParent, supabase } from "../../lib/supabase";
 import { accountApi, laadOpnames, stemmenVoor, type Opname } from "../../lib/voorlezen";
 import { laadLeden, type Lid } from "../kind/voorlezen/Voorlezen";
 import InspreekStudio from "./InspreekStudio";
+import { BOEKJES } from "../kind/voorlezen/boekjes";
+import { deelOfDownload, maakGeluidsbestand } from "../../lib/herinnering";
 
 // Voorlezen inspreken met een account (ouders en opa/oma). Ouders kunnen hier ook een inspreeklink maken
 // voor opa of oma zonder account.
@@ -38,6 +40,7 @@ export default function Inspreken() {
               het drukken een tel voor je begint. Alleen jullie gezin hoort de opnames.</p>
           </div>
           {isParent(member.role) && <Gastlinks familyId={member.family_id} />}
+          {isParent(member.role) && <Herinneringen opnames={alle} leden={leden} />}
         </>} />
     </>
   );
@@ -122,7 +125,8 @@ function Gastlinks({ familyId }: { familyId: string }) {
     <div className="card">
       <h2 style={{ marginTop: 0 }}>👵 Opa of oma laten inspreken</h2>
       <p className="muted" style={{ marginTop: 0 }}>Stuur opa of oma een link via WhatsApp. Ze hoeven geen account te maken: ze openen de link,
-        kiezen een boekje en spreken het in, ook op hun eigen manier. Met de link zien ze verder niets van jullie gezin.</p>
+        kiezen een boekje en spreken het in, ook op hun eigen manier. Met de link zien ze verder niets van jullie gezin.
+        De link blijft werken zolang hij gebruikt wordt (tot 90 dagen na de laatste keer). Je kunt hem altijd intrekken.</p>
 
       {gemaakt && <div className="ok" style={{ color: "var(--ink)" }}>
         <p style={{ marginTop: 0 }}><strong>De link voor {gemaakt.naam} staat klaar.</strong> Stuur hem nu door: hij is alleen nu te zien.</p>
@@ -164,6 +168,41 @@ function Gastlinks({ familyId }: { familyId: string }) {
           <button className="secondary" onClick={() => setOpen(false)}>Annuleren</button>
         </div>
       </div> : <button onClick={() => { setOpen(true); setGemaakt(null); }}>➕ Link voor opa of oma</button>}
+      {fout && <div className="error">{fout}</div>}
+    </div>
+  );
+}
+
+// Een ingesproken boekje bewaren als één geluidsbestand, bijvoorbeeld als herinnering aan de stem van opa of oma.
+// Alleen voor ouders; het bestand wordt op de telefoon gemaakt en gaat via de deelknop of als download.
+function Herinneringen({ opnames, leden }: { opnames: Opname[]; leden: Lid[] }) {
+  const [bezig, setBezig] = useState("");
+  const [fout, setFout] = useState("");
+  const rijen = BOEKJES.flatMap((b) => stemmenVoor(opnames, b.id, leden).map((s) => ({ b, s, n: Object.keys(s.paginas).length })));
+  if (!rijen.length) return null;
+
+  async function bewaar(sleutel: string, titel: string, naam: string, lijst: Opname[]) {
+    setBezig(sleutel); setFout("");
+    try { await deelOfDownload(await maakGeluidsbestand(lijst), `${titel} - voorgelezen door ${naam}.wav`); }
+    catch (e) { setFout(e instanceof Error ? e.message : "Bewaren lukte niet."); }
+    finally { setBezig(""); }
+  }
+
+  return (
+    <div className="card">
+      <h2 style={{ marginTop: 0 }}>💾 Stemmen bewaren</h2>
+      <p className="muted" style={{ marginTop: 0 }}>Bewaar een ingesproken boekje als één geluidsbestand op je telefoon of computer.
+        Een mooie herinnering aan de stem van opa of oma, ook als jullie ooit stoppen met Nestmundo.</p>
+      {rijen.map(({ b, s, n }) => {
+        const k = `${b.id}-${s.member_id}`;
+        return (
+          <div key={k} className="row" style={{ justifyContent: "space-between", borderTop: "1px solid var(--lijn)", padding: ".5rem 0", gap: ".4rem" }}>
+            <span>{s.avatar} <strong>{s.naam}</strong> · {b.titel}<br /><span className="muted">{n} van {b.bladzijden.length} bladzijden</span></span>
+            <button className="secondary" disabled={!!bezig} onClick={() => bewaar(k, b.titel, s.naam, Object.values(s.paginas))}>
+              {bezig === k ? "Even geduld…" : "💾 Bewaren"}</button>
+          </div>
+        );
+      })}
       {fout && <div className="error">{fout}</div>}
     </div>
   );

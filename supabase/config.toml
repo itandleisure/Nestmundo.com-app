@@ -8,6 +8,9 @@ verify_jwt = false
 # Opa en oma met een inspreeklink hebben geen account; de functie controleert zelf de link.
 verify_jwt = false
 
+[functions.gezin-opheffen]
+verify_jwt = true
+
 [functions.youtube-lookup]
 verify_jwt = true
 

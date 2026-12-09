@@ -14,6 +14,7 @@ import Channels from "./Channels";
 import Invite from "./Invite";
 import Device from "./Device";
 import Support from "./Support";
+import GezinOpheffen from "../../components/GezinOpheffen";
 
 const TABS = [
   { id: "speeltijd", icoon: "🎮", label: "Speeltijd", kleur: "#dde6f2" },
@@ -109,6 +110,7 @@ export default function Beheer() {
             <Link className="btn secondary" to="/kind-toevoegen">➕ Kind toevoegen</Link>
           </div>
           <Invite embedded />
+          {me?.role === "owner" && family && <GezinOpheffen gezinsnaam={family.name} />}
         </>}
         {tab === "tablet" && <Device embedded />}
         {tab === "hulp" && <Support embedded />}

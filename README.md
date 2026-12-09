@@ -31,6 +31,8 @@ voor spelletjes en filmpjes.
   opa/oma zonder inlog, link 60 dagen geldig, in te trekken) en stuurt hem via WhatsApp, met korte uitleg. De link opent
   `/opname/<link>` en werkt alleen via serverfunctie `voorlees-gast`: alleen de eigen opnames maken, beluisteren en weghalen,
   niets anders van het gezin. In de database staat alleen een hash van de link. Opa/oma verwijderen haalt ook alle opnames weg.
+  De inspreeklink blijft werken zolang hij gebruikt wordt (elke keer openen: weer 90 dagen). **Stemmen bewaren** (ouders):
+  een ingesproken boekje als één WAV-bestand op de telefoon zetten, gemaakt op het toestel zelf.
   Geen bestaande boeken: die mogen niet zonder licentie van de uitgever aan andere gezinnen worden aangeboden.
 - **Speeltijdklok** per kind per dag, instelbaar per onderdeel (spelletjes, filmpjes), plus extra minuten van ouders.
 - **Spelletjes**: Memory, Ballonnen prikken en Tanden poetsen (volgt de leeftijdsgroep van het kind, met niveau 1-5; werkt zonder internet).
@@ -109,6 +111,10 @@ voor spelletjes en filmpjes.
   telefoonnummers, e-mailadressen, links en de namen van het eigen gezin uit de tekst. Eén melding verbergt een bericht meteen;
   het gezin mag één keer terugzetten, daarna beslist de beheerder (beheer-app). Berichten worden vertaald naar de taal van de
   lezer via `vertaal-tips` (parameter `onderwerp`), met "Toon origineel".
+- **Gezin opheffen** (Beheer → Gezin, alleen de hoofdouder): na het overtypen van de gezinsnaam verwijdert serverfunctie
+  `gezin-opheffen` alle bestanden (tekeningen, voorlezen, plekfoto's, supportfoto's), het gezin met alles wat eraan hangt en de
+  inlogs van de gezinsleden (niet als iemand ook coach, beheerder of lid van een ander gezin is). Openbare plekken op de kaart
+  blijven staan zonder gezin. Kan niet zolang er een taalles gepland staat of nog met een coach wordt afgerekend.
 - **Hulp en vragen**: supporttickets, beantwoord vanuit het beheer.
 
 Privacy: alleen het e-mailadres van ouders is verplicht. Van kinderen bewaren we een naam of bijnaam,
