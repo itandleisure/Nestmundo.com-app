@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { stopPreview, useSession } from "../../lib/session";
 import { supabase } from "../../lib/supabase";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useOnline } from "../../lib/online";
 import { fmtMin, usePlaytimeStatus } from "../../lib/playtime";
 import { flushPending } from "../../lib/leerWachtrij";
@@ -12,11 +12,18 @@ import { nestThema } from "../../huisstijl/kleuren";
 import { speak } from "../../lib/words";
 import { useVerhaalKind } from "../../lib/verhuisverhaalData";
 import { nieuwVandaag } from "./luisteren/VerhaalVanDeDag";
+import { bewaarKomendeVerhalen, verhaalOpToestel, verhaalVanDeDag } from "./luisteren/luisterverhalen";
 
 export default function KidHome() {
   const { member, preview } = useSession();
   const nav = useNavigate();
   const online = useOnline();
+  // Luisterverhaal van vandaag (en morgen) alvast op het toestel zetten; offline kan het dan gewoon.
+  const [verhaalKlaar, setVerhaalKlaar] = useState(false);
+  useEffect(() => {
+    if (online) bewaarKomendeVerhalen().catch(() => {}).finally(() => verhaalOpToestel(verhaalVanDeDag()).then(setVerhaalKlaar));
+    else verhaalOpToestel(verhaalVanDeDag()).then(setVerhaalKlaar);
+  }, [online]);
   const { status, refresh } = usePlaytimeStatus(member?.id);
   // Het verhuisverhaal staat op het startscherm zodra de ouders een vertrekdatum hebben ingevuld.
   const verhaal = useVerhaalKind(member?.id, preview);
@@ -44,7 +51,7 @@ export default function KidHome() {
         <VakTegel nr={0} to="/kind/leren" icoon="leren" kleur="honing" titel="Leren" uit={!!off("learn")} />
         <VakTegel nr={1} to="/kind/spelletjes" icoon="spelletjes" kleur="lucht" titel="Spelletjes" uit={!!off("games")} />
         <VakTegel nr={2} to="/kind/filmpjes" icoon="filmpjes" kleur="terra" titel="Filmpjes" uit={!!off("videos")} alleenOnline={!online} />
-        <VakTegel nr={3} to="/kind/verhaal" icoon="luisteren" kleur="navy" titel="Verhaal van vandaag" alleenOnline={!online}
+        <VakTegel nr={3} to="/kind/verhaal" icoon="luisteren" kleur="navy" titel="Verhaal van vandaag" alleenOnline={!online && !verhaalKlaar}
           nieuw={nieuwVandaag(member?.id)} />
         <VakTegel nr={4} to="/kind/stickers" icoon="stickers" kleur="blad" titel="Stickerboek" alleenOnline={!online} />
         {verhaal.gids?.vertrek && <VakTegel nr={5} to="/kind/verhuizen" icoon="verhuizen" kleur="perzik" titel="Ons verhuisavontuur" />}

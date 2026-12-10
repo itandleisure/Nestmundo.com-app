@@ -73,6 +73,22 @@ export async function bewaarVerhaal(v: Luisterverhaal) {
   }
 }
 
+// Staat dit verhaal helemaal op het toestel (geluid en alle plaatjes)? Dan speelt het ook zonder internet.
+export async function verhaalOpToestel(v: Luisterverhaal): Promise<boolean> {
+  if (!("caches" in window)) return false;
+  try {
+    const c = await caches.open(CACHE);
+    for (const pad of bestanden(v)) if (!(await c.match(pad))) return false;
+    return true;
+  } catch { return false; }
+}
+
+// Het verhaal van vandaag én van morgen alvast bewaren (zo werkt het ook als je over middernacht offline bent).
+export function bewaarKomendeVerhalen() {
+  const morgen = new Date(); morgen.setDate(morgen.getDate() + 1);
+  return bewaarVerhaal(verhaalVanDeDag()).then(() => bewaarVerhaal(verhaalVanDeDag(morgen)));
+}
+
 // Een bestand als blob-URL, eerst van het toestel. Lukt dat niet, dan gewoon het pad.
 export async function bestandUrl(pad: string): Promise<string> {
   try {
