@@ -2,6 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { stopPreview, useSession } from "../../lib/session";
 import { supabase } from "../../lib/supabase";
 import { useEffect } from "react";
+import { useOnline } from "../../lib/online";
 import { fmtMin, usePlaytimeStatus } from "../../lib/playtime";
 import { flushPending } from "../../lib/leerWachtrij";
 import CoachlesBanner from "./CoachlesBanner";
@@ -15,6 +16,7 @@ import { nieuwVandaag } from "./luisteren/VerhaalVanDeDag";
 export default function KidHome() {
   const { member, preview } = useSession();
   const nav = useNavigate();
+  const online = useOnline();
   const { status, refresh } = usePlaytimeStatus(member?.id);
   // Het verhuisverhaal staat op het startscherm zodra de ouders een vertrekdatum hebben ingevuld.
   const verhaal = useVerhaalKind(member?.id, preview);
@@ -41,11 +43,11 @@ export default function KidHome() {
       <div className="vaktegels groot">
         <VakTegel nr={0} to="/kind/leren" icoon="leren" kleur="honing" titel="Leren" uit={!!off("learn")} />
         <VakTegel nr={1} to="/kind/spelletjes" icoon="spelletjes" kleur="lucht" titel="Spelletjes" uit={!!off("games")} />
-        <VakTegel nr={2} to="/kind/filmpjes" icoon="filmpjes" kleur="terra" titel="Filmpjes" uit={!!off("videos")} />
-        <VakTegel nr={3} to="/kind/verhaal" icoon="luisteren" kleur="navy" titel="Verhaal van vandaag"
+        <VakTegel nr={2} to="/kind/filmpjes" icoon="filmpjes" kleur="terra" titel="Filmpjes" uit={!!off("videos")} alleenOnline={!online} />
+        <VakTegel nr={3} to="/kind/verhaal" icoon="luisteren" kleur="navy" titel="Verhaal van vandaag" alleenOnline={!online}
           nieuw={nieuwVandaag(member?.id)} />
-        <VakTegel nr={4} to="/kind/stickers" icoon="stickers" kleur="blad" titel="Stickerboek" />
-        {verhaal.gids?.vertrek && <VakTegel nr={5} to="/kind/verhuizen" icoon="verhuizen" kleur="perzik" titel="Ons verhuisavontuur" />}
+        <VakTegel nr={4} to="/kind/stickers" icoon="stickers" kleur="blad" titel="Stickerboek" alleenOnline={!online} />
+        {verhaal.gids?.vertrek && <VakTegel nr={5} to="/kind/verhuizen" icoon="verhuizen" kleur="perzik" titel="Ons verhuisavontuur" alleenOnline={!online} />}
       </div>
       <p style={{ textAlign: "center", marginTop: "2rem" }}>
         <button className="secondary" onClick={async () => { if (preview) { stopPreview(); nav("/"); return; } await supabase.auth.signOut(); nav("/kinderen"); }}>👋 Stoppen</button>

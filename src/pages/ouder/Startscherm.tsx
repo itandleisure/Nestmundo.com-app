@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useSession } from "../../lib/session";
+import { useOnline } from "../../lib/online";
 import { errText, supabase } from "../../lib/supabase";
 import HomeIcoon from "../../huisstijl/HomeIcoon";
 import "../../huisstijl/huisstijl.css";
@@ -8,6 +9,7 @@ import "../../huisstijl/huisstijl.css";
 export interface Tegel {
   id: string; icoon: string; label: string; extra?: ReactNode;
   to?: string; onClick?: () => void;
+  offline?: boolean; // werkt ook zonder internet
 }
 export interface Snelkoppeling extends Tegel {
   groep: string;   // kopje in de keuzelijst, bijvoorbeeld de naam van een kind
@@ -27,6 +29,7 @@ function ordenen(order: string[] | null, tegels: Tegel[], snel: Snelkoppeling[])
 // en zet je snelkoppelingen naar instellingen erbij. Wordt per ouder opgeslagen, dus op telefoon en tablet hetzelfde.
 export default function Startscherm({ tegels, snelkoppelingen }: { tegels: Tegel[]; snelkoppelingen: Snelkoppeling[] }) {
   const { member } = useSession();
+  const online = useOnline();
   const [order, setOrder] = useState<string[] | null>(null);
   const [kanOpslaan, setKanOpslaan] = useState(true);
   const [bewerk, setBewerk] = useState(false);
@@ -81,13 +84,17 @@ export default function Startscherm({ tegels, snelkoppelingen }: { tegels: Tegel
               </div>
             </div>
           );
+          if (!online && !t.offline) return (
+            <div key={t.id} className="hometile alleen-online" data-app={app} aria-disabled="true"
+              title="Werkt alleen met internet">{inhoud}<span className="online-label">Alleen online</span></div>
+          );
           return t.to
             ? <Link key={t.id} className="hometile" data-app={app} to={t.to}>{inhoud}</Link>
             : <button key={t.id} className="hometile" data-app={app} onClick={t.onClick}>{inhoud}</button>;
         })}
       </div>
 
-      {!bewerk && <p className="indelen-knop">
+      {!bewerk && online && <p className="indelen-knop">
         <button className="link" onClick={() => setBewerk(true)}>✏️ Startscherm indelen</button></p>}
 
       {bewerk && <div className="card indelen-kaart">
