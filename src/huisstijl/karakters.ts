@@ -1,6 +1,6 @@
 // De vaste karakters van Nestmundo (docs/huisstijl.md, "Karakters"). Namen die in elke taal hetzelfde klinken.
 // Alleen opa en oma krijgen per taal een eigen aanspreekwoord.
-export type Karakter = "nesto" | "mila" | "teo" | "kiko" | "oma" | "lina";
+export type Karakter = "nesto" | "mila" | "teo" | "kiko" | "oma" | "opa" | "lina";
 
 export const KARAKTERS: Record<Karakter, { naam: string; wie: string }> = {
   nesto: { naam: "Nesto", wie: "de nestvogel, gids in de hele app" },
@@ -8,6 +8,7 @@ export const KARAKTERS: Record<Karakter, { naam: string; wie: string }> = {
   teo: { naam: "Teo", wie: "5 jaar, kleine broer, kan nog niet lezen" },
   kiko: { naam: "Kiko", wie: "de hond van het gezin, alleen blafjes" },
   oma: { naam: "Rosa", wie: "oma, woont in het oude land" },
+  opa: { naam: "Max", wie: "opa, woont met oma Rosa in het oude land" },
   lina: { naam: "Lina", wie: "9 jaar, buurmeisje in het nieuwe land" },
 };
 
@@ -16,5 +17,7 @@ export const OPA: Record<string, string> = { nl: "Opa", de: "Opa", es: "Abuelo",
 
 // Zoals een kind het karakter noemt, in de gegeven taal (standaard Nederlands).
 export function karakterNaam(k: Karakter, taal = "nl") {
-  return k === "oma" ? `${OMA[taal] ?? OMA.nl} ${KARAKTERS.oma.naam}` : KARAKTERS[k].naam;
+  if (k === "oma") return `${OMA[taal] ?? OMA.nl} ${KARAKTERS.oma.naam}`;
+  if (k === "opa") return `${OPA[taal] ?? OPA.nl} ${KARAKTERS.opa.naam}`;
+  return KARAKTERS[k].naam;
 }

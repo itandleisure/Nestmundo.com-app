@@ -52,6 +52,12 @@ const iconen: Record<string, () => React.ReactNode> = {
     <path d="M22 38c7-1 13 0 18 3M22 48c7-1 13 0 18 3M56 41c5-3 11-4 18-3M56 51c5-3 11-4 18-3" stroke={K.luchtLicht} strokeWidth="4" {...S} fill="none" />
     <path d="M48 8l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill={K.honing} />
   </>,
+  luisteren: () => <>
+    <path d="M14 56a34 34 0 0 1 68 0" stroke={K.navy} strokeWidth="9" {...S} fill="none" />
+    <rect x="8" y="50" width="20" height="32" rx="9" fill={K.terra} /><rect x="68" y="50" width="20" height="32" rx="9" fill={K.terra} />
+    <path d="M14 58v16" stroke={K.wit} strokeWidth="4" {...S} opacity=".8" />
+    <path d="M48 30l4 9 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill={K.honing} />
+  </>,
   aardrijkskunde: () => <>
     <circle cx="48" cy="48" r="38" fill={K.luchtLicht} />
     <circle cx="66" cy="30" r="9" fill={K.honing} />

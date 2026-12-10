@@ -65,9 +65,10 @@ Eigen vorm: stapstenen op een zandpad door een landschap, geen kopie van andere 
 ## Karakters
 Vaste groep (gekozen door Frans), in `src/huisstijl/karakters.ts` en getekend in `Figuurtje.tsx`:
 Nesto (de nestvogel), Mila (8, grote zus), Teo (5, kleine broer), Kiko (de hond, alleen blafjes),
-Oma Rosa (in het oude land) en Lina (9, buurmeisje in het nieuwe land). Later erbij: Opa Max en Samir (11).
+Oma Rosa en Opa Max (in het oude land) en Lina (9, buurmeisje in het nieuwe land). Later erbij: Samir (11).
+In plaatjes van verhalen staat een figuur als `{ t: "figuur", v: "mila" }` (zie `Plaatje.tsx`).
 Namen klinken in elke taal hetzelfde. Alleen opa en oma krijgen per taal een aanspreekwoord (`karakterNaam(k, taal)`:
-Oma/Abuela/Nonna/Grandma Rosa). Gebruik altijd deze figuren en namen, nooit nieuwe kinderen of dieren erbij verzinnen.
+Oma/Abuela/Nonna/Grandma Rosa, Opa/Abuelo Max). Gebruik altijd deze figuren en namen, nooit nieuwe kinderen of dieren erbij verzinnen.
 Echte ouders zijn geen karakter: die rol heeft het eigen gezin.
 
 ## Startscherm van ouders en opa/oma

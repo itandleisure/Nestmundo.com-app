@@ -11,7 +11,7 @@ import type { AgeBand } from "../../../lib/ageBands";
 export type Soort =
   | "vogel" | "nest" | "ei" | "boom" | "struik" | "bloem" | "zon" | "maan" | "ster" | "wolk" | "regen" | "berg" | "rots"
   | "huis" | "vuurtoren" | "toren" | "boot" | "vis" | "slak" | "egel" | "hond" | "kat" | "bal" | "appel" | "mens"
-  | "kaart" | "brief" | "blad" | "lichtbundel" | "golf" | "hartje" | "tekst";
+  | "kaart" | "brief" | "blad" | "lichtbundel" | "golf" | "hartje" | "tekst" | "figuur";
 
 export interface Ding {
   t: Soort;
