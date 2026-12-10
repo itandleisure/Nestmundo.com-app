@@ -3,14 +3,14 @@
 // daarna krijgt elk gezin dezelfde opname terug en kost hij niets meer.
 // Privacy: zinnen met de naam van een gezinslid gaan nooit naar ElevenLabs (antwoord "persoonlijk": het toestel leest
 // ze zelf voor). Naar ElevenLabs gaat alleen de zin zelf, zonder gebruiker of gezin.
-// Daglimiet: STEM_DAGLIMIET tekens per dag voor nieuwe opnames (standaard 5000).
+// Daglimiet: STEM_DAGLIMIET tekens per dag voor nieuwe opnames (standaard 100000).
 import { corsHeaders, json } from "../_shared/cors.ts";
 import { gebruikerId, rpcService } from "../_shared/db.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const SLEUTEL = Deno.env.get("ELEVENLABS_API_KEY");
-const DAGLIMIET = Number(Deno.env.get("STEM_DAGLIMIET") ?? "5000");
+const DAGLIMIET = Number(Deno.env.get("STEM_DAGLIMIET") ?? "100000");
 const MODEL = "eleven_v4";
 const INSTELLINGEN = { stability: 0.5, similarity_boost: 0.75 };
 
