@@ -163,3 +163,18 @@ export async function haalVooraf(teksten: string[], taal: string, karakter: Stem
     try { const r = await fetch(url); if (r.ok) await c.put(url, r); } catch { /* volgende keer */ }
   }
 }
+
+// Feestmoment: een vrolijk "woehoe"-geluid (vast bestand, ook offline), daarna roept Nesto iets leuks.
+const JUICH = ["Woehoe! Super gedaan!", "Joepie! Wat knap van jou!", "Hoera! Jij bent een kanjer!", "Yes! Dat ging goed, hè!"];
+export function juich() {
+  stilte();
+  const mijn = beurt;
+  const a = geefSpeler();
+  const daarna = () => {
+    a.onended = a.onerror = null;
+    if (mijn === beurt) void spreek(JUICH[Math.floor(Math.random() * JUICH.length)], "nl");
+  };
+  a.onended = a.onerror = daarna;
+  a.src = "/geluid/feest.mp3";
+  a.play().catch(daarna);
+}
