@@ -66,7 +66,7 @@ th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--lijn);
   justify-content: center; z-index: 50; color: #fff; text-align: center; padding: 1rem; }
 .overlay .card { color: var(--ink); max-width: 420px; }
 .answer-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .8rem; max-width: 520px; }
-.answer-grid button { font-size: 1.6rem; padding: 1.1rem; border-radius: 18px; }
+.answer-grid button { font-size: clamp(1.6rem, 6vw, 2.4rem); padding: clamp(1.1rem, 3.5vw, 1.6rem); border-radius: 18px; }
 .stickers { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: .6rem; }
 .sticker { background: #fff; border-radius: 16px; text-align: center; padding: .6rem; border: 2px dashed var(--lijn); font-size: 2.4rem; }
 .sticker.got { border-style: solid; border-color: var(--terra); }
@@ -461,3 +461,10 @@ img { -webkit-touch-callout: none; }
 .hometile.alleen-online > :not(.online-label), .vaktegel.alleen-online > :not(.online-label) { opacity: .4; }
 .hometile.alleen-online .online-label { margin: 0; }
 .vaktegel .vt-online { position: absolute; top: .5rem; left: 50%; transform: translateX(-50%); margin: 0; z-index: 2; }
+
+/* Leren, woordjes: de antwoorden zijn plaatjes. Groot en vierkant, zodat een kind ze op de telefoon goed ziet
+   en makkelijk raakt; op een tablet groeien ze mee. */
+.answer-grid.plaatjes { max-width: min(92vw, 760px); gap: clamp(.7rem, 3vw, 1.4rem); }
+.answer-grid.plaatjes button { aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+  font-size: clamp(4rem, 20vw, 9rem); line-height: 1; padding: .4rem; }
+.leren-luister { font-size: clamp(2rem, 7vw, 3rem); padding: clamp(.9rem, 3vw, 1.3rem) clamp(1.6rem, 6vw, 2.6rem); border-radius: 22px; }
