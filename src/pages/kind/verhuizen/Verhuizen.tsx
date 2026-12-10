@@ -2,11 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useSession } from "../../../lib/session";
 import { memberAgeLevel } from "../../../lib/ageLevel";
-import { speak } from "../../../lib/words";
+import { spreek, haalVooraf, type StemKarakter } from "../../../lib/stem";
 import { LANDEN, landVlag, landNaam } from "../../../lib/verhuisgids";
 import {
   DAGEN, GEVOELENS, HOOFDSTUKKEN, datum, dagenTussen, isJong, kanSchrijven, opdrachtVraag, planning, spreekIn,
-  vandaag, vertellerVan, vul, weetjesVoor, woordjesVoor, type Antwoord, type Context, type Opdracht, type Optie,
+  vandaag, vertellerVan, vul, vulStem, weetjesVoor, woordjesVoor, type Antwoord, type Context, type Hoofdstuk, type Opdracht, type Optie,
 } from "../../../lib/verhuisverhaal";
 import { useVerhaalKind } from "../../../lib/verhuisverhaalData";
 import { nestThema } from "../../../huisstijl/kleuren";
@@ -16,7 +16,39 @@ import Figuurtje from "../../../huisstijl/Figuurtje";
 import { Confetti } from "../../../huisstijl/Feest";
 import "./verhuizen.css";
 
-const lees = (t: string) => speak(t, "nl");
+// Alles wordt voorgelezen met de stem van Nestmundo (Daantje). Het verhaal zelf spreekt de verteller;
+// zodra de figuren een eigen stem hebben, klinkt die vanzelf (karakter wordt meegegeven).
+const lees = (t: string, karakter?: StemKarakter) => { void spreek(t, "nl", { karakter }); };
+const KLAAR_ZIN = "Goed gedaan! Je krijgt een stempel op je verhaalpad.";
+const REACTIE_ZWAAR = "Dat mag. Alle gevoelens zijn goed. Vertel het ook aan papa of mama.";
+const REACTIE_FIJN = "Fijn dat je het vertelt!";
+const REIS = [
+  { e: "📦", t: "De verhuiswagen haalt de dozen op." }, { e: "🧳", t: "Je pakt je eigen koffer en je knuffel." },
+  { e: "👋", t: "We zwaaien naar ons oude huis." }, { e: "🚗✈️", t: "We reizen met de auto of het vliegtuig." },
+  { e: "🏡", t: "We komen aan in ons nieuwe huis." }, { e: "🛏️", t: "Je slaapt de eerste nacht in je nieuwe kamer." },
+];
+const routeZin = (c: Context) => `Van ${c.route.van === "anders" ? "ons oude land" : landNaam(c.route.van)} naar ${LANDEN[c.route.naar].naam}.`;
+
+// Haal de stem van de open hoofdstukken (en het volgende) alvast op, zodat het verhaal ook zonder internet klinkt.
+async function stemVooraf(hs: Hoofdstuk[], c: Context) {
+  const jong = isJong(c.band);
+  for (const h of hs) {
+    const wie = vertellerVan(h, c.band);
+    await haalVooraf((jong ? h.jong : h.oud).map((r) => vulStem(r, c)), "nl", wie === "kiko" ? "nesto" : wie);
+    const los: string[] = [vul(h.titel, c)];
+    for (const o of h.opdrachten) {
+      const v = opdrachtVraag(o, c.band);
+      if (v) los.push(vul(v, c));
+      if (o.soort === "kies" && jong) los.push(...o.opties.map((x) => vul(x.label, c)));
+      if (o.soort === "gevoel") los.push(REACTIE_ZWAAR, REACTIE_FIJN, ...(jong ? GEVOELENS.map((g) => g.label) : []));
+      if (o.soort === "weetjes") los.push(...weetjesVoor(c.route.naar).map((w) => w.tekst));
+      if (o.soort === "reisdag") los.push(...REIS.map((r) => r.t));
+      if (o.soort === "route") los.push(routeZin(c));
+      if (o.soort === "dag") los.push(...DAGEN.map((d) => d.lang));
+    }
+    await haalVooraf([...los, KLAAR_ZIN], "nl");
+  }
+}
 
 function useVerhaalScherm() {
   const { member, preview } = useSession();
@@ -34,6 +66,13 @@ export function VerhuisPad() {
   const { member, band, ctx, gids, antwoorden, geladen } = useVerhaalScherm();
   const nav = useNavigate();
   const plan = useMemo(() => gids?.vertrek ? planning(datum(gids.vertrek), gids.start ? datum(gids.start) : null, gids.open) : [], [gids]);
+
+  const vooraf = plan.filter((p) => p.isOpen && !antwoorden[p.hoofdstuk.id]).map((p) => p.hoofdstuk)
+    .concat(plan.filter((p) => !p.isOpen).slice(0, 1).map((p) => p.hoofdstuk));
+  const voorafSleutel = vooraf.map((h) => h.id).join(",");
+  useEffect(() => {
+    if (ctx && voorafSleutel) void stemVooraf(vooraf, ctx);
+  }, [voorafSleutel, ctx?.band, ctx?.route.naar]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!geladen) return <div className={nestThema(member?.age_band)}><div className="wrap"><p className="muted">Even laden…</p></div></div>;
   if (!ctx) return <div className={nestThema(member?.age_band)}><div className="wrap">
@@ -95,8 +134,11 @@ export function VerhuisHoofdstuk() {
   useEffect(() => { if (h && antwoorden[h.id]) setAntwoord(antwoorden[h.id]); }, [h, antwoorden]);
 
   const regels = h && ctx ? (jong ? h.jong : h.oud).map((r) => vul(r, ctx)) : [];
+  const stemRegels = h && ctx ? (jong ? h.jong : h.oud).map((r) => vulStem(r, ctx)) : [];
+  const verteller = h ? vertellerVan(h, band) : "nesto";
+  const zegRegel = () => lees(stemRegels[regel], verteller === "kiko" ? "nesto" : verteller);
   // Kleuters krijgen alles meteen voorgelezen.
-  useEffect(() => { if (kleuter && stap === 0 && regels[regel]) lees(regels[regel]); }, [kleuter, stap, regel, regels.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (kleuter && stap === 0 && stemRegels[regel]) zegRegel(); }, [kleuter, stap, regel, stemRegels.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!geladen) return <div className={nestThema(member?.age_band)}><div className="wrap"><p className="muted">Even laden…</p></div></div>;
   if (!h || !ctx || !gids) return <div className="wrap"><p><Link to="/kind/verhuizen">← Terug naar het verhaal</Link></p></div>;
@@ -122,10 +164,10 @@ export function VerhuisHoofdstuk() {
         </div>
 
         {stap === 0 && <div className="vh-verhaal">
-          <Figuurtje naam={wie} size={jong ? 200 : 170} onClick={() => lees(regels[regel])} />
-          <div className="vh-ballon" onClick={() => lees(regels[regel])}>
+          <Figuurtje naam={wie} size={jong ? 200 : 170} onClick={zegRegel} />
+          <div className="vh-ballon" onClick={zegRegel}>
             <p>{regels[regel]}</p>
-            <button type="button" className="vh-spk" aria-label="Voorlezen" onClick={(e) => { e.stopPropagation(); lees(regels[regel]); }}>🔊</button>
+            <button type="button" className="vh-spk" aria-label="Voorlezen" onClick={(e) => { e.stopPropagation(); zegRegel(); }}>🔊</button>
           </div>
           <div className="vh-verder">
             {regel > 0 && <button type="button" className="secondary" onClick={() => setRegel(regel - 1)}>←</button>}
@@ -141,8 +183,8 @@ export function VerhuisHoofdstuk() {
 
         {stap === laatste && <div className="vh-klaar">
           <Confetti />
-          <Nesto size={150} stemming="blij" onClick={() => lees("Goed gedaan! Je krijgt een stempel op je verhaalpad.")} />
-          <div className="vh-ballon"><p>Goed gedaan! Je krijgt een stempel op je verhaalpad.</p></div>
+          <Nesto size={150} stemming="blij" onClick={() => lees(KLAAR_ZIN)} />
+          <div className="vh-ballon"><p>{KLAAR_ZIN}</p></div>
           <div className="vh-stempel-groot">{h.icoon}<span>✓</span></div>
           <p className="vh-ouders">💬 Papa of mama kan zien wat je koos. Praat er samen over!</p>
           <button type="button" className="vh-groot" onClick={() => nav("/kind/verhuizen")}>Terug naar mijn pad</button>
@@ -169,7 +211,7 @@ function OpdrachtScherm({ o, ctx, band, antwoord, zet, verder, laatste, tekenen 
     const gekozen = (antwoord[key] as string[] | undefined) ?? [];
     const zwaar = o.soort === "gevoel" && gekozen.some((g) => ["verdrietig", "boos", "spannend"].includes(g));
     const reactie = o.soort === "gevoel" && gekozen.length > 0
-      ? zwaar ? "Dat mag. Alle gevoelens zijn goed. Vertel het ook aan papa of mama." : "Fijn dat je het vertelt!" : null;
+      ? zwaar ? REACTIE_ZWAAR : REACTIE_FIJN : null;
     return <>
       {Vraag}
       {max && <p className="vh-max">{gekozen.length} van {max} gekozen</p>}
@@ -213,7 +255,7 @@ function OpdrachtScherm({ o, ctx, band, antwoord, zet, verder, laatste, tekenen 
   }
   if (o.soort === "route") {
     const van = ctx.route.van === "anders" ? "🏠" : landVlag(ctx.route.van);
-    const t = `Van ${ctx.route.van === "anders" ? "ons oude land" : landNaam(ctx.route.van)} naar ${LANDEN[ctx.route.naar].naam}.`;
+    const t = routeZin(ctx);
     return <>
       <h2 className="vh-vraag" onClick={() => lees(t)}>Hier gaan we heen <span className="vh-spk klein">🔊</span></h2>
       <div className="vh-route" onClick={() => lees(t)}>
@@ -256,11 +298,7 @@ function OpdrachtScherm({ o, ctx, band, antwoord, zet, verder, laatste, tekenen 
     </>;
   }
   // reisdag
-  const reis = [
-    { e: "📦", t: "De verhuiswagen haalt de dozen op." }, { e: "🧳", t: "Je pakt je eigen koffer en je knuffel." },
-    { e: "👋", t: "We zwaaien naar ons oude huis." }, { e: "🚗✈️", t: "We reizen met de auto of het vliegtuig." },
-    { e: "🏡", t: "We komen aan in ons nieuwe huis." }, { e: "🛏️", t: "Je slaapt de eerste nacht in je nieuwe kamer." },
-  ];
+  const reis = REIS;
   return <>
     <h2 className="vh-vraag">Zo gaat de reisdag</h2>
     <div className="vh-reis">{reis.map((r, i) => <button key={i} type="button" className="vh-reisstap" onClick={() => lees(r.t)}>
