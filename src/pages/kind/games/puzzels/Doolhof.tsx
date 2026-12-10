@@ -34,7 +34,7 @@ export default function Doolhof({ lang = "nl", band = "6-7", startLevel = 1, onR
   const ronde = useRonde(startLevel, (l) => ({ d: maakDoolhof(doolhofConfig(band, l)), f: FIGUREN[Math.floor(Math.random() * FIGUREN.length)] }), onRound);
   const { d, f } = ronde.p;
   return (
-    <Kader lang={lang} emoji="🌀" titel={tx(lang, { nl: "Doolhof", en: "Maze", es: "Laberinto" })} lvl={ronde.lvl}
+    <Kader lang={lang} id="doolhof" titel={tx(lang, { nl: "Doolhof", en: "Maze", es: "Laberinto" })} lvl={ronde.lvl}
       uitleg={tx(lang, UITLEG) + (d.sleutel !== null ? tx(lang, SLEUTEL) : "")} voorlezen={band === "3-5" || band === "6-7"}
       klaar={ronde.result !== null} result={ronde.result} onNieuw={ronde.nieuw}>
       <Bord key={ronde.id} lang={lang} d={d} wie={f.wie} doelEmoji={f.doel} onBegin={ronde.begin} onKlaar={ronde.klaar} />

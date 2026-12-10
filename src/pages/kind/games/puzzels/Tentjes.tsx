@@ -24,7 +24,7 @@ export default function Tentjes({ lang = "nl", band = "6-7", startLevel = 1, onR
   const ronde = useRonde(startLevel, (l) => maakTentjes(tentConfig(band, l)), onRound);
   const p = ronde.p;
   return (
-    <Kader lang={lang} emoji="⛺" titel={tx(lang, { nl: "Tentjes", en: "Tents", es: "Tiendas" })} lvl={ronde.lvl}
+    <Kader lang={lang} id="tentjes" titel={tx(lang, { nl: "Tentjes", en: "Tents", es: "Tiendas" })} lvl={ronde.lvl}
       uitleg={tx(lang, UITLEG) + (p.getallen ? tx(lang, GETALLEN) : "")} voorlezen={band === "3-5" || band === "6-7"}
       klaar={ronde.result !== null} result={ronde.result} onNieuw={ronde.nieuw}>
       <Bord key={ronde.id} lang={lang} p={p} onBegin={ronde.begin} onKlaar={ronde.klaar} />

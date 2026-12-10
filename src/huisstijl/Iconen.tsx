@@ -258,6 +258,109 @@ const iconen: Record<string, () => React.ReactNode> = {
       <path d="M-18-12a22 22 0 0 1 10-8" stroke={K.luchtLicht} strokeWidth="4" fill="none" {...S} />
     </g>
   </>,
+  // Puzzels (elk een eigen icoon, zelfde regels als de vakken)
+  sudoku: () => <>
+    <rect x="10" y="10" width="76" height="76" rx="14" fill={K.wit} />
+    <rect x="10" y="10" width="38" height="38" rx="14" fill={K.luchtLicht} /><rect x="48" y="48" width="38" height="38" rx="14" fill={K.luchtLicht} />
+    <path d="M48 14v68M14 48h68" stroke={K.lucht} strokeWidth="5" {...S} />
+    <text x="29" y="38" fontSize="22" fill={K.diep} fontFamily="Inter, system-ui, sans-serif" fontWeight="800" textAnchor="middle">1</text><text x="67" y="38" fontSize="22" fill={K.terra} fontFamily="Inter, system-ui, sans-serif" fontWeight="800" textAnchor="middle">2</text>
+    <text x="29" y="76" fontSize="22" fill={K.terra} fontFamily="Inter, system-ui, sans-serif" fontWeight="800" textAnchor="middle">2</text><text x="67" y="76" fontSize="22" fill={K.diep} fontFamily="Inter, system-ui, sans-serif" fontWeight="800" textAnchor="middle">1</text>
+  </>,
+  woordzoeker: () => <>
+    <rect x="8" y="12" width="64" height="64" rx="12" fill={K.perzikLicht} />
+    <rect x="13" y="35" width="54" height="18" rx="9" fill={K.honing} />
+    {[..."ABCD"].map((l, c) => <text key={`a${c}`} x={22 + c * 12.5} y="29" fontSize="13" fill={K.terra} fontFamily="Inter, system-ui, sans-serif" fontWeight="800" textAnchor="middle">{l}</text>)}
+    {[..."NEST"].map((l, c) => <text key={`b${c}`} x={22 + c * 12.5} y="49" fontSize="13" fill={K.diep} fontFamily="Inter, system-ui, sans-serif" fontWeight="800" textAnchor="middle">{l}</text>)}
+    <text x="22" y="69" fontSize="13" fill={K.terra} fontFamily="Inter, system-ui, sans-serif" fontWeight="800" textAnchor="middle">K</text><text x="34.5" y="69" fontSize="13" fill={K.terra} fontFamily="Inter, system-ui, sans-serif" fontWeight="800" textAnchor="middle">I</text>
+    <circle cx="64" cy="62" r="16" fill="#ffffffb0" stroke={K.lucht} strokeWidth="7" />
+    <path d="M76 74l10 10" stroke={K.navy} strokeWidth="9" {...S} />
+    <path d="M56 57a10 10 0 0 1 6-5" stroke={K.wit} strokeWidth="4" fill="none" {...S} />
+  </>,
+  kamers: () => <>
+    <rect x="10" y="10" width="44" height="34" rx="9" fill={K.terra} />
+    <rect x="58" y="10" width="28" height="76" rx="9" fill={K.honing} />
+    <rect x="10" y="48" width="44" height="38" rx="9" fill={K.lucht} />
+    <text x="32" y="35" fontSize="22" fill={K.wit} fontFamily="Inter, system-ui, sans-serif" fontWeight="800" textAnchor="middle">4</text><text x="72" y="56" fontSize="22" fill={K.diep} fontFamily="Inter, system-ui, sans-serif" fontWeight="800" textAnchor="middle">3</text>
+    <text x="32" y="75" fontSize="22" fill={K.wit} fontFamily="Inter, system-ui, sans-serif" fontWeight="800" textAnchor="middle">6</text>
+    <path d="M17 18h14" stroke={K.perzikLicht} strokeWidth="4" {...S} />
+  </>,
+  zonmaan: () => <>
+    {[-60, -30, 0, 30, 60].map((a) => <path key={a} d="M48 8v10" stroke={K.honing} strokeWidth="6" {...S} transform={`rotate(${a - 90} 48 48)`} />)}
+    <path d="M48 18a30 30 0 0 0 0 60z" fill={K.honing} />
+    <path d="M48 18a30 30 0 0 1 0 60z" fill={K.navy} />
+    <path d="M64 30a18 18 0 1 0 4 32 20 20 0 0 1-4-32z" fill="#f3e2b0" />
+    <circle cx="72" cy="34" r="2.5" fill={K.wit} />
+    <path d="M30 34a16 16 0 0 1 8-8" stroke={K.wit} strokeWidth="4" fill="none" {...S} />
+  </>,
+  tentjes: () => <>
+    <rect x="6" y="74" width="84" height="12" rx="6" fill={K.blad} />
+    <path d="M12 78L40 30l28 48z" fill={K.terra} />
+    <path d="M40 30l-9 48h18z" fill={K.terraDonker} />
+    <path d="M40 30l-6-10M40 30l6-10" stroke={K.diep} strokeWidth="4" {...S} />
+    <rect x="73" y="58" width="6" height="18" rx="2" fill={K.terraDonker} />
+    <circle cx="76" cy="48" r="13" fill={K.blad} /><circle cx="71" cy="44" r="4" fill="#5cbd86" />
+    <path d="M22 66l8-14" stroke={K.perzik} strokeWidth="4" {...S} />
+  </>,
+  bruggen: () => <>
+    <rect x="6" y="12" width="84" height="72" rx="16" fill={K.luchtLicht} />
+    <path d="M38 32h20M24 46v12" stroke={K.terra} strokeWidth="8" {...S} />
+    <path d="M43 28v8M48 28v8M53 28v8" stroke={K.perzikLicht} strokeWidth="2.5" {...S} />
+    <circle cx="24" cy="32" r="14" fill={K.blad} /><circle cx="72" cy="32" r="14" fill={K.blad} /><circle cx="24" cy="70" r="12" fill={K.blad} />
+    <text x="24" y="38" fontSize="16" fill={K.wit} fontFamily="Inter, system-ui, sans-serif" fontWeight="800" textAnchor="middle">2</text><text x="72" y="38" fontSize="16" fill={K.wit} fontFamily="Inter, system-ui, sans-serif" fontWeight="800" textAnchor="middle">1</text>
+    <text x="24" y="76" fontSize="15" fill={K.wit} fontFamily="Inter, system-ui, sans-serif" fontWeight="800" textAnchor="middle">1</text>
+    <path d="M50 66c6-4 11 4 17 0s11 4 17 0" stroke={K.lucht} strokeWidth="4" fill="none" {...S} />
+  </>,
+  doolhof: () => <>
+    <rect x="8" y="8" width="80" height="80" rx="16" fill={K.perzikLicht} />
+    <path d="M22 22h52v24M22 36v38h22M74 74H58V58M36 36v24M36 36h24v24H48" stroke={K.navy} strokeWidth="6" fill="none" {...S} />
+    <circle cx="15" cy="29" r="5" fill={K.blad} />
+    <path d="M67 64l2.4 5 5.6.6-4.2 3.8 1.2 5.6-5-2.8-5 2.8 1.2-5.6-4.2-3.8 5.6-.6z" fill={K.honing} transform="translate(-21 -6)" />
+    <path d="M16 15h10" stroke={K.wit} strokeWidth="4" {...S} />
+  </>,
+  verbind: () => <>
+    <path d="M48 12L58 38 86 38 63 54 72 82 48 65 24 82 33 54 10 38 38 38z" fill="none" stroke={K.lucht} strokeWidth="4" strokeDasharray="1 8" {...S} />
+    <path d="M48 12L58 38 86 38 63 54" fill="none" stroke={K.terra} strokeWidth="5" {...S} />
+    {[[48, 12], [58, 38], [86, 38], [63, 54], [72, 82], [48, 65], [24, 82], [33, 54], [10, 38], [38, 38]].map(([x, y], i) =>
+      <circle key={i} cx={x} cy={y} r={i < 4 ? 6 : 5} fill={i < 4 ? K.terra : K.navy} />)}
+    <g transform="rotate(35 50 62)"><rect x="44" y="40" width="12" height="30" rx="3" fill={K.honing} /><path d="M44 70h12l-6 10z" fill={K.perzikLicht} /><path d="M47.5 76h5L50 80z" fill={K.diep} /></g>
+  </>,
+  rebus: () => <>
+    <rect x="6" y="22" width="40" height="50" rx="12" fill={K.wit} />
+    <path d="M26 36c-10 0-14 10-12 18s8 12 12 12 10-4 12-12-2-18-12-18z" fill={K.blad} />
+    <path d="M26 36c0-6 4-8 8-8" stroke={K.bladDonker} strokeWidth="4" fill="none" {...S} />
+    <path d="M18 50a8 8 0 0 1 4-6" stroke={K.wit} strokeWidth="3.5" fill="none" {...S} />
+    <rect x="52" y="22" width="38" height="50" rx="12" fill={K.honing} />
+    <text x="71" y="60" fontSize="30" fill={K.diep} fontFamily="Inter, system-ui, sans-serif" fontWeight="800" textAnchor="middle">?</text>
+  </>,
+  kruiswoord: () => <>
+    {[8, 30, 52, 74].map((x, i) => <rect key={`h${i}`} x={x} y="38" width="20" height="20" rx="5" fill={i === 2 ? K.honing : K.lucht} />)}
+    {[10, 66].map((y, i) => <rect key={`v${i}`} x="52" y={y} width="20" height="20" rx="5" fill={K.terra} />)}
+    {[..."NEST"].map((l, i) => <text key={i} x={18 + i * 22} y="53" fontSize="14" fill={i === 2 ? K.diep : K.wit} fontFamily="Inter, system-ui, sans-serif" fontWeight="800" textAnchor="middle">{l}</text>)}
+    <text x="62" y="25" fontSize="14" fill={K.wit} fontFamily="Inter, system-ui, sans-serif" fontWeight="800" textAnchor="middle">Z</text><text x="62" y="81" fontSize="14" fill={K.wit} fontFamily="Inter, system-ui, sans-serif" fontWeight="800" textAnchor="middle">N</text>
+    <path d="M12 42h6" stroke={K.luchtLicht} strokeWidth="3" {...S} />
+  </>,
+  tegenpolen: () => <>
+    <circle cx="30" cy="44" r="22" fill={K.lucht} /><circle cx="74" cy="50" r="11" fill={K.terra} />
+    <path d="M20 34a12 12 0 0 1 8-6" stroke={K.wit} strokeWidth="4" fill="none" {...S} />
+    <path d="M30 80h40M30 80l7-7M30 80l7 7M70 80l-7-7M70 80l-7 7" stroke={K.navy} strokeWidth="5" fill="none" {...S} />
+  </>,
+  cijferleggen: () => <>
+    <rect x="8" y="12" width="80" height="44" rx="12" fill={K.perzikLicht} />
+    {[0, 1, 2].map((i) => <rect key={i} x={16 + i * 22} y="22" width="18" height="24" rx="5" fill={i < 2 ? K.lucht : K.wit} />)}
+    <text x="25" y="40" fontSize="16" fill={K.wit} fontFamily="Inter, system-ui, sans-serif" fontWeight="800" textAnchor="middle">4</text><text x="47" y="40" fontSize="16" fill={K.wit} fontFamily="Inter, system-ui, sans-serif" fontWeight="800" textAnchor="middle">2</text>
+    <g transform="rotate(-8 62 72)"><rect x="50" y="58" width="22" height="28" rx="6" fill={K.honing} /><text x="61" y="78" fontSize="18" fill={K.diep} fontFamily="Inter, system-ui, sans-serif" fontWeight="800" textAnchor="middle">7</text></g>
+    <path d="M80 50c2 8-2 14-8 16" stroke={K.terra} strokeWidth="4" fill="none" {...S} /><path d="M71 61l1 5 5-1" stroke={K.terra} strokeWidth="4" fill="none" {...S} />
+  </>,
+  verschillen: () => <>
+    {[6, 50].map((x, i) => <g key={x}>
+      <rect x={x} y="14" width="40" height="52" rx="10" fill={K.luchtLicht} />
+      <path d={`M${x} 52c12-8 22-8 40 0v4a10 10 0 0 1-10 10H${x + 10}a10 10 0 0 1-10-10z`} fill={K.blad} />
+      {i === 0 && <circle cx={x + 28} cy="30" r="7" fill={K.honing} />}
+      <circle cx={x + 12} cy="32" r="4" fill={K.wit} />
+    </g>)}
+    <circle cx="78" cy="30" r="12" fill="none" stroke={K.terra} strokeWidth="4.5" strokeDasharray="5 4" />
+    <circle cx="38" cy="76" r="10" fill={K.wit} stroke={K.navy} strokeWidth="5" /><path d="M45 83l8 8" stroke={K.navy} strokeWidth="6" {...S} />
+  </>,
   ster: () => <path d="M48 10l11 23 25 3-18 17 5 25-23-12-23 12 5-25-18-17 25-3z" fill={K.honing} />,
 };
 

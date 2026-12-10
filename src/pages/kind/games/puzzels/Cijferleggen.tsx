@@ -19,7 +19,7 @@ export default function Cijferleggen({ lang = "nl", band = "6-7", startLevel = 1
 }) {
   const ronde = useRonde(startLevel, (l) => maakCijfers(cijferConfig(band, l)), onRound);
   return (
-    <Kader lang={lang} emoji="🔟" titel={tx(lang, { nl: "Cijferleggen", en: "Number fit", es: "Encaja los números" })} lvl={ronde.lvl}
+    <Kader lang={lang} id="cijferleggen" titel={tx(lang, { nl: "Cijferleggen", en: "Number fit", es: "Encaja los números" })} lvl={ronde.lvl}
       uitleg={tx(lang, UITLEG)} voorlezen={band === "3-5" || band === "6-7"}
       klaar={ronde.result !== null} result={ronde.result} onNieuw={ronde.nieuw}>
       <Bord key={ronde.id} lang={lang} p={ronde.p} voorlezen={band === "3-5"} onBegin={ronde.begin} onKlaar={ronde.klaar} />

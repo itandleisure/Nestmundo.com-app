@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useGameLevel } from "../../../lib/gameLevel";
+import { SpelKlaar, SpelKop } from "../../../huisstijl/Spel";
 
 // Ballonnen prikken, ook voor kleuters (geen tekst nodig):
 // elk level heeft een doel (10, 15 of 20 ballonnen), te zien als rij ballonnetjes bovenin.
@@ -9,7 +10,29 @@ import { useGameLevel } from "../../../lib/gameLevel";
 const goalFor = (lvl: number) => (lvl <= 2 ? 10 : lvl <= 4 ? 15 : 20);
 const riseMs = (lvl: number) => Math.max(2200, 6500 - (lvl - 1) * 700);
 const spawnMs = (lvl: number) => Math.max(420, 1000 - (lvl - 1) * 90);
-const HUES = [0, 40, 120, 200, 280, 320];
+// Ballonkleuren uit het logo (lijf, schaduw).
+const KLEUREN = [["#3d8fd1", "#2f74ad"], ["#c8643b", "#a54f2c"], ["#efc56b", "#d9a441"], ["#3aa66a", "#2b8253"], ["#eba07a", "#d07a50"], ["#1f4e79", "#163a5b"]];
+const HUES = KLEUREN.map((_, i) => i);
+
+function BallonTekening({ kleur, klein }: { kleur: number; klein?: boolean }) {
+  const [a, b] = KLEUREN[kleur % KLEUREN.length];
+  return <svg viewBox="0 0 64 104" aria-hidden="true">
+    <g className={klein ? undefined : "bl-wiebel"}>
+      {!klein && <path d="M32 70c-4 8 4 14 0 22s4 10 0 12" stroke="#1f4e7980" strokeWidth="2" fill="none" strokeLinecap="round" />}
+      <path d="M32 4C15 4 4 18 4 34c0 18 16 32 28 36 12-4 28-18 28-36C60 18 49 4 32 4z" fill={a} />
+      <path d="M48 16c6 6 8 14 6 22-4 14-14 24-22 28 10-8 18-18 18-32 0-6-1-12-2-18z" fill={b} opacity=".55" />
+      <path d="M18 18c-4 4-6 10-6 14" stroke="#fff" strokeWidth="5" strokeLinecap="round" fill="none" opacity=".8" />
+      <path d="M27 70h10l-5 6z" fill={b} />
+    </g>
+  </svg>;
+}
+function Plop({ kleur }: { kleur: number }) {
+  const [a] = KLEUREN[kleur % KLEUREN.length];
+  return <svg viewBox="0 0 64 64" className="bl-plop" aria-hidden="true">
+    {Array.from({ length: 8 }, (_, i) => <rect key={i} x="29" y="2" width="6" height="16" rx="3" fill={a} transform={`rotate(${i * 45} 32 32)`} />)}
+    <circle cx="32" cy="32" r="6" fill="#efc56b" />
+  </svg>;
+}
 
 let audio: AudioContext | null = null;
 function toon(freq: number, ms: number, delay = 0, type: OscillatorType = "triangle") {
@@ -70,27 +93,27 @@ export default function Ballonnen({ memberId, startOffset = 0 }: { memberId?: st
 
   return (
     <div>
-      <div className="row" style={{ justifyContent: "space-between", alignItems: "center", marginBottom: ".4rem" }}>
-        <span aria-label={`Level ${lvl}`} style={{ fontSize: "1.3rem" }}>{"⭐".repeat(Math.min(lvl, 10))}</span>
-        <span aria-label={`${popped} van ${goal}`} style={{ display: "flex", flexWrap: "wrap", gap: 2, fontSize: "1.1rem" }}>
-          {Array.from({ length: goal }, (_, i) => <span key={i} style={{ opacity: i < popped ? 1 : 0.2 }}>🎈</span>)}
-        </span>
-      </div>
-      <div style={{ position: "relative", height: 440, background: "linear-gradient(#bfe3ff, #eef8ff)", borderRadius: 16, overflow: "hidden", touchAction: "manipulation" }}>
-        <style>{`@keyframes ballon-op { from { transform: translateY(0) } to { transform: translateY(-540px) } }
-          @keyframes ballon-feest { 0% { transform: scale(.3) } 60% { transform: scale(1.2) } 100% { transform: scale(1) } }`}</style>
+      <SpelKop id="ballonnen" titel="Ballonnen prikken" niveau={Math.min(lvl, 5)} rechts={
+        <span className="bl-teller" aria-label={`${popped} van ${goal}`}>
+          {Array.from({ length: goal }, (_, i) => <span key={i} style={{ opacity: i < popped ? 1 : 0.25, width: 18 }}><BallonTekening kleur={i} klein /></span>)}
+        </span>} />
+      <div className="bl-lucht">
+        <svg className="nk-wolk w1" viewBox="0 0 80 32"><path d="M10 30a10 10 0 0 1 4-19 14 14 0 0 1 26-6 12 12 0 0 1 22 6 10 10 0 0 1 8 19z" /></svg>
+        <svg className="nk-wolk w2" viewBox="0 0 80 32"><path d="M10 30a10 10 0 0 1 4-19 14 14 0 0 1 26-6 12 12 0 0 1 22 6 10 10 0 0 1 8 19z" /></svg>
+        <svg className="nk-heuvel" viewBox="0 0 400 60" preserveAspectRatio="none">
+          <path d="M0 40C80 10 160 10 240 30S360 50 400 28V60H0z" className="h1" />
+          <path d="M0 50C100 30 200 44 300 40S380 34 400 44V60H0z" className="h2" />
+        </svg>
         {balloons.map((b) => (
-          <button key={b.id} onPointerDown={() => prik(b)} aria-label="Ballon"
-            style={{ position: "absolute", left: `${b.x}%`, bottom: -70, fontSize: "3.2rem", background: "none", padding: 0, border: 0,
-              filter: `hue-rotate(${b.hue}deg)`, animation: `ballon-op ${riseMs(lvl)}ms linear forwards`,
-              animationPlayState: b.popped ? "paused" : "running" }}>{b.popped ? "💥" : "🎈"}</button>
+          <button key={b.id} className="bl-ballon" onPointerDown={() => prik(b)} aria-label="Ballon"
+            style={{ left: `${b.x}%`, animation: `bl-op ${riseMs(lvl)}ms linear forwards`, animationPlayState: b.popped ? "paused" : "running" }}>
+            {b.popped ? <Plop kleur={b.hue} /> : <BallonTekening kleur={b.hue} />}
+          </button>
         ))}
         {done && (
-          <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
-            background: "rgba(255,255,255,.75)", gap: "1rem" }}>
-            <div style={{ fontSize: "5rem", animation: "ballon-feest .6s ease-out" }}>🎉</div>
-            <div style={{ fontSize: "2rem" }}>{"⭐".repeat(Math.min(lvl, 10))}</div>
-            <button className="opnieuw" onClick={volgende} aria-label="Volgend level" style={{ fontSize: "2.5rem", padding: ".4rem 1.6rem", borderRadius: 999 }}>▶️</button>
+          <div className="bl-feest">
+            <SpelKlaar titel="Alle ballonnen geprikt!" compact sterren={{ aantal: Math.min(lvl, 5), van: 5 }}
+              knoppen={<button className="opnieuw" onClick={volgende} aria-label="Volgend level">Volgende ▶</button>} />
           </div>
         )}
       </div>

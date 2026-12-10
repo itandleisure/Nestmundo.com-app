@@ -40,7 +40,7 @@ function Spel({ lang, taal, setTaal, band, startLevel, onRound }: {
   const ronde = useRonde(startLevel, (l) => ({ cfg: kruiswoordConfig(band, l), k: maakKruiswoord(kruiswoordConfig(band, l), taal) }), onRound);
   const { cfg, k } = ronde.p;
   return (
-    <Kader lang={lang} emoji="📝" titel={tx(lang, { nl: "Kruiswoord", en: "Crossword", es: "Crucigrama" })} lvl={ronde.lvl}
+    <Kader lang={lang} id="kruiswoord" titel={tx(lang, { nl: "Kruiswoord", en: "Crossword", es: "Crucigrama" })} lvl={ronde.lvl}
       uitleg={tx(lang, cfg.kiezen ? UITLEG_KIES : UITLEG_TYP) + (cfg.vertaal ? tx(lang, VERTAAL) : "")} voorlezen={cfg.kiezen}
       klaar={ronde.result !== null} result={ronde.result} onNieuw={ronde.nieuw}>
       <TaalKeuze taal={taal} onTaal={setTaal} />

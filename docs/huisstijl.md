@@ -74,3 +74,14 @@ Echte ouders zijn geen karakter: die rol heeft het eigen gezin.
 ## Startscherm van ouders en opa/oma
 Volle tegels in de logokleuren (verloop, dikke onderrand), witte naam en een eigen icoon in een wit rondje (`HomeIcoon`).
 Snelkoppelingen naar instellingen blijven wit, zodat ze opvallen als "eigen" tegel. Mobile first: 2 kolommen op de telefoon.
+
+## Spelletjes en puzzels
+Elk spel gebruikt dezelfde onderdelen uit `src/huisstijl/Spel.tsx` (stijl in `spel.css`):
+- `SpelKop`: gekleurd rondje met het eigen icoon van het spel (`VAK_STIJL`), de naam en het niveau als 5 sterren.
+- `SpelUitleg`: Nesto met een tekstballon met de spelregels. Tik op Nesto of de ballon om het te laten voorlezen.
+- `SpelKlaar`: het feestje aan het eind (confetti, Nesto springt, sterren, knoppen "Nog een keer" en "Sluiten").
+  Met `rustig` (verloren) geen confetti en zit Nesto rustig. Feestgeluid alleen als alles goed ging.
+Elke puzzel heeft een eigen getekend icoon in `Iconen.tsx` en het puzzelmenu gebruikt `<Welkom>` en `<VakTegel>`, net als het spelletjesmenu.
+Borden zijn wit met een rand in navy en een zachte schaduw; toetsen en keuzes zijn dik en indrukbaar (geen dunne randjes).
+Plaatjes in spellen (zon en maan, ballonnen) worden met code getekend in de logokleuren, geen emoji.
+Nieuw spel? Voeg een icoon en een regel in `VAK_STIJL` toe en gebruik `SpelKop`, `SpelUitleg` en `SpelKlaar`.

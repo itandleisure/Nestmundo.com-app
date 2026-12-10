@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { SpelKlaar, SpelKop } from "../../../../huisstijl/Spel";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import { speak } from "../../../../lib/words";
 import { tx, type Tekst } from "../puzzels/Kader";
@@ -114,17 +115,14 @@ const ZO: Tekst = { nl: "Zo speel je", en: "How to play", es: "Cómo se juega" }
 
 // Startscherm: titel, uitleg (kleuters: plaatjes en voorlezen), grote startknop.
 export function StartScherm(props: {
-  titel: string; icoon: string; band: AgeLevel; taal: Taal; niveau: number; stoer: boolean;
+  titel: string; icoon: string; vak: string; band: AgeLevel; taal: Taal; niveau: number; stoer: boolean;
   regels: string[]; plaatjes: string[]; voorlezen: Tekst; onStart: () => void; extra?: ReactNode;
 }) {
   const kleuter = props.band === "3-5";
   useEffect(() => { zeg(props.taal, props.voorlezen, props.band); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className={`ac-start ${props.stoer ? "ac-stoer" : ""}`}>
-      <h1>{props.icoon} {props.titel}</h1>
-      <div className="ac-sterren" aria-label={`Niveau ${props.niveau} van 5`}>
-        {[1, 2, 3, 4, 5].map((i) => <span key={i} className={i <= props.niveau ? "aan" : ""}>★</span>)}
-      </div>
+      <SpelKop id={props.vak} titel={props.titel} niveau={props.niveau} />
       {kleuter ? (
         <button className="ac-plaatjes" onClick={() => speak(tx(props.taal, props.voorlezen), props.taal)} aria-label="Voorlezen">
           {props.plaatjes.map((p, i) => <span key={i}>{p}</span>)}
@@ -148,15 +146,10 @@ const DICHT: Tekst = { nl: "Sluiten", en: "Close", es: "Cerrar" };
 export function EindScherm(props: { gewonnen: boolean; titel: string; tekst?: string; taal: Taal; onNog: () => void; onSluit: () => void }) {
   return (
     <div className="overlay">
-      <div className="card" style={{ textAlign: "center" }}>
-        <div className="big-emoji">{props.gewonnen ? "🎉" : "💪"}</div>
-        <h2>{props.titel}</h2>
-        {props.tekst && <p>{props.tekst}</p>}
-        <div className="row" style={{ justifyContent: "center" }}>
-          <button className="opnieuw" onClick={props.onNog}>{tx(props.taal, NOG)}</button>
-          <button className="secondary" onClick={props.onSluit}>{tx(props.taal, DICHT)}</button>
-        </div>
-      </div>
+      <SpelKlaar titel={props.titel} rustig={!props.gewonnen} knoppen={<>
+        <button className="opnieuw" onClick={props.onNog}>{tx(props.taal, NOG)}</button>
+        <button className="secondary" onClick={props.onSluit}>{tx(props.taal, DICHT)}</button>
+      </>}>{props.tekst && <span>{props.tekst}</span>}</SpelKlaar>
     </div>
   );
 }

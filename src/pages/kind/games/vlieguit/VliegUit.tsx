@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { SpelKlaar } from "../../../../huisstijl/Spel";
 import { COMPUTER_SPELERS, KLEUREN, KLEUR_INFO, type Kleur, type Leeftijd } from "../spelbasis/shared";
 import Opzet, { type Instellingen } from "../spelbasis/Opzet";
 import { ACTIE_INFO, bovenste, computerZet, doeZet, nieuwSpel, pastOp, regelsVoor, type Kaart, type Staat } from "./engine";
@@ -140,14 +141,10 @@ function Spel({ inst, onSluit }: { inst: Instellingen; onSluit: () => void }) {
 
       {staat.winnaar !== null && (
         <div className="overlay">
-          <div className="card" style={{ textAlign: "center" }}>
-            <div className="big-emoji">{staat.winnaar === 0 ? "🎉" : staat.spelers[staat.winnaar].icoon}</div>
-            <h2>{staat.winnaar === 0 ? "Jij vliegt uit! Gewonnen!" : `${staat.spelers[staat.winnaar].naam} wint dit keer`}</h2>
-            <div className="row" style={{ justifyContent: "center" }}>
-              <button className="opnieuw" onClick={() => setStaat(maak())}>Nog een keer</button>
-              <button className="secondary" onClick={onSluit}>Sluiten</button>
-            </div>
-          </div>
+          <SpelKlaar titel={staat.winnaar === 0 ? "Jij vliegt uit! Gewonnen!" : `${staat.spelers[staat.winnaar].naam} wint dit keer`} rustig={staat.winnaar !== 0} knoppen={<>
+            <button className="opnieuw" onClick={() => setStaat(maak())}>Nog een keer</button>
+            <button className="secondary" onClick={onSluit}>Sluiten</button>
+          </>}><span className="muted">{staat.melding}</span></SpelKlaar>
         </div>
       )}
     </div>
@@ -156,6 +153,6 @@ function Spel({ inst, onSluit }: { inst: Instellingen; onSluit: () => void }) {
 
 export default function VliegUit({ standaardLeeftijd, onSluit }: { standaardLeeftijd: Leeftijd; onSluit: () => void }) {
   const [inst, setInst] = useState<Instellingen | null>(null);
-  if (!inst) return <Opzet titel="Vlieg Uit!" icoon="🪺" regels={regelTekst} standaardLeeftijd={standaardLeeftijd} onStart={setInst} />;
+  if (!inst) return <Opzet titel="Vlieg Uit!" icoon="🪺" vak="vlieguit" regels={regelTekst} standaardLeeftijd={standaardLeeftijd} onStart={setInst} />;
   return <Spel inst={inst} onSluit={onSluit} />;
 }

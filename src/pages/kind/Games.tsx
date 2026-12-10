@@ -20,6 +20,8 @@ import Welkom from "../../huisstijl/Welkom";
 import VakTegel from "../../huisstijl/VakTegel";
 import { VakIcoon } from "../../huisstijl/Iconen";
 import { vakStijl } from "../../huisstijl/kleuren";
+import { SpelKlaar, SpelKop, SpelUitleg } from "../../huisstijl/Spel";
+import { speak } from "../../lib/words";
 
 const EMOJI = ["🐶", "🐱", "🦊", "🐸", "🐵", "🦄", "🐙", "🐢", "🐳", "🦋", "🍓", "🚀",
   "🐼", "🐨", "🦁", "🐯", "🐷", "🐮", "🐔", "🐧", "🦉", "🐝", "🐞", "🦀",
@@ -64,27 +66,24 @@ function Paartjes({ start, memberId, onSluit }: { start: number; memberId?: stri
   const done = found.size === pairs && cards.length > 0;
   return (
     <div>
+      <SpelKop id="paartjes" titel="Paartjes zoeken" />
       <div className="row memory-keuze" role="group" aria-label="Hoeveel paren?">
         <span className="muted">Paren:</span>
         {PAIR_CHOICES.map((n) => (
           <button key={n} className={`chip ${n === pairs ? "on" : ""}`} aria-pressed={n === pairs} onClick={() => choose(n)}>{n}</button>
         ))}
       </div>
-      <p>Zoek de paren! Beurten: {moves}</p>
+      <SpelUitleg voorlezen={() => speak("Zoek de paren!", "nl")}>Zoek de paren! Beurten: <b>{moves}</b></SpelUitleg>
       <div className={`memory ${pairs > 18 ? "veel heel-veel" : pairs > 8 ? "veel" : ""}`}>
         {cards.map((c, i) => {
           const show = open.includes(i) || found.has(c);
-          return <button key={i} className={show ? "open" : ""} onClick={() => flip(i)} aria-label={show ? c : "kaart"}>{show ? c : ""}</button>;
+          return <button key={i} className={found.has(c) ? "open gevonden" : show ? "open" : ""} onClick={() => flip(i)} aria-label={show ? c : "kaart"}>{show ? c : ""}</button>;
         })}
       </div>
-      {done && <div className="ok" style={{ marginTop: "1rem", textAlign: "center" }}>
-        <div style={{ fontSize: "3rem" }}>🎉</div>
-        <p>Super! Alles gevonden in {moves} beurten.</p>
-        <div className="row" style={{ justifyContent: "center" }}>
-          <button className="opnieuw" onClick={reset}>Nog een keer</button>
-          <button className="secondary" onClick={onSluit}>Sluiten</button>
-        </div>
-      </div>}
+      {done && <SpelKlaar titel="Super! Alles gevonden!" geluid knoppen={<>
+        <button className="opnieuw" onClick={reset}>Nog een keer</button>
+        <button className="secondary" onClick={onSluit}>Sluiten</button>
+      </>}><span>In {moves} beurten.</span></SpelKlaar>}
     </div>
   );
 }
@@ -103,7 +102,7 @@ export default function Games() {
   return (
     <div className="wrap">
       <div className="row" style={{ justifyContent: "space-between", margin: ".5rem 0 1rem" }}>
-        {game ? <button className="link" onClick={() => setGame(null)}>← Andere spelletjes</button> : <Link className="nest-terug" to="/kind">← Terug</Link>}
+        {game ? <button className="nest-terug" style={{ border: 0 }} onClick={() => setGame(null)}>← Andere spelletjes</button> : <Link className="nest-terug" to="/kind">← Terug</Link>}
         {game && <span className="clock">⏰ {fmtMin(remaining)}</span>}
       </div>
       {!game && <>

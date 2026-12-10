@@ -2,8 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { speak } from "../../../lib/words";
 import type { AgeLevel } from "../../../lib/ageLevel";
 import { MAX_LEVEL } from "../../../lib/ageBands";
+import { SpelKlaar, SpelKop } from "../../../huisstijl/Spel";
 import "./brush.css";
 
+const TITEL = { nl: "Tanden poetsen", en: "Brush the teeth", es: "Cepilla los dientes" };
 // Tanden poetsen: het kind veegt met de vinger (of muis) over het gebit tot alle aanslag weg is.
 // Alles wordt hier getekend (SVG) en geluid wordt met Web Audio gemaakt, dus het spel heeft
 // geen internet nodig en laadt niets van buiten.
@@ -336,12 +338,8 @@ export default function Brush({ lang = "nl", band = "6-7", startLevel = 1, onRou
 
   return (
     <div className="brush-game">
-      <div className="row brush-top">
-        <span className="brush-level" aria-label={`Niveau ${lvl} van ${MAX_LEVEL}`}>
-          {"⭐".repeat(lvl)}<span style={{ opacity: .25 }}>{"⭐".repeat(MAX_LEVEL - lvl)}</span>
-        </span>
-        {cfg.timer != null && <span className="clock">⏱️ {seconds}s</span>}
-      </div>
+      <SpelKop id="poetsen" titel={TITEL[lang as "nl"] ?? TITEL.nl} niveau={lvl}
+        rechts={cfg.timer != null && <span className="clock">⏱️ {seconds}s</span>} />
       <div className="brush-bar" aria-label={`${Math.round(progress * 100)}% schoon`}>
         <span style={{ width: `${progress * 100}%` }} />
         <b>🦷</b>
@@ -441,12 +439,11 @@ export default function Brush({ lang = "nl", band = "6-7", startLevel = 1, onRou
         </div>}
       </div>
       {done ? (
-        <div className="ok brush-done">
-          <span className="big-emoji">{"⭐".repeat(stars)}</span> <b>{t.doneTitle}</b>
+        <SpelKlaar titel={t.doneTitle} compact sterren={{ aantal: stars, van: 3 }}
+          knoppen={<button className="opnieuw" onClick={() => again()}>🪥 {t.again}</button>}>
           {cfg.timer != null && <span>⏱️ {seconds}s</span>}
-          {result === "up" && lvl < MAX_LEVEL && <span>⬆️ {t.harder}</span>}
-          <button className="opnieuw" onClick={() => again()}>🪥 {t.again}</button>
-        </div>
+          {result === "up" && lvl < MAX_LEVEL && <span>{t.harder}</span>}
+        </SpelKlaar>
       ) : (
         <p className="muted" style={{ textAlign: "center" }}>{t.hint}</p>
       )}

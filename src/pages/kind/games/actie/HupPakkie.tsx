@@ -421,7 +421,7 @@ export default function HupPakkie({ memberId, band, lang, onSluit }: { memberId?
     setEinde({ gewonnen: g, tekst: g ? `${tt(taal, "gewonnen")} ⭐ ${w.perfect}` : `${w.gehaald} / ${cfg.doel} 🏁` });
   }
   if (!speelt) {
-    return <StartScherm titel="Hup Pakkie!" icoon="🧃" band={band} taal={taal} niveau={niveau} stoer={stoer} regels={regels}
+    return <StartScherm titel="Hup Pakkie!" icoon="🧃" vak="salto" band={band} taal={taal} niveau={niveau} stoer={stoer} regels={regels}
       plaatjes={["👆", "🧃", "🤸", "🪑", "⭐"]} voorlezen={T.uitleg} onStart={() => setSpeelt(true)} />;
   }
   return (

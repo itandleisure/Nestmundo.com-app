@@ -8,6 +8,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import { useGameLevel } from "../../../../lib/gameLevel";
+import { SpelKlaar, SpelKop, SpelUitleg } from "../../../../huisstijl/Spel";
 import { speak } from "../../../../lib/words";
 import { LEEG, PLAATJES, RAND, RANDKLEUR, maakKleurplaat, type Kleurplaat, type Plaatje } from "./plaatjes";
 import { gewonePotjes, maakPotjes, type Potje } from "./sommen";
@@ -176,8 +177,8 @@ export default function Pixels({ memberId, band, lang }: { memberId?: string; ba
 
   return (
     <div className={`px-kies ${nacht ? "px-nacht" : ""}`}>
-      <h1>🎨 Pixelnest</h1>
-      <p className="px-uitleg">{kleuter ? "Kies een plaatje en maak het mooi!" : "Kies een plaatje. Wat wordt het? Dat zie je pas als het af is!"}</p>
+      <SpelKop id="pixels" titel="Pixelnest" />
+      <SpelUitleg>{kleuter ? "Kies een plaatje en maak het mooi!" : "Kies een plaatje. Wat wordt het? Dat zie je pas als het af is!"}</SpelUitleg>
       {!kleuter && (
         <div className="row px-modus" role="group" aria-label="Soort kleurplaat">
           <button className={`chip ${!rekenen ? "on" : ""}`} aria-pressed={!rekenen} onClick={() => zetRekenen(false)}>🔢 Cijfers</button>
@@ -532,15 +533,12 @@ function Speelveld(props: {
       </div>
 
       {af ? (
-        <div className="ok px-klaar">
-          <div style={{ fontSize: "2.6rem" }}>🎉</div>
-          <p><strong>{props.naam ? `Het is ${props.naam.nl}!` : "Je kunstwerk is af!"}</strong></p>
-          <p>{s.fouten === 0 ? "Helemaal zonder foutjes. Knap!" : `${s.fouten} ${s.fouten === 1 ? "foutje" : "foutjes"} verbeterd. Goed gedaan!`}</p>
-          <div className="row" style={{ justifyContent: "center" }}>
-            <button className="opnieuw" onClick={props.onTerug}>Nog een plaatje</button>
-            <button className="secondary" onClick={opnieuw}>Opnieuw kleuren</button>
-          </div>
-        </div>
+        <SpelKlaar titel={props.naam ? `Het is ${props.naam.nl}!` : "Je kunstwerk is af!"} geluid={s.fouten === 0} knoppen={<>
+          <button className="opnieuw" onClick={props.onTerug}>Nog een plaatje</button>
+          <button className="secondary" onClick={opnieuw}>Opnieuw kleuren</button>
+        </>}>
+          <span>{s.fouten === 0 ? "Helemaal zonder foutjes. Knap!" : `${s.fouten} ${s.fouten === 1 ? "foutje" : "foutjes"} verbeterd. Goed gedaan!`}</span>
+        </SpelKlaar>
       ) : (
         <div className="px-potjes" role="group" aria-label="Verfpotjes">
           {kleuren.map((k, i) => (

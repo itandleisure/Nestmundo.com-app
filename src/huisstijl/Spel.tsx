@@ -1,0 +1,70 @@
+import type { ReactNode } from "react";
+import Nesto from "./Nesto";
+import { VakIcoon } from "./Iconen";
+import { vakStijl } from "./kleuren";
+import { Confetti } from "./Feest";
+import "./huisstijl.css";
+import "./spel.css";
+
+// Vaste onderdelen voor elk spelletje en elke puzzel (docs/huisstijl.md, "Spelletjes"):
+// SpelKop (icoon, naam, niveau), SpelUitleg (Nesto vertelt hoe het werkt) en SpelKlaar (feestje aan het eind).
+
+const STER = "M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z";
+
+export function NiveauSterren({ niveau, max = 5, label = "Niveau" }: { niveau: number; max?: number; label?: string }) {
+  return <span className="spel-sterren" aria-label={`${label} ${niveau} / ${max}`}>
+    {Array.from({ length: max }, (_, i) => <svg key={i} viewBox="0 0 24 24" className={i < niveau ? "aan" : ""}><path d={STER} /></svg>)}
+  </span>;
+}
+
+export function Luidspreker() {
+  return <svg className="spel-luid" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
+    <path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
+  </svg>;
+}
+
+// Kop van een spel: gekleurd rondje met het eigen icoon, de naam en (optioneel) het niveau als sterren.
+export function SpelKop({ id, titel, niveau, links, rechts }: {
+  id: string; titel: string; niveau?: number; links?: ReactNode; rechts?: ReactNode;
+}) {
+  const st = vakStijl(id);
+  return <div className={`spel-kop vt-${st.kleur}`}>
+    {links}
+    <span className="sk-badge"><VakIcoon naam={st.icoon} /></span>
+    <h1>{titel}</h1>
+    <span className="sk-rechts">{rechts}{niveau != null && <NiveauSterren niveau={niveau} />}</span>
+  </div>;
+}
+
+// Nesto met een tekstballon met de uitleg. Tik op Nesto of de ballon om het te laten voorlezen.
+export function SpelUitleg({ children, voorlezen, stemming = "rustig" }: {
+  children: ReactNode; voorlezen?: () => void; stemming?: "zwaai" | "blij" | "rustig";
+}) {
+  return <div className="spel-uitleg">
+    <Nesto size={64} stemming={stemming} onClick={voorlezen} />
+    <div className={`su-ballon ${voorlezen ? "kan-lezen" : ""}`} onClick={voorlezen} role={voorlezen ? "button" : undefined}
+      aria-label={voorlezen ? "Voorlezen" : undefined}>
+      <span>{children}</span>
+      {voorlezen && <Luidspreker />}
+    </div>
+  </div>;
+}
+
+// Feestje als een spel af is: confetti, Nesto springt, sterren en de knoppen eronder.
+// rustig: verloren of niet gelukt. Geen confetti, Nesto zit rustig (hij is nooit boos of verdrietig).
+export function SpelKlaar({ titel, children, sterren, knoppen, geluid = false, compact = false, rustig = false }: {
+  titel: string; children?: ReactNode; sterren?: { aantal: number; van: number }; knoppen?: ReactNode;
+  geluid?: boolean; compact?: boolean; rustig?: boolean;
+}) {
+  return <div className={`spel-klaar ${compact ? "compact" : ""} ${rustig ? "rustig" : ""}`} role="status">
+    {!rustig && <Confetti aantal={36} geluid={geluid} />}
+    <div className="skl-nesto"><Nesto size={compact ? 72 : 96} stemming={rustig ? "rustig" : "blij"} /></div>
+    <div className="skl-tekst">
+      <strong>{titel}</strong>
+      {sterren && <span className="skl-sterren"><NiveauSterren niveau={sterren.aantal} max={sterren.van} label="Sterren" /></span>}
+      {children}
+    </div>
+    {knoppen && <div className="skl-knoppen">{knoppen}</div>}
+  </div>;
+}
