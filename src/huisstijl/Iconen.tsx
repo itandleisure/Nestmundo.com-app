@@ -190,6 +190,30 @@ const iconen: Record<string, () => React.ReactNode> = {
     <circle cx="66" cy="72" r="9" fill={K.diep} /><circle cx="66" cy="72" r="4" fill={K.honing} />
     <path d="M70 52h14" stroke={K.diep} strokeWidth="5" {...S} />
   </>,
+  // Samen spelen (spellen voor twee spelers)
+  zee: () => <>
+    <rect x="10" y="10" width="76" height="76" rx="12" fill={K.lucht} />
+    <path d="M10 34h76M10 58h76M34 10v76M58 10v76" stroke={K.luchtLicht} strokeWidth="2" opacity=".7" />
+    <path d="M20 66h28l-5 9H25z" fill={K.terra} /><path d="M33 66V48l11 14z" fill={K.wit} />
+    <circle cx="70" cy="26" r="9" fill={K.wit} /><circle cx="70" cy="26" r="4" fill={K.terra} />
+    <path d="M58 46c4-3 8-3 12 0s8 3 12 0" stroke={K.wit} strokeWidth="3" fill="none" {...S} />
+  </>,
+  hokjes: () => <>
+    <rect x="10" y="10" width="76" height="76" rx="12" fill={K.zand} />
+    <rect x="22" y="22" width="26" height="26" fill={K.honing} /><rect x="48" y="48" width="26" height="26" fill={K.lucht} />
+    <path d="M22 22h52M22 48h52M22 74h26M22 22v52M48 22v52M74 22v26" stroke={K.diep} strokeWidth="4" {...S} />
+    <path d="M74 48v26h-26" stroke={K.terra} strokeWidth="4" strokeDasharray="1 7" {...S} />
+    {[22, 48, 74].map((x) => [22, 48, 74].map((y) => <circle key={`${x}${y}`} cx={x} cy={y} r="4.5" fill={K.diep} />))}
+  </>,
+  samen: () => <>
+    <circle cx="48" cy="48" r="38" fill={K.lucht} />
+    <path d="M20 40c10-4 14 6 24 2s8-14 18-12 12 8 16 6M16 58c12 2 16-6 28-2s14 10 24 6" stroke={K.blad} strokeWidth="9" fill="none" {...S} />
+    <circle cx="30" cy="70" r="11" fill={K.honing} /><circle cx="27" cy="68" r="2" fill={K.diep} /><circle cx="33" cy="68" r="2" fill={K.diep} />
+    <path d="M27 73q3 3 6 0" stroke={K.diep} strokeWidth="2" fill="none" {...S} />
+    <circle cx="68" cy="26" r="11" fill={K.terra} /><circle cx="65" cy="24" r="2" fill={K.wit} /><circle cx="71" cy="24" r="2" fill={K.wit} />
+    <path d="M65 29q3 3 6 0" stroke={K.wit} strokeWidth="2" fill="none" {...S} />
+    <path d="M40 62c8-8 14-18 20-26" stroke={K.wit} strokeWidth="3" strokeDasharray="2 6" fill="none" {...S} />
+  </>,
   landjepik: () => <>
     <rect x="10" y="10" width="76" height="76" rx="12" fill={K.luchtLicht} />
     <path d="M10 50h30V30h30v36H86v8a12 12 0 0 1-12 12H22a12 12 0 0 1-12-12z" fill={K.blad} />

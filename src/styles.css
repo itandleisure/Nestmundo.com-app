@@ -468,3 +468,18 @@ img { -webkit-touch-callout: none; }
 .answer-grid.plaatjes button { aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
   font-size: clamp(4rem, 20vw, 9rem); line-height: 1; padding: .4rem; }
 .leren-luister { font-size: clamp(2rem, 7vw, 3rem); padding: clamp(.9rem, 3vw, 1.3rem) clamp(1.6rem, 6vw, 2.6rem); border-radius: 22px; }
+
+/* Samen spelen (ouders, mobile first) */
+.samen-ouder details summary { cursor: pointer; padding: .2rem 0; }
+.samen-kind h3 { margin: 1.2rem 0 .4rem; }
+.samen-kind input, .samen-kind select { width: 100%; margin-bottom: .5rem; }
+.samen-schakel { display: flex; gap: .7rem; align-items: flex-start; padding: .6rem 0; }
+.samen-schakel input { width: 1.4rem !important; height: 1.4rem; margin-top: .15rem; flex: none; }
+.samen-schakel small { display: block; color: var(--muted, #6b7785); }
+.samen-verzoek { border: 2px solid var(--terra); background: var(--terrabg); border-radius: 14px; padding: .8rem; margin: .8rem 0; }
+.samen-vrienden { list-style: none; padding: 0; margin: 0; }
+.samen-vrienden li { display: flex; align-items: center; gap: .6rem; padding: .55rem 0; border-bottom: 1px solid #0000000f; }
+.samen-icoon { font-size: 1.6rem; }
+.samen-naam { flex: 1; min-width: 0; }
+.samen-naam small { display: block; color: var(--muted, #6b7785); overflow: hidden; text-overflow: ellipsis; }
+.samen-code { font-family: ui-monospace, monospace; font-size: 1.3rem; letter-spacing: .15em; background: #f4efe8; padding: .15rem .5rem; border-radius: 8px; }

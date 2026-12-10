@@ -9,6 +9,7 @@ import { getDevice } from "../../lib/device";
 import { GemeldeFotosMelding } from "./MijnPlekFotos";
 import { isOn } from "../../lib/sections";
 import { NieuweTekeningenMelding } from "./Tekeningen";
+import { SamenVerzoekMelding } from "./SamenSpelenOuder";
 import { TaalcoachesTegelTekst } from "./TaalcoachesBinnenkort";
 import { VerhuisgidsTegelTekst } from "./Verhuisgids";
 import { VerhaalMelding, VerhaalTegelTekst } from "./Verhuisverhaal";
@@ -57,6 +58,7 @@ export default function ParentHome() {
     { id: "coach", icoon: "🗣️", label: "Taalcoaches", to: "/taalcoaches", extra: <TaalcoachesTegelTekst /> },
     { id: "community", icoon: "💬", label: "Community", to: "/community",
       extra: aantalNieuw > 0 ? <span className="tile-bolletje" aria-label={`${aantalNieuw} nieuw`}>{aantalNieuw}</span> : null },
+    { id: "samen", icoon: "🌍", label: "Samen spelen", to: "/samenspelen" },
     { id: "teken", icoon: "📒", label: "Tekenboek", to: "/tekenboek" },
     { id: "voorlezen", icoon: "🎙️", label: "Voorlezen", to: "/voorlezen" },
     { id: "kinderen", icoon: "➕", label: "Kind toevoegen", to: "/kind-toevoegen" },
@@ -88,6 +90,7 @@ export default function ParentHome() {
       <div className="wrap">
         <GemeldeFotosMelding />
         <NieuweTekeningenMelding />
+        <SamenVerzoekMelding />
         <VerhaalMelding />
         {nieuweAntwoorden.length > 0 && <Link to={`/community?onderwerp=${nieuweAntwoorden[0].onderwerp}`} className="card cm-melding">
           <strong>💬 {aantalNieuw === 1 ? "Er is een antwoord" : `Er zijn ${aantalNieuw} antwoorden`} op {nieuweAntwoorden.length === 1 ? "een vraag die je volgt" : `${nieuweAntwoorden.length} vragen die je volgt`}</strong>
