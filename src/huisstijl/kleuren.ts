@@ -32,6 +32,18 @@ export const VAK_STIJL: Record<string, { icoon: string; kleur: TegelKleur }> = {
   salto: { icoon: "salto", kleur: "terra" },
   oogst: { icoon: "oogst", kleur: "honing" },
   landjepik: { icoon: "landjepik", kleur: "blad" },
+  kast: { icoon: "kast", kleur: "perzik" },
+  // Spellenkast
+  drieopeentak: { icoon: "drieopeentak", kleur: "blad" },
+  vierinhetnest: { icoon: "vierinhetnest", kleur: "lucht" },
+  vogelzang: { icoon: "vogelzang", kleur: "honing" },
+  kiekeboemollen: { icoon: "kiekeboemollen", kleur: "blad" },
+  schuifplaatje: { icoon: "schuifplaatje", kleur: "lucht" },
+  lantaarntjes: { icoon: "lantaarntjes", kleur: "navy" },
+  kronkelworm: { icoon: "kronkelworm", kleur: "honing" },
+  nestjesstapelen: { icoon: "nestjesstapelen", kleur: "terra" },
+  schelpenstrand: { icoon: "schelpenstrand", kleur: "perzik" },
+  raadhetwoord: { icoon: "raadhetwoord", kleur: "terra" },
   // Puzzels
   sudoku: { icoon: "sudoku", kleur: "lucht" },
   woordzoeker: { icoon: "woordzoeker", kleur: "perzik" },

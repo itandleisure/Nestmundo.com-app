@@ -1,0 +1,137 @@
+# Spellenlijst: top 100 veelgespeelde spellen en onze eigen variant
+
+Doel: een paar honderd spellen (elk spel in 4 leeftijdsgroepen, met niveau 1-5 binnen de groep).
+Regel: hetzelfde soort spelregels mag, maar altijd een eigen naam, eigen figuren en eigen ontwerp. Geen merknamen, geen reclame, offline.
+
+Status: ✅ staat in Nestmundo · 🟡 bestaat in het prototype (games.vandokkumburg.com), nog overzetten · ⬜ nieuw · 🆕 net gebouwd
+
+Leeftijd: K = 3-5, B = 6-7, M = 8-9, G = 10-12
+
+## Denkpuzzels
+| # | Soort spel (bekend als) | Onze variant | Leeftijd | Status |
+|---|---|---|---|---|
+| 1 | Sudoku | Sudoku | B-G | ✅ |
+| 2 | Woordzoeker | Woordzoeker | B-G | ✅ |
+| 3 | Binaire puzzel | Zon en Maan | K-G | ✅ |
+| 4 | Tentjes | Tentjes | B-G | ✅ |
+| 5 | Bruggen (Hashi) | Eilandbruggen | M-G | ✅ |
+| 6 | Kamers (Shikaku) | Cijferkamers | M-G | ✅ |
+| 7 | Kruiswoordpuzzel | Kruiswoord | M-G | ✅ |
+| 8 | Rebus | Rebus | B-G | ✅ |
+| 9 | Kleuren op nummer | Pixelnest | K-G | ✅ |
+| 10 | Schuifpuzzel (15-puzzel) | Schuifplaatje | K-G | 🆕 |
+| 11 | Lampjes uit | Lantaarntjes | B-G | 🆕 |
+| 12 | Mijnenveger | Schelpenstrand | B-G | 🆕 |
+| 13 | 2048 | Nestjes stapelen | B-G | 🆕 |
+| 14 | Nonogram | Pixelraadsel | M-G | ⬜ |
+| 15 | Kakuro | Somkruis | M-G | ⬜ |
+| 16 | Parkeerpuzzel (Rush Hour) | Kevermaaier eruit | B-G | ⬜ |
+| 17 | Dozen duwen (Sokoban) | Kistjes schuiven | B-G | ⬜ |
+| 18 | Tangram | Vormenvogel | K-G | ⬜ |
+| 19 | Pijpleiding | Waterbuizen | B-G | ⬜ |
+| 20 | Lijnen verbinden (Flow) | Kleurdraadjes | K-G | ⬜ |
+| 21 | Kleurvlakken vullen (Flood-it) | Verfplas | B-G | ⬜ |
+| 22 | Mastermind | Kleurcode | M-G | 🟡 |
+| 23 | Vlakken verdelen | Vlakverdeler | M-G | 🟡 |
+| 24 | Kronkelpad | Kronkelpad | B-G | 🟡 |
+| 25 | Toren van Hanoi | Nestjestoren | B-G | ⬜ |
+| 26 | Lucifer-puzzels | Takjespuzzel | M-G | ⬜ |
+| 27 | Getallenrij afmaken | Wat komt erna? | B-G | ⬜ |
+| 28 | Logigram | Wie woont waar? | M-G | ⬜ |
+| 29 | Jigsaw (legpuzzel) | Legpuzzel | K-G | 🟡 |
+| 30 | Spiegelpuzzel | Spiegeltje | B-G | ⬜ |
+
+## Geheugen, kijken en reageren
+| # | Soort spel | Onze variant | Leeftijd | Status |
+|---|---|---|---|---|
+| 31 | Memory | Paartjes zoeken | K-G | ✅ |
+| 32 | Simon (kleurenreeks) | Vogelzang | K-G | 🆕 |
+| 33 | Zoek de verschillen | Zoek de verschillen | K-G | ✅ |
+| 34 | Schaduw zoeken | Schaduw zoeken | K-B | 🟡 |
+| 35 | Wat hoort er niet bij? | Wat hoort er niet bij? | K-B | 🟡 |
+| 36 | Patroon afmaken | Patroon | K-B | 🟡 |
+| 37 | Wat is er weg? | Wat is er weg? | K-M | ⬜ |
+| 38 | Kim-spel (onthoud de spullen) | Kofferkijken | K-G | ⬜ |
+| 39 | Klein en groot / sorteren | Sorteren | K | 🟡 |
+| 40 | Tellen | Tellen | K | 🟡 |
+| 41 | Whack-a-mole | Kiekeboe-mollen | K-G | 🆕 |
+| 42 | Reactietest | Snelle vogel | M-G | ⬜ |
+| 43 | Ik zie, ik zie | Zoekplaat | K-B | ⬜ |
+| 44 | Stroop-test (kleur vs woord) | Kleurwoorden | M-G | ⬜ |
+| 45 | Grijpmachine | Grijpmachine | K-G | 🟡 |
+
+## Bordspellen (tegen de vogels van Nesto of samen)
+| # | Soort spel | Onze variant | Leeftijd | Status |
+|---|---|---|---|---|
+| 46 | Boter, kaas en eieren | Drie op een tak | K-G | 🆕 |
+| 47 | Vier op een rij | Vier in het nest | B-G | 🆕 |
+| 48 | Dammen | Dammen | M-G | 🟡 |
+| 49 | Schaken | Schaken | M-G | 🟡 |
+| 50 | Zeeslag | Zeeslag | B-G | 🟡 |
+| 51 | Ganzenbord | Nestjesbord (dobbelpad) | K-B | ⬜ |
+| 52 | Slangen en ladders | Takken en touwtjes | K-B | ⬜ |
+| 53 | Mens-erger-je-niet | Vogelhuisjes race | B-G | ⬜ |
+| 54 | Reversi / Othello | Dag en Nacht | M-G | ⬜ |
+| 55 | Molenspel | Molentje | M-G | ⬜ |
+| 56 | Halma | Sprongetjes | M-G | ⬜ |
+| 57 | Mancala / Kalaha | Zaadjes zaaien | B-G | ⬜ |
+| 58 | Stippen en hokjes | Hokjes | B-G | ⬜ |
+| 59 | Vijf op een rij (Gomoku) | Vijf op een rij | M-G | ⬜ |
+| 60 | Landjepik | Landjepik | K-G | ✅ |
+| 61 | Domino | Domino | K-G | ⬜ |
+| 62 | Kiezels (Rummikub-achtig) | Kiezels | B-G | ✅ |
+| 63 | Scrabble-achtig | Letternest | M-G | ⬜ |
+| 64 | Ganzen-en-vos (jachtspel) | Vos en kippen | B-G | ⬜ |
+| 65 | Solitaire met pinnen | Pinnetjes springen | M-G | ⬜ |
+
+## Kaartspellen
+| # | Soort spel | Onze variant | Leeftijd | Status |
+|---|---|---|---|---|
+| 66 | Pesten / UNO-achtig | Vlieg Uit! | K-G | ✅ |
+| 67 | Patience (Klondike) | Kaartjestrap | M-G | ⬜ |
+| 68 | Kwartet | Kwartet | B-G | ⬜ |
+| 69 | Zwarte Piet / Ezelen | Wie heeft de koekoek? | K-G | ⬜ |
+| 70 | Oorlogje | Hoogste kaart | K-B | ⬜ |
+| 71 | Hoger of lager | Hoger of lager | K-G | ⬜ |
+| 72 | Snap / Jungle speed | Snel tikken | B-G | ⬜ |
+| 73 | Eenentwintigen | Maak 21 | M-G | ⬜ |
+| 74 | Spider patience | Spinnetje | G | ⬜ |
+| 75 | Vis (Go Fish) | Vissen | K-B | ⬜ |
+
+## Woord- en taalspellen (NL, ES, EN)
+| # | Soort spel | Onze variant | Leeftijd | Status |
+|---|---|---|---|---|
+| 76 | Galgje | Raad het woord (ballon) | B-G | 🆕 |
+| 77 | Wordle | Vijf letters | M-G | 🟡 |
+| 78 | Anagram | Letterhussel | B-G | ⬜ |
+| 79 | Rijmen | Rijmpjes | K-G | 🟡 |
+| 80 | Letters schrijven | Letters schrijven | K-B | 🟡 |
+| 81 | Woordslang | Woordslang | M-G | ⬜ |
+| 82 | Boggle | Letterbord | M-G | ⬜ |
+| 83 | Eerste letter | Welke letter? | K-B | ⬜ |
+| 84 | Zinnen bouwen | Zinnetjes | B-M | ⬜ |
+| 85 | Tegenpolen | Tegenpolen | K-G | ✅ |
+
+## Actie en behendigheid
+| # | Soort spel | Onze variant | Leeftijd | Status |
+|---|---|---|---|---|
+| 86 | Snake | Kronkelworm | B-G | 🆕 |
+| 87 | Tetris-achtig | Blokstapel (eigen look nodig) | M-G | 🟡 |
+| 88 | Breakout | Muurtjesbreker | B-G | ⬜ |
+| 89 | Flappy-achtig | Fladdervogel | B-G | ⬜ |
+| 90 | Endless runner | Hup Pakkie! | K-G | ✅ |
+| 91 | Fruit snijden | Fruitzwaard | B-G | ⬜ |
+| 92 | Bubble shooter | Bellenschieter | B-G | ⬜ |
+| 93 | Match-3 | Vruchtenruil | K-G | ⬜ |
+| 94 | Racen | Turbosprint / Autootje | K-G | 🟡 |
+| 95 | Pool / biljart | Poolen | M-G | 🟡 |
+| 96 | Voetbal | Voetbal | B-G | 🟡 |
+| 97 | Ballonnen prikken | Ballonnen prikken | K-B | ✅ |
+| 98 | Boerderijspel | Oogstmeester | K-G | ✅ |
+| 99 | Escape room | Ontsnap! | B-G | 🟡 |
+| 100 | Muziek maken | Xylofoon | K | 🟡 |
+
+## Volgorde
+1. Pakket 1 (gebouwd): Spellenkast met Drie op een tak, Vier in het nest, Raad het woord, Schelpenstrand, Nestjes stapelen, Kronkelworm, Schuifplaatje, Lantaarntjes, Vogelzang, Kiekeboe-mollen.
+2. Pakket 2: de 🟡 spellen uit het prototype overzetten in de Nestmundo-look (ongeveer 25).
+3. Pakket 3 en verder: bordspellen, kaartspellen en taalspellen, steeds 8 tot 10 tegelijk.

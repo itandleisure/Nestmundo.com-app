@@ -4,7 +4,7 @@
 import type { Member } from "./supabase";
 import type { AgeLevel } from "./ageLevel";
 
-export type SpelId = "paartjes" | "ballonnen" | "poetsen" | "vlieguit" | "kiezels" | "puzzels" | "pixels" | "salto" | "oogst" | "landjepik";
+export type SpelId = "paartjes" | "ballonnen" | "poetsen" | "vlieguit" | "kiezels" | "puzzels" | "pixels" | "salto" | "oogst" | "landjepik" | "kast";
 export const ALLE_GROEPEN: AgeLevel[] = ["3-5", "6-7", "8-9", "10-12"];
 
 export const SPELLEN: { id: SpelId; emoji: string; naam: string; groepen: AgeLevel[] }[] = [
@@ -13,6 +13,7 @@ export const SPELLEN: { id: SpelId; emoji: string; naam: string; groepen: AgeLev
   { id: "poetsen", emoji: "🪥", naam: "Tanden poetsen", groepen: ["3-5", "6-7"] },
   { id: "vlieguit", emoji: "🪺", naam: "Vlieg Uit!", groepen: ALLE_GROEPEN },
   { id: "kiezels", emoji: "🪨", naam: "Kiezels", groepen: ALLE_GROEPEN },
+  { id: "kast", emoji: "🎲", naam: "Spellenkast", groepen: ALLE_GROEPEN },
   { id: "puzzels", emoji: "🧩", naam: "Puzzels", groepen: ALLE_GROEPEN },
   { id: "pixels", emoji: "🎨", naam: "Pixelnest", groepen: ALLE_GROEPEN },
   { id: "salto", emoji: "🧃", naam: "Hup Pakkie!", groepen: ALLE_GROEPEN },

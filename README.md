@@ -54,6 +54,10 @@ voor spelletjes en filmpjes.
   een les overslaan, veel fout = dezelfde les iets makkelijker. Voortgang op het toestel (werkt offline) en in `learn_path`
   (via `leerpad_stap`); sterren, stickers en speeltijd blijven via `record_learning`. Kinderen die al een niveau hadden, beginnen op dat stuk.
 - **Speeltijdklok** per kind per dag, instelbaar per onderdeel (spelletjes, filmpjes), plus extra minuten van ouders.
+- **Spellenkast** (Spelletjes → Spellenkast): bekende soorten spellen met een eigen naam en eigen ontwerp, elk in 4 leeftijdsgroepen
+  met niveau 1-5 (`src/pages/kind/games/kast/`): Drie op een tak, Vier in het nest (tegen de vogels van Nesto), Vogelzang (kleurenreeks
+  nazingen), Kiekeboe-mollen, Schuifplaatje, Lantaarntjes, Kronkelworm, Nestjes stapelen, Schelpenstrand en Raad het woord (NL/ES/EN).
+  Alles met code getekend, offline, geen reclame. De lijst met de top 100 en wat er nog komt: `docs/spellenlijst.md`.
 - **Spelletjes**: Memory, Ballonnen prikken en Tanden poetsen (volgt de leeftijdsgroep van het kind, met niveau 1-5; werkt zonder internet).
   Actiespellen in eigen ontwerp (`src/pages/kind/games/actie/`, alles met code getekend op een canvas, geen plaatjes, geen reclame, offline):
   **Hup Pakkie!** (een sappakje springt met een salto van meubel naar meubel; 3-7 tikken als de meter in het groen staat, 8-12 kracht opbouwen
