@@ -18,7 +18,6 @@ const INSTELLINGEN = { stability: 0.5, similarity_boost: 0.75 };
 // Nesto: Daantje (NL) en Lydia (ES). Model: Eleven v4. Casting gekozen door Frans op 10-12-2026.
 // Elk ander figuur houdt in beide talen dezelfde stem, zodat je het figuur blijft herkennen: Mila en Teo
 // spreken Spaans met een Nederlandse klank (ze leren het nog), Lina spreekt Nederlands met een Spaanse klank.
-// Opa Max heeft nog geen eigen stem; tot dan spreekt Nesto (zie de terugval hieronder).
 const NESTO = { nl: "5pgkLSuItdAOUCjok3EW", es: "SDVJaMLoJa7wc3s2sn7d" };
 const beide = (id: string) => ({ nl: id, es: id });
 const STEMMEN: Record<string, Record<string, string>> = {
@@ -27,6 +26,7 @@ const STEMMEN: Record<string, Record<string, string>> = {
   teo: beide("awkQxhhcMytABHFHH3TX"),  // Devin
   lina: beide("lK0ONLTrmcFYJ2Of0rej"), // Candela
   oma: beide("F6nGuJbivpy6qJE45XFS"),  // Johanna
+  opa: beide("4ClinlRko5CbUgYm5jsb"),  // Jeroen
 };
 
 function dienst(extra: Record<string, string> = {}): Record<string, string> {
