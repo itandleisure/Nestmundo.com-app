@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import TopBar from "../../components/TopBar";
 import { startPreview, startSelfPlay, useSession } from "../../lib/session";
 import { supabase, type Member, type PlaytimeStatus } from "../../lib/supabase";
+import { useOnline } from "../../lib/online";
 import { getDevice } from "../../lib/device";
 import { GemeldeFotosMelding } from "./MijnPlekFotos";
 import { isOn } from "../../lib/sections";
@@ -40,17 +41,18 @@ export default function ParentHome() {
   const nieuweAntwoorden = useNieuweAntwoorden();
   const aantalNieuw = nieuweAntwoorden.reduce((a, b) => a + b.aantal, 0);
   const device = getDevice();
+  const online = useOnline();
   const self = (path: string) => () => { startSelfPlay(); nav(path); };
   const aan = (id: string) => isOn(member?.home_sections, id);
 
   // De vaste tegels, in de standaardvolgorde. De ouder kan de volgorde zelf aanpassen.
   const tegels: Tegel[] = [
-    ...(aan("games") ? [{ id: "spel", icoon: "🎮", label: "Spelletjes", onClick: self("/kind/spelletjes") }] : []),
-    ...(aan("learn") ? [{ id: "leren", icoon: "📚", label: "Leren", onClick: self("/kind/leren") }] : []),
+    ...(aan("games") ? [{ id: "spel", icoon: "🎮", label: "Spelletjes", onClick: self("/kind/spelletjes"), offline: true }] : []),
+    ...(aan("learn") ? [{ id: "leren", icoon: "📚", label: "Leren", onClick: self("/kind/leren"), offline: true }] : []),
     ...(aan("videos") ? [{ id: "film", icoon: "📺", label: "Filmpjes", onClick: self("/kind/filmpjes") }] : []),
     ...(aan("stickers") ? [{ id: "sticker", icoon: "⭐", label: "Stickerboek", onClick: self("/kind/stickers") }] : []),
-    ...(aan("kaart") ? [{ id: "kaart", icoon: "🎡", label: "Uitjes", to: "/uitjes" }] : []),
-    { id: "gids", icoon: "🧳", label: "Verhuisgids", to: "/verhuisgids", extra: <VerhuisgidsTegelTekst /> },
+    ...(aan("kaart") ? [{ id: "kaart", icoon: "🎡", label: "Uitjes", to: "/uitjes", offline: true }] : []),
+    { id: "gids", icoon: "🧳", label: "Verhuisgids", to: "/verhuisgids", offline: true, extra: <VerhuisgidsTegelTekst /> },
     { id: "verhaal", icoon: "📖", label: "Verhuisverhaal", to: "/verhuisverhaal", extra: <VerhaalTegelTekst /> },
     { id: "coach", icoon: "🗣️", label: "Taalcoaches", to: "/taalcoaches", extra: <TaalcoachesTegelTekst /> },
     { id: "community", icoon: "💬", label: "Community", to: "/community",
@@ -109,8 +111,9 @@ export default function ParentHome() {
                       Verdiend met leren: {st.earned_minutes} min
                     </p> : <p className="muted">…</p>}
                   </Link>
-                  <button className="secondary" style={{ marginTop: ".25rem" }}
-                    onClick={() => { startPreview(k.id); nav("/kind"); }}>👀 Bekijk als kind</button>
+                  <button className="secondary" style={{ marginTop: ".25rem" }} disabled={!online}
+                    title={online ? undefined : "Werkt alleen met internet"}
+                    onClick={() => { startPreview(k.id); nav("/kind"); }}>👀 Bekijk als kind{!online && <span className="online-label">Alleen online</span>}</button>
                 </div>
               );
             })}

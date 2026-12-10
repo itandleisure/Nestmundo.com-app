@@ -1,4 +1,5 @@
 import { StrictMode } from "react";
+import OfflineBalk from "./components/OfflineBalk";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { SessionProvider } from "./lib/session";
@@ -20,6 +21,7 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
       <SessionProvider>
+        <OfflineBalk />
         <App />
       </SessionProvider>
     </BrowserRouter>

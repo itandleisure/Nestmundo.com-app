@@ -451,3 +451,13 @@ img { -webkit-touch-callout: none; }
 .tc-veilig { list-style: none; padding: 0; margin: 0; }
 .tc-veilig li { margin: 0 0 .6rem; }
 @media (min-width: 700px) { .tc-hero h1 { font-size: 1.9rem; } }
+
+/* Zonder internet (vliegtuigstand): smalle balk bovenaan en grijze tegels met "Alleen online". */
+.offline-balk { position: sticky; top: 0; z-index: 50; background: #2b3a55; color: #fff; text-align: center;
+  font-size: .85rem; padding: .35rem .75rem; line-height: 1.3; }
+.online-label { display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .01em; line-height: 1;
+  padding: .2rem .45rem; border-radius: 999px; background: #e5e7eb; color: #374151; margin-left: .35rem; white-space: nowrap; }
+.hometile.alleen-online, .vaktegel.alleen-online { filter: grayscale(1); cursor: not-allowed; pointer-events: none; }
+.hometile.alleen-online > :not(.online-label), .vaktegel.alleen-online > :not(.online-label) { opacity: .4; }
+.hometile.alleen-online .online-label { margin: 0; }
+.vaktegel .vt-online { position: absolute; top: .5rem; left: 50%; transform: translateX(-50%); margin: 0; z-index: 2; }
