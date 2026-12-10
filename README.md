@@ -35,11 +35,11 @@ voor spelletjes en filmpjes.
   een ingesproken boekje als één WAV-bestand op de telefoon zetten, gemaakt op het toestel zelf.
   Geen bestaande boeken: die mogen niet zonder licentie van de uitgever aan andere gezinnen worden aangeboden.
 - **Verhaal van vandaag** (startscherm kind, `/kind/verhaal`, standaard voor elk gezin, telt niet van de speeltijd af):
-  elke dag één nieuw luisterverhaal met de vaste figuren (Nesto, Mila, Teo, Kiko, Oma Rosa, Opa Max, Lina), per
-  leeftijdsgroep, met bewegende plaatjes en voorgelezen door de stem van Nestmundo (ElevenLabs, elke zin één keer voor
-  iedereen gemaakt; offline de stem van het toestel). Gehoorde verhalen blijven staan om nog eens te luisteren.
-  Verhalen in `src/pages/kind/luisteren/verhalen.ts` (eerst Nederlands, Spaans via het veld `es`); plan in
-  `docs/luisterverhalen-plan.md`. Zelf inspreken door ouders en opa/oma blijft bij Voorlezen.
+  elke dag één luisterverhaal van 3 tot 5 minuten, voor alle kinderen hetzelfde, met de vaste figuren (Nesto, Mila, Teo,
+  Kiko, Oma Rosa, Opa Max, Lina). Getekende plaatjes per stuk, vooraf ingesproken door Daantje (ElevenLabs), het woord
+  dat klinkt licht op. Werkt offline (bewaard in de cache `nestmundo-verhalen`). Gehoorde verhalen blijven staan.
+  Verhalen in `src/pages/kind/luisteren/` en `public/verhalen/`; plan en werkwijze in `docs/luisterverhalen-plan.md`.
+  Zelf inspreken door ouders en opa/oma blijft bij Voorlezen.
 - **Schoolvakken** (Leren → Aardrijkskunde, Topografie, Geschiedenis, Natuur en techniek; route `/kind/leren/vak/<vak>`):
   per vak een leerlijn zoals op de basisschool: 3-5 = groep 1-2, 6-7 = groep 3-4 (onderbouw), 8-9 = groep 5-6 (middenbouw),
   10-12 = groep 7-8 (bovenbouw). Binnen elke groep 5 niveaus via `record_learning` met subject `<vak>-<groep>`

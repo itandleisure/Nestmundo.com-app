@@ -1,51 +1,66 @@
 # Luisterverhalen: elke dag een verhaal met onze figuren
 
-Overgenomen uit het eerdere plan "luisterboek-add-on" (december 2026), zonder de add-on en zonder de add-on-kosten:
-de luisterverhalen zijn een **standaard onderdeel** van Nestmundo, voor elk gezin, zonder reclame.
+Standaard onderdeel van Nestmundo, voor elk gezin, zonder reclame en zonder add-on of meerprijs.
+(Overgenomen uit het eerdere plan "luisterboek-add-on", december 2026, zonder de add-on-kosten.)
 
 ## Het idee
-- Elk kind krijgt **elke dag één luisterverhaal** van ongeveer 1 tot 2 minuten, voor 's ochtends of 's avonds.
-- De verhalen spelen met de **vaste figuren**: Nesto, Mila, Teo, Kiko, Oma Rosa, Opa Max en Lina (zie `huisstijl.md`).
-  Zo gaan de figuren leven en kunnen we er heel veel verhalen mee maken.
-- Elk verhaal is **uitgeschreven met plaatjes** (met code getekend, werkt zonder internet) en wordt **voorgelezen met
-  de stem van Nestmundo** (ElevenLabs: Daantje in het Nederlands, Lydia in het Spaans).
-- **Eerst Nederlands, daarna Spaans.** De verhalen zijn zo opgezet dat per verhaal een Spaanse tekst erbij kan.
-- **Zelf inspreken blijft ernaast**: ouders en opa/oma spreken voorleesboekjes in (Leren → Voorlezen, inspreeklink voor
-  opa/oma). Het dagelijkse verhaal komt daarbovenop, standaard van ons.
-- Per leeftijdsgroep een eigen reeks: 3-5 (korte zinnen, alles voorgelezen), 6-7 (eerste lezers), 8-9 (tafels, geld met
-  centen), 10-12 (budget, wereldkennis, meer verhaal).
+- **Elke dag één luisterverhaal van 3 tot 5 minuten.** Even lekker in een verhaal zitten, en de volgende dag weer een nieuw.
+- **Eén verhaallijn voor alle kinderen** (ongeveer 3 tot 10 jaar, ook leuk tot 12). Geen aparte reeksen per leeftijdsgroep.
+- **Met de vaste figuren**: Nesto, Mila, Teo, Kiko, Oma Rosa, Opa Max en Lina (zie `huisstijl.md`). Zo gaan de figuren leven.
+- **Rijke, getekende plaatjes per stuk** in een vaste "tekenfilm-realistische" stijl (3D-animatie, warm licht).
+  De referentieplaat met alle figuren staat in `docs/figuren-verhaalstijl.webp`.
+- **Voorgelezen met de stem van Nestmundo** (ElevenLabs, Daantje). Later meerstemmig: de verteller blijft Daantje en
+  de figuren krijgen hun eigen stem zodra die gekozen zijn.
+- **Meelezen**: het woord dat wordt voorgelezen licht op (de tijden per woord komen van ElevenLabs).
+- **Eerst Nederlands, daarna Spaans** (Lydia), met dezelfde plaatjes.
+- **Zelf inspreken blijft ernaast**: ouders en opa/oma spreken voorleesboekjes in bij Leren → Voorlezen. Het dagelijkse verhaal komt daar standaard bovenop.
+- Werkt **offline**: het verhaal van vandaag wordt op het toestel bewaard zodra het kind het scherm opent.
 
-## Hoe het nu gebouwd is
-- Verhalen: `src/pages/kind/luisteren/verhalen.ts` (7 per leeftijdsgroep om mee te beginnen).
-- Scherm: startscherm kind → tegel **Verhaal van vandaag** (`/kind/verhaal`), met een "Nieuw"-label zolang het verhaal
-  van vandaag nog niet beluisterd is. Gehoorde verhalen blijven op de plank om nog eens te luisteren.
-- Iedereen in dezelfde leeftijdsgroep hoort op dezelfde dag hetzelfde verhaal. Daardoor wordt elke zin maar **één keer**
-  ingesproken en daarna voor alle gezinnen hergebruikt (serverfunctie `stem`, bucket `stemmen`).
-- Het toestel haalt de stem van het verhaal van vandaag alvast op en bewaart hem, zodat het ook offline klinkt.
-  Zonder internet en zonder opname leest de stem van het toestel voor.
+## Hoe het in de app zit
+- Tegel **Verhaal van vandaag** op het startscherm van het kind (`/kind/verhaal`), met "Nieuw" zolang het nog niet beluisterd is.
+- Speler (`src/pages/kind/luisteren/Speler.tsx`): groot plaatje dat per stuk overvloeit, balk om te spoelen, 15 seconden terug,
+  pauze, volgend stuk, en de tekst eronder. Op een liggende tablet staan plaatje en tekst naast elkaar.
+- Verhalen: `src/pages/kind/luisteren/luisterverhalen.ts` (lijst) + per verhaal een JSON in `./verhalen/` + bestanden in `public/verhalen/<id>/`.
+- Gehoorde verhalen blijven op de plank om nog eens te luisteren (bijgehouden op het toestel).
+
+## Zo maken we een nieuw verhaal (werkwijze)
+1. **Schrijven**: 3 tot 5 minuten (600 tot 800 woorden), 8 tot 10 stukken. Korte zinnen, veel geluiden en herhaling
+   (leuk voor kleuters), een klein probleem en een warm einde. Alleen de vaste figuren; Kiko zegt alleen "Waf!".
+2. **Nalezen** door Frans (of een andere volwassene) voordat er stem en plaatjes van gemaakt worden.
+3. **Plaatjes**: per stuk één plaatje met de referentieplaat als voorbeeld (ElevenLabs, model Gemini 3 Pro Image, 16:9).
+   Tip: noem in de opdracht alleen de figuren die in het stuk zitten, anders zet het model er soms extra figuren bij.
+4. **Inspreken**: per stuk met Daantje (Eleven v4). ElevenLabs geeft de tijden per woord mee.
+5. **In de app zetten**: plaatjes naar webp (1280 breed), audio aan elkaar met 0,8 s stilte (mp3 64 kbps mono),
+   JSON met tekst en woordtijden, verhaal achteraan de lijst.
+6. **Beluisteren** in de app voordat het live gaat. Ruim vooruit werken: liefst een paar weken voorraad.
+
+Kosten van het voorbeeldverhaal (ter indicatie): ongeveer 16.000 ElevenLabs-credits voor 9 plaatjes en ongeveer 3.700 voor de stem.
+
+## Meerdere stemmen (volgende stap, na de stemkeuze)
+- De verteller blijft Daantje; zinnen tussen aanhalingstekens krijgen de stem van het figuur dat spreekt.
+- Daarvoor krijgt elk stuk een lijst regels met wie spreekt (`verteller`, `mila`, `opa`, ...). Elke regel wordt apart
+  ingesproken en daarna aan elkaar gezet; de speler en het meelezen blijven hetzelfde werken.
+- Eerst de stemmen per figuur kiezen en vastleggen (luistertest).
 
 ## Uitgangspunten
-- **Eén gedeelde verhaallijn per dag**, voor alle gezinnen hetzelfde.
-- **Vaste, fictieve figuren.** Geen portretten die op echte kinderen lijken.
-- **Zelfde stemkwaliteit als nu**: de ElevenLabs-stemmen die al in de app zitten.
-- **Geen namen van kinderen in de audio.** Namen van gezinsleden gaan niet naar ElevenLabs (privacy staat voorop).
-  Mocht persoonlijke naamgeving later toch gewenst zijn: alleen de voornaam, alleen een paar losse zinnen per naam,
-  verwerkersovereenkomst met ElevenLabs en vermelding in de privacyverklaring.
+- Eén gedeelde verhaallijn per dag, voor alle gezinnen hetzelfde: één keer maken, voor iedereen.
+- Vaste, fictieve figuren. Geen portretten die op echte kinderen lijken.
+- Geen namen van kinderen in de audio. Namen van gezinsleden gaan niet naar ElevenLabs (privacy staat voorop).
 
 ## Risico's en maatregelen
 | Risico | Wat er mis kan gaan | Maatregel |
 |---|---|---|
-| Rechten op de stem | Daantje is een gedeelde stem uit de Voice Library; de eigenaar kan stoppen met delen (opzegtermijn 30 dagen tot 2 jaar). | Al gemaakte opnames mag je blijven gebruiken. Opzegtermijn van de stem controleren en een reservestem kiezen. |
-| Inhoud | Een verhaal bevat iets ongepasts of engs. | Elk verhaal wordt door een mens gelezen en beluisterd voordat het erin gaat. Ruim vooruit werken. |
-| Werkdruk | 365 verhalen per jaar is veel schrijf- en nakijkwerk. | In reeksen van een week werken, met vaste figuren. Verhalen mogen herhalen (de reeks draait rond). |
-| Daglimiet stem | De serverfunctie maakt maximaal `STEM_DAGLIMIET` nieuwe tekens per dag (standaard 5000). Vier nieuwe verhalen per dag (één per groep) zijn samen 3.000 tot 4.000 tekens. | Zo nodig de daglimiet in Supabase verhogen; wat niet lukt leest het toestel voor en komt de volgende keer alsnog. |
+| Rechten op de stem | Daantje is een gedeelde stem uit de Voice Library; de eigenaar kan stoppen met delen (opzegtermijn 30 dagen tot 2 jaar). | Al gemaakte opnames mag je blijven gebruiken. Opzegtermijn controleren en een reservestem kiezen. |
+| Inhoud | Een verhaal of plaatje bevat iets ongepasts of engs. | Elk verhaal en elk plaatje wordt door een mens bekeken en beluisterd voordat het erin gaat. |
+| Werkdruk | 365 verhalen per jaar is veel werk. | In reeksen van een week werken; verhalen mogen na een tijd terugkomen (de lijst draait rond). |
+| Opslag | Een verhaal is ongeveer 2,7 MB (plaatjes en audio). | Nu in de app zelf; bij tientallen verhalen naar een openbare opslagmap in Supabase. |
 
 ## Vervolgstappen
-1. Verhalen nalezen en beluisteren (Frans), en bijschrijven: liefst een maand voorraad per groep.
-2. Spaanse versie: per verhaal het veld `es` invullen (titel en tekst per bladzijde).
-3. Stem vastleggen: opzegtermijn van Daantje opzoeken in de Voice Library, reservestem kiezen.
-4. Juridisch: ElevenLabs-voorwaarden voor app-gebruik nakijken en de verwerkersovereenkomst regelen.
-5. Meten hoeveel kinderen echt dagelijks luisteren (zonder volgsoftware, alleen tellen op eigen server).
+1. Voorbeeldverhaal "Een huisje voor Nesto" beluisteren en bekijken (Frans).
+2. Stemmen per figuur kiezen, daarna meerstemmig inspreken.
+3. Voorraad opbouwen: liefst een maand verhalen voordat het verhaal echt elke dag wisselt.
+4. Spaanse versie (Lydia).
+5. Juridisch: ElevenLabs-voorwaarden voor app-gebruik nakijken en de verwerkersovereenkomst regelen.
 
 ## Bronnen
 - ElevenLabs API-voorwaarden: https://elevenlabs.io/elevenapi-terms

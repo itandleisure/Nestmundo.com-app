@@ -9,3 +9,49 @@
   border-radius: 18px; padding: .7rem 1.6rem; min-height: 64px; display: inline-flex; align-items: center; }
 .vaktegel { position: relative; }
 .vt-nieuw { position: absolute; top: .5rem; right: .5rem; animation: lezer-verder 1.4s ease-in-out infinite; }
+.luister-info { color: #5b6b7c; font-size: 1rem; }
+.ls-omslag { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 18px; background: #1d2b45; }
+.ls-omslag.klein { border-radius: 12px; }
+.ls-plank { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.ls-titel-licht { font-size: 1.3rem; font-weight: 800; }
+.nest-feest .ls-omslag { max-width: 620px; margin: 0 auto; }
+
+/* De speler: donker, zoals een echte luisterapp. Mobiel en tablet (staand en liggend). */
+.ls-speler { position: fixed; inset: 0; z-index: 50; overflow: hidden; background: #0f1a2e; color: #fff;
+  padding: max(1rem, env(safe-area-inset-top)) 1rem 2rem; display: flex; flex-direction: column; gap: .8rem; }
+.ls-speler > * { width: 100%; max-width: 860px; margin-left: auto; margin-right: auto; }
+.ls-kop { display: flex; align-items: center; gap: .9rem; }
+.ls-rond { width: 56px; height: 56px; flex: none; border-radius: 50%; background: #23324d; color: #fff; font-size: 1.5rem; border: 0; }
+.ls-titel { font-size: 1.4rem; font-weight: 800; line-height: 1.2; }
+.ls-stem { color: #b9c4d6; }
+.ls-beeld { position: relative; aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; background: #1d2b45; box-shadow: 0 10px 30px #0006; }
+.ls-beeld img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s ease; }
+.ls-beeld img.aan { opacity: 1; animation: ls-zoom 40s ease-in-out both; }
+@keyframes ls-zoom { from { transform: scale(1); } to { transform: scale(1.08); } }
+.ls-laden { position: absolute; inset: 0; display: grid; place-items: center; color: #b9c4d6; font-size: 1.2rem; }
+.ls-balk { -webkit-appearance: none; appearance: none; height: 10px; border-radius: 999px; margin-top: .4rem;
+  background: linear-gradient(to right, var(--terra, #c8643b) var(--deel), #d9dee7 var(--deel)); }
+.ls-balk::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 26px; border-radius: 13px; background: #fff; box-shadow: 0 2px 6px #0005; }
+.ls-balk::-moz-range-thumb { width: 34px; height: 26px; border-radius: 13px; background: #fff; border: 0; }
+.ls-tijden { display: flex; justify-content: space-between; color: #b9c4d6; font-size: .9rem; margin-top: -.3rem; }
+.ls-knoppen { display: flex; justify-content: center; align-items: center; gap: 2.2rem; flex: none; }
+.ls-kop, .ls-beeld, .ls-balk, .ls-tijden { flex: none; }
+.ls-knoppen button { border: 0; background: none; color: #fff; }
+.ls-klein { font-size: 2rem; min-width: 64px; min-height: 64px; position: relative; }
+.ls-klein small { position: absolute; inset: 0; display: grid; place-items: center; font-size: .7rem; font-weight: 800; }
+.ls-groot { width: 96px; height: 96px; border-radius: 50% !important; background: #eb8a5f !important; font-size: 2.2rem; box-shadow: 0 6px 20px #eb8a5f55; }
+.ls-tekst { flex: 1; min-height: 0; overflow-y: auto; position: relative; display: flex; flex-direction: column; gap: .8rem; padding-bottom: 50vh; }
+.ls-stuk { margin: 0; font-size: clamp(1.05rem, 2.2vw, 1.3rem); line-height: 1.65; color: #7d8aa1; cursor: pointer; padding: .2rem 1.2rem; }
+.ls-stuk.nu { color: #fff; font-size: clamp(1.2rem, 2.6vw, 1.55rem); background: #1d2b45; border-left: 6px solid #eb8a5f; border-radius: 18px; padding: 1rem 1.2rem; }
+.ls-woord { transition: color .15s, background .15s; border-radius: 6px; }
+.ls-woord.geweest { color: #fff; }
+.ls-woord { color: #c9d2e0; }
+.ls-woord.aan { color: #0f1a2e; background: #ffd27a; }
+
+/* Liggende tablet: plaatje en tekst naast elkaar. */
+@media (min-width: 900px) and (orientation: landscape) {
+  .ls-speler { display: grid; grid-template-columns: 3fr 2fr; grid-template-rows: auto auto auto auto 1fr; column-gap: 1.5rem; max-width: none; }
+  .ls-speler > * { max-width: none; grid-column: 1; }
+  .ls-tekst { grid-column: 2; grid-row: 1 / span 5; max-height: calc(100vh - 2rem); }
+}
+@media (prefers-reduced-motion: reduce) { .ls-beeld img.aan { animation: none; } }
