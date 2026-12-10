@@ -30,7 +30,7 @@ export default function Verbind({ lang = "nl", band = "6-7", startLevel = 1, onR
   const terug = p.labels[1] < p.labels[0];
   const extra = sprong > 1 || terug ? (SPRONG as Record<string, (s: number, t: boolean) => string>)[lang]?.(sprong, terug) ?? SPRONG.nl(sprong, terug) : "";
   return (
-    <Kader lang={lang} emoji="✏️" titel={tx(lang, { nl: "Verbind de stippen", en: "Connect the dots", es: "Une los puntos" })} lvl={ronde.lvl}
+    <Kader lang={lang} id="verbind" titel={tx(lang, { nl: "Verbind de stippen", en: "Connect the dots", es: "Une los puntos" })} lvl={ronde.lvl}
       uitleg={tx(lang, UITLEG) + extra} voorlezen={band === "3-5" || band === "6-7"}
       klaar={ronde.result !== null} result={ronde.result} onNieuw={ronde.nieuw}>
       <Bord key={ronde.id} lang={lang} p={p} tellen={band === "3-5" || band === "6-7"} onBegin={ronde.begin} onKlaar={ronde.klaar} />

@@ -1,4 +1,5 @@
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { SpelKlaar, SpelKop, SpelUitleg } from "../../../../huisstijl/Spel";
 import { PuzzelSluiten } from "../puzzels/Kader";
 import { speak } from "../../../../lib/words";
 import type { AgeLevel } from "../../../../lib/ageLevel";
@@ -167,13 +168,8 @@ export default function Sudoku({ lang = "nl", band = "6-7", startLevel = 1, onRo
 
   return (
     <div className={`sd-game sd-n${n}`}>
-      <div className="row sd-top">
-        <h1>🔢 {t.title}</h1>
-        <span className="sd-level" aria-label={`${t.level} ${lvl} / ${MAX_LEVEL}`}>
-          {"★".repeat(lvl)}<span className="sd-dim">{"★".repeat(MAX_LEVEL - lvl)}</span>
-        </span>
-      </div>
-      <p className="muted">{cfg.pictures ? t.rulePics : t.ruleNums} {t.pick}</p>
+      <SpelKop id="sudoku" titel={t.title} niveau={lvl} />
+      {!done && <SpelUitleg>{cfg.pictures ? t.rulePics : t.ruleNums} {t.pick}</SpelUitleg>}
 
       <div className="sd-board" style={{ gridTemplateColumns: `repeat(${n}, 1fr)` }} role="grid">
         {values.map((v, i) => {
@@ -221,19 +217,16 @@ export default function Sudoku({ lang = "nl", band = "6-7", startLevel = 1, onRo
       </>}
 
       {done && (
-        <div className="ok sd-done">
-          <span className="big-emoji">🏆</span>
-          <div>
-            <strong>{t.done}</strong>
-            {result === "up" && lvl < MAX_LEVEL && <div>{t.up}</div>}
-            {result === "down" && lvl > 1 && <div>{t.down}</div>}
-          </div>
+        <SpelKlaar titel={t.done} geluid={result === "up"} sterren={{ aantal: lvl, van: MAX_LEVEL }} knoppen={<>
           <button className="opnieuw" onClick={() => {
             const next = result === "up" ? Math.min(lvl + 1, MAX_LEVEL) : result === "down" ? Math.max(lvl - 1, 1) : lvl;
             setLvl(next); newPuzzle(next);
           }}>{t.again}</button>
           {sluit && <button className="secondary" onClick={sluit}>{t.close}</button>}
-        </div>
+        </>}>
+          {result === "up" && lvl < MAX_LEVEL && <span>{t.up}</span>}
+          {result === "down" && lvl > 1 && <span>{t.down}</span>}
+        </SpelKlaar>
       )}
     </div>
   );

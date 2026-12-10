@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { SpelKlaar } from "../../../../huisstijl/Spel";
 import { COMPUTER_SPELERS, KLEUREN, KLEUR_INFO, type Leeftijd } from "../spelbasis/shared";
 import Opzet, { type Instellingen } from "../spelbasis/Opzet";
 import { bedenkBeurt, computerBeurt, controleer, legBeurt, nieuwSpel, orden, pakSteen, regelsVoor, type Rij, type Staat, type Steen } from "./engine";
@@ -196,15 +197,10 @@ function Spel({ inst, onSluit }: { inst: Instellingen; onSluit: () => void }) {
 
       {staat.winnaar !== null && (
         <div className="overlay">
-          <div className="card" style={{ textAlign: "center" }}>
-            <div className="big-emoji">{staat.winnaar === 0 ? "🎉" : staat.spelers[staat.winnaar].icoon}</div>
-            <h2>{staat.winnaar === 0 ? "Gewonnen! Al je kiezels liggen op tafel." : `${staat.spelers[staat.winnaar].naam} wint dit keer`}</h2>
-            <p className="muted">{staat.melding}</p>
-            <div className="row" style={{ justifyContent: "center" }}>
-              <button className="opnieuw" onClick={() => setStaat(maak())}>Nog een keer</button>
-              <button className="secondary" onClick={onSluit}>Sluiten</button>
-            </div>
-          </div>
+          <SpelKlaar titel={staat.winnaar === 0 ? "Gewonnen! Al je kiezels liggen op tafel." : `${staat.spelers[staat.winnaar].naam} wint dit keer`} rustig={staat.winnaar !== 0} knoppen={<>
+            <button className="opnieuw" onClick={() => setStaat(maak())}>Nog een keer</button>
+            <button className="secondary" onClick={onSluit}>Sluiten</button>
+          </>}><span className="muted">{staat.melding}</span></SpelKlaar>
         </div>
       )}
     </div>
@@ -213,6 +209,6 @@ function Spel({ inst, onSluit }: { inst: Instellingen; onSluit: () => void }) {
 
 export default function Kiezels({ standaardLeeftijd, onSluit }: { standaardLeeftijd: Leeftijd; onSluit: () => void }) {
   const [inst, setInst] = useState<Instellingen | null>(null);
-  if (!inst) return <Opzet titel="Kiezels" icoon="🪨" regels={regelTekst} standaardLeeftijd={standaardLeeftijd} onStart={setInst} />;
+  if (!inst) return <Opzet titel="Kiezels" icoon="🪨" vak="kiezels" regels={regelTekst} standaardLeeftijd={standaardLeeftijd} onStart={setInst} />;
   return <Spel inst={inst} onSluit={onSluit} />;
 }

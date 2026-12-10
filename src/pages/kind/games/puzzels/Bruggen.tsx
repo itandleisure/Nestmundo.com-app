@@ -25,7 +25,7 @@ export default function Bruggen({ lang = "nl", band = "6-7", startLevel = 1, onR
   const ronde = useRonde(startLevel, (l) => maakBruggen(brugConfig(band, l)), onRound);
   const p = ronde.p;
   return (
-    <Kader lang={lang} emoji="🌉" titel={tx(lang, { nl: "Eilandbruggen", en: "Island bridges", es: "Puentes entre islas" })} lvl={ronde.lvl}
+    <Kader lang={lang} id="bruggen" titel={tx(lang, { nl: "Eilandbruggen", en: "Island bridges", es: "Puentes entre islas" })} lvl={ronde.lvl}
       uitleg={tx(lang, UITLEG) + (p.dubbel ? tx(lang, DUBBEL) : "")} voorlezen={band === "3-5" || band === "6-7"}
       klaar={ronde.result !== null} result={ronde.result} onNieuw={ronde.nieuw}>
       <Bord key={ronde.id} lang={lang} p={p} stippen={band === "3-5"} onBegin={ronde.begin} onKlaar={ronde.klaar} />

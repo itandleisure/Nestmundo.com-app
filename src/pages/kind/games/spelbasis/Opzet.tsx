@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Leeftijd } from "./shared";
+import { SpelKop } from "../../../../huisstijl/Spel";
 
 export interface Instellingen {
   leeftijd: Leeftijd;
@@ -11,6 +12,7 @@ export interface Instellingen {
 export default function Opzet(props: {
   titel: string;
   icoon: string;
+  vak: string; // id voor icoon en kleur in de huisstijl
   regels: (l: Leeftijd) => string[];
   standaardLeeftijd: Leeftijd;
   onStart: (i: Instellingen) => void;
@@ -19,7 +21,7 @@ export default function Opzet(props: {
   const [tegenstanders, setTegenstanders] = useState(1);
   return (
     <div className="nm-opzet">
-      <h1>{props.icoon} {props.titel}</h1>
+      <SpelKop id={props.vak} titel={props.titel} />
       <h2>Tegen hoeveel vogels speel je?</h2>
       <div className="row">
         {[1, 2, 3].map((n) => (

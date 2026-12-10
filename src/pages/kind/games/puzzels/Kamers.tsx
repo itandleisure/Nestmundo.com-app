@@ -33,7 +33,7 @@ export default function Kamers({ lang = "nl", band = "6-7", startLevel = 1, onRo
   const ronde = useRonde(startLevel, (l) => ({ cfg: kamersConfig(band, l), p: maakKamers(kamersConfig(band, l)) }), onRound);
   const { cfg, p } = ronde.p;
   return (
-    <Kader lang={lang} emoji="🧱" titel={tx(lang, { nl: "Cijferkamers", en: "Number rooms", es: "Habitaciones de números" })}
+    <Kader lang={lang} id="kamers" titel={tx(lang, { nl: "Cijferkamers", en: "Number rooms", es: "Habitaciones de números" })}
       lvl={ronde.lvl} uitleg={tx(lang, cfg.stippen ? UITLEG_STIP : UITLEG)} voorlezen={band === "3-5" || band === "6-7"}
       klaar={ronde.result !== null} result={ronde.result} onNieuw={ronde.nieuw}>
       <Bord key={ronde.id} lang={lang} p={p} stippen={cfg.stippen} later={band === "10-12"} onBegin={ronde.begin} onKlaar={ronde.klaar} />

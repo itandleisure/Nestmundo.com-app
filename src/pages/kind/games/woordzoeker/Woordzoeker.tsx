@@ -1,4 +1,5 @@
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { SpelKlaar, SpelKop, SpelUitleg } from "../../../../huisstijl/Spel";
 import { PuzzelSluiten } from "../puzzels/Kader";
 import { speak } from "../../../../lib/words";
 import type { AgeLevel } from "../../../../lib/ageLevel";
@@ -60,7 +61,7 @@ export default function Woordzoeker({ lang = "nl", band = "6-7", startLevel = 1,
   if (!thema) {
     return (
       <div className="wz-game">
-        <h1>🔎 {t.title}</h1>
+        <SpelKop id="woordzoeker" titel={t.title} />
         <h2>{t.lang}</h2>
         <div className="row">
           {TALEN.map((x) => (
@@ -200,16 +201,11 @@ function Spel({ t, ui, taal, thema, band, lvl, setLvl, onRound, onOther }: {
 
   return (
     <div className={`wz-game ${cfg.readAloud ? "wz-klein" : ""}`}>
-      <div className="row wz-top">
-        <button className="link" onClick={onOther}>← {t.other}</button>
-        <h1>{thema.emoji} {thema.naam[taal]}</h1>
-        <span className="wz-level" aria-label={`${t.level} ${lvl} / ${MAX_LEVEL}`}>
-          {"★".repeat(lvl)}<span className="wz-dim">{"★".repeat(MAX_LEVEL - lvl)}</span>
-        </span>
-      </div>
-      <p className="muted">
+      <button className="nest-terug" style={{ border: 0, marginBottom: ".6rem" }} onClick={onOther}>← {t.other}</button>
+      <SpelKop id="woordzoeker" titel={`${thema.naam[taal]}`} niveau={lvl} rechts={<span className="big-emoji wz-thema">{thema.emoji}</span>} />
+      {!done && <SpelUitleg voorlezen={cfg.readAloud ? () => speak(t.howSimple, taal) : undefined}>
         {cfg.readAloud ? t.howSimple : `${t.howDirs}${dirText}`} {z.solution && !cfg.readAloud ? t.solHow : ""}
-      </p>
+      </SpelUitleg>}
 
       <div className="wz-board-wrap">
         <div className="wz-board" style={{ gridTemplateColumns: `repeat(${n}, 1fr)`, fontSize: `calc(min(92vw, 560px) / ${n} * .55)` }}
@@ -260,19 +256,16 @@ function Spel({ t, ui, taal, thema, band, lvl, setLvl, onRound, onOther }: {
       )}
 
       {done && (
-        <div className="ok wz-done">
-          <span className="big-emoji">🏆</span>
-          <div>
-            <strong>{t.done}</strong>
-            {z.solution && <div>{t.solution}: <b>{z.solution.tekst}</b> {thema.woorden.find((w) => w[taal] === z.solution!.tekst)?.emoji}</div>}
-            {result === "up" && lvl < MAX_LEVEL && <div>{t.up}</div>}
-            {result === "down" && lvl > 1 && <div>{t.down}</div>}
-          </div>
+        <SpelKlaar titel={t.done} geluid={result === "up"} sterren={{ aantal: lvl, van: MAX_LEVEL }} knoppen={<>
           <button className="opnieuw" onClick={() => newPuzzle(result === "up" ? Math.min(lvl + 1, MAX_LEVEL) : result === "down" ? Math.max(lvl - 1, 1) : lvl)}>
             {t.again}
           </button>
           {sluit && <button className="secondary" onClick={sluit}>{t.close}</button>}
-        </div>
+        </>}>
+          {z.solution && <span>{t.solution}: <b>{z.solution.tekst}</b> {thema.woorden.find((w) => w[taal] === z.solution!.tekst)?.emoji}</span>}
+          {result === "up" && lvl < MAX_LEVEL && <span>{t.up}</span>}
+          {result === "down" && lvl > 1 && <span>{t.down}</span>}
+        </SpelKlaar>
       )}
     </div>
   );

@@ -384,7 +384,7 @@ export default function Landjepik({ memberId, band, lang, onSluit }: { memberId?
     setEinde({ gewonnen: g, tekst: g ? `${T.gewonnen[taal]} ${Math.floor(pr)}%` : `${Math.floor(pr)}% / ${cfg.doel}%` });
   }
   if (!speelt) {
-    return <StartScherm titel="Landjepik" icoon="🟩" band={band} taal={taal} niveau={niveau} stoer={stoer} regels={regels}
+    return <StartScherm titel="Landjepik" icoon="🟩" vak="landjepik" band={band} taal={taal} niveau={niveau} stoer={stoer} regels={regels}
       plaatjes={["👆", "🙂", "➰", "🟩"]} voorlezen={T.uitleg} onStart={() => setSpeelt(true)} />;
   }
   return (

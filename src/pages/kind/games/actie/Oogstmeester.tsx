@@ -409,7 +409,7 @@ export default function Oogstmeester({ memberId, band, lang, onSluit }: { member
     setEinde({ gewonnen: g, tekst });
   }
   if (!speelt) {
-    return <StartScherm titel="Oogstmeester" icoon="🚜" band={band} taal={taal} niveau={niveau} stoer={stoer} regels={regels}
+    return <StartScherm titel="Oogstmeester" icoon="🚜" vak="oogst" band={band} taal={taal} niveau={niveau} stoer={stoer} regels={regels}
       plaatjes={["👆", "🐞", "🌾", "🏠", "🪙"]} voorlezen={T.uitleg} onStart={() => setSpeelt(true)} />;
   }
   return (

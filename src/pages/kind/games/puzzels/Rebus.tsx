@@ -35,7 +35,7 @@ function RebusSpel({ lang, taal, setTaal, band, startLevel, onRound }: {
   const ronde = useRonde(startLevel, (l) => ({ cfg: rebusConfig(band, l), lijst: maakRebussen(rebusConfig(band, l), taal) }), onRound);
   const { cfg, lijst } = ronde.p;
   return (
-    <Kader lang={lang} emoji="🧠" titel={tx(lang, { nl: "Rebus", en: "Rebus", es: "Jeroglífico" })} lvl={ronde.lvl}
+    <Kader lang={lang} id="rebus" titel={tx(lang, { nl: "Rebus", en: "Rebus", es: "Jeroglífico" })} lvl={ronde.lvl}
       uitleg={tx(lang, cfg.kiezen ? UITLEG_KIES : UITLEG_TYP)} voorlezen={cfg.kiezen}
       klaar={ronde.result !== null} result={ronde.result} onNieuw={ronde.nieuw}>
       <TaalKeuze taal={taal} onTaal={setTaal} />

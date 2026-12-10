@@ -15,6 +15,11 @@ import Kruiswoord from "./Kruiswoord";
 import Tegenpolen from "./Tegenpolen";
 import Cijferleggen from "./Cijferleggen";
 import { PuzzelSluiten, tx } from "./Kader";
+import Welkom from "../../../../huisstijl/Welkom";
+import VakTegel from "../../../../huisstijl/VakTegel";
+import { VakIcoon } from "../../../../huisstijl/Iconen";
+import { vakStijl } from "../../../../huisstijl/kleuren";
+import { speak } from "../../../../lib/words";
 import "./puzzels.css";
 
 // Alle puzzels bij elkaar. Elke puzzel heeft een eigen niveau (1-5) binnen de leeftijdsgroep van het kind,
@@ -51,12 +56,15 @@ export default function Puzzels({ memberId, lang = "nl", band, onKeuze }: {
   const [keuze, setKeuze] = useState<PuzzelId | null>(null);
   const kies = (id: PuzzelId | null) => { setKeuze(id); onKeuze?.(id !== null); if (id) telSpelStart(memberId, id); };
   if (!keuze) {
+    const zichtbaar = PUZZELS.filter((p) => { const g = PER_GROEP[band] ?? "alles"; return g === "alles" || g.includes(p.id); });
+    const kop = tx(lang, { nl: "Welke puzzel kies je?", en: "Which puzzle do you pick?", es: "¿Qué puzle eliges?" });
+    const sub = tx(lang, { nl: "Elke puzzel wordt een beetje moeilijker als het goed gaat.", en: "Every puzzle gets a little harder when you do well.", es: "Cada puzle se vuelve un poco más difícil si lo haces bien." });
     return (
       <div className="pz-menu">
-        <h1>🧩 {tx(lang, { nl: "Puzzels", en: "Puzzles", es: "Puzles" })}</h1>
-        <div className="tiles">
-          {PUZZELS.filter((p) => { const g = PER_GROEP[band] ?? "alles"; return g === "alles" || g.includes(p.id); }).map((p) => (
-            <button key={p.id} className="tile" onClick={() => kies(p.id)}><span className="big-emoji">{p.emoji}</span>{tx(lang, p.naam)}</button>
+        <Welkom tekst={kop} sub={sub} voorlezen={() => speak(kop, lang)} rechts={<VakIcoon naam="puzzels" size={64} />} />
+        <div className="vaktegels">
+          {zichtbaar.map((p, n) => (
+            <VakTegel key={p.id} nr={n} {...vakStijl(p.id)} titel={tx(lang, p.naam)} onClick={() => kies(p.id)} />
           ))}
         </div>
       </div>
@@ -65,7 +73,7 @@ export default function Puzzels({ memberId, lang = "nl", band, onKeuze }: {
   const p = PUZZELS.find((x) => x.id === keuze)!;
   return (
     <>
-      <button className="link" onClick={() => kies(null)} style={{ marginBottom: ".5rem" }}>← {tx(lang, { nl: "Andere puzzels", en: "Other puzzles", es: "Otros puzles" })}</button>
+      <button className="nest-terug" onClick={() => kies(null)} style={{ marginBottom: ".6rem", border: 0 }}>← {tx(lang, { nl: "Andere puzzels", en: "Other puzzles", es: "Otros puzles" })}</button>
       <PuzzelSluiten.Provider value={() => kies(null)}>
         <Speel key={p.id} id={p.id} C={p.C} memberId={memberId} lang={lang} band={band} />
       </PuzzelSluiten.Provider>

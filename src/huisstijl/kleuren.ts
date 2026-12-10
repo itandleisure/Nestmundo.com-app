@@ -32,6 +32,20 @@ export const VAK_STIJL: Record<string, { icoon: string; kleur: TegelKleur }> = {
   salto: { icoon: "salto", kleur: "terra" },
   oogst: { icoon: "oogst", kleur: "honing" },
   landjepik: { icoon: "landjepik", kleur: "blad" },
+  // Puzzels
+  sudoku: { icoon: "sudoku", kleur: "lucht" },
+  woordzoeker: { icoon: "woordzoeker", kleur: "perzik" },
+  kamers: { icoon: "kamers", kleur: "honing" },
+  zonmaan: { icoon: "zonmaan", kleur: "navy" },
+  tentjes: { icoon: "tentjes", kleur: "blad" },
+  bruggen: { icoon: "bruggen", kleur: "lucht" },
+  doolhof: { icoon: "doolhof", kleur: "terra" },
+  verbind: { icoon: "verbind", kleur: "honing" },
+  rebus: { icoon: "rebus", kleur: "blad" },
+  kruiswoord: { icoon: "kruiswoord", kleur: "navy" },
+  tegenpolen: { icoon: "tegenpolen", kleur: "perzik" },
+  cijferleggen: { icoon: "cijferleggen", kleur: "terra" },
+  verschillen: { icoon: "verschillen", kleur: "lucht" },
 };
 export const vakStijl = (id: string) => VAK_STIJL[id] ?? { icoon: "ster", kleur: "lucht" as TegelKleur };
 

@@ -46,7 +46,7 @@ function Spel({ lang, taal, setTaal, band, startLevel, onRound }: {
   }, onRound);
   const { cfg, vragen, ladder } = ronde.p;
   return (
-    <Kader lang={lang} emoji="↔️" titel={tx(lang, { nl: "Tegenpolen", en: "Opposites", es: "Contrarios" })} lvl={ronde.lvl}
+    <Kader lang={lang} id="tegenpolen" titel={tx(lang, { nl: "Tegenpolen", en: "Opposites", es: "Contrarios" })} lvl={ronde.lvl}
       uitleg={tx(lang, cfg.modus === "ladder" ? UITLEG_LADDER : UITLEG_KIES) + (ladder?.codes ? tx(lang, CODES) : "")}
       voorlezen={cfg.modus !== "ladder"} klaar={ronde.result !== null} result={ronde.result} onNieuw={ronde.nieuw}>
       <TaalKeuze taal={taal} onTaal={setTaal} />

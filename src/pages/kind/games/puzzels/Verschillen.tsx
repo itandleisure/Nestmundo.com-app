@@ -18,7 +18,7 @@ export default function Verschillen({ lang = "nl", band = "6-7", startLevel = 1,
 }) {
   const ronde = useRonde(startLevel, (l) => maakPlaat(verschilConfig(band, l)), onRound);
   return (
-    <Kader lang={lang} emoji="🔍" titel={tx(lang, { nl: "Zoek de verschillen", en: "Spot the difference", es: "Busca las diferencias" })}
+    <Kader lang={lang} id="verschillen" titel={tx(lang, { nl: "Zoek de verschillen", en: "Spot the difference", es: "Busca las diferencias" })}
       lvl={ronde.lvl} uitleg={tx(lang, UITLEG)} voorlezen={band === "3-5" || band === "6-7"}
       klaar={ronde.result !== null} result={ronde.result} onNieuw={ronde.nieuw}>
       <Bord key={ronde.id} lang={lang} p={ronde.p} onBegin={ronde.begin} onKlaar={ronde.klaar} />

@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useRef, type ReactNode } from "re
 import { MAX_LEVEL } from "../../../../lib/ageBands";
 import type { RoundResult } from "../../../../lib/gameLevel";
 import { speak } from "../../../../lib/words";
+import { SpelKlaar, SpelKop, SpelUitleg } from "../../../../huisstijl/Spel";
 import "./puzzels.css";
 
 // Gedeelde omlijsting voor de denkpuzzels: titel, sterren voor het niveau, uitleg (voorgelezen voor
@@ -40,40 +41,30 @@ export function uitslag(fouten: number, tips: number): RoundResult {
   return "same";
 }
 
-export default function Kader({ lang, emoji, titel, lvl, uitleg, voorlezen, klaar, result, onNieuw, children, extra }: {
-  lang: string; emoji: string; titel: string; lvl: number; uitleg: string; voorlezen: boolean;
+export default function Kader({ lang, id, titel, lvl, uitleg, voorlezen, klaar, result, onNieuw, children, extra }: {
+  lang: string; id: string; titel: string; lvl: number; uitleg: string; voorlezen: boolean;
   klaar: boolean; result: RoundResult | null; onNieuw: () => void; children: ReactNode; extra?: ReactNode;
 }) {
   const sluit = useContext(PuzzelSluiten);
   const gezegd = useRef(false);
   useEffect(() => { if (voorlezen && !gezegd.current) { gezegd.current = true; speak(uitleg, lang); } }, [voorlezen, uitleg, lang]);
-  useEffect(() => { if (klaar) speak(tx(lang, KLAAR), lang); }, [klaar, lang]);
+  // Alles goed: feestgeluid en juichzin van Nesto. Anders zegt Nesto rustig dat de puzzel af is.
+  useEffect(() => { if (klaar && result !== "up") speak(tx(lang, KLAAR), lang); }, [klaar, result, lang]);
   return (
     <div className="pz-game">
-      <div className="row pz-top">
-        <h1>{emoji} {titel}</h1>
-        <span className="pz-level" aria-label={`${lvl} / ${MAX_LEVEL}`}>
-          {"★".repeat(lvl)}<span className="pz-dim">{"★".repeat(MAX_LEVEL - lvl)}</span>
-        </span>
-      </div>
-      <p className="muted">
-        {uitleg} {voorlezen && <button className="link" onClick={() => speak(uitleg, lang)} aria-label="Voorlezen">🔊</button>}
-      </p>
+      <SpelKop id={id} titel={titel} niveau={lvl} />
+      {!klaar && <SpelUitleg voorlezen={() => speak(uitleg, lang)}>{uitleg}</SpelUitleg>}
       {children}
       {!klaar && extra}
       {klaar && (
-        <div className="ok pz-done">
-          <span className="big-emoji">🏆</span>
-          <div>
-            <strong>{tx(lang, KLAAR)}</strong>
-            {result === "up" && lvl < MAX_LEVEL && <div>{tx(lang, OMHOOG)}</div>}
-            {result === "down" && lvl > 1 && <div>{tx(lang, OMLAAG)}</div>}
-          </div>
-          <div className="row pz-done-knoppen">
+        <SpelKlaar titel={tx(lang, KLAAR)} geluid={result === "up"} sterren={{ aantal: lvl, van: MAX_LEVEL }}
+          knoppen={<>
             <button className="opnieuw" onClick={onNieuw}>{tx(lang, NIEUW)}</button>
             {sluit && <button className="secondary" onClick={sluit}>{tx(lang, SLUITEN)}</button>}
-          </div>
-        </div>
+          </>}>
+          {result === "up" && lvl < MAX_LEVEL && <span>{tx(lang, OMHOOG)}</span>}
+          {result === "down" && lvl > 1 && <span>{tx(lang, OMLAAG)}</span>}
+        </SpelKlaar>
       )}
     </div>
   );
