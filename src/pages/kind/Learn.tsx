@@ -167,7 +167,7 @@ export default function Learn() {
     return (
       <div className={nestThema(band)}>
         <div className="wrap nest-feest">
-          {goed && <Confetti />}
+          {goed && <Confetti geluid={score === questions.length} />}
           <Nesto size={130} stemming={goed ? "blij" : "rustig"} />
           <h1>{score} van de {questions.length} goed!</h1>
           <SterrenRij aantal={score} van={questions.length} />

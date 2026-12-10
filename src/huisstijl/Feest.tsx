@@ -4,13 +4,13 @@ import "./huisstijl.css";
 
 const KLEUREN = ["#3d8fd1", "#efc56b", "#3aa66a", "#c8643b", "#eba07a", "#ffffff"];
 
-// Confetti in de logokleuren, één keer vallend, met een feestgeluid en een juichzin van Nesto.
+// Confetti in de logokleuren, één keer vallend. Met geluid (alleen als alles goed is): feestgeluid en juichzin van Nesto.
 // Zit stil als het toestel minder beweging vraagt.
-export function Confetti({ aantal = 40 }: { aantal?: number }) {
+export function Confetti({ aantal = 40, geluid = false }: { aantal?: number; geluid?: boolean }) {
   const stukjes = useMemo(() => Array.from({ length: aantal }, (_, i) => ({
     left: Math.random() * 100, delay: Math.random() * 0.8, kleur: KLEUREN[i % KLEUREN.length], draai: Math.random() * 360,
   })), [aantal]);
-  useEffect(() => { juich(); }, []);
+  useEffect(() => { if (geluid) void juich(); }, [geluid]);
   return <div className="nest-confetti" aria-hidden="true">
     {stukjes.map((s, i) => <i key={i} style={{ left: `${s.left}%`, background: s.kleur, animationDelay: `${s.delay}s`, rotate: `${s.draai}deg` }} />)}
   </div>;
