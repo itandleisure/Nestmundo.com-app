@@ -216,6 +216,26 @@ export default function Verhuisgids() {
         <p><Link to="/">← Terug</Link></p>
         <h1>🧳 Verhuisgids {landVlag(route.van)} → {LANDEN[route.naar].vlag}</h1>
 
+        <div className={`card vg-vertrek${vertrek ? "" : " leeg"}`}>
+          <div className="vg-vertrek-kop">
+            <span className="vg-vertrek-icoon" aria-hidden="true">📅</span>
+            <div>
+              <strong className="vg-vertrek-label">{vertrek ? "Jullie vertrekdatum" : "Wanneer vertrekken jullie?"}</strong>
+              {vertrek && !datumOpen && <div className="vg-vertrek-datum">{new Date(vertrek + "T12:00:00").toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</div>}
+            </div>
+          </div>
+          {(!vertrek || datumOpen) ? <>
+            <label htmlFor="vertrek" className="vg-vertrek-vraag">Vul de dag in, ongeveer is goed genoeg</label>
+            <input id="vertrek" className="vg-vertrek-invoer" type="date" defaultValue={vertrek ?? ""}
+              onChange={(e) => { if (e.target.value) { zetVertrek(e.target.value); setDatumOpen(false); } }} />
+            {vertrek && <p style={{ margin: ".5rem 0 0" }}>
+              <button className="link" onClick={() => setDatumOpen(false)}>Annuleren</button> · <button className="link" onClick={() => { zetVertrek(null); setDatumOpen(false); }}>Datum weghalen</button>
+            </p>}
+          </> : <button className="secondary vg-vertrek-wijzig" onClick={() => setDatumOpen(true)}>Datum wijzigen</button>}
+          <p className="vg-vertrek-uitleg">De app gebruikt deze datum overal: per stap zie je hieronder wanneer hij aan de beurt is,
+            het verhuisverhaal voor de kinderen gaat naar deze datum open, en de kinderen tellen de nachtjes af. Je kunt hem altijd wijzigen.</p>
+        </div>
+
         <div className="card">
           <div className="vg-kop">
             <span className="vg-titel">{vertrekTekst(vertrek, route)}</span>
@@ -226,17 +246,6 @@ export default function Verhuisgids() {
             : <p className="muted" style={{ margin: ".5rem 0 0" }}>
               Van {landVlag(route.van)} {landNaam(route.van)} naar {LANDEN[route.naar].vlag} {LANDEN[route.naar].naam} · <button className="link" onClick={() => setRouteOpen(true)}>Ander land kiezen</button>
             </p>}
-          {(!vertrek || datumOpen) ? <div style={{ marginTop: ".75rem" }}>
-            <label htmlFor="vertrek" style={{ marginTop: 0 }}>Wanneer vertrekken jullie (ongeveer)?</label>
-            <div className="row">
-              <input id="vertrek" type="date" defaultValue={vertrek ?? ""} style={{ flex: 1, minWidth: 0 }}
-                onChange={(e) => { if (e.target.value) { zetVertrek(e.target.value); setDatumOpen(false); } }} />
-              {vertrek && <button className="link" onClick={() => { zetVertrek(null); setDatumOpen(false); }}>Weghalen</button>}
-            </div>
-            <p className="muted">Dan zie je per stap wanneer je hem moet doen.</p>
-          </div> : <p className="muted" style={{ margin: ".5rem 0 0" }}>
-            Vertrek: {dagTekst(new Date(vertrek + "T12:00:00"))} · <button className="link" onClick={() => setDatumOpen(true)}>Wijzigen</button>
-          </p>}
         </div>
 
         {offline && <p className="muted">📴 Geen internet: je ziet de laatst bewaarde stand.</p>}
