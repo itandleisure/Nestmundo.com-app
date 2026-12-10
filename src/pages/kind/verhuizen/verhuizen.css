@@ -23,7 +23,10 @@
 .vh-titel small { display: block; font-weight: 600; font-size: .85rem; color: #5f6672; }
 .vh-steen.dicht .vh-titel { opacity: .8; }
 .vh-eind { text-align: center; font-size: 3rem; position: relative; }
-.vh-figuren { display: flex; justify-content: flex-end; align-items: flex-end; margin-top: -1rem; }
+.vh-figuren { display: flex; justify-content: center; flex-wrap: wrap; align-items: flex-end; gap: .4rem; margin-top: .5rem; }
+.vh-figuren figure, .vh-erbij figure { margin: 0; display: flex; flex-direction: column; align-items: center; }
+.vh-figuren figcaption, .vh-erbij figcaption { font-weight: 800; font-size: .85rem; background: #ffffffd9; color: var(--nm-diep); border-radius: 99px; padding: .05rem .6rem; margin-top: -.3rem; }
+.vh-erbij { grid-column: 1 / -1; display: flex; gap: .6rem; justify-content: flex-start; align-items: flex-end; margin-top: .4rem; }
 @keyframes vh-puls { 50% { transform: scale(1.06); } }
 @media (prefers-reduced-motion: reduce) { .vh-steen.open .vh-rondje { animation: none; } }
 
@@ -116,3 +119,12 @@
 .vv-lijst li { display: flex; align-items: center; gap: .6rem; padding: .55rem 0; border-bottom: 1px solid #eee; }
 .vv-lijst .vv-datum { margin-left: auto; font-size: .9rem; color: #5f6672; text-align: right; }
 .vv-melding { display: block; text-decoration: none; color: inherit; background: #fff8e1; }
+.vv-voorproef { margin-top: .6rem; background: #fff; border-radius: 14px; padding: .6rem .8rem; }
+.vv-voorproef summary { font-weight: 700; cursor: pointer; }
+.vv-regel { margin: .3rem 0; padding: .5rem .7rem; background: #f7f3ee; border-radius: 12px; }
+.vv-niveaus { display: flex; gap: .4rem; margin: .5rem 0 0; }
+.vv-lijst li { flex-wrap: wrap; }
+.vv-lijst-voorproef { flex-basis: 100%; }
+.vv-lijst-voorproef .vv-voorproef { margin-top: .2rem; padding: .3rem .6rem; background: #f7f3ee; }
+.vv-lijst-voorproef .vv-voorproef summary { font-weight: 600; font-size: .9rem; }
+.vv-lijst-voorproef .vv-regel { background: #fff; }

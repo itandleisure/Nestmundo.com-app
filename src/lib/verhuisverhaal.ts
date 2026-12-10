@@ -40,6 +40,8 @@ export interface Hoofdstuk {
   dag: number;
   // Wie vertelt (standaard Teo voor jong, Mila voor oud).
   wie?: { jong?: Figuur; oud?: Figuur };
+  // Wie er nog meer in beeld staan (standaard gekozen bij de verteller, zie erbijVan).
+  ook?: Figuur[];
   jong: string[];
   oud: string[];
   opdrachten: Opdracht[];
@@ -347,12 +349,12 @@ export const HOOFDSTUKKEN: Hoofdstuk[] = [
     id: "opaoma", titel: "Opa en oma", icoon: "👵", dag: -56,
     wie: { jong: "oma", oud: "oma" },
     jong: [
-      "Hallo lieverd, ik ben Oma Rosa. Ik blijf in {van} wonen.",
+      "Hallo lieverd, ik ben Oma Rosa. Opa Max en ik blijven in {van} wonen.",
       "Ik ga je missen. Maar weet je wat? We kunnen elkaar zien op de tablet. En ik kom op bezoek!",
     ],
     oud: [
       "Hallo {naam}, ik ben Oma Rosa. Ik vind het moeilijk dat Mila en Teo zo ver weg gaan.",
-      "Maar we hebben afspraken gemaakt: elke week bellen, en in de zomer kom ik logeren. Wat wil jij met jouw opa en oma afspreken?",
+      "Maar we hebben afspraken gemaakt: elke week bellen, en in de zomer komen Opa Max en ik logeren. Wat wil jij met jouw opa en oma afspreken?",
     ],
     opdrachten: [
       { soort: "kies", key: "opaoma", vraag: "Wat wil je met opa en oma doen voordat je gaat?", max: 4, opties: [
@@ -594,6 +596,15 @@ export const kanSchrijven = (b: AgeBand) => b === "8-9" || b === "10-12";
 
 export function vertellerVan(h: Hoofdstuk, b: AgeBand): Figuur {
   return isJong(b) ? h.wie?.jong ?? "teo" : h.wie?.oud ?? "mila";
+}
+
+// De vaste figuren die naast de verteller in beeld staan, zodat het hele gezin uit het verhaal meedoet.
+export function erbijVan(h: Hoofdstuk, b: AgeBand): Figuur[] {
+  if (h.ook) return h.ook;
+  const wie = vertellerVan(h, b);
+  if (wie === "oma") return ["opa", "kiko"];
+  if (wie === "lina") return ["mila", "teo", "kiko"];
+  return wie === "teo" ? ["mila", "kiko"] : ["teo", "kiko"];
 }
 
 export interface Context {
