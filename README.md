@@ -61,6 +61,18 @@ voor spelletjes en filmpjes.
   3-7 munten, 8-9 euro's met centen en een klok, 10-12 een spaardoel en diesel die geld kost) en **Landjepik** (land veroveren door een lijn
   te trekken en terug te komen in je eigen land, tegen de vogels uit het nest; 3-7 kan niets misgaan, 8-12 ben je af als je lijn wordt geraakt).
   Vanaf 8 jaar een stoerder, donker ontwerp. Het niveau 1-5 staat in `learn_levels` (`spel-salto`, `spel-oogst`, `spel-landjepik`).
+- **Samen spelen** (spellen voor 2 spelers, `src/pages/kind/games/samen/`): **Vier Eitjes** (eitjes op een rij; 3-5 jaar klein rek en 3 op een rij),
+  **Zeezoeker** (bootjes zoeken in elkaars zee; raak = nog een keer), **Hokjespik** (streepjes trekken en hokjes pikken) en **Drie op een Tak**
+  (3-7 jaar). Eigen namen en ontwerp. Elk spel kan tegen de Uil (werkt offline, niveau 1-5 via `spel-<id>`), samen op één tablet of
+  **online**: tegen broertjes en zusjes, of tegen een vriendje dat **beide ouders** hebben goedgekeurd (ouder A vult de vriendcode van
+  kind B in, ouder B keurt goed; ouders: `/samenspelen`, mobile first, melding op het ouderscherm). Andere kinderen zien alleen een
+  speelnaam van vaste woorden ("Dappere Vos 17", tabel `spel_profielen`); ouders kunnen een vriendje een eigen naam geven die alleen
+  zij zien. Geen chat. **Klassement**: vriendjes (met de namen die je kent) en per land per leeftijdsgroep (alleen als een ouder het
+  aanzet, standaard uit; alleen speelnaam en punten). Punten: winnen 3, gelijk 2, meedoen 1, opgeven 0; na 10 spellen per dag tussen
+  hetzelfde paar tellen ze niet meer. De serverfunctie `samenspelen` is de scheidsrechter: dezelfde spelregels als de app
+  (`supabase/functions/_shared/samen/`), controleert elke zet en geeft geheime delen (bootjes) niet aan de ander. Spelstand in
+  `samen_staat` (alleen server), partijen in `samen_partijen` (live via Realtime). Ouder haalt vriendje weg of zet samen spelen uit =
+  lopende spellen stoppen meteen. Uitnodigingen verlopen na 3 dagen, stilgevallen spellen na 14 dagen.
 - **Filmpjes**: alleen YouTube-kanalen die ouders kiezen, in de officiële speler (youtube-nocookie.com).
   Logo en advertenties van YouTube worden niet afgedekt.
 - **Uitjes** (`/uitjes`, vroeger Inspiratiekaart; `/kaart` stuurt door; tegel op het ouderscherm en bij opa/oma; niet voor kinderen): één gedeelde kaart met
@@ -163,7 +175,7 @@ een plaatje en optioneel het geboortejaar. Geen locatie.
 
 - `src/` – de webapp (React + Vite).
 - `supabase/migrations/` – de database. Wordt automatisch toegepast op Supabase zodra een wijziging op `main` komt.
-- `supabase/functions/` – serverfuncties: `child-login` (inloggen met plaatjescode), `voorlees-gast` (inspreken met een link) en `youtube-lookup`
+- `supabase/functions/` – serverfuncties: `child-login` (inloggen met plaatjescode), `samenspelen` (online spellen), `voorlees-gast` (inspreken met een link) en `youtube-lookup`
   (kanaal opzoeken). Ook automatisch uitgerold vanaf `main`.
 
 ## Menselijke stemmen (ElevenLabs)

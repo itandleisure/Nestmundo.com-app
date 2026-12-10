@@ -1,7 +1,7 @@
 import { homeLang } from "../../lib/lang";
 import Ballonnen from "./games/Ballonnen";
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useSession } from "../../lib/session";
 import { fmtMin, usePlaytimeMeter } from "../../lib/playtime";
 import TimeUp from "../../components/TimeUp";
@@ -22,6 +22,11 @@ import { VakIcoon } from "../../huisstijl/Iconen";
 import { vakStijl } from "../../huisstijl/kleuren";
 import { SpelKlaar, SpelKop, SpelUitleg } from "../../huisstijl/Spel";
 import { speak } from "../../lib/words";
+import { LokaalSpel, SamenSpelen } from "./games/samen/Samen";
+import { SAMEN_INFO, tegenNaam, useSamenPartijen, wachtOpMij, type SamenSpelId } from "../../lib/samen";
+import { useOnline } from "../../lib/online";
+
+const TWEE: SamenSpelId[] = ["vier", "zee", "hokjes", "drie"];
 
 const EMOJI = ["🐶", "🐱", "🦊", "🐸", "🐵", "🦄", "🐙", "🐢", "🐳", "🦋", "🍓", "🚀",
   "🐼", "🐨", "🦁", "🐯", "🐷", "🐮", "🐔", "🐧", "🦉", "🐝", "🐞", "🦀",
@@ -92,8 +97,15 @@ function Paartjes({ start, memberId, onSluit }: { start: number; memberId?: stri
 const BAND_OFFSET: Record<string, number> = { "3-5": 0, "6-7": 1, "8-9": 2, "10-12": 3 };
 
 export default function Games() {
-  const { member, family } = useSession();
-  const [game, setGame] = useState<SpelId | null>(null);
+  const { member, family, preview } = useSession();
+  const [params] = useSearchParams();
+  const [game, setGame] = useState<SpelId | null>(() => (params.get("spel") === "samen" ? "samen" : null));
+  const [samenStart, setSamenStart] = useState<SamenSpelId | undefined>();
+  const online = useOnline();
+  // Uitnodigingen en "jouw beurt" van online spellen (bolletje op de tegel en een melding bovenaan).
+  const { partijen } = useSamenPartijen(member?.role === "child" && !preview ? member.id : undefined, online && game === null);
+  const wacht = wachtOpMij(partijen);
+  const uitnodiging = (partijen ?? []).find((p) => p.status === "uitnodiging" && p.ik === 1);
   // Alleen de spellen die bij de leeftijdsgroep passen (of die een ouder voor dit kind heeft aangezet).
   const zichtbaar = zichtbareSpellen(member, memberAgeLevel(member));
   // Niveau binnen de leeftijdsgroep (1-5) per spel, uit learn_levels (subject "spel-...").
@@ -107,9 +119,13 @@ export default function Games() {
       </div>
       {!game && <>
         <Welkom tekst="Waar heb je zin in?" sub="Spelletjes kosten speeltijd. Speel lekker!" rechts={<VakIcoon naam="spelletjes" size={64} />} />
+        {uitnodiging && zichtbaar.includes("samen") && <button className="card sm-melding" onClick={() => setGame("samen")}>
+          🎉 <b>{tegenNaam(uitnodiging, homeLang(member, family))}</b> wil {SAMEN_INFO[uitnodiging.spel].naam} met je spelen! Tik hier.
+        </button>}
         <div className="vaktegels">
           {SPELLEN.filter((sp) => zichtbaar.includes(sp.id)).map((sp, n) => (
-            <VakTegel key={sp.id} nr={n} {...vakStijl(sp.id)} titel={sp.naam} onClick={() => { setGame(sp.id); telSpelStart(member?.id, sp.id); }} />
+            <VakTegel key={sp.id} nr={n} {...vakStijl(sp.id)} titel={sp.naam} onClick={() => { setGame(sp.id); telSpelStart(member?.id, sp.id); }}
+              bolletje={sp.id === "samen" ? wacht : undefined} />
           ))}
         </div>
       </>}
@@ -123,6 +139,10 @@ export default function Games() {
       {game === "salto" && <HupPakkie memberId={member?.id} band={memberAgeLevel(member)} lang={homeLang(member, family)} onSluit={() => setGame(null)} />}
       {game === "oogst" && <Oogstmeester memberId={member?.id} band={memberAgeLevel(member)} lang={homeLang(member, family)} onSluit={() => setGame(null)} />}
       {game === "landjepik" && <Landjepik memberId={member?.id} band={memberAgeLevel(member)} lang={homeLang(member, family)} onSluit={() => setGame(null)} />}
+      {game === "samen" && <SamenSpelen memberId={member?.id} band={memberAgeLevel(member)} taal={homeLang(member, family)}
+        preview={preview || member?.role !== "child"} startSpel={samenStart} onSluit={() => { setGame(null); setSamenStart(undefined); }} />}
+      {game && (TWEE as string[]).includes(game) && <LokaalSpel key={game} spel={game as SamenSpelId} band={memberAgeLevel(member)} memberId={member?.id}
+        onSluit={() => setGame(null)} onOnline={() => { setSamenStart(game as SamenSpelId); setGame("samen"); }} />}
       {game && remaining === 0 && <TimeUp />}
     </div>
   );

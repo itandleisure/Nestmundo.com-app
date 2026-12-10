@@ -215,3 +215,4 @@
   .home-rondje { width: 48%; font-size: 1.9rem; }
 }
 @media (prefers-reduced-motion: reduce) { .hometiles .hometile { animation: none; } }
+.vaktegel .vt-bolletje { position: absolute; top: .5rem; right: .5rem; z-index: 2; }
