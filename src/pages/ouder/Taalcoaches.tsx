@@ -5,6 +5,7 @@ import { useSession } from "../../lib/session";
 import { errText, supabase, type Member } from "../../lib/supabase";
 import { euro, groepLabel, LAND, lesduur, lesprijs, serverFunctie, TALEN, tijdTekst } from "../../lib/coaches";
 import { BedenktijdVinkje } from "./Bedenktijd";
+import TaalcoachesBinnenkort from "./TaalcoachesBinnenkort";
 
 type Coach = {
   id: string; voornaam: string; avatar: string; over_mij: string; talen: string[]; groepen: string[]; land: string;
@@ -44,7 +45,9 @@ export default function Taalcoaches() {
         <p><Link to={gekozen ? "/taalcoaches" : "/"}>← {gekozen ? "Alle coaches" : "Terug"}</Link></p>
         {params.get("betaald") && <div className="ok">Bedankt! Je lessen staan klaar. Boek hieronder een tijd.</div>}
         {fout && <div className="error">{fout}</div>}
-        {gekozen
+        {coaches?.length === 0 && !gekozen
+          ? <TaalcoachesBinnenkort />
+          : gekozen
           ? <CoachDetail coach={gekozen} leden={leden} herlaad={laad} />
           : <>
             <h1>🗣️ Taalcoaches</h1>
@@ -52,7 +55,6 @@ export default function Taalcoaches() {
               met een bewijs van goed gedrag. Begin met een gratis kennismaking van 15 minuten.</p>
             <p><Link className="btn secondary" to="/taalcoaches/lessen">📅 Onze lessen</Link></p>
             {coaches === null && <p className="muted">Even laden…</p>}
-            {coaches?.length === 0 && <div className="card"><p>Er zijn nog geen coaches beschikbaar. We zijn ze aan het zoeken!</p></div>}
             {coaches?.map((c) => (
               <button key={c.id} className="card coach-kaart" onClick={() => setParams({ coach: c.id })}>
                 <span className="coach-avatar">{c.avatar}</span>
