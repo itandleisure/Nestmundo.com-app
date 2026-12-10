@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GameHeader } from "../../../components/GameUi";
 import { speak } from "../../../lib/words";
-import { spreekLang, stilte } from "../../../lib/stem";
 import { opnameUrl, type Opname, type Stem } from "../../../lib/voorlezen";
 import type { AgeBand } from "../../../lib/ageBands";
 import type { Boekje } from "./boekjes";
@@ -29,12 +28,9 @@ function nlStem(): SpeechSynthesisVoice | undefined {
   try { return speechSynthesis.getVoices().find((v) => v.lang?.toLowerCase().startsWith("nl")); } catch { return undefined; }
 }
 
-// `menselijk`: zonder opname van een gezinslid leest de menselijke stem van Nestmundo voor (ElevenLabs, zie lib/stem.ts),
-// zonder internet de stem van het toestel. Gebruikt bij het verhaal van de dag.
-export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor, menselijk, taal = "nl" }: {
+export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor }: {
   boek: Boekje; stem: Stem | null; band: AgeBand; onStop: () => void; onEinde: () => void;
   urlVoor?: (bestand: string, o: Opname) => Promise<string | null>;
-  menselijk?: boolean; taal?: string;
 }) {
   const [pagina, setPagina] = useState(0);
   const [speelt, setSpeelt] = useState(true);
@@ -57,14 +53,13 @@ export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor, mens
     beurt.current++;
     klokken.current.forEach(clearTimeout); klokken.current = [];
     try { speechSynthesis.cancel(); } catch { /* geen spraak */ }
-    if (menselijk) stilte();
     const a = audio.current;
     if (a) { a.onended = null; a.pause(); }
     if (url.current?.startsWith("blob:")) URL.revokeObjectURL(url.current);
     url.current = null;
     setWoord(-1);
     setUit(false);
-  }, [menselijk]);
+  }, []);
 
   const volgende = useCallback(() => {
     if (pagina + 1 < boek.bladzijden.length) setPagina(pagina + 1);
@@ -97,13 +92,12 @@ export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor, mens
           return;
         }
       }
-      if (menselijk) { spreekLang(tekst, taal).then(klaar); return; }
       // Voorleesstem van het toestel.
       const schatting = tekst.length * 85 + 2500;
       if (!("speechSynthesis" in window)) { klokken.current.push(setTimeout(klaar, schatting)); return; }
       const u = new SpeechSynthesisUtterance(tekst);
-      u.lang = taal === "es" ? "es-ES" : "nl-NL";
-      const v = taal === "nl" ? nlStem() : undefined; if (v) u.voice = v;
+      u.lang = "nl-NL";
+      const v = nlStem(); if (v) u.voice = v;
       u.rate = band === "3-5" ? 0.85 : 0.92;
       u.onboundary = (e) => {
         if (mijn !== beurt.current) return;
@@ -135,7 +129,7 @@ export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor, mens
         {tekst && <p className={`lezer-tekst groep-${band}`}>
           {stukjes.map((s, j) => s.i < 0 ? s.d : (
             <span key={j} className={`lw ${s.i === woord ? "nu" : ""} ${zelf ? "tik" : ""}`}
-              onClick={zelf ? () => speak(s.d.replace(/[^\p{L}\p{N}'-]/gu, ""), taal) : undefined}>{s.d}</span>
+              onClick={zelf ? () => speak(s.d.replace(/[^\p{L}\p{N}'-]/gu, ""), "nl") : undefined}>{s.d}</span>
           ))}
         </p>}
       </div>

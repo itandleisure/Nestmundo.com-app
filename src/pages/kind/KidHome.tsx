@@ -11,7 +11,6 @@ import { nestThema } from "../../huisstijl/kleuren";
 import { speak } from "../../lib/words";
 import { useVerhaalKind } from "../../lib/verhuisverhaalData";
 import { nieuwVandaag } from "./luisteren/VerhaalVanDeDag";
-import { bandInfo, type AgeBand } from "../../lib/ageBands";
 
 export default function KidHome() {
   const { member, preview } = useSession();
@@ -44,7 +43,7 @@ export default function KidHome() {
         <VakTegel nr={1} to="/kind/spelletjes" icoon="spelletjes" kleur="lucht" titel="Spelletjes" uit={!!off("games")} />
         <VakTegel nr={2} to="/kind/filmpjes" icoon="filmpjes" kleur="terra" titel="Filmpjes" uit={!!off("videos")} />
         <VakTegel nr={3} to="/kind/verhaal" icoon="luisteren" kleur="navy" titel="Verhaal van vandaag"
-          nieuw={nieuwVandaag(member?.id, bandInfo(member?.age_band).key as AgeBand)} />
+          nieuw={nieuwVandaag(member?.id)} />
         <VakTegel nr={4} to="/kind/stickers" icoon="stickers" kleur="blad" titel="Stickerboek" />
         {verhaal.gids?.vertrek && <VakTegel nr={5} to="/kind/verhuizen" icoon="verhuizen" kleur="perzik" titel="Ons verhuisavontuur" />}
       </div>
