@@ -38,3 +38,7 @@ verify_jwt = false
 [functions.stem]
 # Alleen ingelogde gebruikers; de functie maakt een zin één keer en bewaart hem.
 verify_jwt = true
+
+[functions.search-console]
+# Alleen beheerders; de functie controleert zelf is_platform_admin().
+verify_jwt = true

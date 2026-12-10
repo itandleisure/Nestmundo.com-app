@@ -188,6 +188,7 @@ De voorleesboekjes (met meelezende woorden) gebruiken nog de stem van het toeste
 | Vercel (omgevingsvariabele) | `VITE_SUPABASE_PUBLISHABLE_KEY` | de publishable key (openbaar) |
 | Supabase, Edge Functions, Secrets | `YOUTUBE_API_KEY` | sleutel van de YouTube Data API (optioneel; zonder sleutel plakken ouders de kanaal-link met `/channel/UC…`) |
 | Supabase, Edge Functions, Secrets | `DEEPL_API_KEY` | sleutel van DeepL API Pro (aanbevolen: dan bewaart DeepL de teksten niet; een Free-sleutel eindigt op `:fx` en werkt ook). Zonder sleutel blijven tips onvertaald. |
+| Supabase, Edge Functions, Secrets | `GSC_SERVICE_ACCOUNT` | de hele JSON-sleutel van een Google-serviceaccount dat in Search Console (www.nestmundo.com) als gebruiker met beperkte rechten is toegevoegd. Voor de zoekstatistieken in het beheer. Optioneel `GSC_SITE` (standaard `https://www.nestmundo.com/`). |
 | Supabase, Edge Functions, Secrets | `ALLOWED_ORIGINS` | `https://app.nestmundo.com` (optioneel, dit is de standaard) |
 | Supabase, Edge Functions, Secrets | `ELEVENLABS_API_KEY` | sleutel van ElevenLabs (Developers → API Keys, rechten *Text to Speech* en *Voices* lezen; zet er een maandlimiet op). Zonder sleutel leest het toestel zelf voor. |
 | Supabase, Edge Functions, Secrets | `STEM_DAGLIMIET` | hoeveel tekens per dag de app hooguit nieuw laat inspreken (optioneel, standaard 100000) |
