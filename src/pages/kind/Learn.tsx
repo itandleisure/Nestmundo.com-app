@@ -198,7 +198,7 @@ export default function Learn() {
       <div style={{ textAlign: "center" }}>
         {subject === "woordjes" && q.say ? <>
           <p>Welk plaatje hoort bij dit woord?</p>
-          <button className="secondary" style={{ fontSize: "2rem", padding: "1rem 2rem" }} onClick={() => speak(q.say!, lang)}>
+          <button className="secondary leren-luister" onClick={() => speak(q.say!, lang)}>
             🔊 {bandInfo(band).canRead || band === "6-7" ? q.prompt : ""}</button>
         </> : reverse ? <>
           <p>Hoe zeg je dit in het {LANG_NAME[lang]}?</p>
@@ -207,7 +207,7 @@ export default function Learn() {
           {q.say && <button className="link" onClick={() => speak(q.say!, "nl")}>🔊 {q.say}</button>}
           <h1 style={{ fontSize: q.big ? "3.2rem" : "3rem", letterSpacing: q.big ? ".1em" : undefined }}>{q.prompt}</h1>
         </>}
-        <div className="answer-grid" style={{ margin: "1.5rem auto" }}>
+        <div className={`answer-grid${subject === "woordjes" && q.say ? " plaatjes" : ""}`} style={{ margin: "1.5rem auto" }}>
           {q.answers.map((a) => (
             <button key={a} onClick={() => { choose(a); if (reverse) speak(a, lang); }}
               className={picked && a === q.correct ? "nm-goed" : picked && a === picked ? "nm-fout" : undefined}
