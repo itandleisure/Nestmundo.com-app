@@ -167,7 +167,7 @@ export async function haalVooraf(teksten: string[], taal: string, karakter: Stem
 // Feestmoment (alleen als alles goed is): een feestgeluid (vast bestand, wordt op het toestel bewaard),
 // daarna roept Nesto iets leuks. Komt achter wat er nog gezegd wordt, zodat niets wordt afgebroken.
 // Versie in de link: bij een ander geluid ophogen, anders blijft het oude op het toestel bewaard.
-const FEEST = "/geluid/feest.mp3?v=2";
+const FEEST = "/geluid/feest.mp3?v=3";
 const JUICH = ["Woehoe! Alles goed!", "Joepie! Alles goed, wat knap!", "Hoera! Jij bent een kanjer!", "Wauw, alles goed! Super gedaan!"];
 export function juich() {
   const mijn = beurt;
