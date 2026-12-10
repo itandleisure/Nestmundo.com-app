@@ -140,6 +140,17 @@ th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--lijn);
 .hometile[data-app="verhaal"] { background: #fbeedd; }
 .hometile[data-app="coach"] { background: #f6e3d3; }
 /* Verhuisgids (emigratie-checklist) */
+.vg-vertrek { background: #fff8e1; border: 2px solid var(--honing, #efc56b); }
+.vg-vertrek.leeg { border-width: 3px; box-shadow: 0 0 0 4px #efc56b40; }
+.vg-vertrek-kop { display: flex; align-items: center; gap: .8rem; }
+.vg-vertrek-icoon { font-size: 2.4rem; line-height: 1; }
+.vg-vertrek-label { font-size: 1.25rem; display: block; }
+.vg-vertrek-datum { font-size: 1.6rem; font-weight: 800; color: var(--navy); margin-top: .1rem; }
+.vg-vertrek-vraag { display: block; font-weight: 600; margin: .8rem 0 .4rem; }
+.vg-vertrek-invoer { width: 100%; box-sizing: border-box; min-height: 56px; font-size: 1.3rem; font-weight: 700; padding: .6rem 1rem;
+  border-radius: 14px; border: 2px solid var(--navy); background: #fff; color: var(--navy); }
+.vg-vertrek-wijzig { margin-top: .8rem; }
+.vg-vertrek-uitleg { color: var(--zacht); margin: .8rem 0 0; font-size: .95rem; }
 .vg-kaart { display: block; text-decoration: none; color: inherit; margin-top: .75rem; }
 .vg-kop { display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap; }
 .vg-titel { font-weight: 700; font-size: 1.15rem; }
