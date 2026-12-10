@@ -424,3 +424,19 @@ img { -webkit-touch-callout: none; }
 .snel-keuze.on { background: var(--groenbg); border-color: var(--groen); }
 .snel-keuze.on span { color: var(--groen); }
 .indelen-acties { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1rem; }
+
+/* Taalcoaches: binnenkort-pagina met wachtlijst (mobile first) */
+.tc-hero { background: linear-gradient(160deg, var(--navy), #2f6aa0); color: #fff; border-radius: 18px; padding: 1.5rem 1.25rem; margin: 0 0 1rem; }
+.tc-hero h1 { font-size: 1.5rem; line-height: 1.25; margin: .5rem 0; }
+.tc-hero p { opacity: .92; margin: 0 0 1rem; }
+.tc-label { display: inline-block; background: var(--terra); color: #fff; border-radius: 999px; padding: .2rem .7rem; font-size: .8rem; font-weight: 700; letter-spacing: .02em; }
+.tc-staat { font-weight: 700; opacity: 1 !important; }
+.tc-meekijken { background: var(--terrabg); border-color: var(--terra); }
+.tc-icoon { font-size: 2.2rem; }
+.tc-stappen { padding-left: 1.25rem; margin: 0; }
+.tc-stappen li { margin: 0 0 .75rem; }
+.tc-stappen li b, .tc-stappen li span { display: block; }
+.tc-stappen li span { color: var(--zacht); font-size: .92rem; }
+.tc-veilig { list-style: none; padding: 0; margin: 0; }
+.tc-veilig li { margin: 0 0 .6rem; }
+@media (min-width: 700px) { .tc-hero h1 { font-size: 1.9rem; } }

@@ -604,6 +604,10 @@ export interface Context {
   vertrek: Date | null;
 }
 
+// Voor de stem: dezelfde zin zonder de naam van het kind. Zo kan elke zin één keer voor iedereen worden ingesproken
+// (Daantje via ElevenLabs) en gaat er geen naam van een kind naar buiten. Op het scherm staat de naam er wel.
+export const vulStem = (tekst: string, c: Context) => vul(tekst.replace(/\s*\{naam\}/g, ""), c);
+
 export function vul(tekst: string, c: Context): string {
   const peuter = c.band === "3-5" && !!c.geboortejaar && new Date().getFullYear() - c.geboortejaar < 4;
   const nachtjes = c.vertrek ? Math.max(0, dagenTussen(vandaag(), c.vertrek)) : 0;
