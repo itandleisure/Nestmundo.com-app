@@ -41,15 +41,16 @@ export function uitslag(fouten: number, tips: number): RoundResult {
   return "same";
 }
 
-export default function Kader({ lang, id, titel, lvl, uitleg, voorlezen, klaar, result, onNieuw, children, extra }: {
-  lang: string; id: string; titel: string; lvl: number; uitleg: string; voorlezen: boolean;
+// klaarTitel/rustig: voor spellen die je ook kunt verliezen (bordspellen tegen de vogels).
+export default function Kader({ lang, id, titel, lvl, uitleg, voorlezen, klaar, result, onNieuw, children, extra, klaarTitel, rustig }: {
+  lang: string; id: string; titel: string; lvl: number; uitleg: string; voorlezen: boolean; klaarTitel?: string; rustig?: boolean;
   klaar: boolean; result: RoundResult | null; onNieuw: () => void; children: ReactNode; extra?: ReactNode;
 }) {
   const sluit = useContext(PuzzelSluiten);
   const gezegd = useRef(false);
   useEffect(() => { if (voorlezen && !gezegd.current) { gezegd.current = true; speak(uitleg, lang); } }, [voorlezen, uitleg, lang]);
   // Alles goed: feestgeluid en juichzin van Nesto. Anders zegt Nesto rustig dat de puzzel af is.
-  useEffect(() => { if (klaar && result !== "up") speak(tx(lang, KLAAR), lang); }, [klaar, result, lang]);
+  useEffect(() => { if (klaar && result !== "up") speak(klaarTitel ?? tx(lang, KLAAR), lang); }, [klaar, result, lang]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="pz-game">
       <SpelKop id={id} titel={titel} niveau={lvl} />
@@ -57,7 +58,7 @@ export default function Kader({ lang, id, titel, lvl, uitleg, voorlezen, klaar, 
       {children}
       {!klaar && extra}
       {klaar && (
-        <SpelKlaar titel={tx(lang, KLAAR)} geluid={result === "up"} sterren={{ aantal: lvl, van: MAX_LEVEL }}
+        <SpelKlaar titel={klaarTitel ?? tx(lang, KLAAR)} rustig={rustig} geluid={result === "up" && !rustig} sterren={{ aantal: lvl, van: MAX_LEVEL }}
           knoppen={<>
             <button className="opnieuw" onClick={onNieuw}>{tx(lang, NIEUW)}</button>
             {sluit && <button className="secondary" onClick={sluit}>{tx(lang, SLUITEN)}</button>}
