@@ -4,7 +4,7 @@
 // De pagina komt altijd eerst van internet, zodat een nieuwe versie direct binnenkomt. Alleen als dat niet lukt,
 // gebruiken we de bewaarde versie.
 const CACHE = "nestmundo-app-v1";
-const VAST = ["/", "/manifest.webmanifest", "/favicon.svg", "/logo.svg", "/logo-donker.svg", "/icon-192.png"];
+const VAST = ["/", "/manifest.webmanifest", "/favicon.svg", "/logo.svg", "/logo-donker.svg", "/icon-192.png", "/geluid/feest.mp3"];
 const WACHT_MS = 5000;
 
 self.addEventListener("install", (e) => {
