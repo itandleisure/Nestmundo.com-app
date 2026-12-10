@@ -128,3 +128,38 @@ function toestel(t: string, taal: string, snelheid = 0.88) {
     speechSynthesis.speak(u);
   });
 }
+
+// Lange tekst (een bladzijde van een verhaal) in stukken van hele zinnen, elk onder de grens van de serverfunctie.
+// Zo klinkt het als één doorlopend verhaal, en wordt elk stuk maar één keer voor iedereen gemaakt.
+export function stukken(tekst: string, max = 280): string[] {
+  const zinnen = schoon(tekst).match(/[^.!?…]+[.!?…]+["')]*\s*|[^.!?…]+$/g) ?? [];
+  const uit: string[] = [];
+  let nu = "";
+  for (const z of zinnen.map((x) => x.trim()).filter(Boolean)) {
+    if (nu && (nu + " " + z).length > max) { uit.push(nu); nu = z; } else nu = nu ? `${nu} ${z}` : z;
+  }
+  if (nu) uit.push(nu);
+  return uit;
+}
+
+// Lees een lange tekst voor met de menselijke stem, stuk voor stuk. Klaar als alles is uitgesproken (of gestopt).
+export function spreekLang(tekst: string, taal: string): Promise<void> {
+  const delen = stukken(tekst);
+  let laatste: Promise<void> = Promise.resolve();
+  delen.forEach((d, i) => { laatste = spreek(d, taal, { wacht: i > 0 }); });
+  return laatste;
+}
+
+// Haal de opnames van een verhaal alvast op en bewaar ze op het toestel, zodat het later ook zonder internet klinkt.
+// Eén voor één, zodat de server niet overspoeld wordt. Stopt stil bij geen internet.
+export async function haalVooraf(teksten: string[], taal: string) {
+  const t = taal.slice(0, 2).toLowerCase();
+  if (!MENSELIJK.includes(t) || !("caches" in window)) return;
+  const c = await caches.open(CACHE).catch(() => null);
+  for (const tekst of teksten) for (const deel of stukken(tekst)) {
+    if (!navigator.onLine) return;
+    const url = await opnameVoor(deel, t, "nesto");
+    if (!url || !c || (await c.match(url))) continue;
+    try { const r = await fetch(url); if (r.ok) await c.put(url, r); } catch { /* volgende keer */ }
+  }
+}

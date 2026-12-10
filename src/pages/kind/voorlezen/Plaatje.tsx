@@ -1,4 +1,6 @@
 import { useId, type ReactNode } from "react";
+import { FiguurTekening } from "../../../huisstijl/Figuurtje";
+import type { Karakter } from "../../../huisstijl/karakters";
 import type { Ding, Tafereel } from "./boekjes";
 
 // Plaatjes bij de voorleesboekjes, helemaal met code getekend (eigen ontwerp, geen bestanden, werkt zonder internet).
@@ -169,6 +171,10 @@ function Figuur({ d }: { d: Ding }): ReactNode {
     case "kat": return <Kat k={d.k} />;
     case "bal": return <g className={d.v?.includes("stuiter") ? "pl-spring" : ""}><circle cy="-12" r="12" fill={d.k ?? "#e63946"} /><path d="M-6 -18 a8 8 0 0 1 8 -3" stroke="#fff" strokeWidth="2.4" fill="none" strokeLinecap="round" /></g>;
     case "appel": return <g><circle cy="-10" r="10" fill="#d62828" /><path d="M0 -20 v-5 M1 -23 q6 -6 9 -1 q-4 4 -9 1" stroke="#2f8f4e" strokeWidth="2" fill="#56b06d" /></g>;
+    // Een vaste Nestmundo-figuur (v = karakter, bijv. "mila"); x/y is waar de voeten staan.
+    case "figuur": return <svg x={-55} y={-104} width={110} height={110} viewBox="0 0 200 200" overflow="visible">
+      <FiguurTekening naam={(d.v ?? "nesto") as Karakter} />
+    </svg>;
     case "mens": return <Mens k={d.k} k2={d.k2} v={d.v} />;
     case "kaart": return <g>
       <path d="M-40 -60 L-14 -54 L14 -60 L40 -54 L40 0 L14 -6 L-14 0 L-40 -6 Z" fill="#f4e3c1" stroke="#c9a27c" />

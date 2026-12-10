@@ -37,6 +37,7 @@ import CoachHome from "./pages/coach/CoachHome";
 import Les from "./pages/Les";
 import Community from "./pages/ouder/Community";
 import Voorlezen from "./pages/kind/voorlezen/Voorlezen";
+import VerhaalVanDeDag from "./pages/kind/luisteren/VerhaalVanDeDag";
 import VakPagina from "./pages/kind/vakken/Vak";
 import Inspreken from "./pages/ouder/Inspreken";
 import GastInspreken from "./pages/GastInspreken";
@@ -131,6 +132,7 @@ export default function App() {
       <Route path="/plekfotos" element={<AdultOnly><MijnPlekFotos /></AdultOnly>} />
       <Route path="/kinderen" element={<div className="kid nest-sfeer nest-dag"><KidPicker /></div>} />
       <Route path="/kind" element={<ChildOnly><KidHome /></ChildOnly>} />
+      <Route path="/kind/verhaal" element={<ChildOnly><VerhaalVanDeDag /></ChildOnly>} />
       <Route path="/kind/leren" element={<ChildOnly><Learn /></ChildOnly>} />
       <Route path="/kind/leren/kassa" element={<ChildOnly><Kassa /></ChildOnly>} />
       <Route path="/kind/leren/klok" element={<ChildOnly><Klok /></ChildOnly>} />

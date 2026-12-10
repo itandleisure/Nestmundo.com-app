@@ -103,6 +103,27 @@ const TEKENING: Record<Karakter, () => React.ReactNode> = {
       <Wangen x1={78} x2={122} y={100} />
     </g>
   </>,
+  opa: () => <>
+    <Schaduw rx={54} />
+    <g className="fg-lijf">
+      <path d="M58 186v-46a42 42 0 0 1 84 0v46z" fill={K.navy} />
+      <path d="M88 112l12 18 12-18" fill={K.luchtLicht} /><path d="M100 130v56" stroke={K.diep} strokeWidth="3" />
+      <circle cx="90" cy="150" r="3" fill={K.honing} /><circle cx="90" cy="166" r="3" fill={K.honing} />
+      <path d="M62 136c-8 8-10 18-8 28" stroke={K.navy} strokeWidth="13" strokeLinecap="round" fill="none" />
+      <path d="M150 112v74" stroke={K.terraDonker} strokeWidth="6" strokeLinecap="round" /><path d="M150 112c0-10 12-10 12 0" stroke={K.terraDonker} strokeWidth="6" strokeLinecap="round" fill="none" />
+      <path d="M136 136c8 2 12 6 14 10" stroke={K.navy} strokeWidth="13" strokeLinecap="round" fill="none" />
+      <circle cx="100" cy="84" r="32" fill={huid.licht} />
+      <circle cx="68" cy="88" r="7" fill={huid.licht} /><circle cx="132" cy="88" r="7" fill={huid.licht} />
+      <path d="M70 80c-2-8 0-14 4-18M130 80c2-8 0-14-4-18" stroke="#e7e3df" strokeWidth="8" strokeLinecap="round" fill="none" />
+      <path d="M64 66c4-20 20-28 36-28s34 8 38 28c-20-6-54-6-74 0z" fill={K.terra} />
+      <path d="M62 66h78c4 0 4 6 0 6H62c-4 0-4-6 0-6z" fill={K.terraDonker} />
+      <Ogen x1={88} x2={112} y={86} r={4} />
+      <path d="M86 76h8M106 76h8" stroke="#e7e3df" strokeWidth="4" strokeLinecap="round" />
+      <path d="M84 102c6-6 12-6 16-2 4-4 10-4 16 2-6 4-12 4-16 0-4 4-10 4-16 0z" fill="#e7e3df" />
+      <path d="M94 110c4 3 8 3 12 0" stroke={K.diep} strokeWidth="3" strokeLinecap="round" fill="none" />
+      <Wangen x1={76} x2={124} y={96} />
+    </g>
+  </>,
   lina: () => <>
     <Schaduw />
     <g className="fg-lijf">
@@ -120,6 +141,11 @@ const TEKENING: Record<Karakter, () => React.ReactNode> = {
     </g>
   </>,
 };
+
+// Alleen de tekening (zonder eigen <svg>), om een figuur in een groter plaatje te zetten. Raster 200x200, voeten op y=188.
+export function FiguurTekening({ naam }: { naam: Karakter }) {
+  return <g className={`figuurtje figuur-${naam}`}>{TEKENING[naam]()}</g>;
+}
 
 export default function Figuurtje({ naam, size = 140, onClick, taal = "nl" }:
   { naam: Karakter; size?: number; onClick?: () => void; taal?: string }) {

@@ -5,11 +5,12 @@ import "./huisstijl.css";
 
 // Tegel in de Nestmundo-huisstijl: gekleurd vlak met een getekend icoon en de naam eronder.
 // Gebruik `to` voor een link of `onClick` voor een knop. `sterren` (0-5) toont het niveau.
-export default function VakTegel({ to, onClick, icoon, kleur, titel, sterren, max = 5, nr = 0, uit }: {
+export default function VakTegel({ to, onClick, icoon, kleur, titel, sterren, max = 5, nr = 0, uit, nieuw }: {
   to?: string; onClick?: () => void; icoon: string; kleur: TegelKleur; titel: string;
-  sterren?: number; max?: number; nr?: number; uit?: boolean;
+  sterren?: number; max?: number; nr?: number; uit?: boolean; nieuw?: boolean;
 }) {
   const inhoud = <>
+    {nieuw && <span className="vt-nieuw">Nieuw</span>}
     <span className="vt-vlak"><span className="vt-stip" /><VakIcoon naam={icoon} /></span>
     <span className="vt-naam">{titel}</span>
     {sterren != null && <span className="vt-sterren" aria-label={`Niveau ${sterren} van ${max}`}>

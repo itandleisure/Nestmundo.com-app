@@ -1,0 +1,11 @@
+/* Verhaal van de dag: één grote kaart met het plaatje, de titel en een grote luisterknop. */
+.luister-vandaag { display: grid; gap: .7rem; width: 100%; max-width: 760px; margin: 1rem auto; padding: .8rem; text-align: center;
+  border: 3px solid var(--lijn); border-radius: 22px; background: #fff; cursor: pointer; font: inherit; color: inherit; }
+.luister-vandaag:active { transform: scale(.99); }
+.luister-titel { font-size: 1.5rem; font-weight: 800; }
+.luister-nieuw, .vt-nieuw { display: inline-block; background: var(--terra, #c8643b); color: #fff; font-size: .9rem; font-weight: 800;
+  border-radius: 999px; padding: .15rem .6rem; vertical-align: middle; }
+.luister-knop { justify-self: center; background: var(--navy, #1f4e79); color: #fff; font-size: 1.5rem; font-weight: 800;
+  border-radius: 18px; padding: .7rem 1.6rem; min-height: 64px; display: inline-flex; align-items: center; }
+.vaktegel { position: relative; }
+.vt-nieuw { position: absolute; top: .5rem; right: .5rem; animation: lezer-verder 1.4s ease-in-out infinite; }
