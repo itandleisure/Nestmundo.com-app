@@ -193,7 +193,7 @@ export default function Kassa() {
 
   if (n >= CUSTOMERS) return (
     <div className="wrap nest-feest">
-      {score >= passMark(CUSTOMERS) && <Confetti />}
+      {score >= passMark(CUSTOMERS) && <Confetti geluid={score === CUSTOMERS} />}
       <Nesto size={130} stemming={score >= passMark(CUSTOMERS) ? "blij" : "rustig"} />
       <h1>Winkel dicht! {score} van de {CUSTOMERS} klanten goed geholpen.</h1>
       {result == null && <p>Even opslaan…</p>}

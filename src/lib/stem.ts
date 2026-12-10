@@ -164,17 +164,12 @@ export async function haalVooraf(teksten: string[], taal: string, karakter: Stem
   }
 }
 
-// Feestmoment: een vrolijk "woehoe"-geluid (vast bestand, ook offline), daarna roept Nesto iets leuks.
-const JUICH = ["Woehoe! Super gedaan!", "Joepie! Wat knap van jou!", "Hoera! Jij bent een kanjer!", "Yes! Dat ging goed, hè!"];
+// Feestmoment (alleen als alles goed is): een feestgeluid (vast bestand, wordt op het toestel bewaard),
+// daarna roept Nesto iets leuks. Komt achter wat er nog gezegd wordt, zodat niets wordt afgebroken.
+const FEEST = "/geluid/feest.mp3";
+const JUICH = ["Woehoe! Alles goed!", "Joepie! Alles goed, wat knap!", "Hoera! Jij bent een kanjer!", "Wauw, alles goed! Super gedaan!"];
 export function juich() {
-  stilte();
   const mijn = beurt;
-  const a = geefSpeler();
-  const daarna = () => {
-    a.onended = a.onerror = null;
-    if (mijn === beurt) void spreek(JUICH[Math.floor(Math.random() * JUICH.length)], "nl");
-  };
-  a.onended = a.onerror = daarna;
-  a.src = "/geluid/feest.mp3";
-  a.play().catch(daarna);
+  rij = rij.then(() => (mijn === beurt ? speel(FEEST, mijn).then(() => undefined) : undefined));
+  return spreek(JUICH[Math.floor(Math.random() * JUICH.length)], "nl", { wacht: true });
 }

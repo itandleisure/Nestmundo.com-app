@@ -205,7 +205,7 @@ function VakSpel({ vak }: { vak: Vak }) {
     return (
       <div className={nestThema(eigen)}>
         <div className="wrap nest-feest">
-          {blij && <Confetti />}
+          {blij && <Confetti geluid={score === vragen.length} />}
           <Nesto size={130} stemming={blij ? "blij" : "rustig"} />
           <h1>{score} van de {vragen.length} goed!</h1>
           <SterrenRij aantal={score} van={vragen.length} />

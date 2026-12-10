@@ -168,7 +168,7 @@ export default function Klok() {
     const down = r && r.level != null && r.level_before != null && r.level < r.level_before;
     return (
       <div className="wrap nest-feest">
-        {score >= passMark(vragen.length) && <Confetti />}
+        {score >= passMark(vragen.length) && <Confetti geluid={score === vragen.length} />}
         <Nesto size={130} stemming={score >= passMark(vragen.length) ? "blij" : "rustig"} />
         <h1>{score} van de {vragen.length} goed!</h1>
         <SterrenRij aantal={score} van={vragen.length} />
