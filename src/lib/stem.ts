@@ -11,7 +11,7 @@ export type StemKarakter = Exclude<Karakter, "kiko">;
 const MENSELIJK = ["nl", "es"]; // talen met een gekozen stem
 const BCP47: Record<string, string> = { nl: "nl-NL", es: "es-ES", en: "en-GB", de: "de-DE", fr: "fr-FR", it: "it-IT", pt: "pt-PT" };
 const CACHE = "nestmundo-stemmen";
-const ONTHOUD = "nestmundo.stemmen.v4";
+const ONTHOUD = "nestmundo.stemmen.v5";
 
 // Waar de opname van een zin staat ("x" = persoonlijk, altijd het toestel).
 let onthouden: Record<string, string> = {};
