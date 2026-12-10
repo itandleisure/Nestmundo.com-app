@@ -7,6 +7,16 @@
 // Nieuw verhaal? Zet het ACHTERAAN de lijst, anders schuift de volgorde van de dagen op.
 
 import huisjeVoorNesto from "./verhalen/een-huisje-voor-nesto.json";
+import hetHamertjeVanOpa from "./verhalen/het-hamertje-van-opa.json";
+import deLangeReis from "./verhalen/de-lange-reis.json";
+import eenHuisjeInDeOlijfboom from "./verhalen/een-huisje-in-de-olijfboom.json";
+import opDeMarkt from "./verhalen/op-de-markt.json";
+import kikoEnDeGolven from "./verhalen/kiko-en-de-golven.json";
+import hetBootjeVanKarton from "./verhalen/het-bootje-van-karton.json";
+import deNachtVanHetOnweer from "./verhalen/de-nacht-van-het-onweer.json";
+import eenVerjaardagOpAfstand from "./verhalen/een-verjaardag-op-afstand.json";
+import deVerdwaaldeSchildpad from "./verhalen/de-verdwaalde-schildpad.json";
+import hetFeestOpHetPlein from "./verhalen/het-feest-op-het-plein.json";
 
 export interface Stuk {
   plaatje: string;              // bestandsnaam in de map van het verhaal
@@ -26,7 +36,19 @@ export interface Luisterverhaal {
   stukken: Stuk[];
 }
 
-export const LUISTERVERHALEN: Luisterverhaal[] = [huisjeVoorNesto as Luisterverhaal];
+export const LUISTERVERHALEN: Luisterverhaal[] = [
+  huisjeVoorNesto,
+  hetHamertjeVanOpa,
+  deLangeReis,
+  eenHuisjeInDeOlijfboom,
+  opDeMarkt,
+  kikoEnDeGolven,
+  hetBootjeVanKarton,
+  deNachtVanHetOnweer,
+  eenVerjaardagOpAfstand,
+  deVerdwaaldeSchildpad,
+  hetFeestOpHetPlein,
+] as Luisterverhaal[];
 
 // Dagnummer (lokale tijd), zodat het verhaal om middernacht wisselt.
 export function dagNummer(datum = new Date()) {
