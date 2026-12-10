@@ -8,6 +8,7 @@ import { getDevice } from "../../lib/device";
 import { GemeldeFotosMelding } from "./MijnPlekFotos";
 import { isOn } from "../../lib/sections";
 import { NieuweTekeningenMelding } from "./Tekeningen";
+import { TaalcoachesTegelTekst } from "./TaalcoachesBinnenkort";
 import { VerhuisgidsTegelTekst } from "./Verhuisgids";
 import { VerhaalMelding, VerhaalTegelTekst } from "./Verhuisverhaal";
 import { useNieuweAntwoorden } from "../../components/CommunityVragen";
@@ -51,7 +52,7 @@ export default function ParentHome() {
     ...(aan("kaart") ? [{ id: "kaart", icoon: "🎡", label: "Uitjes", to: "/uitjes" }] : []),
     { id: "gids", icoon: "🧳", label: "Verhuisgids", to: "/verhuisgids", extra: <VerhuisgidsTegelTekst /> },
     { id: "verhaal", icoon: "📖", label: "Verhuisverhaal", to: "/verhuisverhaal", extra: <VerhaalTegelTekst /> },
-    { id: "coach", icoon: "🗣️", label: "Taalcoaches", to: "/taalcoaches" },
+    { id: "coach", icoon: "🗣️", label: "Taalcoaches", to: "/taalcoaches", extra: <TaalcoachesTegelTekst /> },
     { id: "community", icoon: "💬", label: "Community", to: "/community",
       extra: aantalNieuw > 0 ? <span className="tile-bolletje" aria-label={`${aantalNieuw} nieuw`}>{aantalNieuw}</span> : null },
     { id: "teken", icoon: "📒", label: "Tekenboek", to: "/tekenboek" },

@@ -112,6 +112,9 @@ voor spelletjes en filmpjes.
 - **Taalcoaches** (`/taalcoaches`, tegel op het ouderscherm; coaches via `/coach`): gezinnen boeken online taalles (Spaans, Nederlands,
   Engels) bij gescreende coaches, voor kinderen en voor ouders. Alleen ouders boeken en betalen (mobile first). Eerst een gratis kennismaking
   van 15 minuten, daarna een losse les of 10 lessen met 2 euro korting per les. Een les duurt 60 minuten (voor iedereen). NestMundo houdt 20% commissie in. Kosteloos annuleren tot 24 uur vooraf.
+  - **Binnenkort en wachtlijst**: zolang er geen coach zichtbaar is, toont /taalcoaches een verkooppagina (pijnpunt, meekijken,
+    hoe het werkt, veiligheid) met een wachtlijst (talen en voor wie, per gezin). De tegel op het startscherm toont "Binnenkort".
+    Zodra de eerste coach is goedgekeurd, verschijnt vanzelf de lijst met coaches. Beheer ziet de wachtlijst in de tab Taalcoaches.
   - **Bedenktijd (14 dagen)**: bij betalen vinkt de ouder aan dat de lessen binnen de bedenktijd mogen beginnen (tijdstip wordt
     bewaard). Onder "Onze lessen" staat een herroepingsknop voor aankopen van de afgelopen 14 dagen: een losse les die nog niet begonnen
     is gaat volledig terug, bij een pakket komt het geld voor de niet-gegeven lessen terug (gedeeltelijke terugbetaling in Stripe).
