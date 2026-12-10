@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { bewaarOffline, leesOffline } from "../../lib/offline";
 import { Link, useNavigate } from "react-router-dom";
 import TopBar from "../../components/TopBar";
 import { startPreview, useSession } from "../../lib/session";
@@ -71,7 +72,12 @@ export default function Verhuisverhaal() {
     if (!family) return;
     supabase.from("family_members").select("id, family_id, user_id, role, display_name, avatar, birth_year, age_band, last_seen_at")
       .eq("family_id", family.id).eq("role", "child").order("created_at")
-      .then(({ data }) => setKids((data as Member[]) ?? []));
+      .then(({ data, error }) => {
+        // Zonder internet: de kinderen van de vorige keer (alleen namen en avatars, op dit toestel).
+        if (error) { setKids(leesOffline<Member[]>(family.id, "verhaal.kinderen")?.data ?? []); return; }
+        setKids((data as Member[]) ?? []);
+        bewaarOffline(family.id, "verhaal.kinderen", (data as Member[]) ?? []);
+      });
   }, [family]);
 
   const plan = useMemo(() => gids?.vertrek ? planning(datum(gids.vertrek), gids.start ? datum(gids.start) : null, gids.open) : [], [gids]);

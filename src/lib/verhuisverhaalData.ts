@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "./supabase";
-import { metLimiet } from "./offline";
+import { bewaarOffline, isNetwerkFout, leesOffline, metLimiet } from "./offline";
 import type { Land, Vertrekland } from "./verhuisgids";
 import { STANDAARD_ROUTE } from "./verhuisgids";
 import type { Antwoord } from "./verhuisverhaal";
@@ -80,20 +80,29 @@ export function useVerhaalKind(memberId: string | undefined, preview?: boolean) 
   return { gids, antwoorden, geladen, bewaar };
 }
 
-// Voor ouders: het hele gezin.
+// Voor ouders: het hele gezin. Zonder internet de laatste stand op dit toestel (alleen bekijken).
+type GezinBewaard = { gids: Gids; kinderen: Record<string, Record<string, Antwoord>> };
+const GEZIN = "verhaal.gezin";
 export function useVerhaalGezin(familyId: string | undefined) {
-  const [gids, setGids] = useState<Gids | null>(null);
-  const [kinderen, setKinderen] = useState<Record<string, Record<string, Antwoord>>>({});
+  const oud = familyId ? leesOffline<GezinBewaard>(familyId, GEZIN)?.data ?? null : null;
+  const [gids, setGids] = useState<Gids | null>(oud?.gids ?? null);
+  const [kinderen, setKinderen] = useState<Record<string, Record<string, Antwoord>>>(oud?.kinderen ?? {});
   const [fout, setFout] = useState<string | null>(null);
 
   const laad = useCallback(async () => {
     if (!familyId) return;
     const { data, error } = await metLimiet(supabase.rpc("verhuisverhaal_gezin", { p_family_id: familyId }));
-    if (error) { setFout("Het verhuisverhaal kon niet worden geladen. Is er internet?"); return; }
+    if (error) {
+      const b = leesOffline<GezinBewaard>(familyId, GEZIN)?.data;
+      if (b && isNetwerkFout(error)) { setGids(b.gids); setKinderen(b.kinderen); setFout(null); return; }
+      setFout("Het verhuisverhaal kon niet worden geladen. Is er internet?"); return;
+    }
     const r = (data as (Rij & { kinderen: Record<string, Record<string, Antwoord>> })[] | null)?.[0];
     setFout(null);
-    setGids(naarGids(r));
-    setKinderen(r?.kinderen ?? {});
+    const g = naarGids(r), k = r?.kinderen ?? {};
+    setGids(g);
+    setKinderen(k);
+    bewaarOffline<GezinBewaard>(familyId, GEZIN, { gids: g, kinderen: k });
   }, [familyId]);
   useEffect(() => { laad(); }, [laad]);
 
@@ -101,7 +110,7 @@ export function useVerhaalGezin(familyId: string | undefined) {
     if (!familyId) return;
     setGids((g) => g && { ...g, open: open ? [...g.open, hoofdstuk] : g.open.filter((x) => x !== hoofdstuk) });
     const { error } = await metLimiet(supabase.rpc("zet_verhaal_open", { p_family_id: familyId, p_hoofdstuk: hoofdstuk, p_open: open }));
-    if (error) { setFout("Dat lukte niet. Probeer het nog eens."); laad(); }
+    if (error) { setFout(isNetwerkFout(error) ? "Dit kan alleen met internet." : "Dat lukte niet. Probeer het nog eens."); laad(); }
   }, [familyId, laad]);
 
   return { gids, kinderen, fout, zetOpen, laad };
