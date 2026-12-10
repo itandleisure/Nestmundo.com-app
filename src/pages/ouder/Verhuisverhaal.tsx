@@ -162,6 +162,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 // Het hele hoofdstuk vooraf lezen en beluisteren (met de stem van Nestmundo), zodat een ouder zich kan voorbereiden.
 // Per taalniveau: jong (3-7) of oud (8-12), standaard dat van het eerste kind. De naam van het kind wordt niet uitgesproken.
 function Voorproefje({ h, gids, kids, open }: { h: Hoofdstuk; gids: Gids; kids: Member[]; open?: boolean }) {
+  const nav = useNavigate();
   const banden = [...new Set(kids.map((k) => isJong(memberAgeLevel(k)) ? "jong" : "oud"))];
   const [niveau, setNiveau] = useState<"jong" | "oud">((banden[0] as "jong" | "oud") ?? "jong");
   const [speelt, setSpeelt] = useState(false);
@@ -181,12 +182,16 @@ function Voorproefje({ h, gids, kids, open }: { h: Hoofdstuk; gids: Gids; kids: 
     setSpeelt(false);
   };
   return <details className="vv-voorproef" open={open}>
-    <summary>📖 Lees of luister het hele hoofdstuk</summary>
+    <summary>📖 Bekijk, lees of luister het hele hoofdstuk</summary>
     {banden.length > 1 && <p className="vv-niveaus">
       {(["jong", "oud"] as const).map((n) => <button key={n} className={niveau === n ? "" : "secondary"} onClick={() => { stilte(); setSpeelt(false); setNiveau(n); }}>
         {n === "jong" ? "3 tot 7 jaar" : "8 tot 12 jaar"}</button>)}
     </p>}
-    <p style={{ margin: ".5rem 0" }}><button onClick={luister}>{speelt ? "⏹ Stoppen" : "🔊 Luister zoals je kind het hoort"}</button></p>
+    <p style={{ margin: ".5rem 0", display: "flex", gap: ".5rem", flexWrap: "wrap" }}>
+      {kids.map((k) => <button key={k.id} onClick={() => { stilte(); startPreview(k.id); nav(`/kind/verhuizen/${h.id}`); }}>
+        👀 Bekijk zoals {k.display_name} het ziet</button>)}
+      <button className={kids.length ? "secondary" : ""} onClick={luister}>{speelt ? "⏹ Stoppen" : "🔊 Alleen luisteren"}</button>
+    </p>
     <p className="muted" style={{ margin: "0 0 .3rem", fontSize: ".9rem" }}>{karakterNaam(wie, "nl")} vertelt:</p>
     {regels.map((r, i) => <p key={i} className="vv-regel">{vul(r, c)}</p>)}
     <p className="muted" style={{ margin: ".6rem 0 .2rem", fontSize: ".9rem" }}>Daarna doet je kind:</p>

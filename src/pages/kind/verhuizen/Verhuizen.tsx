@@ -59,12 +59,12 @@ function useVerhaalScherm() {
     naam: member?.display_name ?? "", band, geboortejaar: member?.birth_year,
     route: verhaal.gids.route, vertrek: datum(verhaal.gids.vertrek),
   } : null;
-  return { member, band, ctx, ...verhaal };
+  return { member, band, ctx, preview, ...verhaal };
 }
 
 // Het verhaalpad: alle hoofdstukken als stenen op een pad, open naar de vertrekdatum.
 export function VerhuisPad() {
-  const { member, band, ctx, gids, antwoorden, geladen } = useVerhaalScherm();
+  const { member, band, ctx, gids, antwoorden, geladen, preview } = useVerhaalScherm();
   const nav = useNavigate();
   const plan = useMemo(() => gids?.vertrek ? planning(datum(gids.vertrek), gids.start ? datum(gids.start) : null, gids.open) : [], [gids]);
 
@@ -104,7 +104,7 @@ export function VerhuisPad() {
             const over = dagenTussen(vandaag(), p.open);
             return (
               <button key={p.hoofdstuk.id} type="button" className={`vh-steen ${status} ${i % 2 ? "rechts" : "links"}`}
-                disabled={!p.isOpen}
+                disabled={!p.isOpen && !preview}
                 onClick={() => nav(`/kind/verhuizen/${p.hoofdstuk.id}`)}
                 aria-label={`${vul(p.hoofdstuk.titel, ctx)}${klaar ? ", klaar" : p.isOpen ? ", open" : ", nog dicht"}`}>
                 <span className="vh-rondje">{p.isOpen ? p.hoofdstuk.icoon : "🔒"}{klaar && <span className="vh-stempel">✓</span>}</span>
@@ -124,7 +124,7 @@ export function VerhuisPad() {
 // Eén hoofdstuk: eerst het verhaal, dan de opdrachten, dan een stempel.
 export function VerhuisHoofdstuk() {
   const { id } = useParams();
-  const { member, band, ctx, gids, antwoorden, geladen, bewaar } = useVerhaalScherm();
+  const { member, band, ctx, gids, antwoorden, geladen, bewaar, preview } = useVerhaalScherm();
   const nav = useNavigate();
   const h = HOOFDSTUKKEN.find((x) => x.id === id);
   const [stap, setStap] = useState(0);
@@ -145,7 +145,8 @@ export function VerhuisHoofdstuk() {
   if (!geladen) return <div className={nestThema(member?.age_band)}><div className="wrap"><p className="muted">Even laden…</p></div></div>;
   if (!h || !ctx || !gids) return <div className="wrap"><p><Link to="/kind/verhuizen">← Terug naar het verhaal</Link></p></div>;
   const isOpen = planning(ctx.vertrek!, gids.start ? datum(gids.start) : null, gids.open).find((p) => p.hoofdstuk.id === h.id)?.isOpen;
-  if (!isOpen) return <div className="wrap"><p><Link to="/kind/verhuizen">← Dit stukje is nog niet open</Link></p></div>;
+  // Een ouder die meekijkt mag elk hoofdstuk al bekijken, ook als het voor het kind nog dicht is.
+  if (!isOpen && !preview) return <div className="wrap"><p><Link to="/kind/verhuizen">← Dit stukje is nog niet open</Link></p></div>;
 
   const opdrachten = h.opdrachten.map((o): Opdracht => o.soort === "dagboek" && !kanSchrijven(band) ? { soort: "teken", vraag: o.vraag } : o);
   const laatste = opdrachten.length + 1;
@@ -164,6 +165,8 @@ export function VerhuisHoofdstuk() {
           <span className="vh-kop-titel">{h.icoon} {vul(h.titel, ctx)}</span>
           <span className="vh-bolletjes">{Array.from({ length: laatste + 1 }, (_, i) => <i key={i} className={i <= stap ? "aan" : ""} />)}</span>
         </div>
+
+        {preview && !isOpen && <p className="vh-ouders">👀 Voorproefje: dit hoofdstuk is voor je kind nog dicht. Wat je hier kiest, wordt niet bewaard.</p>}
 
         {stap === 0 && <div className="vh-verhaal">
           <Figuurtje naam={wie} size={jong ? 200 : 170} onClick={zegRegel} />
