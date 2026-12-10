@@ -4,8 +4,8 @@
 import type { Member } from "./supabase";
 import type { AgeLevel } from "./ageLevel";
 
-export type SpelId = "paartjes" | "ballonnen" | "poetsen" | "vlieguit" | "kiezels" | "puzzels" | "pixels" | "salto" | "oogst" | "landjepik"
-  | "samen" | "vier" | "zee" | "hokjes" | "drie";
+export type SpelId = "paartjes" | "ballonnen" | "poetsen" | "vlieguit" | "kiezels" | "puzzels" | "pixels" | "salto" | "oogst" | "landjepik" | "kast"
+  | "samen" | "zee" | "hokjes";
 export const ALLE_GROEPEN: AgeLevel[] = ["3-5", "6-7", "8-9", "10-12"];
 
 export const SPELLEN: { id: SpelId; emoji: string; naam: string; groepen: AgeLevel[] }[] = [
@@ -14,17 +14,17 @@ export const SPELLEN: { id: SpelId; emoji: string; naam: string; groepen: AgeLev
   { id: "poetsen", emoji: "🪥", naam: "Tanden poetsen", groepen: ["3-5", "6-7"] },
   { id: "vlieguit", emoji: "🪺", naam: "Vlieg Uit!", groepen: ALLE_GROEPEN },
   { id: "kiezels", emoji: "🪨", naam: "Kiezels", groepen: ALLE_GROEPEN },
+  { id: "kast", emoji: "🎲", naam: "Spellenkast", groepen: ALLE_GROEPEN },
   { id: "puzzels", emoji: "🧩", naam: "Puzzels", groepen: ALLE_GROEPEN },
   { id: "pixels", emoji: "🎨", naam: "Pixelnest", groepen: ALLE_GROEPEN },
   { id: "salto", emoji: "🧃", naam: "Hup Pakkie!", groepen: ALLE_GROEPEN },
   { id: "oogst", emoji: "🚜", naam: "Oogstmeester", groepen: ALLE_GROEPEN },
   { id: "landjepik", emoji: "🟩", naam: "Landjepik", groepen: ALLE_GROEPEN },
-  // Spellen voor twee spelers: tegen een vogel, samen op de tablet of online met een vriendje (src/pages/kind/games/samen/).
+  // Spellen voor twee spelers: online met broertjes, zusjes en vriendjes (src/pages/kind/games/samen/).
+  // Vier in het Nest en Drie op een Tak tegen de computer staan in de Spellenkast; online in Samen spelen.
   { id: "samen", emoji: "🌍", naam: "Samen spelen", groepen: ALLE_GROEPEN },
-  { id: "vier", emoji: "🥚", naam: "Vier Eitjes", groepen: ALLE_GROEPEN },
   { id: "zee", emoji: "⛵", naam: "Zeezoeker", groepen: ALLE_GROEPEN },
   { id: "hokjes", emoji: "🔲", naam: "Hokjespik", groepen: ALLE_GROEPEN },
-  { id: "drie", emoji: "🐦", naam: "Drie op een Tak", groepen: ["3-5", "6-7"] },
 ];
 
 export const standaardSpellen = (band: AgeLevel): SpelId[] => SPELLEN.filter((s) => s.groepen.includes(band)).map((s) => s.id);

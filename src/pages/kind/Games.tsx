@@ -9,6 +9,7 @@ import Brush from "./games/Brush";
 import VliegUit from "./games/vlieguit/VliegUit";
 import Kiezels from "./games/kiezels/Kiezels";
 import Puzzels from "./games/puzzels/Puzzels";
+import Spellenkast from "./games/kast/Spellenkast";
 import Pixels from "./games/pixels/Pixels";
 import HupPakkie from "./games/actie/HupPakkie";
 import Oogstmeester from "./games/actie/Oogstmeester";
@@ -26,7 +27,7 @@ import { LokaalSpel, SamenSpelen } from "./games/samen/Samen";
 import { SAMEN_INFO, tegenNaam, useSamenPartijen, wachtOpMij, type SamenSpelId } from "../../lib/samen";
 import { useOnline } from "../../lib/online";
 
-const TWEE: SamenSpelId[] = ["vier", "zee", "hokjes", "drie"];
+const TWEE: SamenSpelId[] = ["zee", "hokjes"]; // Vier in het Nest en Drie op een Tak tegen de computer: Spellenkast
 
 const EMOJI = ["🐶", "🐱", "🦊", "🐸", "🐵", "🦄", "🐙", "🐢", "🐳", "🦋", "🍓", "🚀",
   "🐼", "🐨", "🦁", "🐯", "🐷", "🐮", "🐔", "🐧", "🦉", "🐝", "🐞", "🦀",
@@ -135,6 +136,7 @@ export default function Games() {
       {game === "vlieguit" && <VliegUit standaardLeeftijd={memberAgeLevel(member)} onSluit={() => setGame(null)} />}
       {game === "kiezels" && <Kiezels standaardLeeftijd={memberAgeLevel(member)} onSluit={() => setGame(null)} />}
       {game === "puzzels" && <Puzzels memberId={member?.id} lang={homeLang(member, family)} band={memberAgeLevel(member)} />}
+      {game === "kast" && <Spellenkast memberId={member?.id} lang={homeLang(member, family)} band={memberAgeLevel(member)} />}
       {game === "pixels" && <Pixels memberId={member?.id} band={memberAgeLevel(member)} lang={homeLang(member, family)} />}
       {game === "salto" && <HupPakkie memberId={member?.id} band={memberAgeLevel(member)} lang={homeLang(member, family)} onSluit={() => setGame(null)} />}
       {game === "oogst" && <Oogstmeester memberId={member?.id} band={memberAgeLevel(member)} lang={homeLang(member, family)} onSluit={() => setGame(null)} />}

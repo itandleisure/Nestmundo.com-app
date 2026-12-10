@@ -1,4 +1,4 @@
-// Vier Eitjes: om de beurt laat je een eitje in een rek vallen. Wie er als eerste genoeg op een rij heeft
+// Vier in het Nest: om de beurt laat je een eitje in een rek vallen. Wie er als eerste genoeg op een rij heeft
 // (recht, schuin of omhoog), wint. Eigen spel van Nestmundo met eigen naam en ontwerp.
 // 3-5 jaar: klein rek en 3 op een rij. 6-7: iets groter, 4 op een rij. 8-12: het grote rek.
 import { ander, kies, SpelFout, type Groep, type Niveau, type Speler, type SpelRegels, type Uitslag } from "./types.ts";

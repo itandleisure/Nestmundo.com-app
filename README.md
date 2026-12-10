@@ -54,6 +54,10 @@ voor spelletjes en filmpjes.
   een les overslaan, veel fout = dezelfde les iets makkelijker. Voortgang op het toestel (werkt offline) en in `learn_path`
   (via `leerpad_stap`); sterren, stickers en speeltijd blijven via `record_learning`. Kinderen die al een niveau hadden, beginnen op dat stuk.
 - **Speeltijdklok** per kind per dag, instelbaar per onderdeel (spelletjes, filmpjes), plus extra minuten van ouders.
+- **Spellenkast** (Spelletjes → Spellenkast): bekende soorten spellen met een eigen naam en eigen ontwerp, elk in 4 leeftijdsgroepen
+  met niveau 1-5 (`src/pages/kind/games/kast/`): Drie op een tak, Vier in het nest (tegen de vogels van Nesto), Vogelzang (kleurenreeks
+  nazingen), Kiekeboe-mollen, Schuifplaatje, Lantaarntjes, Kronkelworm, Nestjes stapelen, Schelpenstrand en Raad het woord (NL/ES/EN).
+  Alles met code getekend, offline, geen reclame. De lijst met de top 100 en wat er nog komt: `docs/spellenlijst.md`.
 - **Spelletjes**: Memory, Ballonnen prikken en Tanden poetsen (volgt de leeftijdsgroep van het kind, met niveau 1-5; werkt zonder internet).
   Actiespellen in eigen ontwerp (`src/pages/kind/games/actie/`, alles met code getekend op een canvas, geen plaatjes, geen reclame, offline):
   **Hup Pakkie!** (een sappakje springt met een salto van meubel naar meubel; 3-7 tikken als de meter in het groen staat, 8-12 kracht opbouwen
@@ -61,10 +65,10 @@ voor spelletjes en filmpjes.
   3-7 munten, 8-9 euro's met centen en een klok, 10-12 een spaardoel en diesel die geld kost) en **Landjepik** (land veroveren door een lijn
   te trekken en terug te komen in je eigen land, tegen de vogels uit het nest; 3-7 kan niets misgaan, 8-12 ben je af als je lijn wordt geraakt).
   Vanaf 8 jaar een stoerder, donker ontwerp. Het niveau 1-5 staat in `learn_levels` (`spel-salto`, `spel-oogst`, `spel-landjepik`).
-- **Samen spelen** (spellen voor 2 spelers, `src/pages/kind/games/samen/`): **Vier Eitjes** (eitjes op een rij; 3-5 jaar klein rek en 3 op een rij),
+- **Samen spelen** (spellen voor 2 spelers, `src/pages/kind/games/samen/`): **Vier in het Nest** (eitjes op een rij; 3-5 jaar klein rek en 3 op een rij),
   **Zeezoeker** (bootjes zoeken in elkaars zee; raak = nog een keer), **Hokjespik** (streepjes trekken en hokjes pikken) en **Drie op een Tak**
-  (3-7 jaar). Eigen namen en ontwerp. Elk spel kan tegen de Uil (werkt offline, niveau 1-5 via `spel-<id>`), samen op één tablet of
-  **online**: tegen broertjes en zusjes, of tegen een vriendje dat **beide ouders** hebben goedgekeurd (ouder A vult de vriendcode van
+  (3-7 jaar). Eigen namen en ontwerp. Zeezoeker en Hokjespik hebben een eigen tegel (tegen de Uil, offline, niveau 1-5 via `spel-<id>`, of samen op één tablet);
+  Vier in het Nest en Drie op een Tak tegen de computer staan in de Spellenkast. Alle vier kunnen **online** in Samen spelen: tegen broertjes en zusjes, of tegen een vriendje dat **beide ouders** hebben goedgekeurd (ouder A vult de vriendcode van
   kind B in, ouder B keurt goed; ouders: `/samenspelen`, mobile first, melding op het ouderscherm). Andere kinderen zien alleen een
   speelnaam van vaste woorden ("Dappere Vos 17", tabel `spel_profielen`); ouders kunnen een vriendje een eigen naam geven die alleen
   zij zien. Geen chat. **Klassement**: vriendjes (met de namen die je kent) en per land per leeftijdsgroep (alleen als een ouder het

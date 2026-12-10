@@ -63,7 +63,7 @@ export const bijnaamIcoon = (b: Bijnaam) => DIEREN[b.bijnaam_b ?? ""]?.icoon ?? 
 // ---------------------------------------------------------------
 export const SAMEN_INFO: Record<SamenSpelId, { naam: string; kort: string; regels: string[] }> = {
   vier: {
-    naam: "Vier Eitjes", kort: "Eitjes op een rij",
+    naam: "Vier in het Nest", kort: "Eitjes op een rij",
     regels: [
       "Tik op een rijtje: je eitje rolt naar beneden.",
       "Om de beurt. Wie als eerste genoeg eitjes op een rij heeft (recht, omhoog of schuin), wint!",

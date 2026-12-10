@@ -14,7 +14,7 @@ const spawnMs = (lvl: number) => Math.max(420, 1000 - (lvl - 1) * 90);
 const KLEUREN = [["#3d8fd1", "#2f74ad"], ["#c8643b", "#a54f2c"], ["#efc56b", "#d9a441"], ["#3aa66a", "#2b8253"], ["#eba07a", "#d07a50"], ["#1f4e79", "#163a5b"]];
 const HUES = KLEUREN.map((_, i) => i);
 
-function BallonTekening({ kleur, klein }: { kleur: number; klein?: boolean }) {
+export function BallonTekening({ kleur, klein }: { kleur: number; klein?: boolean }) {
   const [a, b] = KLEUREN[kleur % KLEUREN.length];
   return <svg viewBox="0 0 64 104" aria-hidden="true">
     <g className={klein ? undefined : "bl-wiebel"}>

@@ -1,0 +1,111 @@
+/* Spellenkast: borden en stukken in de Nestmundo-huisstijl. Grote vakken voor kinderhanden op een tablet. */
+.ks-bord { display: grid; width: min(92vw, 520px); margin: .5rem auto 1rem; gap: 8px; padding: 10px; border-radius: 26px;
+  background: #fff; box-shadow: 0 6px 0 #163a5b40, 0 16px 34px #1f4e7926; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.nest-avond .ks-bord { box-shadow: 0 6px 0 #0f2a44, 0 16px 34px #0006; }
+.ks-stuk { width: 78%; height: 78%; animation: nm-pop .35s var(--nm-veer) both; }
+.ks-lijn { background: #fdf1d3 !important; box-shadow: inset 0 0 0 4px var(--nm-honing) !important; }
+.ks-beurt { text-align: center; font-weight: 700; }
+
+/* Drie op een tak */
+.ks-ttt { grid-template-columns: repeat(3, 1fr); width: min(88vw, 420px); background: #8a5a3c; box-shadow: 0 6px 0 #5e3d28, 0 16px 34px #1f4e7926; }
+.ks-vak { aspect-ratio: 1; padding: 0; border: 0; border-radius: 18px; background: #f7f3ee; display: grid; place-items: center;
+  box-shadow: inset 0 -5px 0 #e4ded6 !important; }
+.ks-vak:active { transform: translateY(2px); }
+
+/* Vier in het nest */
+.ks-vier { background: var(--nm-lucht); gap: 6px; padding: 10px; box-shadow: 0 6px 0 #2f74ad, 0 16px 34px #1f4e7926; }
+.ks-gat { aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: #e3effa; display: grid; place-items: center;
+  box-shadow: inset 0 4px 0 #1f4e7926 !important; overflow: hidden; }
+.ks-gat .ks-stuk { width: 88%; height: 88%; }
+.ks-val .ks-stuk { animation: ks-val .35s cubic-bezier(.5, 0, .9, .4) both; }
+@keyframes ks-val { from { transform: translateY(calc(var(--rij) * -110%)); } to { transform: none; } }
+
+/* Raad het woord */
+.rw-mand { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: 0; height: 130px; margin: .3rem 0 .6rem; }
+.rw-ballon { width: 46px; margin: 0 -6px; transition: transform .8s ease-in, opacity .8s; transform: rotate(calc((var(--i) - 3) * 4deg)); }
+.rw-ballon.weg { transform: translateY(-160px) rotate(20deg); opacity: 0; }
+.rw-plaatje { position: absolute; right: 8%; bottom: 10px; font-size: 3.4rem; background: #fff; border-radius: 22px; padding: .2rem .6rem;
+  box-shadow: 0 4px 0 #1f4e7926; cursor: pointer; }
+.rw-woord { display: flex; gap: .4rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1rem; }
+.rw-woord span { width: 2.7rem; height: 3.1rem; border-radius: 12px; background: #fff; display: grid; place-items: center; font-size: 1.7rem;
+  font-weight: 800; color: var(--nm-diep); box-shadow: inset 0 -4px 0 #1f4e7926, 0 0 0 2px #1f4e7922; }
+.rw-woord span.aan { background: #dcf2e5; animation: nm-pop .35s var(--nm-veer); }
+.nest-sfeer .pz-toetsen button.rw-goed { background: #dcf2e5; color: #2b8253; box-shadow: none; }
+.nest-sfeer .pz-toetsen button.rw-fout { background: #e6e0d8; color: #8a9bb0; box-shadow: none; }
+@media (max-width: 520px) { .rw-woord span { width: 2.1rem; height: 2.5rem; font-size: 1.3rem; } }
+
+/* Schelpenstrand */
+.sp-strand { background: #e9d9b3; gap: 4px; padding: 8px; box-shadow: 0 6px 0 #c9b388, 0 16px 34px #1f4e7926; }
+.sp-vak { aspect-ratio: 1; padding: 0; border: 0; border-radius: 10px; min-width: 0; display: grid; place-items: center; font-size: inherit;
+  background: radial-gradient(circle at 30% 30%, #fbefd0, #f3e2b0); box-shadow: inset 0 -4px 0 #d9c7a3 !important; }
+.sp-vak.open { background: #fffaf0; box-shadow: none !important; }
+.sp-vak.boem { background: #fbe3d7; }
+.sp-vak b { font-weight: 800; }
+.sp-krab, .sp-vlag { width: 80%; height: 80%; }
+
+/* Nestjes stapelen */
+.ns-doel { display: flex; justify-content: center; align-items: center; gap: .6rem; font-weight: 800; font-size: 1.1rem; }
+.ns-doel .ns-ei { width: 64px; height: 64px; font-size: 1.3rem; }
+.ns-bord { grid-template-columns: repeat(4, 1fr); background: #e3d5c4; box-shadow: 0 6px 0 #c9b49c, 0 16px 34px #1f4e7926; touch-action: none; }
+.ns-vak { aspect-ratio: 1; border-radius: 16px; background: #f1e8dc; display: grid; place-items: center; font-size: clamp(1.2rem, 6vw, 2.4rem); }
+.ns-ei { width: 100%; height: 100%; display: grid; place-items: center; border-radius: 46% 46% 40% 40% / 54% 54% 40% 40%; font-weight: 800;
+  box-shadow: inset 0 -5px 0 #00000014; animation: nm-pop .25s var(--nm-veer) both; }
+.ns-pijlen { display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(2, 56px); gap: 6px; justify-content: center; margin: 0 auto 1rem; }
+.ns-pijlen button { border: 0; border-radius: 16px; background: #fff; color: var(--nm-navy); font-size: 1.5rem; box-shadow: 0 4px 0 #1f4e7930 !important; }
+.ns-pijlen button:nth-child(1) { grid-column: 2; }
+.ns-pijlen button:nth-child(2) { grid-column: 1; grid-row: 2; }
+.ns-pijlen button:nth-child(3) { grid-column: 2; grid-row: 2; }
+.ns-pijlen button:nth-child(4) { grid-column: 3; grid-row: 2; }
+
+/* Kronkelworm */
+.kw-veld { position: relative; display: block; padding: 8px; background: #dcf2e5; aspect-ratio: 1; touch-action: none; }
+.kw-veld.muren { box-shadow: 0 0 0 6px #2b8253, 0 6px 0 6px #1f4e7940; }
+.kw-svg { width: 100%; height: 100%; display: block; border-radius: 16px;
+  background: repeating-conic-gradient(#cdebd8 0 25%, #dcf2e5 0 50%) 0 0 / 12.5% 12.5%; }
+.kw-start { position: absolute; left: 0; right: 0; top: 14%; text-align: center; pointer-events: none; font-weight: 800; font-size: 1.4rem; color: var(--nm-diep); }
+.kw-teller { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: .2rem 0 .4rem; }
+.kw-teller i { width: 14px; height: 14px; border-radius: 50%; background: #e6e0d8; }
+.kw-teller i.aan { background: var(--nm-terra); }
+
+/* Schuifplaatje */
+.sch-rij { display: flex; gap: 1rem; align-items: flex-start; justify-content: center; flex-wrap: wrap; }
+.sch-bord { margin: .5rem 0 1rem; gap: 4px; padding: 6px; width: min(88vw, 460px); background: var(--nm-navy); }
+.sch-stuk, .sch-leeg { position: relative; aspect-ratio: 1; padding: 0; border: 0; border-radius: 10px; overflow: hidden; min-width: 0; }
+.sch-stuk svg { width: 100%; height: 100%; display: block; }
+.sch-stuk small { position: absolute; left: 6px; top: 4px; font-weight: 800; color: #fff; text-shadow: 0 1px 2px #000a; }
+.sch-leeg { background: #163a5b; }
+.sch-voorbeeld { width: 120px; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 0 #1f4e7930; margin-top: .5rem; }
+.sch-voorbeeld svg { display: block; width: 100%; }
+
+/* Lantaarntjes */
+.lt-bord { background: var(--nm-diep); box-shadow: 0 6px 0 #0f2a44, 0 16px 34px #1f4e7926; }
+.lt-vak { aspect-ratio: 1; padding: 0; border: 0; border-radius: 16px; background: #1f4e79; box-shadow: none !important; display: grid; place-items: center; }
+.lt-lamp { width: 86%; height: 86%; transition: transform .2s var(--nm-veer); }
+.lt-lamp.aan { transform: scale(1.05); }
+.lt-bord.af .lt-lamp { animation: nm-zon 1.2s ease-in-out infinite; }
+
+/* Vogelzang */
+.vz-status { display: flex; flex-direction: column; align-items: center; gap: .3rem; }
+.vz-oor { font-weight: 800; font-size: 1.3rem; }
+.vz-oor.aan { color: var(--nm-lucht); }
+.vz-tak { grid-template-columns: repeat(2, 1fr); width: min(88vw, 440px); background: linear-gradient(#cfe6f9, #eef6fd); gap: 14px; padding: 14px; }
+.vz-vogel { aspect-ratio: 1; padding: 6%; border: 0; border-radius: 26px; background: #fff; box-shadow: 0 6px 0 var(--kd) !important;
+  transition: transform .12s, background .12s; }
+.vz-vogel.zingt { background: color-mix(in srgb, var(--kl) 30%, #fff); transform: scale(1.06); }
+.vz-vogel svg { width: 100%; height: 100%; }
+
+/* Kiekeboe-mollen */
+.km-balk { display: flex; align-items: center; gap: .8rem; width: min(92vw, 520px); margin: 0 auto; font-size: 1.3rem; }
+.km-tijd { flex: 1; height: 14px; border-radius: 7px; background: #e6e0d8; overflow: hidden; }
+.km-tijd i { display: block; height: 100%; background: var(--nm-honing); transition: width 1s linear; }
+.km-veld { position: relative; background: linear-gradient(#5cbd86, #3aa66a); gap: 12px; padding: 14px; box-shadow: 0 6px 0 #2b8253, 0 16px 34px #1f4e7926; }
+.km-gat { position: relative; aspect-ratio: 1; padding: 0; border: 0; background: none; box-shadow: none !important; overflow: hidden; border-radius: 0 0 50% 50%; }
+.km-hoop { position: absolute; left: 6%; right: 6%; bottom: 4%; height: 26%; border-radius: 50%; background: #6b4a2f; box-shadow: inset 0 6px 0 #4e3522; }
+.km-kop { position: absolute; left: 14%; right: 14%; bottom: 12%; height: 76%; transform: translateY(80%); transition: transform .14s ease-out; }
+.km-kop.op { transform: none; }
+.km-kop.geraakt { transform: translateY(20%) scale(.92); }
+.km-kop svg { width: 100%; height: 100%; }
+.km-start { position: absolute; inset: auto 0 0 0; margin: auto; top: 0; width: max-content; height: max-content; font-size: 1.5rem; padding: .8rem 2rem; }
+
+@media (prefers-reduced-motion: reduce) { .ks-stuk, .ks-val .ks-stuk, .ns-ei, .rw-ballon, .lt-bord.af .lt-lamp { animation: none !important; transition: none; } }
+.lt-vak.flash { animation: spel-flits .5s 3; }
