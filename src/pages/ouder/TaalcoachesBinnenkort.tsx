@@ -15,6 +15,7 @@ export default function TaalcoachesBinnenkort() {
   const [voor, setVoor] = useState<string[]>(["kinderen"]);
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState("");
+  const [heeftLessen, setHeeftLessen] = useState(false);
 
   useEffect(() => {
     if (!family) return;
@@ -23,6 +24,8 @@ export default function TaalcoachesBinnenkort() {
       setAanmelding(a);
       if (a) { setTalen(a.talen); setVoor(a.voor); }
     });
+    // Een testles (door de beheerder ingepland) kan er al zijn, ook al zijn er nog geen coaches te boeken.
+    supabase.rpc("mijn_coachlessen", { p_family_id: family.id }).then(({ data }) => setHeeftLessen(((data as unknown[]) ?? []).length > 0));
   }, [family]);
 
   const wissel = (lijst: string[], zet: (l: string[]) => void, w: string) =>
@@ -41,6 +44,7 @@ export default function TaalcoachesBinnenkort() {
 
   return (
     <div className="tc-landing">
+      {heeftLessen && <p><Link className="btn terra" to="/taalcoaches/lessen">📅 Onze lessen</Link></p>}
       <div className="tc-hero">
         <span className="tc-label">Binnenkort</span>
         <h1>Je kind leert de nieuwe taal van een echte leraar. En jij kijkt gewoon mee.</h1>
