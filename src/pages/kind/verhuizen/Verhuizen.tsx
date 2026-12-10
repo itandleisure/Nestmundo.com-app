@@ -6,13 +6,14 @@ import { spreek, haalVooraf, type StemKarakter } from "../../../lib/stem";
 import { LANDEN, landVlag, landNaam } from "../../../lib/verhuisgids";
 import {
   DAGEN, GEVOELENS, HOOFDSTUKKEN, datum, dagenTussen, isJong, kanSchrijven, opdrachtVraag, planning, spreekIn,
-  vandaag, vertellerVan, vul, vulStem, weetjesVoor, woordjesVoor, type Antwoord, type Context, type Hoofdstuk, type Opdracht, type Optie,
+  vandaag, vertellerVan, erbijVan, vul, vulStem, weetjesVoor, woordjesVoor, type Antwoord, type Context, type Hoofdstuk, type Opdracht, type Optie,
 } from "../../../lib/verhuisverhaal";
 import { useVerhaalKind } from "../../../lib/verhuisverhaalData";
 import { nestThema } from "../../../huisstijl/kleuren";
 import Welkom from "../../../huisstijl/Welkom";
 import Nesto from "../../../huisstijl/Nesto";
 import Figuurtje from "../../../huisstijl/Figuurtje";
+import { karakterNaam } from "../../../huisstijl/karakters";
 import { Confetti } from "../../../huisstijl/Feest";
 import "./verhuizen.css";
 
@@ -94,6 +95,8 @@ export function VerhuisPad() {
         <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind">← Terug</Link></p>
         <Welkom tekst="Ons verhuisavontuur" sub={ballon} voorlezen={() => lees(ballon)} stemming={nieuw ? "zwaai" : "blij"}
           rechts={<span className="vh-nachtjes">{nachtjes > 0 ? <>🌙 nog <b>{nachtjes}</b> {nachtjes === 1 ? "nachtje" : "nachtjes"}</> : <>{landVlag(ctx.route.naar)} we wonen in {LANDEN[ctx.route.naar].naam}</>}</span>} />
+        <div className="vh-figuren">{(["mila", "teo", "kiko", "oma", "opa", "lina"] as const).map((f) =>
+          <figure key={f}><Figuurtje naam={f} size={f === "kiko" ? 80 : 100} /><figcaption>{karakterNaam(f, "nl")}</figcaption></figure>)}</div>
         <div className="vh-pad">
           {plan.map((p, i) => {
             const klaar = !!antwoorden[p.hoofdstuk.id];
@@ -113,7 +116,6 @@ export function VerhuisPad() {
           })}
           <div className="vh-eind">{landVlag(ctx.route.naar)} 🏡</div>
         </div>
-        <div className="vh-figuren"><Figuurtje naam={jong ? "teo" : "mila"} size={120} /><Figuurtje naam="kiko" size={100} /></div>
       </div>
     </div>
   );
@@ -169,6 +171,8 @@ export function VerhuisHoofdstuk() {
             <p>{regels[regel]}</p>
             <button type="button" className="vh-spk" aria-label="Voorlezen" onClick={(e) => { e.stopPropagation(); zegRegel(); }}>🔊</button>
           </div>
+          <div className="vh-erbij">{erbijVan(h, band).map((f) =>
+            <figure key={f}><Figuurtje naam={f} size={jong ? 96 : 84} /><figcaption>{karakterNaam(f, "nl")}</figcaption></figure>)}</div>
           <div className="vh-verder">
             {regel > 0 && <button type="button" className="secondary" onClick={() => setRegel(regel - 1)}>←</button>}
             <button type="button" className="vh-groot" onClick={() => regel < regels.length - 1 ? setRegel(regel + 1) : setStap(1)}>

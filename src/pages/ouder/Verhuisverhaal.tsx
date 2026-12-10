@@ -6,10 +6,14 @@ import { supabase, type Member } from "../../lib/supabase";
 import { memberAgeLevel } from "../../lib/ageLevel";
 import { LANDEN } from "../../lib/verhuisgids";
 import {
-  DAGEN, GEVOELENS, HOOFDSTUKKEN, datum, dagenTussen, planning, vandaag, vul,
+  DAGEN, GEVOELENS, HOOFDSTUKKEN, datum, dagenTussen, isJong, opdrachtVraag, planning, vandaag, vertellerVan, vul, vulStem,
+  weetjesVoor, woordjesVoor,
   type Antwoord, type Context, type Hoofdstuk, type Planning,
 } from "../../lib/verhuisverhaal";
 import { useVerhaalGezin, type Gids } from "../../lib/verhuisverhaalData";
+import { spreek, stilte } from "../../lib/stem";
+import { karakterNaam } from "../../huisstijl/karakters";
+import type { AgeBand } from "../../lib/ageBands";
 import "../kind/verhuizen/verhuizen.css";
 
 const fmt = (d: Date) => d.toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" });
@@ -104,6 +108,7 @@ export default function Verhuisverhaal() {
       <strong>🔔 {cap(wanneer(volgend.open))}: {volgend.hoofdstuk.icoon} {vul(volgend.hoofdstuk.titel, c)}</strong>
       <p style={{ margin: ".4rem 0" }}>{vul(volgend.hoofdstuk.ouder.vooraf, c)}</p>
       <Praat h={volgend.hoofdstuk} c={c} />
+      <Voorproefje h={volgend.hoofdstuk} gids={gids} kids={kids} open />
       <p style={{ margin: ".6rem 0 0", display: "flex", gap: ".5rem", flexWrap: "wrap" }}>
         <button className="secondary" onClick={() => zetOpen(volgend.hoofdstuk.id, true)}>Nu al openzetten</button>
         {volgend.hoofdstuk.ouder.link && <Link className="btn secondary" to={volgend.hoofdstuk.ouder.link.pad}>{volgend.hoofdstuk.ouder.link.label}</Link>}
@@ -139,6 +144,7 @@ export default function Verhuisverhaal() {
           {p.eerderOpen ? <button className="link" onClick={() => zetOpen(p.hoofdstuk.id, false)}>weer dichtzetten</button>
             : !p.isOpen ? <button className="link" onClick={() => zetOpen(p.hoofdstuk.id, true)}>nu openzetten</button> : null}</span>
         <span className="vv-datum">{p.isOpen ? (p.eerderOpen ? "eerder open" : "open") : wanneer(p.open)}</span>
+        <div className="vv-lijst-voorproef"><Voorproefje h={p.hoofdstuk} gids={gids} kids={kids} /></div>
       </li>)}
     </ul>
     {!alles && plan.length > 6 && <p><button className="secondary" onClick={() => setAlles(true)}>Toon alle {plan.length}</button></p>}
@@ -152,6 +158,58 @@ export default function Verhuisverhaal() {
 }
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+// Het hele hoofdstuk vooraf lezen en beluisteren (met de stem van Nestmundo), zodat een ouder zich kan voorbereiden.
+// Per taalniveau: jong (3-7) of oud (8-12), standaard dat van het eerste kind. De naam van het kind wordt niet uitgesproken.
+function Voorproefje({ h, gids, kids, open }: { h: Hoofdstuk; gids: Gids; kids: Member[]; open?: boolean }) {
+  const banden = [...new Set(kids.map((k) => isJong(memberAgeLevel(k)) ? "jong" : "oud"))];
+  const [niveau, setNiveau] = useState<"jong" | "oud">((banden[0] as "jong" | "oud") ?? "jong");
+  const [speelt, setSpeelt] = useState(false);
+  useEffect(() => () => stilte(), []);
+  const band: AgeBand = niveau === "jong" ? "6-7" : "8-9";
+  const kind = kids.find((k) => (isJong(memberAgeLevel(k)) ? "jong" : "oud") === niveau);
+  const c: Context = { naam: kind?.display_name ?? "je kind", band, geboortejaar: kind?.birth_year, route: gids.route, vertrek: gids.vertrek ? datum(gids.vertrek) : null };
+  const regels = h[niveau];
+  const wie = vertellerVan(h, band);
+  const stem = wie === "kiko" ? "nesto" : wie;
+  const luister = async () => {
+    if (speelt) { stilte(); setSpeelt(false); return; }
+    setSpeelt(true);
+    let laatste: Promise<void> = Promise.resolve();
+    regels.forEach((r, i) => { laatste = spreek(vulStem(r, c), "nl", { karakter: stem, wacht: i > 0 }); });
+    await laatste;
+    setSpeelt(false);
+  };
+  return <details className="vv-voorproef" open={open}>
+    <summary>📖 Lees of luister het hele hoofdstuk</summary>
+    {banden.length > 1 && <p className="vv-niveaus">
+      {(["jong", "oud"] as const).map((n) => <button key={n} className={niveau === n ? "" : "secondary"} onClick={() => { stilte(); setSpeelt(false); setNiveau(n); }}>
+        {n === "jong" ? "3 tot 7 jaar" : "8 tot 12 jaar"}</button>)}
+    </p>}
+    <p style={{ margin: ".5rem 0" }}><button onClick={luister}>{speelt ? "⏹ Stoppen" : "🔊 Luister zoals je kind het hoort"}</button></p>
+    <p className="muted" style={{ margin: "0 0 .3rem", fontSize: ".9rem" }}>{karakterNaam(wie, "nl")} vertelt:</p>
+    {regels.map((r, i) => <p key={i} className="vv-regel">{vul(r, c)}</p>)}
+    <p className="muted" style={{ margin: ".6rem 0 .2rem", fontSize: ".9rem" }}>Daarna doet je kind:</p>
+    <ul className="vv-praat">{h.opdrachten.map((o, i) => <li key={i}>{opdrachtTekst(o, band, c)}</li>)}</ul>
+  </details>;
+}
+
+function opdrachtTekst(o: Hoofdstuk["opdrachten"][number], band: AgeBand, c: Context): React.ReactNode {
+  const v = vul(opdrachtVraag(o, band), c);
+  switch (o.soort) {
+    case "kies": return <>{v}<br />{o.opties.map((x) => <span key={x.id} className="vv-pill">{x.emoji} {vul(x.label, c)}</span>)}
+      {o.max ? <span className="muted"> (hooguit {o.max})</span> : null}</>;
+    case "gevoel": return <>{v}<br />{GEVOELENS.map((g) => <span key={g.id} className="vv-pill">{g.emoji} {g.label}</span>)}</>;
+    case "dagboek": return isJong(band) ? <>Tekenen: {v}</> : <>Dagboek (schrijven, mag overslaan): {v}</>;
+    case "teken": return <>Tekenen (of later): {v}</>;
+    case "dag": return <>{v} Je kind kiest een dag van de week.</>;
+    case "route": return <>Een kaartje met de reis van {c.route.van === "anders" ? "jullie oude land" : LANDEN[c.route.van].naam} naar {LANDEN[c.route.naar].naam}.</>;
+    case "weetjes": return <>Weetjes over {LANDEN[c.route.naar].naam}: {weetjesVoor(c.route.naar).map((w) => w.tekst).join(" ")}</>;
+    case "woordjes": return <>Eerste woordjes: {woordjesVoor(c.route.naar).woorden.map((w) => `${w.vreemd} (${w.nl})`).join(", ")}.</>;
+    case "aftellen": return <>Aftellen: hoeveel nachtjes nog tot de reis.</>;
+    case "reisdag": return <>Zo gaat de reisdag: dozen, koffer, zwaaien, reizen, aankomen, eerste nacht.</>;
+  }
+}
 
 function Praat({ h, c }: { h: Hoofdstuk; c: Context }) {
   return <ul className="vv-praat">{h.ouder.praat.map((v) => <li key={v}>{vul(v, c)}</li>)}</ul>;
