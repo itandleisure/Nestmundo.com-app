@@ -104,6 +104,10 @@ voor spelletjes en filmpjes.
   vooraankondiging (melding op het ouderstartscherm) met uitleg hoe ze hun kind kunnen begeleiden. Ouders kunnen een hoofdstuk
   eerder openzetten. Inhoud: `src/lib/verhuisverhaal.ts`; figuren (voorlopige schetsen): `src/huisstijl/Figuurtje.tsx`.
   Database: `verhuisverhaal_antwoord` (per kind) en `verhaal_start`/`verhaal_open` in `verhuisgids`. Werkt zonder internet.
+  Stem: alles wordt voorgelezen met de stem van Nestmundo (Daantje); de verteller wordt als karakter meegegeven, zodat een
+  eigen stem per figuur vanzelf klinkt. De naam van het kind wordt niet uitgesproken (staat wel op het scherm), zodat elke zin
+  één keer voor iedereen wordt ingesproken. Bij het openen van het pad haalt het toestel de stem van de open hoofdstukken en het
+  volgende hoofdstuk alvast op, zodat het verhaal ook zonder internet klinkt.
 - **Vragen van gezinnen in de Verhuisgids**: bij elke stap kunnen ouders een vraag stellen en antwoorden (`gids_berichten`).
   Andere gezinnen zien geen naam ("Een gezin" / "Jullie"). Bij het plaatsen haalt de database telefoonnummers, e-mailadressen,
   links en de namen van het eigen gezin (gezinsleden en gezinsnaam) uit de tekst. Eén melding verbergt een bericht meteen; het

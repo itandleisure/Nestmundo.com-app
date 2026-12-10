@@ -152,13 +152,13 @@ export function spreekLang(tekst: string, taal: string): Promise<void> {
 
 // Haal de opnames van een verhaal alvast op en bewaar ze op het toestel, zodat het later ook zonder internet klinkt.
 // Eén voor één, zodat de server niet overspoeld wordt. Stopt stil bij geen internet.
-export async function haalVooraf(teksten: string[], taal: string) {
+export async function haalVooraf(teksten: string[], taal: string, karakter: StemKarakter = "nesto") {
   const t = taal.slice(0, 2).toLowerCase();
   if (!MENSELIJK.includes(t) || !("caches" in window)) return;
   const c = await caches.open(CACHE).catch(() => null);
   for (const tekst of teksten) for (const deel of stukken(tekst)) {
     if (!navigator.onLine) return;
-    const url = await opnameVoor(deel, t, "nesto");
+    const url = await opnameVoor(deel, t, karakter);
     if (!url || !c || (await c.match(url))) continue;
     try { const r = await fetch(url); if (r.ok) await c.put(url, r); } catch { /* volgende keer */ }
   }
