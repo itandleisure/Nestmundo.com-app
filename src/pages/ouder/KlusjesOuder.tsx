@@ -334,6 +334,7 @@ function ZakgeldKind({ kind }: { kind: Kind }) {
       <button className="secondary" disabled={bezig || (naarCent(week) === pot.week_cent && dag === pot.weekdag)} onClick={bewaarWeek}>Bewaar</button>
     </div>
 
+    <Ouderbank kind={kind} pot={pot} bezig={bezig} rpc={rpc} />
     <div className="ko-knoppen">
       <button className="secondary" onClick={() => setSoort(soort === "extra" ? null : "extra")}>➕ Geld erbij</button>
       <button className="secondary" onClick={() => setSoort(soort === "uitgave" ? null : "uitgave")} disabled={pot.totaal <= 0}>➖ Uitgegeven</button>
@@ -367,6 +368,36 @@ function ZakgeldKind({ kind }: { kind: Kind }) {
         <b className={b.bedrag_cent < 0 ? "min" : "plus"}>{euro(b.bedrag_cent)}</b>
       </div>)}
     </details>}
+  </div>;
+}
+
+// Ouderbank: rente op rente per maand, betaald door de ouders. Leert kinderen dat sparen groeit.
+const RENTES = [0, 1, 2, 5, 10];
+function Ouderbank({ kind, pot, bezig, rpc }: { kind: Kind; pot: Spaarpot; bezig: boolean;
+  rpc: (naam: string, args: Record<string, unknown>, melding: string) => Promise<boolean> }) {
+  const [open, setOpen] = useState(false);
+  const [pct, setPct] = useState(Number(pot.rente_pct) || 2);
+  const [max, setMax] = useState(((pot.rente_max_cent ?? 500) / 100).toFixed(2).replace(".", ","));
+  const groot = kind.age_band === "10-12" && (!pot.vorm || pot.vorm === "euros");
+  const basis = groot ? pot.potjes.sparen : pot.totaal;
+  const nu = Number(pot.rente_pct);
+  if (pot.vorm === "speeltijd") return null;
+  if (!open) return <p style={{ margin: ".5rem 0" }}>🏦 Ouderbank: {nu > 0 ? <b>{String(nu).replace(".", ",")}% rente per maand</b> : "geen rente"}{" "}
+    <button className="link" onClick={() => setOpen(true)}>{nu > 0 ? "Aanpassen" : "Rente geven"}</button></p>;
+  const voorbeeld = Math.min(Math.floor(basis * pct / 100), naarCent(max) || 500);
+  return <div style={{ margin: ".5rem 0" }}>
+    <label>🏦 Rente van de ouderbank (per maand)</label>
+    <p className="muted" style={{ margin: "0 0 .4rem", fontSize: ".85rem" }}>Op de 1e van elke maand krijgt {kind.display_name} rente over {groot ? "het potje Sparen" : "de spaarpot"}.
+      De maand erna ook over die rente: zo ziet je kind rente op rente echt gebeuren. Jij betaalt het, net als zakgeld.</p>
+    <div className="ko-rij">{RENTES.map((r) => <button key={r} className={`chip${pct === r ? " on" : ""}`} onClick={() => setPct(r)}>{r ? `${r}%` : "Geen"}</button>)}</div>
+    <label style={{ fontWeight: 400 }}>Hooguit per maand</label>
+    <input type="text" inputMode="decimal" value={max} onChange={(e) => setMax(e.target.value)} style={{ width: "7rem" }} aria-label="Maximum rente per maand" />
+    {pct > 0 && <p className="muted" style={{ margin: ".2rem 0" }}>Met wat er nu in zit: {euro(voorbeeld)} rente volgende maand.</p>}
+    <div className="row">
+      <button disabled={bezig} onClick={async () => { if (await rpc("zakgeld_rente", { p_member_id: kind.id, p_pct: pct, p_max_cent: Math.max(1, Math.min(naarCent(max) || 500, 10000)) },
+        pct ? `Ouderbank: ${pct}% rente per maand.` : "Geen rente meer.")) setOpen(false); }}>Bewaar</button>
+      <button className="secondary" onClick={() => setOpen(false)}>Annuleer</button>
+    </div>
   </div>;
 }
 

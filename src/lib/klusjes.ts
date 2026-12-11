@@ -40,6 +40,8 @@ export interface Boeking { id: number; pot: Pot; bedrag_cent: number; soort: str
 export interface Spaarpot {
   actief: boolean;
   vorm: Vorm;
+  rente_pct: number;
+  rente_max_cent: number;
   potjes: Record<Pot, number>;
   totaal: number;
   week_cent: number;

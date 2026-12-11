@@ -12,7 +12,9 @@ import {
   DAG_LANG, euro, geldVoorKind, haalSpaarpot, POT_NAAM, weergave, wekenTotDoel, type Band, type Boeking, type Pot, type Spaarpot as Pot_,
 } from "../../../lib/klusjes";
 
-const SOORT: Record<string, string> = { klus: "Klusje", zakgeld: "Zakgeld", extra: "Extra", uitgave: "Uitgegeven", verplaatst: "Verplaatst" };
+import { Beleggen, Wereldwonder } from "./Geldwijs";
+
+const SOORT: Record<string, string> = { klus: "Klusje", zakgeld: "Zakgeld", extra: "Extra", uitgave: "Uitgegeven", verplaatst: "Verplaatst", rente: "Rente" };
 
 // Muntjes om te tellen (3-7 jaar): één gouden munt per euro, een koperen munt voor de centen.
 function Muntjes({ cent, band, max = 30 }: { cent: number; band: Band | null | undefined; max?: number }) {
@@ -74,6 +76,11 @@ export default function Spaarpot() {
   const perWeek = groot ? Math.floor(pot.week_cent * pot.deel_sparen / 100) : pot.week_cent;
   const kop = band === "3-5" ? "Mijn spaarpot" : `In mijn spaarpot: ${geldVoorKind(pot.totaal, band)}`;
   const zakgeldZin = pot.week_cent > 0 ? `Elke ${DAG_LANG[pot.weekdag - 1]} krijg je ${geldVoorKind(pot.week_cent, band)} zakgeld.` : "";
+  const renteBasis = groot ? "je potje Sparen" : "je spaarpot";
+  const renteVb = Math.floor(gespaard * Number(pot.rente_pct) / 100);
+  const renteZin = band === "3-5" || band === "6-7"
+    ? `Elke maand doen papa en mama er een beetje bij, omdat je spaart. Hoe meer erin zit, hoe meer erbij komt!`
+    : `Op de 1e van elke maand krijg je ${String(pot.rente_pct).replace(".", ",")} procent van wat er in ${renteBasis} zit. Nu zou dat ${euro(Math.min(renteVb, pot.rente_max_cent))} zijn. Volgende maand krijg je ook rente over die rente!`;
   const voorlees = `In je spaarpot zit ${geldVoorKind(pot.totaal, band)}. ${zakgeldZin}`;
 
   return (
@@ -97,6 +104,16 @@ export default function Spaarpot() {
         {doelOpen && <DoelKiezen pot={pot} memberId={member!.id} groot={groot} klaar={(p) => { setPot(p); setDoelOpen(false); }} fout={setFout} />}
       </>}
 
+      {Number(pot.rente_pct) > 0 && pot.vorm !== "speeltijd" && <button className="card sp-rente" onClick={() => spreek(renteZin, "nl")}>
+        <span style={{ fontSize: "2rem" }} aria-hidden="true">🏦</span><span><b>Ouderbank: {String(pot.rente_pct).replace(".", ",")}% rente per maand</b><br />
+          <span className="muted">{renteZin}</span></span>
+      </button>}
+
+      {(member?.age_band === "8-9" || member?.age_band === "10-12") && pot.vorm !== "speeltijd" && pot.vorm !== "muntjes" && <>
+        <Wereldwonder perWeekStart={pot.week_cent} groot={member?.age_band === "10-12"} />
+        {member?.age_band === "10-12" && <Beleggen />}
+      </>}
+
       {band !== "3-5" && pot.boekingen.length > 0 && <div className="card sp-lijst">
         <h3>{groot ? "Mijn afschrift" : "Wat erbij kwam"}</h3>
         {pot.boekingen.filter((b) => groot || b.soort !== "verplaatst").slice(0, groot ? 30 : 10).map((b) => <Regel key={b.id} b={b} band={band} groot={groot} />)}
@@ -108,11 +125,11 @@ export default function Spaarpot() {
 function Regel({ b, band, groot }: { b: Boeking; band: Band | null | undefined; groot: boolean }) {
   const wanneer = new Date(b.created_at).toLocaleDateString("nl-NL", { day: "numeric", month: "short" });
   const tekst = b.soort === "verplaatst" ? `${b.bedrag_cent < 0 ? "Naar" : "Van"} ${POT_NAAM[(b.omschrijving ?? "").split(" ")[1] as Pot] ?? "ander potje"}`
-    : b.omschrijving ?? SOORT[b.soort] ?? b.soort;
+    : b.soort === "rente" ? "🏦 Rente van de ouderbank" : b.omschrijving ?? SOORT[b.soort] ?? b.soort;
   return <div className="sp-regel">
     <span className="muted">{wanneer}</span>
     <span className="sp-oms">{tekst}{groot && <span className="sp-pot-label">{POT_NAAM[b.pot]}</span>}</span>
-    <b className={b.bedrag_cent < 0 ? "min" : "plus"}>{b.bedrag_cent > 0 ? "+ " : groot ? "" : "- "}{groot ? euro(b.bedrag_cent) : geldVoorKind(b.bedrag_cent, band)}</b>
+    <b className={b.bedrag_cent < 0 ? "min" : "plus"}>{b.bedrag_cent > 0 ? "+ " : band === "8-9" || band === "10-12" ? "" : "- "}{groot ? euro(b.bedrag_cent) : geldVoorKind(b.bedrag_cent, band)}</b>
   </div>;
 }
 
