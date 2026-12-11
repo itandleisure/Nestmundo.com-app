@@ -108,14 +108,16 @@ export default function Games() {
   const wacht = wachtOpMij(partijen);
   const uitnodiging = (partijen ?? []).find((p) => p.status === "uitnodiging" && p.ik === 1);
   // Alleen de spellen die bij de leeftijdsgroep passen (of die een ouder voor dit kind heeft aangezet).
-  const zichtbaar = zichtbareSpellen(member, memberAgeLevel(member));
+  // Gratis speelvriend-gezin: alleen Samen spelen en de spellen voor twee.
+  const gratis = family?.soort === "speelvriend";
+  const zichtbaar = gratis ? ["samen", ...TWEE] as SpelId[] : zichtbareSpellen(member, memberAgeLevel(member));
   // Niveau binnen de leeftijdsgroep (1-5) per spel, uit learn_levels (subject "spel-...").
   const [brushLevel, saveBrushLevel] = useGameLevel(member?.id, "spel-poetsen");
   const remaining = usePlaytimeMeter(member?.id, "games", game !== null);
   return (
     <div className="wrap">
       <div className="row" style={{ justifyContent: "space-between", margin: ".5rem 0 1rem" }}>
-        {game ? <button className="nest-terug" style={{ border: 0 }} onClick={() => setGame(null)}>← Andere spelletjes</button> : <Link className="nest-terug" to="/kind">← Terug</Link>}
+        {game ? <button className="nest-terug" style={{ border: 0 }} onClick={() => setGame(null)}>← Andere spelletjes</button> : gratis ? <span /> : <Link className="nest-terug" to="/kind">← Terug</Link>}
         {game && <span className="clock">⏰ {fmtMin(remaining)}</span>}
       </div>
       {!game && <>

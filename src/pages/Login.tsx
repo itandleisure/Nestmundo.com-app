@@ -8,7 +8,7 @@ export default function Login() {
   const { session, loading } = useSession();
   const loc = useLocation();
   const from = (loc.state as { from?: string } | null)?.from ?? "/";
-  const [mode, setMode] = useState<"in" | "nieuw" | "vergeten">("in");
+  const [mode, setMode] = useState<"in" | "nieuw" | "vergeten">((loc.state as { mode?: "nieuw" } | null)?.mode ?? "in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
