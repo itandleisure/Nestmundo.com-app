@@ -11,7 +11,7 @@ import type { AgeBand } from "../../../lib/ageBands";
 export type Soort =
   | "vogel" | "nest" | "ei" | "boom" | "struik" | "bloem" | "zon" | "maan" | "ster" | "wolk" | "regen" | "berg" | "rots"
   | "huis" | "vuurtoren" | "toren" | "boot" | "vis" | "slak" | "egel" | "hond" | "kat" | "bal" | "appel" | "mens"
-  | "kaart" | "brief" | "blad" | "lichtbundel" | "golf" | "hartje" | "tekst" | "figuur";
+  | "kaart" | "brief" | "blad" | "lichtbundel" | "golf" | "hartje" | "tekst" | "figuur" | "vallster";
 
 export interface Ding {
   t: Soort;
@@ -239,6 +239,111 @@ export const BOEKJES: Boekje[] = [
       { tekst: "Een week later belt opa. \"Ik heb een kaart gekregen,\" zegt hij, \"van een meisje dat haar dorp nu beter kent dan ik mijn eigen straat.\" Mila lacht. Ze voelt zich niet meer alleen.", plaatje: { lucht: "avond", grond: "dorp", dingen: [
         { t: "zon", x: 340, y: 150 }, { t: "huis", x: 90, y: 214, k: "#fff", k2: "#c8643b", v: "licht" },
         { t: "mens", x: 220, y: 244, s: 1.2, k: "#9d4edd", k2: "#3d2a1e", v: "lang", anim: "spring" }, { t: "hartje", x: 260, y: 120 }] } },
+    ],
+  },
+  // Avonturen met de vaste Nestmundo-figuren (Mila, Teo, Kiko, Lina, Nesto, opa Max en oma Rosa).
+  {
+    id: "waar-is-kiko", titel: "Waar is Kiko?", groep: "3-5",
+    bladzijden: [
+      { tekst: "Teo wil spelen met Kiko. Maar waar is Kiko?", plaatje: { lucht: "dag", grond: "gras", dingen: [
+        { t: "zon", x: 60, y: 50 }, { t: "wolk", x: 300, y: 50, anim: "drijf" }, { t: "huis", x: 300, y: 200, k: "#fff", k2: "#c8643b" },
+        { t: "figuur", x: 150, y: 236, s: 1.1, v: "teo" }, { t: "bal", x: 215, y: 236, k: "#3d8fd1" }] } },
+      { tekst: "Zit Kiko achter de boom? Nee hoor. Daar zit een egel.", plaatje: { lucht: "dag", grond: "gras", dingen: [
+        { t: "boom", x: 230, y: 236, s: 1.2 }, { t: "egel", x: 280, y: 238, s: 1.3, anim: "wiebel" }, { t: "figuur", x: 110, y: 240, v: "teo" }] } },
+      { tekst: "Zit Kiko bij de bloemen? Nee hoor. Daar zit een slak.", plaatje: { lucht: "dag", grond: "gras", dingen: [
+        { t: "bloem", x: 200, y: 238 }, { t: "bloem", x: 230, y: 240, k: "#efc56b" }, { t: "bloem", x: 260, y: 236, k: "#9d4edd" },
+        { t: "slak", x: 300, y: 240, s: 1.3 }, { t: "figuur", x: 110, y: 240, v: "teo", spiegel: true }] } },
+      { tekst: "Wat beweegt daar in de struik? Woef, woef!", plaatje: { lucht: "dag", grond: "gras", dingen: [
+        { t: "figuur", x: 250, y: 186, s: .9, v: "kiko", anim: "wiebel" }, { t: "struik", x: 250, y: 244, s: 2.1 },
+        { t: "figuur", x: 100, y: 240, v: "teo" }] } },
+      { tekst: "Daar is Kiko! Hij heeft de bal gevonden.", plaatje: { lucht: "dag", grond: "gras", dingen: [
+        { t: "struik", x: 340, y: 236, s: 1.4 }, { t: "figuur", x: 230, y: 240, v: "kiko", anim: "spring" }, { t: "bal", x: 280, y: 236, k: "#3d8fd1" },
+        { t: "figuur", x: 120, y: 240, v: "teo", anim: "spring" }, { t: "hartje", x: 180, y: 90 }] } },
+      { tekst: "Teo gooit de bal. Kiko rent. Wat een fijne dag!", plaatje: { lucht: "avond", grond: "gras", dingen: [
+        { t: "zon", x: 330, y: 150, s: 1.2 }, { t: "bal", x: 220, y: 120, k: "#3d8fd1", v: "stuiter" },
+        { t: "figuur", x: 110, y: 240, v: "teo" }, { t: "figuur", x: 290, y: 240, v: "kiko", anim: "spring" }] } },
+    ],
+  },
+  {
+    id: "de-hut-in-het-bos", titel: "De hut in het bos", groep: "6-7",
+    bladzijden: [
+      { tekst: "Mila en Teo gaan naar het bos. Kiko gaat mee. Ze willen een hut bouwen.", plaatje: { lucht: "dag", grond: "bos", dingen: [
+        { t: "boom", x: 60, y: 210, v: "den" }, { t: "boom", x: 340, y: 205, v: "den", s: 1.1 }, { t: "zon", x: 200, y: 45 },
+        { t: "figuur", x: 150, y: 240, v: "mila" }, { t: "figuur", x: 220, y: 242, s: .85, v: "teo" }, { t: "figuur", x: 275, y: 244, s: .8, v: "kiko" }] } },
+      { tekst: "Mila zoekt lange takken. Teo zoekt blaadjes. Kiko zoekt... een stok om mee te spelen.", plaatje: { lucht: "dag", grond: "herfst", dingen: [
+        { t: "boom", x: 320, y: 210, v: "herfst" }, { t: "blad", x: 300, y: 90 }, { t: "blad", x: 340, y: 110 },
+        { t: "figuur", x: 120, y: 240, v: "mila" }, { t: "figuur", x: 210, y: 242, s: .85, v: "teo" }, { t: "figuur", x: 280, y: 244, s: .8, v: "kiko", anim: "spring" }] } },
+      { tekst: "Ze zetten de takken tegen een dikke boom. Teo legt de blaadjes erop. Klaar is de hut!", plaatje: { lucht: "dag", grond: "bos", dingen: [
+        { t: "boom", x: 200, y: 210, s: 1.3 }, { t: "struik", x: 170, y: 232, s: 1.5, k: "#c9a253" }, { t: "struik", x: 235, y: 232, s: 1.4, k: "#b88d3f" },
+        { t: "figuur", x: 80, y: 240, v: "mila", anim: "spring" }, { t: "figuur", x: 320, y: 242, s: .85, v: "teo", anim: "spring" }] } },
+      { tekst: "Dan wordt de lucht grijs. Drup, drup, drup. Het gaat regenen!", plaatje: { lucht: "storm", grond: "bos", dingen: [
+        { t: "wolk", x: 110, y: 50, k: "#6c757d", anim: "drijf" }, { t: "wolk", x: 290, y: 40, k: "#5c677d", anim: "drijf" }, { t: "regen", x: 120, y: 90 }, { t: "regen", x: 280, y: 90 },
+        { t: "boom", x: 200, y: 210, s: 1.3 }, { t: "struik", x: 170, y: 232, s: 1.5, k: "#c9a253" }, { t: "struik", x: 235, y: 232, s: 1.4, k: "#b88d3f" },
+        { t: "figuur", x: 330, y: 244, s: .8, v: "kiko" }] } },
+      { tekst: "Snel de hut in! Ze zitten dicht tegen elkaar. Binnen blijft het droog.", plaatje: { lucht: "storm", grond: "bos", dingen: [
+        { t: "regen", x: 90, y: 80 }, { t: "regen", x: 310, y: 80 },
+        { t: "boom", x: 210, y: 210, s: 1.3 },
+        { t: "figuur", x: 170, y: 240, s: .8, v: "mila" }, { t: "figuur", x: 218, y: 242, s: .7, v: "teo" }, { t: "figuur", x: 258, y: 244, s: .65, v: "kiko" },
+        { t: "struik", x: 105, y: 240, s: 1.5, k: "#c9a253" }, { t: "struik", x: 320, y: 240, s: 1.5, k: "#b88d3f" }, { t: "hartje", x: 215, y: 120 }] } },
+      { tekst: "Wie zit daar op een tak? Het is Nesto! Hij schuilt ook. \"Wat een mooie hut,\" zegt hij.", plaatje: { lucht: "storm", grond: "bos", dingen: [
+        { t: "regen", x: 80, y: 80 }, { t: "boom", x: 260, y: 220, s: 1.3 }, { t: "figuur", x: 260, y: 120, s: .7, v: "nesto", anim: "wiebel" },
+        { t: "figuur", x: 110, y: 242, s: .85, v: "teo" }] } },
+      { tekst: "Daar is de zon weer. Ze lopen naar huis, nat en blij. Morgen bouwen ze een nog grotere hut!", plaatje: { lucht: "avond", grond: "bos", dingen: [
+        { t: "zon", x: 330, y: 140, s: 1.2 }, { t: "boom", x: 60, y: 210, v: "den" },
+        { t: "figuur", x: 160, y: 240, v: "mila" }, { t: "figuur", x: 225, y: 242, s: .85, v: "teo" }, { t: "figuur", x: 280, y: 244, s: .8, v: "kiko", anim: "spring" }] } },
+    ],
+  },
+  {
+    id: "mist-op-het-meer", titel: "Mist op het meer", groep: "8-9",
+    bladzijden: [
+      { tekst: "Midden in het meer ligt een klein eiland met drie bomen. Mila en Lina willen er al de hele zomer heen. Vandaag mag het: opa Max roeit.", plaatje: { lucht: "dag", grond: "zee", dingen: [
+        { t: "zon", x: 60, y: 50 }, { t: "rots", x: 300, y: 165, s: 1.6 }, { t: "boom", x: 290, y: 160, s: .5 }, { t: "boom", x: 315, y: 158, s: .45 },
+        { t: "boot", x: 130, y: 200, s: 1.2, k: "#c8643b" }, { t: "golf", x: 220, y: 215 }] } },
+      { tekst: "Kiko moet op de kant blijven. Hij kijkt ze na met zijn kop scheef. \"We zijn zo terug,\" roept Lina. Kiko blaft één keer, alsof hij zegt: dat hoop ik maar.", plaatje: { lucht: "dag", grond: "strand", dingen: [
+        { t: "figuur", x: 130, y: 244, v: "kiko" }, { t: "boot", x: 300, y: 185, s: .8, k: "#c8643b" }, { t: "golf", x: 240, y: 190 }] } },
+      { tekst: "Op het eiland is alles spannend. Ze vinden een oud vogelnest, een steen die eruitziet als een hart, en sporen van een egel. Opa Max leest ondertussen de krant op een rots.", plaatje: { lucht: "dag", grond: "gras", dingen: [
+        { t: "boom", x: 320, y: 210, s: 1.1 }, { t: "nest", x: 330, y: 100 }, { t: "egel", x: 200, y: 238 },
+        { t: "figuur", x: 100, y: 240, v: "mila" }, { t: "figuur", x: 160, y: 240, v: "lina" }, { t: "hartje", x: 250, y: 200 }] } },
+      { tekst: "Dan merken ze dat het stil is geworden. Uit het water komt mist omhoog, eerst dun, dan zo dik als watten. Ze zien de kant niet meer. Ze zien zelfs de punt van de boot niet meer.", plaatje: { lucht: "storm", grond: "zee", dingen: [
+        { t: "boot", x: 200, y: 205, s: 1.2, k: "#c8643b" }, { t: "wolk", x: 90, y: 150, s: 2, k: "#e9edf2" }, { t: "wolk", x: 310, y: 140, s: 2.2, k: "#e9edf2" },
+        { t: "wolk", x: 200, y: 110, s: 2.4, k: "#dfe5ec", anim: "drijf" }] } },
+      { tekst: "\"Welke kant moeten we op?\" vraagt Mila. Opa Max houdt de riemen stil. \"Luister,\" fluistert hij. Ver weg klinkt iets. Woef. Woef. Woef.", plaatje: { lucht: "storm", grond: "zee", dingen: [
+        { t: "wolk", x: 100, y: 120, s: 2.2, k: "#e9edf2" }, { t: "wolk", x: 300, y: 110, s: 2.2, k: "#e9edf2", anim: "drijf" },
+        { t: "boot", x: 200, y: 210, s: 1.3, k: "#c8643b" }, { t: "tekst", x: 330, y: 190, v: "woef!", k: "#fff" }] } },
+      { tekst: "Het is Kiko! Lina roept: \"Kiko, blijf blaffen!\" En dat doet hij. Opa roeit precies naar het geluid toe. Langzaam wordt de kant zichtbaar, en een kwispelende staart.", plaatje: { lucht: "dag", grond: "strand", dingen: [
+        { t: "wolk", x: 80, y: 60, s: 1.6, k: "#eef2f6", anim: "drijf" }, { t: "boot", x: 250, y: 185, s: .9, k: "#c8643b" },
+        { t: "figuur", x: 110, y: 244, v: "kiko", anim: "spring" }, { t: "tekst", x: 110, y: 120, v: "woef!" }] } },
+      { tekst: "Op de kant krijgt Kiko het grootste stuk van de picknick. \"Hij was ons kompas,\" zegt Mila. Opa Max lacht: \"Het beste kompas dat ik ken. Het kwispelt.\"", plaatje: { lucht: "avond", grond: "strand", dingen: [
+        { t: "zon", x: 330, y: 150, s: 1.2 }, { t: "figuur", x: 100, y: 240, v: "mila" }, { t: "figuur", x: 165, y: 244, v: "kiko", anim: "wiebel" },
+        { t: "figuur", x: 230, y: 240, v: "lina" }, { t: "figuur", x: 300, y: 240, s: 1.1, v: "opa" }, { t: "hartje", x: 165, y: 110 }] } },
+    ],
+  },
+  {
+    id: "de-nacht-van-de-vallende-sterren", titel: "De nacht van de vallende sterren", groep: "10-12",
+    bladzijden: [
+      { tekst: "Eén nacht per jaar vallen er meer sterren dan anders. Opa Max weet precies welke nacht dat is. \"Wie mee wil, neemt een warme trui mee en mag niet klagen over slaap,\" zegt hij. Mila en Lina steken allebei meteen hun hand op.", plaatje: { lucht: "avond", grond: "gras", dingen: [
+        { t: "zon", x: 345, y: 70, s: 1.1 }, { t: "huis", x: 90, y: 200, k: "#fff", k2: "#c8643b", v: "licht" },
+        { t: "figuur", x: 190, y: 240, v: "mila" }, { t: "figuur", x: 250, y: 240, v: "lina" }, { t: "figuur", x: 320, y: 240, s: 1.1, v: "opa" }] } },
+      { tekst: "Ze lopen met zaklampen de heuvel achter het dorp op. Het pad is smal en de stenen glijden onder hun schoenen. Kiko loopt voorop en snuffelt aan elke struik, alsof hij de weg voor ze controleert.", plaatje: { lucht: "nacht", grond: "bos", dingen: [
+        { t: "maan", x: 330, y: 50, s: .7 }, { t: "berg", x: 300, y: 200, s: 1.2, k: "#3d4a63" },
+        { t: "figuur", x: 90, y: 240, s: .8, v: "kiko" }, { t: "figuur", x: 160, y: 240, v: "mila" },
+        { t: "figuur", x: 225, y: 240, v: "lina" }] } },
+      { tekst: "Boven leggen ze dekens op het gras en gaan op hun rug liggen. Zonder de lichten van het dorp lijkt de hemel twee keer zo vol. \"Zie je die wazige streep?\" vraagt opa. \"Dat is de Melkweg. Miljarden sterren, zo ver weg dat hun licht er duizenden jaren over doet.\"", plaatje: { lucht: "nacht", grond: "gras", dingen: [
+        { t: "ster", x: 40, y: 40 }, { t: "ster", x: 90, y: 70 }, { t: "ster", x: 140, y: 35 }, { t: "ster", x: 190, y: 60 }, { t: "ster", x: 240, y: 30 },
+        { t: "ster", x: 290, y: 65 }, { t: "ster", x: 340, y: 40 }, { t: "ster", x: 370, y: 90 }, { t: "ster", x: 60, y: 120 }, { t: "ster", x: 210, y: 110 },
+        { t: "figuur", x: 150, y: 240, s: .8, v: "mila" }, { t: "figuur", x: 210, y: 240, s: .8, v: "lina" }, { t: "figuur", x: 270, y: 242, s: .7, v: "opa" }] } },
+      { tekst: "Het duurt lang. Lina begint te tellen hoeveel sterren ze ziet, en komt tot zevenenveertig voordat ze de draad kwijtraakt. Mila's ogen worden zwaar. En dan, net als ze bijna slaapt: een streep van licht, dwars over de hemel.", plaatje: { lucht: "nacht", grond: "gras", dingen: [
+        { t: "ster", x: 50, y: 50 }, { t: "ster", x: 130, y: 30 }, { t: "ster", x: 300, y: 40 }, { t: "ster", x: 360, y: 90 },
+        { t: "vallster", x: 260, y: 100, s: 1.6 }, { t: "figuur", x: 200, y: 240, s: .9, v: "kiko" }] } },
+      { tekst: "\"Daar!\" roepen ze tegelijk. Daarna komt er nog één, en nog één. Opa vertelt dat het geen echte sterren zijn, maar stofjes uit de ruimte die opbranden zodra ze onze lucht raken. \"Kleiner dan een zandkorrel,\" zegt hij, \"en toch zie je ze vanaf hier.\"", plaatje: { lucht: "nacht", grond: "gras", dingen: [
+        { t: "vallster", x: 110, y: 70, s: 1.2 }, { t: "vallster", x: 260, y: 50 }, { t: "vallster", x: 330, y: 120, s: .8 },
+        { t: "ster", x: 350, y: 40 }, { t: "figuur", x: 130, y: 240, v: "mila", anim: "spring" }, { t: "figuur", x: 200, y: 240, v: "lina", anim: "spring" }, { t: "figuur", x: 290, y: 240, s: 1.1, v: "opa" }] } },
+      { tekst: "Mila doet bij elke ster een wens, maar ze zegt ze niet hardop, want dan komen ze niet uit. Lina wenst hardop, want zij gelooft daar niet in. Kiko wenst vast iets met worstjes.", plaatje: { lucht: "nacht", grond: "gras", dingen: [
+        { t: "maan", x: 70, y: 60, s: .6 }, { t: "ster", x: 200, y: 40 }, { t: "ster", x: 320, y: 60 }, { t: "hartje", x: 160, y: 130 },
+        { t: "figuur", x: 130, y: 240, v: "mila" }, { t: "figuur", x: 210, y: 244, v: "kiko", anim: "wiebel" }, { t: "figuur", x: 290, y: 240, v: "lina" }] } },
+      { tekst: "Als ze naar beneden lopen, wordt de lucht in het oosten al lichtroze. Op een tak zit Nesto, die nooit ergens over klaagt maar nu wel heel hard gaapt. Thuis vallen ze in slaap met hun kleren nog aan. Volgend jaar weer, besluiten ze. Met een dikkere trui.", plaatje: { lucht: "avond", grond: "gras", dingen: [
+        { t: "boom", x: 90, y: 210, s: 1.1 }, { t: "figuur", x: 95, y: 108, s: .6, v: "nesto", anim: "wiebel" },
+        { t: "figuur", x: 200, y: 240, s: .9, v: "mila" }, { t: "figuur", x: 255, y: 240, s: .9, v: "lina" }, { t: "figuur", x: 315, y: 242, s: .7, v: "kiko" }] } },
     ],
   },
 ];
