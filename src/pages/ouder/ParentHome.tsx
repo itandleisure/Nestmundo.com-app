@@ -13,7 +13,8 @@ import { SamenVerzoekMelding } from "./SamenSpelenOuder";
 import { TaalcoachesTegelTekst } from "./TaalcoachesBinnenkort";
 import { VerhuisgidsTegelTekst } from "./Verhuisgids";
 import { VerhaalMelding, VerhaalTegelTekst } from "./Verhuisverhaal";
-import { useNieuweAntwoorden } from "../../components/CommunityVragen";
+import { useHulpGevraagd, useNieuweAntwoorden } from "../../components/CommunityVragen";
+import { landVan } from "../../lib/community";
 import { KlusjesMelding, useWachtendeKlusjes } from "./KlusjesOuder";
 import { usePrikbordNieuw } from "./Prikbord";
 import Startscherm, { type Snelkoppeling, type Tegel } from "./Startscherm";
@@ -45,6 +46,7 @@ export default function ParentHome() {
   const aantalNieuw = nieuweAntwoorden.reduce((a, b) => a + b.aantal, 0);
   const klusjesWacht = useWachtendeKlusjes();
   const prikbordNieuw = usePrikbordNieuw();
+  const hulpNieuw = useHulpGevraagd().filter((h) => h.nieuw > 0);
   const device = getDevice();
   const online = useOnline();
   const self = (path: string) => () => { startSelfPlay(); nav(path); };
@@ -108,6 +110,13 @@ export default function ParentHome() {
           <strong>💬 {aantalNieuw === 1 ? "Er is een antwoord" : `Er zijn ${aantalNieuw} antwoorden`} op {nieuweAntwoorden.length === 1 ? "een vraag die je volgt" : `${nieuweAntwoorden.length} vragen die je volgt`}</strong>
           <p style={{ margin: ".25rem 0 0" }}>"{nieuweAntwoorden[0].vraag.length > 90 ? nieuweAntwoorden[0].vraag.slice(0, 90) + "…" : nieuweAntwoorden[0].vraag}" Bekijk het in de Community →</p>
         </Link>}
+        {hulpNieuw.length > 0 && (() => {
+          const h = hulpNieuw[0], l = landVan(h.land);
+          return l ? <Link to={`/community?land=${h.land}&onderwerp=alle&open=1`} className="card cm-melding">
+            <strong>🙋 {h.nieuw === 1 ? "Een nieuwe vraag" : `${h.nieuw} nieuwe vragen`} over {l.vlag} {l.naam}</strong>
+            <p style={{ margin: ".25rem 0 0" }}>Jij kent {l.naam}. Kun jij helpen? Bekijk het in de Community →</p>
+          </Link> : null;
+        })()}
         {prikbordNieuw > 0 && <Link to="/prikbord" className="card cm-melding">
           <strong>📌 {prikbordNieuw === 1 ? "Er is een nieuwe reactie" : `Er zijn ${prikbordNieuw} nieuwe reacties`} op het prikbord</strong>
           <p style={{ margin: ".25rem 0 0" }}>Bekijk het op het prikbord →</p>
