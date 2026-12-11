@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { VastzetStappen } from "../../components/Vastzetten";
 import PictureCodeInput from "../../components/PictureCodeInput";
 import { functionsUrl, publishableKey, supabase } from "../../lib/supabase";
 import { getDevice } from "../../lib/device";
@@ -18,6 +19,9 @@ export default function KidPicker() {
   const [code, setCode] = useState<string[]>([]);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  // Net klaargezet door een ouder die de tablet wil vastzetten: eerst het stappenplan tonen.
+  const [params, setParams] = useSearchParams();
+  const vastzetten = params.get("vastzetten") === "1";
 
   useEffect(() => {
     if (session && member?.role === "child") nav("/kind", { replace: true });
@@ -62,6 +66,17 @@ export default function KidPicker() {
         <h2>Dit apparaat is nog niet klaargezet</h2>
         <p>Vraag papa of mama om in te loggen en het apparaat klaar te zetten bij "Tablet voor de kinderen".</p>
         <Link className="btn" to="/inloggen">Inloggen als ouder</Link>
+      </div>
+    </div>
+  );
+
+  if (vastzetten) return (
+    <div className="wrap" style={{ maxWidth: 620 }}>
+      <div className="card" style={{ marginTop: "1rem" }}>
+        <h2>🔒 Nu de tablet vastzetten</h2>
+        <p>De tablet is klaar voor de kinderen. Je hebt gekozen om hem vast te zetten op Nestmundo; zo doe je dat.</p>
+        <VastzetStappen />
+        <button style={{ marginTop: ".5rem" }} onClick={() => setParams({}, { replace: true })}>Klaar, naar de kinderen</button>
       </div>
     </div>
   );

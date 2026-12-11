@@ -4,6 +4,7 @@ import TopBar from "../../components/TopBar";
 import { useSession } from "../../lib/session";
 import { errText, supabase } from "../../lib/supabase";
 import { clearDevice, getDevice, setDevice } from "../../lib/device";
+import TabletVastzetten from "../../components/Vastzetten";
 
 interface Dev { id: string; name: string; last_used_at: string | null; revoked_at: string | null; created_at: string }
 
@@ -28,7 +29,8 @@ export default function Device({ embedded = false }: { embedded?: boolean }) {
     const { data, error } = await supabase.rpc("register_family_device", { p_family_id: family!.id, p_name: name });
     if (error) return setErr(errText(error));
     setDevice({ token: data as string, familyId: family!.id, name });
-    nav("/kinderen", { replace: true });
+    // Wil het gezin de tablet vastzetten? Dan toont het kinderscherm eerst het stappenplan voor de ouder.
+    nav(family!.tablet_vastzetten ? "/kinderen?vastzetten=1" : "/kinderen", { replace: true });
     await supabase.auth.signOut();
   }
 
@@ -52,9 +54,8 @@ export default function Device({ embedded = false }: { embedded?: boolean }) {
             <button style={{ marginTop: "1rem" }} onClick={register}>Dit apparaat instellen voor de kinderen</button>
           </>}
           {current && <p><button className="link" onClick={() => { clearDevice(); nav(0); }}>Instelling op dit apparaat weghalen</button></p>}
-          <p className="muted" style={{ marginTop: ".75rem" }}>Tip: zet op een Android-tablet "Scherm vastzetten" aan
-            (Instellingen, Beveiliging), zodat je kind alleen Nestmundo kan gebruiken.</p>
         </div>
+        <TabletVastzetten />
         {list.length > 0 && <div className="card">
           <h2>Toegestane apparaten</h2>
           {list.map((d) => (

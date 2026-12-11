@@ -7,6 +7,10 @@ voor spelletjes en filmpjes.
 
 - **Inloggen**: ouders met e-mail en wachtwoord. Kinderen met een plaatjescode, alleen op een
   apparaat dat een ouder heeft klaargezet (de gezinstablet). Opa/oma en een tweede ouder via een uitnodigingslink.
+- **Tablet vastzetten** (keuze, standaard uit; Beheer → Tablet): ouders zetten een vinkje aan (`families.tablet_vastzetten`)
+  en krijgen dan een stappenplan voor hun toestel (Android: App vastzetten, Samsung: Vensters vastmaken, iPad: Begeleide
+  toegang), met eerst "Nestmundo als app op de tablet zetten". Staat het vinkje aan bij het klaarzetten van de tablet, dan
+  toont het kinderscherm eerst dat stappenplan. Een web-app kan zichzelf niet vastzetten; dat doet het toestel zelf.
 - **Keuzehulp** bij de eerste keer: taal, taal die de kinderen leren, doelen, gezinsnaam, kinderen.
 - **Rollen**: hoofdouder, ouder, kind, opa/oma. Platformrollen: beheerder (en later moderator).
 - **Leren met beloning**: sommen en woordjes (de app spreekt het woord uit, het kind kiest het plaatje).
