@@ -129,6 +129,14 @@ voor spelletjes en filmpjes.
   links en de namen van het eigen gezin (gezinsleden en gezinsnaam) uit de tekst. Eén melding verbergt een bericht meteen; het
   gezin mag één keer terugzetten, daarna beslist de beheerder (beheer-app). Berichten worden vertaald naar de taal van de lezer
   via `vertaal-tips` (parameter `stap`), met "Toon origineel".
+- **Spaans voor jou** (`/zinnen`, tegel op het ouderscherm; alleen ouders; mobile first; werkt zonder internet): geen cursus maar
+  gerichte Spaanse zinnen per situatie (eerste hulp bij Spaans, huisarts en apotheek, school, gemeente en papieren, bank, huis en huur,
+  winkel, restaurant, buren en andere ouders, noodgeval, bellen, auto). Per zin: Spaans, uitspraak zoals een Nederlander het leest,
+  betekenis, 🔊 luisteren (stem Lydia via `stem`), 🐢 langzaam, 📣 groot laten zien aan de ander, ☆ bewaren in "Mijn zinnen" (alleen op
+  het toestel). Invulplekken met vaste woorden ("Me duele {la cabeza}", mijn zoon/dochter), zodat de zin klopt en de opname voor alle
+  gezinnen gelijk blijft; geen vrije tekst, dus geen namen of adressen naar de stemdienst. Per situatie "Wat je misschien hoort".
+  Gericht: "Voor jullie nu" volgt de fase uit de Verhuisgids, zinnen voor de leeftijd van de eigen kinderen staan vooraan, en stappen
+  in de Verhuisgids (naar Spanje) linken naar de passende zinnen. Inhoud: `src/lib/zinnen.ts`.
 - **Taalcoaches** (`/taalcoaches`, tegel op het ouderscherm; coaches via `/coach`): gezinnen boeken online taalles (Spaans, Nederlands,
   Engels) bij gescreende coaches, voor kinderen en voor ouders. Alleen ouders boeken en betalen (mobile first). Eerst een gratis kennismaking
   van 15 minuten, daarna een losse les of 10 lessen met 2 euro korting per les. Een les duurt 60 minuten (voor iedereen). NestMundo houdt 20% commissie in. Kosteloos annuleren tot 24 uur vooraf.
