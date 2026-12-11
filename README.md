@@ -92,10 +92,11 @@ voor spelletjes en filmpjes.
   opent `/speelvriend/<link>`, maakt een gratis account, een gezin (`families.soort = 'speelvriend'`) en een kind, en de kinderen zijn
   meteen vriendjes. Zo'n gezin kan alleen Samen spelen (en Zeezoeker/Hokjespik); de rest is te zien maar grijs met een slotje
   (`VakTegel slot`): een kind krijgt "Vraag papa of mama" (geen koopknop), de ouder een korte uitleg met link naar nestmundo.com. Regel:
-  **minstens één van de twee gezinnen betaalt** (`samen_gratis`, `samen_mag`): twee gratis gezinnen kunnen geen vriendjes worden of
-  samen spelen, ook broertjes en zusjes in een gratis gezin niet. Geen klassement van het land voor gratis gezinnen.
+  ook gratis gezinnen kunnen een vriendje uitnodigen (olievlek). Twee kinderen die **allebei** een gratis account hebben (ook
+  broertjes en zusjes in een gratis gezin) spelen **max 3 potjes per dag** samen (`samen_gratis_vandaag`, grens in `samenspelen`);
+  met een kind van een gezin met abonnement onbeperkt. Geen klassement van het land voor gratis gezinnen.
   Voor de betaalmuur (Stripe): gezinnen met `soort = 'speelvriend'` hoeven niet te betalen maar krijgen alleen Samen spelen;
-  stopt het betalende gezin, laat `samen_gratis` dan ook voor dat gezin `true` geven, dan stopt samen spelen vanzelf.
+  stopt een gezin met betalen, laat `samen_gratis` dan ook voor dat gezin `true` geven, dan geldt de grens van 3 potjes per dag.
 - **Klusjes en zakgeld** (ouders: `/klusjes`, tegel "Klusjes en zakgeld" en een melding op het ouderscherm, mobile first;
   kind: tegel "Klusjes" op het startscherm zodra er iets is klaargezet, `/kind/klusjes` en `/kind/spaarpot`, alleen online):
   ouders maken klusjes met een eigen getekend pictogram (bed opmaken, tafel dekken, huisdier eten geven … 19 stuks,

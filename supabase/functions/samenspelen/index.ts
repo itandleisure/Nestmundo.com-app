@@ -7,6 +7,8 @@ import { corsHeaders, json } from "../_shared/cors.ts";
 import { gebruikerId } from "../_shared/db.ts";
 import { isGroep, isSamenSpel, REGELS, SpelFout, type Speler } from "../_shared/samen/index.ts";
 
+const GRATIS_PER_DAG = 3; // potjes per dag tussen twee kinderen die allebei een gratis speelvriend-account hebben
+
 const URL_ = Deno.env.get("SUPABASE_URL")!;
 const KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const basis: Record<string, string> = { apikey: KEY };
@@ -90,6 +92,11 @@ Deno.serve(async (req) => {
       if (!isSamenSpel(spel) || !uuid(tegen)) return json(req, { error: "bad_request" }, 400);
       const mag = await rpc("samen_mag", { p_a: ik.id, p_b: tegen });
       if (mag.data !== true) return json(req, { error: "Je kunt (nog) niet met dit kind spelen." }, 403);
+      // Twee kinderen met een gratis account: max 3 potjes per dag samen (met een abonnement onbeperkt).
+      const vandaag = await rpc("samen_gratis_vandaag", { p_a: ik.id, p_b: tegen });
+      if (typeof vandaag.data === "number" && vandaag.data >= GRATIS_PER_DAG) {
+        return json(req, { error: `Jullie hebben vandaag al ${GRATIS_PER_DAG} potjes samen gespeeld. Morgen kan het weer! Tegen de Uil spelen kan altijd.`, code: "gratis_op" }, 429);
+      }
       const open = await api(`/rest/v1/samen_partijen?select=id&speler_a=eq.${ik.id}&status=in.(uitnodiging,bezig)`);
       if (((open.data as unknown[]) ?? []).length >= 12) return json(req, { error: "Je hebt al veel spellen open. Speel die eerst uit." }, 429);
       const staat = REGELS[spel].nieuw(groep);

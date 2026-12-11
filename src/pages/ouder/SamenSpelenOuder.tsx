@@ -21,7 +21,6 @@ const FOUTEN: Record<string, string> = {
   eigen_gezin: "Dit is een kind uit je eigen gezin. Broertjes en zusjes kunnen al samen spelen.",
   te_vaak: "Je hebt vandaag te vaak een code geprobeerd. Probeer het morgen weer.",
   te_veel_open: "Er staan al veel verzoeken open. Wacht tot de andere ouders hebben gereageerd.",
-  beide_gratis: "Dit vriendje heeft ook een gratis account. Samen spelen kan alleen als minstens één van jullie gezinnen een abonnement heeft.",
   alleen_abonnement: "Dit kan alleen met een Nestmundo-abonnement.",
   te_veel_links: "Je hebt vandaag al veel uitnodigingen gemaakt. Probeer het morgen weer.",
 };
@@ -63,8 +62,8 @@ export default function SamenSpelenOuder() {
         kinderen.map((k) => <KindKaart key={k.member_id} k={k} taal={taal} gratis={gratis} onVeranderd={laad} />)}
       {gratis && <div className="card">
         <strong>💛 Gratis speelvriendje</strong>
-        <p style={{ margin: ".25rem 0 0" }}>Jullie zijn uitgenodigd door een gezin met een abonnement. Daarom kunnen jullie kinderen gratis samen spelen
-          met kinderen van gezinnen met een abonnement. Wil je alles van Nestmundo (leren, verhalen, klusjes, het klassement van het land)?
+        <p style={{ margin: ".25rem 0 0" }}>Met jullie gratis account kunnen jullie kinderen samen spelen met hun vriendjes: onbeperkt met kinderen
+          van gezinnen met een abonnement, en 3 potjes per dag met kinderen die ook een gratis account hebben. Wil je alles van Nestmundo (leren, verhalen, klusjes, het klassement van het land)?
           Kijk op <a href="https://www.nestmundo.com" target="_blank" rel="noopener">nestmundo.com</a>.</p>
       </div>}
     </div>
@@ -181,12 +180,12 @@ function KindKaart({ k, taal, gratis, onVeranderd }: { k: Kind; taal: string; gr
       <button className="secondary" onClick={() => rpc("samen_code_vernieuwen", { p_member: k.member_id }, "Nieuwe code gemaakt. De oude werkt niet meer (bestaande vriendjes blijven).")}>Nieuwe code</button>
     </div>
 
-    {!gratis && <>
+    <>
       <h3>Vriendje zonder Nestmundo?</h3>
-      <p className="muted">Stuur de ouders een uitnodiging. Zij maken een gratis account waarmee hun kind alleen samen kan spelen met {k.display_name}
-        (en andere kinderen van gezinnen met een abonnement). De link werkt één keer, 30 dagen lang.</p>
+      <p className="muted">Stuur de ouders een uitnodiging. Zij maken een gratis account waarmee hun kind samen kan spelen met {k.display_name}.
+        {gratis ? " Omdat jullie allebei een gratis account hebben, kunnen ze 3 potjes per dag samen spelen." : ""} De link werkt één keer, 30 dagen lang.</p>
       <button className="secondary" onClick={nodigUit}>💌 Vriendje gratis uitnodigen</button>
-    </>}
+    </>
 
     <h3>Klassement van het land</h3>
     {gratis ? <p className="muted">Het klassement van het land is er voor gezinnen met een abonnement. Het klassement met vriendjes kan wel.</p> : <>
