@@ -22,7 +22,7 @@ const ALLE: SamenSpelId[] = ["vier", "zee", "hokjes", "drie"];
 type Zet = Record<string, unknown>;
 
 // Het juiste bord voor het spel.
-function Bord({ spel, staat, ik, magZetten, onZet }: { spel: SamenSpelId; staat: unknown; ik: Speler; magZetten: boolean; onZet: (z: Zet) => void }) {
+export function Bord({ spel, staat, ik, magZetten, onZet }: { spel: SamenSpelId; staat: unknown; ik: Speler; magZetten: boolean; onZet: (z: Zet) => void }) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const s = staat as any;
   if (spel === "vier") return <VierBord s={s} magZetten={magZetten} onZet={onZet} />;
@@ -36,7 +36,7 @@ function Speler1({ wie, spel }: { wie: Speler; spel: SamenSpelId }) {
 }
 
 // Bovenbalk: wie speelt, wie is aan de beurt, en bij Hokjespik de stand.
-function Spelers({ spel, namen, beurt, klaar, staat }: { spel: SamenSpelId; namen: [string, string]; beurt: Speler; klaar: boolean; staat: unknown }) {
+export function Spelers({ spel, namen, beurt, klaar, staat }: { spel: SamenSpelId; namen: [string, string]; beurt: Speler; klaar: boolean; staat: unknown }) {
   const score = spel === "hokjes" ? (staat as { score: [number, number] }).score : null;
   return <div className="sm-spelers">
     {([0, 1] as Speler[]).map((w) => (

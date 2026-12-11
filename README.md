@@ -195,6 +195,20 @@ voor spelletjes en filmpjes.
   `gezin-opheffen` alle bestanden (tekeningen, voorlezen, plekfoto's, supportfoto's), het gezin met alles wat eraan hangt en de
   inlogs van de gezinsleden (niet als iemand ook coach, beheerder of lid van een ander gezin is). Openbare plekken op de kaart
   blijven staan zonder gezin. Kan niet zolang er een taalles gepland staat of nog met een coach wordt afgerekend.
+- **Opa en oma** (ouders: `/opa-oma`, tegel op het ouderscherm, mobile first): ouders zetten per opa/oma en per kind aan wat mag
+  (alles staat eerst uit): **📞 bellen** en/of **⭐ zien wat het kind leert en iets sturen**, plus hoeveel extra speeltijd opa en oma
+  samen per dag mogen geven (standaard tot 10 min, `child_settings.opa_oma_speeltijd`). Werkt voor opa/oma met een account
+  (startscherm opa/oma) én zonder account met een opa/oma-link (`/opa/<link>`, dezelfde link als bij Voorlezen; aan te maken op
+  `/opa-oma` of bij Voorlezen). **Videobellen met een spelletje erbij**: het kind belt vanaf de tegel "Bel opa en oma" (of opa/oma
+  belt het kind: "Oma belt!" over het hele scherm met een belletje); naast de video kiezen ze met een plaatje een spelletje
+  (Vier in het Nest, Drie op een Tak, Zeezoeker, Hokjespik) en spelen ieder op het eigen scherm. Video via Whereby Embedded
+  (Europees, geen opnames, geen chat), serverfunctie `opa-oma` (scheidsrechter met de spelregels van Samen spelen; geen
+  klassement). **10 uur video per gezin per maand** zit in het abonnement (`video_tegoed`); daarna gaat het gesprek door met
+  alleen geluid (de camera mag dan niet meer). De beltijd telt alleen als allebei aan de lijn zijn. Niet opgenomen na 45 seconden =
+  gemist. Ouders zien wie wanneer belde en hoe lang (niet wat er gezegd is). **Zien wat ze leren**: per kleinkind de vakken van deze
+  week met het aantal rondjes en sterren, en de stickers; geen antwoorden of fouten. **Iets sturen**: 👍 ❤️ ⭐ 🤗 of extra speeltijd
+  (+5/+10/+15 binnen wat de ouders toestaan). Het kind ziet het als kaart op het startscherm en hoort het voorgelezen.
+  Tabellen `opa_oma_toegang`, `gesprekken`, `opa_oma_groeten`. Geheim: `WHEREBY_API_KEY` (dezelfde als voor het leslokaal).
 - **Hulp en vragen**: supporttickets, beantwoord vanuit het beheer.
 
 Privacy: alleen het e-mailadres van ouders is verplicht. Van kinderen bewaren we een naam of bijnaam,

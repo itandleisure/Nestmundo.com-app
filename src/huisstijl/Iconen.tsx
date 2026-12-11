@@ -497,6 +497,19 @@ const iconen: Record<string, () => React.ReactNode> = {
     <circle cx="60" cy="48" r="3.5" fill={K.diep} />
     <path d="M20 54a24 24 0 0 1 10-14" stroke={K.perzikLicht} strokeWidth="4" {...S} fill="none" />
   </>,
+  // Bellen met opa en oma: een tablet met een blij gezicht en een telefoonhoorn.
+  bellen: () => <>
+    <rect x="12" y="14" width="58" height="68" rx="10" fill={K.navy} />
+    <rect x="18" y="20" width="46" height="52" rx="6" fill={K.luchtLicht} />
+    <circle cx="41" cy="40" r="11" fill={K.perzik} />
+    <path d="M30 34c2-8 20-8 22 0" stroke={K.wit} strokeWidth="5" fill="none" {...S} />
+    <circle cx="37" cy="40" r="1.8" fill={K.diep} /><circle cx="45" cy="40" r="1.8" fill={K.diep} />
+    <path d="M37 45q4 3 8 0" stroke={K.diep} strokeWidth="2" fill="none" {...S} />
+    <path d="M26 72c0-10 7-15 15-15s15 5 15 15z" fill={K.terra} />
+    <circle cx="70" cy="66" r="18" fill={K.blad} />
+    <path d="M62 60c1 8 7 14 15 15l3-4-5-4-3 2c-3-1-5-3-6-6l2-3-4-5z" fill={K.wit} />
+    <path d="M22 26a8 8 0 0 1 6-4" stroke={K.wit} strokeWidth="3" fill="none" {...S} opacity=".7" />
+  </>,
   ster: () => <path d="M48 10l11 23 25 3-18 17 5 25-23-12-23 12 5-25-18-17 25-3z" fill={K.honing} />,
 };
 

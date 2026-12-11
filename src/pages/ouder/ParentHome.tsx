@@ -66,6 +66,7 @@ export default function ParentHome() {
     { id: "samen", icoon: "🌍", label: "Samen spelen", to: "/samenspelen" },
     { id: "teken", icoon: "📒", label: "Tekenboek", to: "/tekenboek" },
     { id: "voorlezen", icoon: "🎙️", label: "Voorlezen", to: "/voorlezen" },
+    { id: "opaoma", icoon: "👵", label: "Opa en oma", to: "/opa-oma" },
     { id: "kinderen", icoon: "➕", label: "Kind toevoegen", to: "/kind-toevoegen" },
     { id: "beheer", icoon: "⚙️", label: "Beheer", to: "/beheer" },
   ];
