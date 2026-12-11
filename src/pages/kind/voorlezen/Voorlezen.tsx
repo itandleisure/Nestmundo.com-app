@@ -40,19 +40,35 @@ export default function Voorlezen() {
     try { return JSON.parse(localStorage.getItem(gelezenSleutel(member?.id)) || "[]"); } catch { return []; }
   });
 
-  useEffect(() => {
+  const [laden, setLaden] = useState(false);
+
+  // Opnames en gezinsleden ophalen; ook als de tablet terugkomt uit de slaapstand, zodat een opname die
+  // opa of oma net op de telefoon maakte meteen te horen is.
+  async function ververs() {
     const uid = session?.user.id;
-    if (!member || !uid) return;
-    laadOpnames(uid, member.family_id).then(setOpnames);
-    laadLeden(uid, member.family_id).then(setLeden);
-  }, [member, session]);
+    if (!member || !uid) return { o: opnames, l: leden };
+    const [o, l] = await Promise.all([laadOpnames(uid, member.family_id), laadLeden(uid, member.family_id)]);
+    setOpnames(o); setLeden(l);
+    return { o, l };
+  }
+  useEffect(() => {
+    ververs();
+    const zichtbaar = () => { if (document.visibilityState === "visible") ververs(); };
+    document.addEventListener("visibilitychange", zichtbaar);
+    return () => document.removeEventListener("visibilitychange", zichtbaar);
+  }, [member, session]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const { eigen, meer } = boekjesVoor(band);
   const stemmen = boek ? stemmenVoor(opnames, boek.id, leden) : [];
 
-  function open(b: Boekje) {
+  // Bij het openen eerst de nieuwste opnames ophalen: anders leest de voorleesstem voor terwijl opa of oma
+  // het boekje net heeft ingesproken.
+  async function open(b: Boekje) {
+    setLaden(true);
+    const { o, l } = await ververs().catch(() => ({ o: opnames, l: leden }));
+    setLaden(false);
     setBoek(b); setEinde(false); setStem(null);
-    setKiesStem(stemmenVoor(opnames, b.id, leden).length > 0);
+    setKiesStem(stemmenVoor(o, b.id, l).length > 0);
   }
 
   function klaar() {
@@ -102,7 +118,7 @@ export default function Voorlezen() {
   const tegel = (b: Boekje) => {
     const s = stemmenVoor(opnames, b.id, leden);
     return (
-      <button key={b.id} className="tile boek-tegel" onClick={() => open(b)}>
+      <button key={b.id} className="tile boek-tegel" disabled={laden} onClick={() => open(b)}>
         <Plaatje p={b.bladzijden[0].plaatje} klein />
         <span className="boek-titel">{b.titel}</span>
         <span className="boek-info">
