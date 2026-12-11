@@ -2,6 +2,22 @@ import { supabase } from "./supabase";
 
 export type Band = "3-5" | "6-7" | "8-9" | "10-12";
 export type Pot = "uitgeven" | "sparen" | "geven";
+// Vorm van de beloning die ouders per kind kiezen. Leeg (null) = volgens de leeftijdsgroep.
+export type Vorm = "muntjes" | "euros" | "speeltijd" | null;
+export const VORMEN: { id: Vorm; label: string; uitleg: string }[] = [
+  { id: null, label: "Volgens leeftijd", uitleg: "Zoals past bij de leeftijdsgroep." },
+  { id: "muntjes", label: "🪙 Muntjes", uitleg: "Muntjes tellen, geen bedragen." },
+  { id: "euros", label: "💶 Euro's en centen", uitleg: "Bedragen met komma, zoals € 0,50." },
+  { id: "speeltijd", label: "⏱️ Alleen speeltijd", uitleg: "Klusjes leveren extra speeltijd op, geen zakgeld." },
+];
+
+// Hoe het kind geld ziet: de leeftijdsgroep, of de vorm die de ouders kozen.
+// Muntjes: kleuters zonder bedragen, oudere kinderen muntjes met getallen. Euro's: met komma; 10-12 houdt de potjes.
+export function weergave(band: Band | null | undefined, vorm: Vorm | undefined): Band | null | undefined {
+  if (vorm === "muntjes") return band === "3-5" ? "3-5" : "6-7";
+  if (vorm === "euros") return band === "10-12" ? "10-12" : "8-9";
+  return band;
+}
 
 // Een klusje zoals het kind het vandaag ziet (functie klusjes_vandaag).
 export interface KlusVandaag {
@@ -22,6 +38,7 @@ export interface Boeking { id: number; pot: Pot; bedrag_cent: number; soort: str
 
 export interface Spaarpot {
   actief: boolean;
+  vorm: Vorm;
   potjes: Record<Pot, number>;
   totaal: number;
   week_cent: number;

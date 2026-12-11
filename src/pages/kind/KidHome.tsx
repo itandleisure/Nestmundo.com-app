@@ -41,7 +41,7 @@ export default function KidHome() {
   useEffect(() => {
     if (!member || member.role !== "child" || !online) return;
     Promise.all([haalKlusjesVandaag(member.id), haalSpaarpot(member.id)]).then(([l, p]) =>
-      setKlusjes({ open: (l ?? []).filter((k) => k.status === null || k.status === "opnieuw").length, tonen: !!l?.length || !!p?.actief }));
+      setKlusjes({ open: (l ?? []).filter((k) => k.status === null || k.status === "opnieuw").length, tonen: !!l?.length || (!!p?.actief && p.vorm !== "speeltijd") }));
   }, [member, online]);
   const sec = status?.sections;
   const off = (s: "learn" | "games" | "videos") => sec && (!sec[s]?.enabled || (s !== "learn" && (sec[s]?.remaining_seconds ?? 0) <= 0));

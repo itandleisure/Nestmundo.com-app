@@ -9,7 +9,7 @@ import Welkom from "../../../huisstijl/Welkom";
 import { VakIcoon } from "../../../huisstijl/Iconen";
 import { DOEL_PICTOS, KlusPicto, Munt } from "../../../huisstijl/KlusPicto";
 import {
-  DAG_LANG, euro, geldVoorKind, haalSpaarpot, POT_NAAM, wekenTotDoel, type Band, type Boeking, type Pot, type Spaarpot as Pot_,
+  DAG_LANG, euro, geldVoorKind, haalSpaarpot, POT_NAAM, weergave, wekenTotDoel, type Band, type Boeking, type Pot, type Spaarpot as Pot_,
 } from "../../../lib/klusjes";
 
 const SOORT: Record<string, string> = { klus: "Klusje", zakgeld: "Zakgeld", extra: "Extra", uitgave: "Uitgegeven", verplaatst: "Verplaatst" };
@@ -57,8 +57,8 @@ function Doel({ pot, band, gespaard, perWeek }: { pot: Pot_; band: Band | null |
 export default function Spaarpot() {
   const { member, preview } = useSession();
   const online = useOnline();
-  const band = member?.age_band;
   const [pot, setPot] = useState<Pot_ | null>(null);
+  const band = weergave(member?.age_band, pot?.vorm);
   const [fout, setFout] = useState("");
   const [doelOpen, setDoelOpen] = useState(false);
 

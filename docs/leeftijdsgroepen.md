@@ -166,3 +166,7 @@ Onder Klusjes op het startscherm van het kind (`src/pages/kind/klusjes/`). Geen 
 | **6-7** | Muntjes met "1" en het bedrag in hele euro's ("1 euro en 50 cent") | Ook het bedrag; spaardoel tot 20 euro als rondjes om te vullen |
 | **8-9** | Bedrag met komma (€ 0,50) | Spaardoel zelf kiezen, "nog € 4,50 · nog 2 weken sparen", wat erbij kwam |
 | **10-12** | Bedrag met komma | Drie potjes (uitgeven, sparen, geven), eigen verdeling in procenten, geld verplaatsen, afschrift, % van het spaardoel |
+
+Ouders kunnen per kind de vorm zelf kiezen; de tabel hierboven is dan alleen de standaard. **Muntjes**: kleuters zonder
+bedragen, oudere kinderen muntjes met getallen (zoals 6-7). **Euro's en centen**: bedragen met komma (zoals 8-9; 10-12
+houdt de potjes). **Alleen speeltijd**: klusjes leveren alleen extra speeltijd op, geen zakgeld en geen spaarpot-tegel.
