@@ -89,6 +89,7 @@ Deno.serve(async (req) => {
       if (!uid) return json(req, { error: "Log opnieuw in." }, 401);
       if (!uuid(body.ik)) return json(req, { error: "bad_request" }, 400);
       const r = await api(`/rest/v1/family_members?id=eq.${body.ik}&user_id=eq.${uid}&role=in.(child,grandparent)&select=id`);
+      if (!r.ok) { console.error("family_members", r.status, r.data); return json(req, { error: "server" }, 500); }
       if (!(r.data as unknown[] | null)?.length) return json(req, { error: "Dat mag (nog) niet." }, 403);
       actor = body.ik as string;
     }
