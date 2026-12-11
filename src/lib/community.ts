@@ -25,6 +25,20 @@ const LAND_KEY = "nestmundo.community.land";
 export const bewaardLand = () => { try { return landVan(localStorage.getItem(LAND_KEY))?.id ?? null; } catch { return null; } };
 export const bewaarLand = (id: string) => { try { localStorage.setItem(LAND_KEY, id); } catch { /* niets */ } };
 
+// "Ik ken dit land": hoe je een land kent. Bij je antwoord staat dan bv. "woonde in Nederland" (nooit je naam).
+export const HOE = [
+  { id: "woon", tekst: "Ik woon er", label: "woont in" },
+  { id: "gewoond", tekst: "Ik heb er gewoond", label: "woonde in" },
+  { id: "geboren", tekst: "Ik kom er vandaan", label: "komt uit" },
+] as const;
+export type Hoe = (typeof HOE)[number]["id"];
+export type Kennis = { land: string; hoe: Hoe; voorstel?: boolean };
+export function kennerTekst(kenner: string | null | undefined) {
+  const [l, h] = (kenner ?? "").split(":");
+  const land = landVan(l), hoe = HOE.find((x) => x.id === h);
+  return land && hoe ? `${land.vlag} ${hoe.label} ${land.naam}` : "";
+}
+
 export const onderwerpVan = (id: string | null | undefined) => ONDERWERPEN.find((o) => o.id === id);
 
 // Bij welk onderwerp hoort een stap van de Verhuisgids? Onbekende stappen: Overig.

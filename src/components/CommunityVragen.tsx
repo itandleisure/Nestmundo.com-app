@@ -3,11 +3,12 @@ import { useSession } from "../lib/session";
 import { errText, supabase } from "../lib/supabase";
 import { bewaarUitje, isNetwerkFout, leesUitje, metLimiet } from "../lib/offline";
 import { MeldReactie } from "./PlekReacties";
-import { ONDERWERPEN, onderwerpVan } from "../lib/community";
+import { ONDERWERPEN, kennerTekst, onderwerpVan, type Kennis } from "../lib/community";
 
 interface Bericht {
   id: string; vraag_id: string | null; onderwerp: string; tekst: string; created_at: string; van_ons: boolean; status: string;
   mag_terugzetten: boolean; taal: string | null; vertaling: string | null; volg_ik?: boolean; nieuw?: boolean; opgelost?: boolean;
+  kenner?: string | null; heeft_antwoord?: boolean;
 }
 
 const TAALNAAM: Record<string, string> = {
@@ -37,6 +38,43 @@ export function useCommunityAantallen(land?: string | null) {
   return telPerOnderwerp(useCommunityTellingen(), land);
 }
 
+// Vragen zonder antwoord over landen die ik ken ("Kun jij helpen?").
+export type HulpGevraagd = { land: string; aantal: number; nieuw: number };
+export function useHulpGevraagd() {
+  const { member } = useSession();
+  const [lijst, setLijst] = useState<HulpGevraagd[]>([]);
+  useEffect(() => {
+    if (!member) return;
+    const laad = async () => {
+      const { data, error } = await metLimiet(supabase.rpc("community_hulp_gevraagd"));
+      if (!error) setLijst(((data as HulpGevraagd[]) ?? []).filter((r) => r.aantal > 0));
+    };
+    laad();
+    window.addEventListener("community-kennis", laad);
+    return () => window.removeEventListener("community-kennis", laad);
+  }, [member]);
+  return lijst;
+}
+export async function hulpGezien() {
+  await supabase.rpc("community_hulp_gezien");
+  window.dispatchEvent(new Event("community-kennis"));
+}
+
+// Landen die ik ken (of het voorstel uit de verhuisroute).
+export function useLandkennis() {
+  const [kennis, setKennis] = useState<Kennis[] | null>(null);
+  useEffect(() => {
+    const laad = async () => {
+      const { data, error } = await metLimiet(supabase.rpc("mijn_landkennis"));
+      if (!error) setKennis((data as Kennis[]) ?? []);
+    };
+    laad();
+    window.addEventListener("community-kennis", laad);
+    return () => window.removeEventListener("community-kennis", laad);
+  }, []);
+  return kennis;
+}
+
 // Gevolgde vragen met nieuwe antwoorden (voor het bolletje en de melding op het ouderscherm).
 export type NieuwAntwoord = { vraag_id: string; onderwerp: string; vraag: string; aantal: number; land?: string };
 export function useNieuweAntwoorden() {
@@ -57,7 +95,7 @@ export function useNieuweAntwoorden() {
 }
 
 // Vragen en antwoorden van gezinnen in één onderwerp ("alle" = alles). Zonder namen, vertaald in de eigen taal.
-export default function CommunityVragen({ onderwerp, land, opNieuw }: { onderwerp: string; land: string; opNieuw?: () => void }) {
+export default function CommunityVragen({ onderwerp, land, alleenOpen, opNieuw }: { onderwerp: string; land: string; alleenOpen?: boolean; opNieuw?: () => void }) {
   const alle = onderwerp === "alle";
   const [nieuwOnderwerp, setNieuwOnderwerp] = useState("");
   const { family, member, session } = useSession();
@@ -96,7 +134,7 @@ export default function CommunityVragen({ onderwerp, land, opNieuw }: { onderwer
   }, [onderwerp, alle, taal, uid, land]);
   useEffect(() => { laad(); }, [laad]);
 
-  const vragen = useMemo(() => lijst.filter((b) => !b.vraag_id), [lijst]);
+  const vragen = useMemo(() => lijst.filter((b) => !b.vraag_id && (!alleenOpen || (!b.heeft_antwoord && !b.opgelost && !b.van_ons))), [lijst, alleenOpen]);
   const antwoordenBij = (id: string) => lijst.filter((b) => b.vraag_id === id).sort((a, b) => a.created_at.localeCompare(b.created_at));
 
   async function plaats(vraagId: string | null) {
@@ -152,7 +190,7 @@ export default function CommunityVragen({ onderwerp, land, opNieuw }: { onderwer
       </button>
     </p>}
     <p className="muted" style={{ margin: ".2rem 0 0", fontSize: ".85rem" }}>
-      {b.van_ons ? "Jullie" : "Een gezin"} · {datum(b.created_at)}
+      {b.van_ons ? "Jullie" : "Een gezin"}{b.kenner ? <span className="gv-kenner"> · {kennerTekst(b.kenner)}</span> : null} · {datum(b.created_at)}
       {online && <>{" · "}{b.van_ons
         ? <button className="link" onClick={() => weg(b)}>Verwijderen</button>
         : <button className="link" onClick={() => { setMelding(""); setMelden(b); }}>🚩 Melden</button>}</>}
@@ -167,7 +205,7 @@ export default function CommunityVragen({ onderwerp, land, opNieuw }: { onderwer
     <div className="gv">
       {melding && <div className="ok">{melding}</div>}
       {!online && <p className="muted">📴 Geen internet. {offlineSinds ? "Je ziet de vragen van de laatste keer." : "Open dit een keer met internet om de vragen te zien."}</p>}
-      {vragen.length === 0 && online && <p className="muted">Nog geen vragen{alle ? "" : " over dit onderwerp"}. Stel de eerste!</p>}
+      {vragen.length === 0 && online && <p className="muted">{alleenOpen ? "Alle vragen hebben al een antwoord. Dank je wel!" : <>Nog geen vragen{alle ? "" : " over dit onderwerp"}. Stel de eerste!</>}</p>}
       {vragen.map((q) => {
         const antw = antwoordenBij(q.id);
         return (
@@ -195,7 +233,7 @@ export default function CommunityVragen({ onderwerp, land, opNieuw }: { onderwer
           </div>
         );
       })}
-      {online && <>
+      {online && !alleenOpen && <>
         <label htmlFor="gv-nieuw" style={{ marginTop: ".6rem" }}>Stel een vraag</label>
         {alle && <select aria-label="Onderwerp" value={nieuwOnderwerp} onChange={(e) => setNieuwOnderwerp(e.target.value)} style={{ marginBottom: ".4rem" }}>
           <option value="">Kies een onderwerp…</option>

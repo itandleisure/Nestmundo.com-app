@@ -590,3 +590,15 @@ img { -webkit-touch-callout: none; }
 .cm .gv-vraag { background: #fff; border: 1px solid var(--lijn); border-radius: 16px; padding: .9rem 1rem; margin: 0 0 .75rem; }
 .cm .gv-vraag.opgelost { opacity: .85; }
 .cm .gv > label[for="gv-nieuw"] { font-size: 1.05rem; margin-top: 1.25rem; }
+
+.cm-hulp { background: #fff7e0; border: 1px solid #f0d58a; border-radius: 16px; padding: .85rem 1rem; margin: 1rem 0; }
+.cm-hulp-rij { display: flex; width: 100%; align-items: center; justify-content: flex-start; gap: .6rem; text-align: left; background: #fff;
+  color: var(--ink); border: 1px solid #f0d58a; border-radius: 12px; padding: .6rem .75rem; margin-top: .5rem; font-weight: 500; }
+.cm-hulp-rij > span:first-child { font-size: 1.4rem; }
+.cm-hulp-rij > span:nth-child(2) { flex: 1; }
+.cm-hulp-rij > span:last-child { color: var(--zacht); font-size: 1.3rem; }
+.cm-hulp-nieuw { margin-left: .4rem; vertical-align: middle; }
+.cm-kennis { background: #fff; border: 1px solid var(--lijn); border-radius: 16px; padding: .85rem 1rem; margin: 1rem 0; }
+.cm-kennis-land { display: inline-block; background: var(--sand); border-radius: 999px; padding: .2rem .65rem; margin: 0 .35rem .35rem 0; font-size: .9rem; }
+.cm-kennis-keuze label { margin-top: .6rem; }
+.gv-kenner { color: var(--groen); font-weight: 600; }
