@@ -109,7 +109,11 @@ voor spelletjes en filmpjes.
   spaardoel tot 20 euro als rondjes; **8-9** euro's met centen, zelf een spaardoel kiezen en zien hoeveel weken het nog duurt;
   **10-12** budgetteren met drie potjes (uitgeven, sparen, geven), een eigen verdeling van wat binnenkomt, geld verplaatsen
   en een afschrift. Ouders kunnen per kind zelf de vorm kiezen (Zakgeld → "Beloning voor …"): volgens leeftijd (standaard),
-  muntjes, euro's met centen, of alleen speeltijd (dan leveren klusjes geen zakgeld op). Kolom `zakgeld.vorm`, functie `zakgeld_vorm`. Database: `klusjes`, `klus_meldingen`, `zakgeld`, `zakgeld_boekingen`; schrijven alleen via functies
+  muntjes, euro's met centen, of alleen speeltijd (dan leveren klusjes geen zakgeld op). Kolom `zakgeld.vorm`, functie `zakgeld_vorm`.
+  **Geldwijs** (spaarpot, 8-12 jaar): de **ouderbank** geeft rente per maand (0-10%, met een maximum per maand, ingesteld door ouders;
+  functie `zakgeld_rente`), op de 1e van de maand over het spaargeld (10-12: potje Sparen), dus ook rente over rente.
+  **Het 8e wereldwonder**: grafiek rente op rente met schuifjes (inleg per week, rente, jaren) en de regel van 72.
+  **Sparen of beleggen?** (10-12): oefenspel met oefengeld, sparen 2% vast tegen beleggen met schommelingen; geen echt geld. Database: `klusjes`, `klus_meldingen`, `zakgeld`, `zakgeld_boekingen`; schrijven alleen via functies
   (`klus_klaar`, `klus_beoordelen`, `klus_opslaan`, `zakgeld_status`, `zakgeld_weekgeld`, `zakgeld_boeken`,
   `zakgeld_verplaatsen`, `zakgeld_plan`). Speeltijd gaat via `playtime_bonus` (reden `klusje`).
 - **Filmpjes**: alleen YouTube-kanalen die ouders kiezen, in de officiële speler (youtube-nocookie.com).
