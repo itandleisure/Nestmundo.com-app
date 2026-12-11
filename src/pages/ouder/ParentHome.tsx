@@ -57,6 +57,7 @@ export default function ParentHome() {
     ...(aan("kaart") ? [{ id: "kaart", icoon: "🎡", label: "Uitjes", to: "/uitjes" }] : []),
     { id: "gids", icoon: "🧳", label: "Verhuisgids", to: "/verhuisgids", offline: true, extra: <VerhuisgidsTegelTekst /> },
     { id: "verhaal", icoon: "📖", label: "Verhuisverhaal", to: "/verhuisverhaal", offline: true, extra: <VerhaalTegelTekst /> },
+    { id: "zinnen", icoon: "🇪🇸", label: "Spaans voor jou", to: "/zinnen", offline: true },
     { id: "coach", icoon: "🗣️", label: "Taalcoaches", to: "/taalcoaches", extra: <TaalcoachesTegelTekst /> },
     { id: "community", icoon: "💬", label: "Community", to: "/community",
       extra: aantalNieuw > 0 ? <span className="tile-bolletje" aria-label={`${aantalNieuw} nieuw`}>{aantalNieuw}</span> : null },

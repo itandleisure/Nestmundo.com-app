@@ -71,7 +71,8 @@ voor spelletjes en filmpjes.
   Vier in het Nest en Drie op een Tak tegen de computer staan in de Spellenkast. Alle vier kunnen **online** in Samen spelen: tegen broertjes en zusjes, of tegen een vriendje dat **beide ouders** hebben goedgekeurd (ouder A vult de vriendcode van
   kind B in, ouder B keurt goed; ouders: `/samenspelen`, mobile first, melding op het ouderscherm). Andere kinderen zien alleen een
   speelnaam van vaste woorden ("Dappere Vos 17", tabel `spel_profielen`); ouders kunnen een vriendje een eigen naam geven die alleen
-  zij zien. Geen chat. **Klassement**: vriendjes (met de namen die je kent) en per land per leeftijdsgroep (alleen als een ouder het
+  zij zien. **Geen chat** en geen privékanaal: na afloop van een potje kan een kind de ander alleen één van zes vaste
+  emoticons sturen (👍 🎉 👏 😄 🤝 😮, `reactie_a`/`reactie_b`, actie `reactie` in `samenspelen`), geen eigen tekst. **Klassement**: vriendjes (met de namen die je kent) en per land per leeftijdsgroep (alleen als een ouder het
   aanzet, standaard uit; alleen speelnaam en punten). Punten: winnen 3, gelijk 2, meedoen 1, opgeven 0; na 10 spellen per dag tussen
   hetzelfde paar tellen ze niet meer. De serverfunctie `samenspelen` is de scheidsrechter: dezelfde spelregels als de app
   (`supabase/functions/_shared/samen/`), controleert elke zet en geeft geheime delen (bootjes) niet aan de ander. Spelstand in
@@ -144,6 +145,14 @@ voor spelletjes en filmpjes.
   links en de namen van het eigen gezin (gezinsleden en gezinsnaam) uit de tekst. Eén melding verbergt een bericht meteen; het
   gezin mag één keer terugzetten, daarna beslist de beheerder (beheer-app). Berichten worden vertaald naar de taal van de lezer
   via `vertaal-tips` (parameter `stap`), met "Toon origineel".
+- **Spaans voor jou** (`/zinnen`, tegel op het ouderscherm; alleen ouders; mobile first; werkt zonder internet): geen cursus maar
+  gerichte Spaanse zinnen per situatie (eerste hulp bij Spaans, huisarts en apotheek, school, gemeente en papieren, bank, huis en huur,
+  winkel, restaurant, buren en andere ouders, noodgeval, bellen, auto). Per zin: Spaans, uitspraak zoals een Nederlander het leest,
+  betekenis, 🔊 luisteren (stem Lydia via `stem`), 🐢 langzaam, 📣 groot laten zien aan de ander, ☆ bewaren in "Mijn zinnen" (alleen op
+  het toestel). Invulplekken met vaste woorden ("Me duele {la cabeza}", mijn zoon/dochter), zodat de zin klopt en de opname voor alle
+  gezinnen gelijk blijft; geen vrije tekst, dus geen namen of adressen naar de stemdienst. Per situatie "Wat je misschien hoort".
+  Gericht: "Voor jullie nu" volgt de fase uit de Verhuisgids, zinnen voor de leeftijd van de eigen kinderen staan vooraan, en stappen
+  in de Verhuisgids (naar Spanje) linken naar de passende zinnen. Inhoud: `src/lib/zinnen.ts`.
 - **Taalcoaches** (`/taalcoaches`, tegel op het ouderscherm; coaches via `/coach`): gezinnen boeken online taalles (Spaans, Nederlands,
   Engels) bij gescreende coaches, voor kinderen en voor ouders. Alleen ouders boeken en betalen (mobile first). Eerst een gratis kennismaking
   van 15 minuten, daarna een losse les of 10 lessen met 2 euro korting per les. Een les duurt 60 minuten (voor iedereen). NestMundo houdt 20% commissie in. Kosteloos annuleren tot 24 uur vooraf.

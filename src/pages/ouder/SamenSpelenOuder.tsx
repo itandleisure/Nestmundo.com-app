@@ -49,7 +49,7 @@ export default function SamenSpelenOuder() {
           <li>Een vriendje komt er alleen bij als <b>beide ouders</b> het goedkeuren. Jij geeft de code van je kind aan de andere ouder (of andersom).</li>
           <li>Andere kinderen zien nooit de echte naam of foto, alleen een <b>speelnaam</b> van vaste woorden, zoals "Dappere Vos 17".</li>
           <li>Je kunt een vriendje een eigen naam geven ("Sam van voetbal"). Die zien alleen jullie.</li>
-          <li><b>Geen chat</b>: kinderen kunnen elkaar alleen uitnodigen en zetten doen.</li>
+          <li><b>Geen chat en geen privéberichten</b>: kinderen kunnen elkaar alleen uitnodigen, zetten doen en na afloop één vast plaatje sturen (👍 🎉 👏 😄 🤝 😮). Zelf iets typen kan niet.</li>
           <li>Het klassement per land staat <b>standaard uit</b>. Zet je het aan, dan staat alleen de speelnaam en het aantal punten erin.</li>
           <li>Online spelen telt mee als speeltijd voor spelletjes. Tegen de Uil spelen kan altijd, ook zonder internet.</li>
         </ul>

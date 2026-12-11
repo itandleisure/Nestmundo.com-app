@@ -47,6 +47,7 @@ import Verhuisverhaal from "./pages/ouder/Verhuisverhaal";
 import KlusjesOuder from "./pages/ouder/KlusjesOuder";
 import Klusjes from "./pages/kind/klusjes/Klusjes";
 import Spaarpot from "./pages/kind/klusjes/Spaarpot";
+import Zinnen from "./pages/ouder/Zinnen";
 
 function Loading() {
   return <div className="wrap"><p className="muted">Even laden…</p></div>;
@@ -123,6 +124,7 @@ export default function App() {
       <Route path="/uitnodigen" element={<ParentOnly><Invite /></ParentOnly>} />
       <Route path="/tablet" element={<ParentOnly><Device /></ParentOnly>} />
       <Route path="/verhuisgids" element={<ParentOnly><Verhuisgids /></ParentOnly>} />
+      <Route path="/zinnen" element={<ParentOnly><Zinnen /></ParentOnly>} />
       <Route path="/community" element={<ParentOnly><Community /></ParentOnly>} />
       <Route path="/samenspelen" element={<ParentOnly><SamenSpelenOuder /></ParentOnly>} />
       <Route path="/checklist" element={<Navigate to="/verhuisgids" replace />} />
