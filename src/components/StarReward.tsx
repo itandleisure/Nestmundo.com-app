@@ -27,11 +27,12 @@ export default function StarReward({ r, correct }: { r: Reward; correct: number 
       </>}
       {r.book_full && <p className="ok" style={{ display: "inline-block", fontSize: "1.2rem" }}>🏆 Je stickerboek is vol! Er begint een nieuw boek.</p>}
       {r.minutes_earned > 0 && <p style={{ fontSize: "1.2rem" }}>🎮 {r.minutes_earned} minuten extra speeltijd!</p>}
-      {list.length > 0 && r.minutes_earned === 0 && !r.preview &&
+      {r.book_full && r.minutes_earned === 0 && !r.preview &&
         <p className="muted">Je hebt vandaag al het maximum aan speeltijd verdiend.</p>}
       {r.stickers_per_book != null && <p className="muted">
         Stickerboek: {r.stickers_in_book} van {r.stickers_per_book} stickers
-        {nog != null && nog > 0 ? ` · nog ${nog} ⭐ tot je volgende sticker` : ""}</p>}
+        {nog != null && nog > 0 ? ` · nog ${nog} ⭐ tot je volgende sticker` : ""}
+        <br />Stickerboek vol = extra speeltijd!</p>}
     </>
   );
 }

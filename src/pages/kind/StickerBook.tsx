@@ -19,7 +19,7 @@ export default function StickerBook() {
       .select("stars, stars_per_sticker, stickers_in_book, stickers_per_book, books_full, book_bonus_minutes")
       .eq("member_id", member.id).maybeSingle()
       .then(({ data }) => {
-        const b = (data as Book | null) ?? { stars: 0, stars_per_sticker: 10, stickers_in_book: 0, stickers_per_book: 8, books_full: 0, book_bonus_minutes: 15 };
+        const b = (data as Book | null) ?? { stars: 0, stars_per_sticker: 10, stickers_in_book: 0, stickers_per_book: 8, books_full: 0, book_bonus_minutes: 30 };
         setBook(b);
         if (b.stickers_in_book > 0) {
           supabase.from("stickers").select("sticker_key").eq("member_id", member.id)

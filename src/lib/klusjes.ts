@@ -25,13 +25,14 @@ export interface KlusVandaag {
   bedrag_cent: number; minuten: number; eenmalig: boolean;
   status: "wacht" | "goed" | "opnieuw" | null; bericht: string | null;
   kreeg_cent: number | null; kreeg_minuten: number | null;
+  stickers?: number; kreeg_stickers?: number | null;
 }
 
 // Een klusje zoals de ouder het beheert (tabel klusjes).
 export interface Klus {
   id: string; family_id: string; picto: string; titel: string; eigen_titel: boolean;
   member_ids: string[] | null; dagen: number[] | null; eenmalig: boolean;
-  bedrag_cent: number; minuten: number; actief: boolean; created_at: string;
+  bedrag_cent: number; minuten: number; stickers?: number; actief: boolean; created_at: string;
 }
 
 export interface Boeking { id: number; pot: Pot; bedrag_cent: number; soort: string; omschrijving: string | null; created_at: string }

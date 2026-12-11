@@ -158,7 +158,7 @@ export default function Klok() {
       <p style={{ textAlign: "center", marginTop: "1rem" }}>
         <button className="opnieuw" style={{ fontSize: "1.3rem", padding: "1rem 2rem" }} onClick={start}>Start! ⏰</button>
       </p>
-      <p className="muted" style={{ textAlign: "center" }}>Elk goed antwoord is een ⭐. Verzamel sterren voor stickers en extra speeltijd!</p>
+      <p className="muted" style={{ textAlign: "center" }}>Elk goed antwoord is een ⭐. Verzamel sterren voor stickers. Stickerboek vol = extra speeltijd!</p>
     </div>
   );
 

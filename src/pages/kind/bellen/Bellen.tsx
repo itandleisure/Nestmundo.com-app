@@ -98,7 +98,7 @@ export function OpaOmaOpStart({ data, wie, onSpeeltijd }: { data: Overzicht | nu
     if (!member) return;
     const tekst = groeten.map((x) => x.soort === "speeltijd" ? `${x.van} geeft je ${x.minuten} minuten extra speeltijd!` : `${x.van} stuurt je een ${naamVan(x.soort)}!`).join(" ");
     speak(tekst, "nl");
-    if (groeten.some((x) => x.soort === "speeltijd")) onSpeeltijd();
+    if (groeten.some((x) => x.soort === "speeltijd" || x.soort === "sticker")) onSpeeltijd();
     setGroeten([]);
     await supabase.rpc("kind_groeten_gezien", { p_member_id: member.id });
   }
@@ -121,7 +121,8 @@ export function OpaOmaOpStart({ data, wie, onSpeeltijd }: { data: Overzicht | nu
   </>;
 }
 
-const naamVan = (s: Groet) => ({ duim: "duimpje", hart: "hartje", ster: "ster", knuffel: "knuffel", speeltijd: "extra speeltijd" }[s]);
+const naamVan = (s: Groet) => ({ duim: "duimpje", hart: "hartje", ster: "ster", knuffel: "knuffel", speeltijd: "extra speeltijd",
+  sticker: "sticker voor je stickerboek" }[s]);
 
 function groetZin(lijst: { soort: Groet; minuten: number | null; van: string }[]) {
   const van = [...new Set(lijst.map((x) => x.van))].join(" en ");

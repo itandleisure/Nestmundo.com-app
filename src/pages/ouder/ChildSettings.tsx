@@ -124,8 +124,8 @@ export default function ChildSettings({ memberId, embedded = false, onChanged }:
           <input id="earn" type="number" value={s.max_earn_minutes} onChange={(e) => setS({ ...s, max_earn_minutes: num(e.target.value) })} />
 
           <h3 style={{ marginTop: "1.25rem" }}>⭐ Stickerboek</h3>
-          <p className="muted">Elk goed antwoord in Leren is een ster. Met genoeg sterren krijgt {kid.display_name} een sticker,
-            en een vol stickerboek geeft extra speeltijd. Alles samen nooit meer dan het maximum hierboven.</p>
+          <p className="muted">Elk goed antwoord in Leren is een ster. Met genoeg sterren krijgt {kid.display_name} een sticker.
+            Pas als het stickerboek vol is, krijgt {kid.display_name} extra speeltijd. Nooit meer dan het maximum hierboven per dag.</p>
           <label htmlFor="stars">Een sticker na</label>
           <select id="stars" value={s.stars_per_sticker} onChange={(e) => setS({ ...s, stars_per_sticker: Number(e.target.value) })}>
             {STAR_CHOICES.map((n) => <option key={n} value={n}>{n} goede antwoorden</option>)}
@@ -138,9 +138,7 @@ export default function ChildSettings({ memberId, embedded = false, onChanged }:
           <select id="bonus" value={s.book_bonus_minutes} onChange={(e) => setS({ ...s, book_bonus_minutes: Number(e.target.value) })}>
             {BONUS_CHOICES.map((n) => <option key={n} value={n}>{n} minuten</option>)}
           </select>
-          <label htmlFor="per">Extra speeltijd per sticker (minuten)</label>
-          <input id="per" type="number" value={s.minutes_per_sticker} onChange={(e) => setS({ ...s, minutes_per_sticker: Math.min(60, num(e.target.value)) })} />
-          <p className="muted">Dus {s.stars_per_sticker * s.stickers_per_book} goede antwoorden voor een vol boek.</p>
+          <p className="muted">Dus {s.stars_per_sticker * s.stickers_per_book} goede antwoorden voor een vol boek en {s.book_bonus_minutes} minuten extra speeltijd.</p>
 
           <h3 style={{ marginTop: "1.25rem" }}>Per onderdeel</h3>
           <table><thead><tr><th>Onderdeel</th><th>Aan</th><th>Maximum per dag</th></tr></thead><tbody>

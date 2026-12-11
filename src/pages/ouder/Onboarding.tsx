@@ -125,8 +125,8 @@ export default function Onboarding() {
 
         {step === 4 && <div className="card">
           <h1>Alles staat klaar 🎉</h1>
-          <p>Standaard krijgt elk kind 15 minuten speeltijd per dag. Door te leren verdienen ze er tot 30 minuten bij
-            (5 minuten per sticker). Filmpjes mogen maximaal 20 minuten per dag. Je kunt dit per kind aanpassen.</p>
+          <p>Standaard krijgt elk kind 30 minuten speeltijd per dag. Elke 10 goede antwoorden is een sticker, en een vol
+            stickerboek (8 stickers) geeft 30 minuten extra speeltijd, tot 45 minuten per dag. Filmpjes mogen maximaal 20 minuten per dag. Je kunt dit per kind aanpassen.</p>
           <p>Volgende stappen: kies YouTube-kanalen voor de kinderen en zet de tablet klaar voor inloggen met de plaatjescode.</p>
           <button onClick={finish}>Naar mijn gezin</button>
         </div>}

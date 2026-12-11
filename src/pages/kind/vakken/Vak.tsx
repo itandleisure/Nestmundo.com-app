@@ -190,7 +190,7 @@ function VakSpel({ vak }: { vak: Vak }) {
           </div>
           <Leerpad klaar={pad.klaar} kleur={stijl.kleur} netKlaar={netKlaar} onKies={start}
             onDicht={() => zeg("Die les is nog dicht. Doe eerst de les bij Nesto!")} />
-          <p className="nest-tip"><VakIcoon naam="ster" size={28} />Elk goed antwoord is een ster. Verzamel sterren voor stickers en extra speeltijd!</p>
+          <p className="nest-tip"><VakIcoon naam="ster" size={28} />Elk goed antwoord is een ster. Verzamel sterren voor stickers. Stickerboek vol = extra speeltijd!</p>
         </div>
       </div>
     );

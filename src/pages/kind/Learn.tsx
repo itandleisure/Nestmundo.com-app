@@ -137,7 +137,7 @@ export default function Learn() {
             <VakTegel key={v.id} nr={6 + n} {...vakStijl(v.id)} to={`/kind/leren/vak/${v.id}`} titel={v.naam} sterren={ster(vakSubject(v.id, band))} />
           ))}
         </div>
-        <p className="nest-tip"><VakIcoon naam="ster" size={28} />Verzamel sterren voor stickers en extra speeltijd!</p>
+        <p className="nest-tip"><VakIcoon naam="ster" size={28} />Verzamel sterren voor stickers. Stickerboek vol = extra speeltijd!</p>
       </div>
     </div>
   );
