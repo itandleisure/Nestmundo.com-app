@@ -170,3 +170,7 @@ Onder Klusjes op het startscherm van het kind (`src/pages/kind/klusjes/`). Geen 
 Ouders kunnen per kind de vorm zelf kiezen; de tabel hierboven is dan alleen de standaard. **Muntjes**: kleuters zonder
 bedragen, oudere kinderen muntjes met getallen (zoals 6-7). **Euro's en centen**: bedragen met komma (zoals 8-9; 10-12
 houdt de potjes). **Alleen speeltijd**: klusjes leveren alleen extra speeltijd op, geen zakgeld en geen spaarpot-tegel.
+
+**Geldwijs** (in de spaarpot): **8-9** ouderbank-rente en de grafiek "Het 8e wereldwonder" (rente op rente, tot 20 jaar);
+**10-12** ook tot 40 jaar, de regel van 72 en het oefenspel "Sparen of beleggen?". Niet bij muntjes of alleen speeltijd.
+De rente van de ouderbank (per maand, ingesteld door ouders) werkt voor elke leeftijd; kleuters horen alleen dat er "een beetje bij komt".

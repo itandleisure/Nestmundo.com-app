@@ -78,3 +78,15 @@
 .ko-kind-kop { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
 .ko-saldo { font-size: 1.5rem; font-weight: 800; color: #163a5b; }
 .ko-rij { display: flex; flex-wrap: wrap; gap: .4rem; margin: .3rem 0 .6rem; }
+
+/* Geldwijs: rente op rente en oefenen met beleggen */
+.nest-avond .gw, .nest-avond .sp-rente { color: var(--ink); }
+.sp-rente { background: #fff; color: var(--ink); border: 1px solid var(--lijn); display: flex; gap: .7rem; align-items: center; width: 100%; text-align: left; font: inherit; font-size: 1rem; cursor: pointer; }
+.sp-rente { font-size: .95rem; font-weight: 400; line-height: 1.4; }
+.sp-rente b { font-size: 1.05rem; }
+.gw-grafiek { display: block; width: 100%; max-width: 560px; height: auto; margin: .6rem auto .2rem; }
+.gw-legenda { display: flex; flex-wrap: wrap; gap: .3rem 1rem; font-size: .9rem; }
+.gw-legenda i { display: inline-block; width: 14px; height: 6px; border-radius: 3px; vertical-align: middle; margin-right: .25rem; }
+.gw-uitkomst { display: block; width: 100%; margin: .8rem 0 .3rem; background: #fdf6e3; color: #163a5b; border: 2px solid #efc56b;
+  border-radius: 14px; padding: .6rem; font-size: 1.15rem; text-align: center; }
+.gw-uitkomst span { font-size: .9rem; color: var(--zacht); }
