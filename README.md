@@ -236,7 +236,7 @@ voor spelletjes en filmpjes.
   belt het kind: "Oma belt!" over het hele scherm met een belletje); naast de video kiezen ze met een plaatje een spelletje
   (Vier in het Nest, Drie op een Tak, Zeezoeker, Hokjespik) en spelen ieder op het eigen scherm. Video via Whereby Embedded
   (Europees, geen opnames, geen chat), serverfunctie `opa-oma` (scheidsrechter met de spelregels van Samen spelen; geen
-  klassement). **10 uur video per gezin per maand** zit in het abonnement (`video_tegoed`); daarna gaat het gesprek door met
+  klassement). **5 uur video per gezin per maand** zit in het abonnement (`video_tegoed`); daarna gaat het gesprek door met
   alleen geluid (de camera mag dan niet meer). De beltijd telt alleen als allebei aan de lijn zijn. Niet opgenomen na 45 seconden =
   gemist. Ouders zien wie wanneer belde en hoe lang (niet wat er gezegd is). **Zien wat ze leren**: per kleinkind de vakken van deze
   week met het aantal rondjes en sterren, en de stickers; geen antwoorden of fouten. **Iets sturen**: 👍 ❤️ ⭐ 🤗 of extra speeltijd

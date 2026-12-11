@@ -148,7 +148,7 @@ export default function OpaOmaOuder() {
         <h2 style={{ marginTop: 0 }}>🎥 Videobellen deze maand</h2>
         <div className="oo-balk"><span style={{ width: `${pct}%` }} /></div>
         <p className="muted" style={{ marginBottom: 0 }}>{uren(b.tegoed.gebruikt)} van {uren(b.tegoed.max)} video gebruikt. Bij jullie abonnement hoort tot
-          10 uur video per maand; daarna gaat bellen gewoon door met alleen geluid.</p>
+          5 uur video per maand; daarna gaat bellen gewoon door met alleen geluid.</p>
       </div>
 
       {(b.gesprekken.length > 0 || b.groeten.length > 0) && <div className="card">
