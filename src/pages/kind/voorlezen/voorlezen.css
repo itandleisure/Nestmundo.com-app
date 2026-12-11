@@ -9,33 +9,64 @@
 .stem-tegels { max-width: 640px; margin: 1rem auto; }
 
 .kid .wrap.lezer-pagina { max-width: 1200px; }
-.lezer { display: grid; gap: 1rem; align-items: center; }
-.lezer-plaatje { overflow: hidden; border-radius: 18px; box-shadow: 0 6px 20px #1d243022; cursor: pointer; }
-.lezer-plaatje .plaatje { max-height: 62vh; width: 100%; object-fit: contain; }
-.lezer-tekst { margin: 0; font-size: 1.35rem; line-height: 1.6; background: #fff; border-radius: 16px; padding: .9rem 1.1rem;
-  border: 2px solid var(--lijn); }
-.lezer-tekst.groep-3-5 { font-size: 1.25rem; }
-.lezer-tekst.groep-6-7 { font-size: 1.75rem; line-height: 1.7; letter-spacing: .01em; }
-.lezer-tekst.groep-10-12 { font-size: 1.2rem; }
-.lw { border-radius: 6px; padding: 0 .08em; transition: background .15s; }
-.lw.nu { background: #ffe680; }
-.lw.tik { cursor: pointer; text-decoration: underline dotted #c8643b88; text-underline-offset: .25em; }
-.lw.tik:active { background: var(--terrabg); }
-.lezer-stem { font-weight: 700; }
 .lezer-titel { font-size: 1.3rem; font-weight: 700; }
-.lezer-knoppen { display: flex; justify-content: center; gap: .8rem; margin: 1rem 0 .5rem; }
-.lezer-knoppen button { font-size: 1.6rem; min-width: 72px; min-height: 64px; border-radius: 18px; }
-.lezer-knoppen button.secondary { background: #fff; color: var(--ink); border: 2px solid var(--lijn); }
-.lezer-speel { background: var(--navy); min-width: 110px !important; font-size: 2rem !important; color: #fff; }
-/* Stem is klaar: de knop 'volgende' licht groen op. */
-.lezer-knoppen button.lezer-verder { background: var(--groen); color: #fff; border: 2px solid var(--groen); animation: lezer-verder 1s ease-in-out infinite; }
-@keyframes lezer-verder { 50% { transform: scale(1.12); box-shadow: 0 0 0 8px #0a7a5533; } }
 .einde-plaatje { max-width: 520px; margin: 0 auto; }
+.lw { border-radius: 6px; padding: 0 .04em; transition: background .15s, color .15s; }
+.lw.tik { cursor: pointer; text-decoration: underline dotted #eba07a99; text-underline-offset: .25em; }
 
-/* Liggende tablet: plaatje links, tekst rechts. */
+/* Het voorleesscherm: een rustige "luisterspeler" in nachtblauw, met oranje (terra) als accent.
+   Telefoon en staande tablet: alles onder elkaar. Liggende tablet: plaatje en knoppen links, tekst rechts. */
+.luister { position: fixed; inset: 0; z-index: 60; overflow-y: auto; background: #0f1b2d; color: #f3f5f8;
+  padding: max(.8rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom)); }
+.luister-kop { display: flex; align-items: center; gap: .9rem; max-width: 1200px; margin: 0 auto .9rem; }
+.luister-sluit { flex: none; width: 56px; height: 56px; border-radius: 50%; padding: 12px; background: #24324a; color: #fff; border: 0; }
+.luister-sluit svg { width: 100%; height: 100%; display: block; }
+.luister-titel { min-width: 0; display: flex; flex-direction: column; }
+.luister-titel strong { font-size: 1.45rem; line-height: 1.2; }
+.luister-titel span { color: #b9c3d3; font-size: 1.05rem; }
+.luister-midden { display: grid; gap: 1rem; max-width: 1200px; margin: 0 auto; }
+.luister-plaat { border-radius: 22px; overflow: hidden; cursor: pointer; box-shadow: 0 10px 30px #0006; }
+.luister-plaat .plaatje { border-radius: 0; max-height: 60vh; }
+
+.luister-balk { display: flex; align-items: center; gap: .7rem; margin: 1.1rem .2rem .4rem; }
+.luister-balk input { flex: 1; -webkit-appearance: none; appearance: none; height: 8px; border-radius: 99px; margin: 0;
+  background: linear-gradient(to right, #c8643b 0 var(--vol), #d9dee6 var(--vol) 100%); cursor: pointer; }
+.luister-balk input::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 22px; border-radius: 11px; background: #eef1f5; box-shadow: 0 2px 6px #0007; }
+.luister-balk input::-moz-range-thumb { width: 30px; height: 22px; border-radius: 11px; background: #eef1f5; border: 0; box-shadow: 0 2px 6px #0007; }
+.luister-blz { color: #b9c3d3; font-size: .95rem; min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
+
+.luister-knoppen { display: flex; justify-content: center; align-items: center; gap: 2.4rem; margin: .6rem 0 .4rem; }
+.luister-knoppen button { border: 0; padding: 0; display: grid; place-items: center; }
+.luister-knoppen svg { display: block; }
+.luister-klein { width: 64px; height: 64px; border-radius: 50%; background: transparent; color: #fff; }
+.luister-klein svg { width: 44px; height: 44px; }
+.luister-klein:disabled { opacity: .35; }
+.luister-groot { width: 96px; height: 96px; border-radius: 50%; background: #e07d52; color: #fff; box-shadow: 0 8px 24px #c8643b55; }
+.luister-groot svg { width: 46px; height: 46px; }
+/* Stem is klaar: 'volgende' licht groen op. */
+.luister-knoppen .luister-verder { background: var(--groen, #0a7a55); animation: lezer-verder 1s ease-in-out infinite; }
+@keyframes lezer-verder { 50% { transform: scale(1.12); box-shadow: 0 0 0 10px #0a7a5544; } }
+.luister-melding { text-align: center; color: #ffd8b8; margin: .3rem 0 0; }
+
+.luister-tekst { font-size: 1.35rem; line-height: 1.6; text-align: left; }
+.luister-ander { margin: .2rem .4rem .7rem; color: #7d899c; cursor: pointer;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.luister-kaart { text-align: left; background: #1f2b40; border-left: 5px solid #e07d52; border-radius: 18px; padding: 1rem 1.2rem; margin-bottom: .7rem; scroll-margin: 1rem; }
+.luister-vrij { color: #b9c3d3; font-style: italic; }
+.luister-tekst.groep-3-5 { font-size: 1.3rem; }
+.luister-tekst.groep-6-7 { font-size: 1.75rem; line-height: 1.7; letter-spacing: .01em; }
+.luister-tekst.groep-10-12 { font-size: 1.25rem; }
+.luister-kaart .lw.nu { background: #efc56b; color: #10192a; }
+.luister-kaart .lw.zin-nu { color: #ffd9b8; }
+.luister-chip { background: #24324a; color: #fff; border: 2px solid #34445f; border-radius: 99px; padding: .45rem 1rem; font-size: 1rem; }
+.luister-chip.on { background: #e07d52; border-color: #e07d52; }
+
 @media (min-width: 820px) and (min-aspect-ratio: 5/4) {
-  .lezer { grid-template-columns: 3fr 2fr; }
-  .lezer-plaatje .plaatje { max-height: 70vh; }
+  .luister { overflow: hidden; display: flex; flex-direction: column; }
+  .luister-kop { width: 100%; }
+  .luister-midden { grid-template-columns: 3fr 2fr; flex: 1; min-height: 0; width: 100%; align-items: start; }
+  .luister-plaat .plaatje { max-height: 62vh; }
+  .luister-tekst { max-height: 100%; overflow-y: auto; padding-right: .3rem; }
 }
 
 /* Bladzijde omslaan. */

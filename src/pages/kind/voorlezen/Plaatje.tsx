@@ -185,6 +185,12 @@ function Figuur({ d }: { d: Ding }): ReactNode {
     case "blad": return <path className="pl-val" d="M0 0 q-10 -10 0 -20 q10 10 0 20 Z" fill={d.k ?? "#e07a2e"} />;
     case "lichtbundel": return <path className="pl-zwaai" d="M0 0 L120 -30 L120 30 Z" fill="#ffe680" opacity=".55" />;
     case "golf": return <path d="M-60 0 q15 -12 30 0 t30 0 t30 0 t30 0" stroke="#fff" strokeWidth="3" fill="none" opacity=".8" />;
+    // Vallende ster: ster met een staart van licht; x/y is de ster zelf.
+    case "vallster": return <g className="pl-knipper">
+      <path d="M-70 -26 L-4 -1" stroke="#fff4c2" strokeWidth="3" strokeLinecap="round" opacity=".35" />
+      <path d="M-40 -15 L-4 -1" stroke="#fff4c2" strokeWidth="3" strokeLinecap="round" opacity=".7" />
+      <path d="M0 -8 L2.4 -2.4 L8 0 L2.4 2.4 L0 8 L-2.4 2.4 L-8 0 L-2.4 -2.4 Z" fill="#fff" />
+    </g>;
     case "hartje": return <path className="pl-spring" d="M0 0 C-14 -10 -14 -24 -4 -24 C0 -24 0 -20 0 -20 C0 -20 0 -24 4 -24 C14 -24 14 -10 0 0 Z" fill="#e5383b" />;
     case "tekst": return <text fontSize="16" fontWeight="700" fill={d.k ?? "#1d2430"} textAnchor="middle" fontFamily="system-ui, sans-serif">{d.v}</text>;
   }

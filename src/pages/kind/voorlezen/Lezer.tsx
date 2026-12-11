@@ -1,32 +1,44 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { GameHeader } from "../../../components/GameUi";
 import { speak } from "../../../lib/words";
 import { opnameUrl, type Opname, type Stem } from "../../../lib/voorlezen";
 import type { AgeBand } from "../../../lib/ageBands";
 import type { Boekje } from "./boekjes";
 import Plaatje from "./Plaatje";
 
-// Het voorleesboekje zelf: plaatje + tekst. Een stem leest de bladzijde voor; is de stem klaar, dan slaat de
-// bladzijde vanzelf om. De stem is een opname van papa, mama, opa of oma (per bladzijde) of, als die er niet
-// is, de voorleesstem van het toestel. Bij die stem licht het woord op dat wordt voorgelezen.
+// Het voorleesboekje zelf, als een rustige "luisterspeler": bovenaan wie er voorleest, dan een groot plaatje,
+// een balk die laat zien hoe ver het verhaal is, de knoppen (15 seconden terug, pauze, volgende) en de tekst
+// die meeloopt: de vorige bladzijde vaag erboven, de bladzijde van nu in een kaart, de volgende vaag eronder.
+// De stem is een opname van papa, mama, opa of oma (per bladzijde) of, als die er niet is, de voorleesstem van
+// het toestel. Is de stem klaar, dan licht 'volgende' op en slaat de bladzijde vanzelf om.
 // "Zelf lezen" (vanaf 6 jaar): niets gaat vanzelf, tik op een woord om het te horen.
 
-// Na de stem licht de knop 'volgende' groen op; na deze pauze slaat de bladzijde vanzelf om.
 const PAUZE_MS = 2500;
 
-function woorden(tekst: string) {
+interface Stukje { d: string; start: number; i: number; zin: number }
+
+// Tekst in woorden (met de spaties ertussen), en per woord in welke zin het staat.
+function woorden(tekst: string): Stukje[] {
   const delen = tekst.split(/(\s+)/);
-  let pos = 0, n = 0;
+  let pos = 0, n = 0, zin = 0;
   return delen.map((d) => {
-    const start = pos; pos += d.length;
-    const isWoord = /\S/.test(d);
-    return { d, start, i: isWoord ? n++ : -1 };
+    const s = { d, start: pos, i: /\S/.test(d) ? n++ : -1, zin };
+    pos += d.length;
+    if (/[.!?…]["”'»)]*$/.test(d)) zin++;
+    return s;
   });
 }
 
 function nlStem(): SpeechSynthesisVoice | undefined {
   try { return speechSynthesis.getVoices().find((v) => v.lang?.toLowerCase().startsWith("nl")); } catch { return undefined; }
 }
+
+const Icoon = {
+  terug: <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 9a15 15 0 1 1-14.2 10.3" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" /><path d="M9 8v11h11" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" /><text x="24.5" y="30" textAnchor="middle" fontSize="12.5" fontWeight="800" fill="currentColor" fontFamily="system-ui, sans-serif">15</text></svg>,
+  pauze: <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="10" width="8" height="28" rx="2.5" fill="currentColor" /><rect x="27" y="10" width="8" height="28" rx="2.5" fill="currentColor" /></svg>,
+  speel: <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 9.5v29a2 2 0 0 0 3 1.7l23-14.5a2 2 0 0 0 0-3.4L19 7.8a2 2 0 0 0-3 1.7z" fill="currentColor" /></svg>,
+  volgende: <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 10v28l21-14z" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinejoin="round" /><path d="M37 10v28" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" /></svg>,
+  sluit: <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 14l20 20M34 14L14 34" stroke="currentColor" strokeWidth="4" strokeLinecap="round" /></svg>,
+};
 
 export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor }: {
   boek: Boekje; stem: Stem | null; band: AgeBand; onStop: () => void; onEinde: () => void;
@@ -36,26 +48,31 @@ export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor }: {
   const [speelt, setSpeelt] = useState(true);
   const [zelf, setZelf] = useState(false);
   const [woord, setWoord] = useState(-1);
+  const [deel, setDeel] = useState(0);        // hoe ver de stem op deze bladzijde is (0 tot 1)
   const [ronde, setRonde] = useState(0);
   const [uit, setUit] = useState(false);
   const [melding, setMelding] = useState("");
   const audio = useRef<HTMLAudioElement>(null);
   const beurt = useRef(0);
+  const bron = useRef<"audio" | "tts" | null>(null);
   const klokken = useRef<ReturnType<typeof setTimeout>[]>([]);
   const url = useRef<string | null>(null);
+  const kaart = useRef<HTMLDivElement>(null);
 
-  const blad = boek.bladzijden[pagina];
+  const totaal = boek.bladzijden.length;
   // Wie op een eigen manier vertelde, kan een eigen tekst hebben (of geen tekst: dan alleen het plaatje).
-  const eigen = stem?.paginas[pagina]?.tekst;
-  const tekst = eigen ?? blad.tekst;
+  const tekstVan = (p: number) => (p < 0 || p >= totaal ? "" : stem?.paginas[p]?.tekst ?? boek.bladzijden[p].tekst);
+  const blad = boek.bladzijden[pagina];
+  const tekst = tekstVan(pagina);
   const stukjes = woorden(tekst);
 
   const stil = useCallback(() => {
     beurt.current++;
+    bron.current = null;
     klokken.current.forEach(clearTimeout); klokken.current = [];
     try { speechSynthesis.cancel(); } catch { /* geen spraak */ }
     const a = audio.current;
-    if (a) { a.onended = null; a.onerror = null; a.pause(); }
+    if (a) { a.onended = null; a.onerror = null; a.ontimeupdate = null; a.pause(); }
     if (url.current?.startsWith("blob:")) URL.revokeObjectURL(url.current);
     url.current = null;
     setWoord(-1);
@@ -63,19 +80,20 @@ export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor }: {
   }, []);
 
   const volgende = useCallback(() => {
-    if (pagina + 1 < boek.bladzijden.length) setPagina(pagina + 1);
+    if (pagina + 1 < totaal) setPagina(pagina + 1);
     else { stil(); onEinde(); }
-  }, [pagina, boek, onEinde, stil]);
+  }, [pagina, totaal, onEinde, stil]);
 
-  // Bladzijde voorlezen (opnieuw) zodra de bladzijde wisselt of er op afspelen wordt gedrukt.
+  // Bladzijde voorlezen (opnieuw) zodra de bladzijde wisselt of er opnieuw wordt begonnen.
   useEffect(() => {
     stil();
-    if (!speelt || zelf) return;
+    setDeel(0);
+    if (zelf) return;
+    setSpeelt(true);
     const mijn = beurt.current;
     const klaar = () => {
       if (mijn !== beurt.current) return;
-      setWoord(-1);
-      setUit(true);
+      setWoord(-1); setDeel(1); setUit(true);
       klokken.current.push(setTimeout(() => { if (mijn === beurt.current) volgende(); }, PAUZE_MS));
     };
     // Kleine pauze zodat het kind eerst het nieuwe plaatje ziet.
@@ -87,18 +105,24 @@ export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor }: {
         const a = audio.current;
         if (u && a) {
           url.current = u;
+          bron.current = "audio";
           a.src = u;
           a.onended = klaar;
+          a.ontimeupdate = () => {
+            // Opnames uit de browser weten hun lengte soms niet: dan de lengte die bij het inspreken is bewaard.
+            const duur = Number.isFinite(a.duration) && a.duration > 0 ? a.duration : (opname.duur_ms ?? 0) / 1000;
+            if (duur > 0) setDeel(Math.min(1, a.currentTime / duur));
+          };
           a.onerror = () => {
             // Opname kan op dit toestel niet spelen (bijv. een formaat dat de browser niet kent): zeg het, en lees zelf voor.
             if (mijn !== beurt.current) return;
-            a.onerror = null;
+            a.onerror = null; a.ontimeupdate = null;
             setMelding(`De opname van ${stem?.naam ?? "deze stem"} kan op dit toestel niet worden afgespeeld. De voorleesstem leest nu voor.`);
             leesZelf();
           };
           a.play().catch((e: Error) => {
             if (mijn !== beurt.current) return;
-            if (e?.name === "NotAllowedError") setSpeelt(false); // de browser wil eerst een tik: dan op ▶️ drukken
+            if (e?.name === "NotAllowedError") setSpeelt(false); // de browser wil eerst een tik: dan op de grote knop drukken
             else a.onerror?.(new Event("error"));
           });
           return;
@@ -109,8 +133,9 @@ export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor }: {
     }, 600));
     // Voorleesstem van het toestel.
     function leesZelf() {
+      bron.current = "tts";
       const schatting = tekst.length * 85 + 2500;
-      if (!("speechSynthesis" in window)) { klokken.current.push(setTimeout(klaar, schatting)); return; }
+      if (!tekst || !("speechSynthesis" in window)) { klokken.current.push(setTimeout(klaar, tekst ? schatting : 4000)); return; }
       const u = new SpeechSynthesisUtterance(tekst);
       u.lang = "nl-NL";
       const v = nlStem(); if (v) u.voice = v;
@@ -119,48 +144,121 @@ export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor }: {
         if (mijn !== beurt.current) return;
         const w = stukjes.filter((s) => s.i >= 0 && s.start <= e.charIndex).pop();
         if (w) setWoord(w.i);
+        setDeel(e.charIndex / tekst.length);
       };
       u.onend = klaar;
       speechSynthesis.speak(u);
       // Sommige toestellen melden het einde niet: dan na een ruime schatting toch door.
-      klokken.current.push(setTimeout(() => { try { if (!speechSynthesis.speaking) klaar(); } catch { klaar(); } }, schatting * 1.6));
+      klokken.current.push(setTimeout(() => {
+        try { if (!speechSynthesis.speaking && !speechSynthesis.paused) klaar(); } catch { klaar(); }
+      }, schatting * 1.6));
     }
     return stil;
-  }, [pagina, speelt, zelf, stem, ronde]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pagina, zelf, stem, ronde]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => stil, [stil]);
 
-  const naar = (p: number) => { if (p >= 0 && p < boek.bladzijden.length) setPagina(p); };
-  const opnieuw = () => { setZelf(false); setSpeelt(true); setRonde((r) => r + 1); };
+  // De kaart met de tekst van nu in beeld houden (op de telefoon staat de tekst onder het plaatje).
+  useEffect(() => { kaart.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" }); }, [pagina]);
 
+  const naar = (p: number) => {
+    if (p >= totaal) { stil(); onEinde(); return; }
+    if (p < 0) p = 0;
+    if (p === pagina) setRonde((r) => r + 1); else setPagina(p);
+  };
+
+  function pauzeer() {
+    setSpeelt(false);
+    klokken.current.forEach(clearTimeout); klokken.current = [];
+    if (bron.current === "audio") audio.current?.pause();
+    else if (bron.current === "tts") { try { speechSynthesis.pause(); } catch { /* geen spraak */ } }
+  }
+
+  function hervat() {
+    setSpeelt(true);
+    if (uit) { volgende(); return; }
+    const a = audio.current;
+    if (bron.current === "audio" && a?.src && !a.ended) {
+      a.play().catch(() => setRonde((r) => r + 1));
+    } else if (bron.current === "tts" && speechSynthesis.paused) {
+      speechSynthesis.resume();
+      // Niet elk toestel kan verder waar het was: dan de bladzijde opnieuw.
+      const mijn = beurt.current;
+      setTimeout(() => { if (mijn === beurt.current && !speechSynthesis.speaking) setRonde((r) => r + 1); }, 500);
+    } else setRonde((r) => r + 1);
+  }
+
+  // 15 seconden terug. Aan het begin van een bladzijde: naar het begin van de vorige.
+  function terug() {
+    const a = audio.current;
+    if (bron.current === "audio" && a && a.currentTime > 3) {
+      a.currentTime = Math.max(0, a.currentTime - 15);
+      if (!speelt || a.paused) { setSpeelt(true); a.play().catch(() => undefined); }
+      return;
+    }
+    if (bron.current === "tts" && deel > 0.15) { naar(pagina); return; }
+    naar(pagina - 1);
+  }
+
+  const voortgang = Math.min(1, (pagina + (zelf ? 0 : deel)) / totaal);
+  const zinNu = bron.current === "audio" && !uit && deel > 0
+    ? (stukjes.filter((s) => s.start <= deel * tekst.length).pop()?.zin ?? -1) : -1;
   const lezer = band !== "3-5";
+  const vorigeTekst = tekstVan(pagina - 1), volgendeTekst = tekstVan(pagina + 1);
+
   return (
-    <div className="lezer-wrap">
-      <GameHeader onStop={() => { stil(); onStop(); }} step={pagina} total={boek.bladzijden.length}
-        right={<span className="lezer-stem" title="Wie leest voor">{stem ? `${stem.avatar} ${stem.naam}` : "📱"}</span>} />
-      <div className="lezer" key={pagina}>
-        <div className="lezer-plaatje blad-om" onClick={() => !zelf && setSpeelt((s) => !s)}>
-          <Plaatje p={blad.plaatje} />
+    <div className="luister">
+      <div className="luister-kop">
+        <button className="luister-sluit" onClick={() => { stil(); onStop(); }} aria-label="Stoppen" title="Stoppen">{Icoon.sluit}</button>
+        <div className="luister-titel">
+          <strong>{boek.titel}</strong>
+          <span>{stem ? <>Voorgelezen door {stem.naam} {stem.avatar}</> : "Voorgelezen door de voorleesstem"}</span>
         </div>
-        {tekst && <p className={`lezer-tekst groep-${band}`}>
-          {stukjes.map((s, j) => s.i < 0 ? s.d : (
-            <span key={j} className={`lw ${s.i === woord ? "nu" : ""} ${zelf ? "tik" : ""}`}
-              onClick={zelf ? () => speak(s.d.replace(/[^\p{L}\p{N}'-]/gu, ""), "nl") : undefined}>{s.d}</span>
-          ))}
-        </p>}
+      </div>
+
+      <div className="luister-midden">
+        <div className="luister-links">
+          <div className="luister-plaat blad-om" key={pagina} onClick={() => !zelf && (speelt ? pauzeer() : hervat())}>
+            <Plaatje p={blad.plaatje} />
+          </div>
+
+          <div className="luister-balk">
+            <input type="range" min={0} max={1000} value={Math.round(voortgang * 1000)}
+              style={{ "--vol": `${voortgang * 100}%` } as React.CSSProperties}
+              aria-label={`Bladzijde ${pagina + 1} van ${totaal}`}
+              onChange={(e) => naar(Math.min(totaal - 1, Math.floor((Number(e.target.value) / 1000) * totaal)))} />
+            <span className="luister-blz">{pagina + 1} / {totaal}</span>
+          </div>
+
+          <div className="luister-knoppen">
+            <button className="luister-klein" onClick={terug} disabled={zelf ? pagina === 0 : false}
+              aria-label={zelf ? "Vorige bladzijde" : "15 seconden terug"}>{Icoon.terug}</button>
+            {!zelf && <button className="luister-groot" onClick={() => (speelt ? pauzeer() : hervat())}
+              aria-label={speelt ? "Pauze" : "Voorlezen"}>{speelt ? Icoon.pauze : Icoon.speel}</button>}
+            <button className={`luister-klein ${uit ? "luister-verder" : ""}`} onClick={() => naar(pagina + 1)}
+              aria-label="Volgende bladzijde">{Icoon.volgende}</button>
+          </div>
+          {melding && <p className="luister-melding" role="status">{melding}</p>}
+        </div>
+
+        <div className={`luister-tekst groep-${band}`}>
+          {vorigeTekst && <p className="luister-ander" onClick={() => naar(pagina - 1)}>{vorigeTekst}</p>}
+          {tekst
+            ? <div className="luister-kaart" ref={kaart}>
+              {stukjes.map((s, j) => s.i < 0 ? s.d : (
+                <span key={j} className={`lw ${s.i === woord ? "nu" : ""} ${s.zin === zinNu ? "zin-nu" : ""} ${zelf ? "tik" : ""}`}
+                  onClick={zelf ? () => speak(s.d.replace(/[^\p{L}\p{N}'-]/gu, ""), "nl") : undefined}>{s.d}</span>
+              ))}
+            </div>
+            : <div className="luister-kaart luister-vrij" ref={kaart}>{stem ? `${stem.naam} vertelt dit stukje op een eigen manier.` : ""}</div>}
+          {volgendeTekst && <p className="luister-ander" onClick={() => naar(pagina + 1)}>{volgendeTekst}</p>}
+          {lezer && <p style={{ textAlign: "center", margin: ".6rem 0 0" }}>
+            <button className={`luister-chip ${zelf ? "on" : ""}`} onClick={() => setZelf((z) => !z)}>
+              {zelf ? "📖 Zelf lezen: aan (tik op een woord)" : "📖 Zelf lezen"}</button>
+          </p>}
+        </div>
       </div>
       <audio ref={audio} preload="auto" />
-      {melding && <p className="muted" role="status" style={{ textAlign: "center", margin: ".3rem 0 0" }}>{melding}</p>}
-      <div className="lezer-knoppen">
-        <button className="secondary" disabled={pagina === 0} onClick={() => naar(pagina - 1)} aria-label="Vorige bladzijde">◀</button>
-        {!zelf && <button className="lezer-speel" onClick={() => setSpeelt((s) => !s)} aria-label={speelt ? "Pauze" : "Voorlezen"}>{speelt ? "⏸" : "▶️"}</button>}
-        {!zelf && <button className="secondary" onClick={opnieuw} aria-label="Nog eens voorlezen">🔁</button>}
-        <button className={uit ? "lezer-verder" : "secondary"} onClick={() => (pagina + 1 < boek.bladzijden.length ? naar(pagina + 1) : (stil(), onEinde()))} aria-label="Volgende bladzijde">▶</button>
-      </div>
-      {lezer && <p style={{ textAlign: "center" }}>
-        <button className={`chip ${zelf ? "on" : ""}`} onClick={() => setZelf((z) => !z)}>
-          {zelf ? "📖 Zelf lezen: aan (tik op een woord)" : "📖 Zelf lezen"}</button>
-      </p>}
     </div>
   );
 }
