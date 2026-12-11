@@ -1,5 +1,5 @@
 // Aanbevolen bedrijven: gestorías, artsen, makelaars en meer, aanbevolen door gezinnen. Nooit te koop.
-// De soorten moeten gelijk blijven aan de controle in supabase/migrations/20261211090000_aanbevolen_bedrijven.sql.
+// De soorten moeten gelijk blijven aan de controle in supabase/migrations/20261211100000_aanbevolen_bedrijven.sql.
 
 export const BEDRIJF_SOORTEN = [
   { id: "gestoria", label: "Gestoría", meervoud: "gestorías", icoon: "📋", uitleg: "papieren, NIE, auto, inschrijvingen" },

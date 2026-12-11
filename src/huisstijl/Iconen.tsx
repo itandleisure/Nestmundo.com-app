@@ -260,6 +260,16 @@ const iconen: Record<string, () => React.ReactNode> = {
     <path d="M58 6h26a6 6 0 0 1 6 6v10a6 6 0 0 1-6 6h-4l-6 6v-6H58a6 6 0 0 1-6-6V12a6 6 0 0 1 6-6z" fill={K.lucht} />
     <path d="M62 15h18" stroke={K.wit} strokeWidth="4" {...S} />
   </>,
+  prikbord: () => <>
+    <rect x="8" y="14" width="80" height="66" rx="8" fill={K.honingDonker} />
+    <rect x="14" y="20" width="68" height="54" rx="4" fill={K.honing} />
+    <rect x="20" y="28" width="26" height="22" rx="2" fill={K.wit} transform="rotate(-5 33 39)" />
+    <rect x="50" y="26" width="26" height="20" rx="2" fill={K.luchtLicht} transform="rotate(4 63 36)" />
+    <rect x="44" y="50" width="28" height="18" rx="2" fill={K.perzikLicht} transform="rotate(-3 58 59)" />
+    <path d="M25 37h16M25 43h11" stroke={K.diep} strokeWidth="3" {...S} />
+    <circle cx="33" cy="29" r="4" fill={K.terra} /><circle cx="63" cy="27" r="4" fill={K.blad} /><circle cx="58" cy="51" r="4" fill={K.navy} />
+    <path d="M18 24h10" stroke={K.wit} strokeWidth="3" {...S} />
+  </>,
   microfoon: () => <>
     <rect x="34" y="8" width="28" height="48" rx="14" fill={K.terra} />
     <path d="M34 26h10M34 36h10M52 26h10M52 36h10" stroke={K.terraDonker} strokeWidth="3" {...S} />

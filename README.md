@@ -53,6 +53,13 @@ voor spelletjes en filmpjes.
   met elk 10 stops: 6 lessen, een snelle ronde, een herhaalronde en een kroonronde. Geen klassement. Het kind ziet wat er komt ("nog 2 lessen tot de snelle ronde"). Alles goed =
   een les overslaan, veel fout = dezelfde les iets makkelijker. Voortgang op het toestel (werkt offline) en in `learn_path`
   (via `leerpad_stap`); sterren, stickers en speeltijd blijven via `record_learning`. Kinderen die al een niveau hadden, beginnen op dat stuk.
+- **Prikbord** (`/prikbord`, tegel op het ouderscherm, alleen ouders, mobile first): voor nu één prikbord voor Spanje en één
+  voor Nederland (later op te splitsen per streek). Een hulpvraag, een tip, samen iets doen, spullen te geef of te koop, of lenen,
+  met een plaatsnaam. Andere ouders zien alleen je voornaam als je dat wilt, anders "Een gezin". Nummers, e-mail, links en namen
+  uit je gezin gaan uit openbare berichten; je nummer delen kan alleen in een privéreactie (alleen jullie twee zien die, en die gaat
+  niet naar de vertaaldienst). Openbare berichten worden vertaald (DeepL via `vertaal-tips`). Eén melding verbergt een bericht,
+  beheer bekijkt het. Berichten verlopen na 60 dagen; "geregeld" sluit een bericht. Nieuwe reacties: bolletje op de tegel.
+  Database: `prikbord_berichten` (berichten en reacties), migratie `20261211090000_prikbord.sql`.
 - **Speeltijdklok** per kind per dag, instelbaar per onderdeel (spelletjes, filmpjes), plus extra minuten van ouders.
 - **Spellenkast** (Spelletjes → Spellenkast): bekende soorten spellen met een eigen naam en eigen ontwerp, elk in 4 leeftijdsgroepen
   met niveau 1-5 (`src/pages/kind/games/kast/`): Drie op een tak, Vier in het nest (tegen de vogels van Nesto), Vogelzang (kleurenreeks
@@ -201,7 +208,7 @@ voor spelletjes en filmpjes.
   Telefoonnummers, e-mail, links en eigen gezinsnamen gaan uit de tekst (`gids_tekst_opschonen`). Een aanbeveling verdwijnt na één
   melding (gezin mag één keer terugzetten); een bedrijf verdwijnt meteen bij "reclame" of "privépersoon", andere meldingen gaan
   naar de beheerder. Stappen in de Verhuisgids linken naar de passende soort (`src/lib/bedrijven.ts`). Database: `gids_bedrijven`,
-  `gids_aanbevelingen` (migratie `20261211090000_aanbevolen_bedrijven.sql`).
+  `gids_aanbevelingen` (migratie `20261211100000_aanbevolen_bedrijven.sql`).
 - **Gezin opheffen** (Beheer → Gezin, alleen de hoofdouder): na het overtypen van de gezinsnaam verwijdert serverfunctie
   `gezin-opheffen` alle bestanden (tekeningen, voorlezen, plekfoto's, supportfoto's), het gezin met alles wat eraan hangt en de
   inlogs van de gezinsleden (niet als iemand ook coach, beheerder of lid van een ander gezin is). Openbare plekken op de kaart
