@@ -1,0 +1,73 @@
+/* Bellen met opa en oma: video met een spelletje ernaast (tablet liggend) of eronder (telefoon, tablet staand). */
+.bel-scherm { display: grid; gap: 1rem; padding: .75rem; max-width: 1280px; margin: 0 auto; grid-template-columns: 1fr; }
+@media (min-width: 900px) and (orientation: landscape) {
+  .bel-scherm { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; }
+}
+.bel-scherm.bel-klaar { grid-template-columns: 1fr; text-align: center; justify-items: center; padding-top: 3rem; }
+.bel-klaar button { min-width: 220px; margin: .3rem; }
+.nm-groot { font-size: 1.2rem; padding: .9rem 1.6rem; border-radius: 16px; }
+.bel-groot-avatar { font-size: 6rem; line-height: 1; display: inline-block; }
+.bel-trilt { animation: nm-wiebel 1.1s ease-in-out infinite; }
+.bel-vol { position: fixed; inset: 0; z-index: 40; background: var(--sand); overflow: auto; }
+.bel-video { display: flex; flex-direction: column; position: relative; background: #12253a; border-radius: 18px; overflow: hidden; min-height: 260px; }
+.bel-video iframe { display: block; width: 100%; height: min(62vh, 640px); min-height: 260px; border: 0; }
+.bel-wacht { display: grid; place-items: center; color: #fff; height: min(62vh, 640px); min-height: 260px; text-align: center; }
+.bel-melding { order: -1; background: #fff8e6; color: var(--ink); padding: .5rem .8rem; font-size: .95rem; }
+.bel-ophang { background: var(--rood) !important; color: #fff; }
+.bel-video .bel-ophang { position: absolute; right: .75rem; bottom: .75rem; font-size: 1.05rem; padding: .7rem 1.1rem; border-radius: 999px;
+  box-shadow: 0 4px 14px #0004; }
+.bel-spel { background: #fff; border: 1px solid var(--lijn); border-radius: 18px; padding: .9rem; min-width: 0; }
+.bel-kop { text-align: center; margin: .2rem 0 .8rem; }
+.bel-spellen { display: grid; grid-template-columns: repeat(2, 1fr); gap: .7rem; }
+.bel-spelknop { flex-direction: column; background: var(--sand) !important; color: var(--ink) !important; border: 2px solid var(--lijn);
+  border-radius: 18px; padding: .8rem .4rem; font-weight: 700; gap: .3rem; }
+.bel-spelknop:hover, .bel-spelknop:focus-visible { border-color: var(--terra); }
+.bel-uitleg { text-align: center; margin-top: .8rem; }
+.bel-spelkop { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .4rem; }
+.bel-spelkop button { padding: .4rem .7rem; font-size: .9rem; }
+.bel-beurt { text-align: center; font-weight: 700; color: var(--zacht); margin: .4rem 0; }
+.bel-beurt.aan { color: var(--terra); }
+.bel-knoppen { display: flex; gap: .5rem; justify-content: center; margin-top: .8rem; flex-wrap: wrap; }
+
+/* "Oma belt!" over het hele scherm van het kind */
+.bel-inkomend { position: fixed; inset: 0; z-index: 50; background: #1f4e79ee; color: #fff; display: grid; place-items: center; text-align: center; padding: 1rem; }
+.bel-inkomend h2 { font-size: 2rem; color: #fff; }
+.bel-inkomend .row { justify-content: center; margin-top: 1rem; }
+.bel-inkomend button { font-size: 1.3rem; padding: 1rem 1.6rem; border-radius: 20px; min-width: 180px; }
+.bel-opnemen { background: var(--groen) !important; }
+
+/* Kind: lijst van opa en oma om te bellen */
+.bel-contacten { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; margin-top: 1rem; }
+.bel-contact { flex-direction: column; background: #fff !important; color: var(--ink) !important; border: 3px solid var(--lijn);
+  border-radius: 22px; padding: 1.2rem .6rem; font-size: 1.3rem; font-weight: 800; }
+.bel-contact .bel-groot-avatar { font-size: 4.5rem; }
+.bel-contact small { font-weight: 600; color: var(--groen); font-size: 1rem; }
+
+/* Groetjes van opa en oma op het startscherm van het kind */
+.groet-kaart { display: flex; align-items: center; gap: .8rem; background: #fff; border: 3px solid var(--honing, #e3ae3f); border-radius: 20px;
+  padding: .8rem 1rem; margin: 0 0 1rem; width: 100%; color: var(--ink) !important; text-align: left; font-size: 1.15rem; }
+.groet-kaart .groet-tekens { font-size: 2.4rem; animation: nm-wiebel 1.4s ease-in-out 2; }
+
+/* Opa en oma: kleinkinderen */
+.oo-kind { border-radius: 18px; }
+.oo-kind-kop { display: flex; align-items: center; gap: .7rem; }
+.oo-kind-kop .big-emoji { font-size: 2.8rem; }
+.oo-bel { background: var(--groen) !important; font-size: 1.1rem; padding: .8rem 1.2rem; width: 100%; margin: .6rem 0; }
+.oo-vakken { list-style: none; padding: 0; margin: .4rem 0; display: grid; gap: .3rem; }
+.oo-vakken li { display: flex; justify-content: space-between; background: var(--sand); padding: .45rem .7rem; border-radius: 10px; }
+.oo-geef { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; margin: .5rem 0; }
+.oo-geef button { font-size: 1.8rem; padding: .5rem 0; background: var(--sand) !important; color: var(--ink) !important; border: 2px solid var(--lijn); border-radius: 14px; flex-direction: column; gap: 0; }
+.oo-geef button small { font-size: .75rem; font-weight: 600; }
+.oo-speeltijd { display: flex; gap: .4rem; flex-wrap: wrap; }
+.oo-speeltijd button { flex: 1; min-width: 90px; }
+
+/* Ouders: instellingen */
+.oo-tabel { width: 100%; border-collapse: collapse; }
+.oo-tabel td { padding: .45rem .2rem; border-top: 1px solid var(--lijn); vertical-align: middle; }
+.oo-schakel { display: flex; align-items: center; gap: .5rem; font-weight: 500; margin: .3rem 0; }
+.oo-schakel input { width: 1.3rem; height: 1.3rem; }
+.oo-balk { height: 10px; background: var(--sand); border-radius: 99px; overflow: hidden; margin: .4rem 0; }
+.oo-balk span { display: block; height: 100%; background: var(--terra); }
+@media (max-width: 899px), (orientation: portrait) {
+  .bel-video iframe, .bel-wacht { height: 42vh; }
+}

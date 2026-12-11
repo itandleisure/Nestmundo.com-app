@@ -1,0 +1,134 @@
+// Kind: bellen met opa en oma (alleen als papa of mama dat heeft aangezet), "Oma belt!" op het startscherm,
+// en groetjes van opa en oma (een duimpje, hartje, ster, knuffel of extra speeltijd).
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import BelScherm from "../../../components/BelScherm";
+import { groetTeken, opaOma, useBelgeluid, useOverzicht, type Gesprek, type Groet, type Overzicht, type Wie } from "../../../lib/opaOma";
+import { useSession } from "../../../lib/session";
+import { supabase } from "../../../lib/supabase";
+import { speak } from "../../../lib/words";
+import "../../../components/belscherm.css";
+
+export default function KindBellen() {
+  const { member, preview } = useSession();
+  const nav = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const wie = useMemo<Wie | null>(() => (member && !preview ? { ik: member.id } : null), [member, preview]);
+  const { data, fout } = useOverzicht(wie, 6000);
+  const [gesprek, setGesprek] = useState<string | null>(params.get("gesprek"));
+  const [bezig, setBezig] = useState(false);
+  const [melding, setMelding] = useState("");
+
+  if (preview) return <div className="wrap"><div className="card"><p>Bellen met opa en oma kan alleen als het kind zelf is ingelogd.</p>
+    <button onClick={() => nav("/kind")}>← Terug</button></div></div>;
+
+  if (gesprek && wie && member) return <BelScherm wie={wie} gesprekId={gesprek} mijnNaam={member.display_name} kind
+    onKlaar={() => { setGesprek(null); setParams({}); }} />;
+
+  const contacten = (data?.contacten ?? []).filter((c) => c.bellen);
+
+  async function bel(id: string, naam: string) {
+    if (!wie) return;
+    setBezig(true); setMelding("");
+    try {
+      const g = await opaOma<Gesprek>(wie, { actie: "bel", ander: id });
+      setGesprek(g.id);
+    } catch (e) {
+      const m = (e as Error).message === "bezet" ? `${naam} is al aan het bellen. Probeer het straks nog eens.` : (e as Error).message;
+      setMelding(m); speak(m, "nl");
+    } finally { setBezig(false); }
+  }
+
+  return <div className="wrap">
+    <div className="row" style={{ justifyContent: "space-between" }}>
+      <button className="nest-terug" onClick={() => nav("/kind")} aria-label="Terug">←</button>
+      <h1 style={{ margin: 0 }}>Bellen</h1>
+      <span />
+    </div>
+    <p style={{ textAlign: "center", fontSize: "1.2rem" }}>Wie wil je bellen? Tik op de foto.</p>
+    {melding && <div className="error">{melding}</div>}
+    {fout && !data && <div className="error">Dat lukte niet. Is er internet?</div>}
+    {!data && !fout && <p className="muted">Even laden…</p>}
+    {data && !contacten.length && <div className="card"><p>Papa of mama kan bellen met opa en oma aanzetten.</p></div>}
+    <div className="bel-contacten">
+      {contacten.map((c) => <button key={c.id} className="bel-contact" disabled={bezig}
+        onClick={() => bel(c.id, c.naam)}>
+        <span className="bel-groot-avatar">{c.avatar}</span>
+        {c.naam}
+        <small>📞 Bellen</small>
+      </button>)}
+    </div>
+  </div>;
+}
+
+// Op het startscherm van het kind: "Oma belt!" over het hele scherm, en groetjes van opa en oma.
+export function OpaOmaOpStart({ data, wie, onSpeeltijd }: { data: Overzicht | null; wie: Wie | null; onSpeeltijd: () => void }) {
+  const nav = useNavigate();
+  const { member } = useSession();
+  const g = data?.gesprek;
+  const inkomend = g && g.status === "belt" && !g.ik_belde ? g : null;
+  const [weg, setWeg] = useState<string | null>(null);
+  const toon = inkomend && weg !== inkomend.id ? inkomend : null;
+  useBelgeluid(!!toon);
+  const gezegd = useRef<string | null>(null);
+  useEffect(() => {
+    if (toon && gezegd.current !== toon.id) { gezegd.current = toon.id; speak(`${toon.ander.naam} belt!`, "nl"); }
+  }, [toon]);
+
+  // Groetjes
+  const [groeten, setGroeten] = useState<{ id: string; soort: Groet; minuten: number | null; van: string; avatar: string }[]>([]);
+  useEffect(() => {
+    if (!member || member.role !== "child") return;
+    const laad = () => supabase.rpc("kind_groeten", { p_member_id: member.id }).then(({ data: d }) => setGroeten((d as typeof groeten) ?? []));
+    laad();
+    const t = window.setInterval(laad, 30000);
+    return () => window.clearInterval(t);
+  }, [member]);
+
+  async function antwoord(ja: boolean) {
+    if (!toon || !wie) return;
+    setWeg(toon.id);
+    try {
+      await opaOma(wie, { actie: "antwoord", gesprek: toon.id, ja });
+      if (ja) nav(`/kind/bellen?gesprek=${toon.id}`);
+    } catch { /* het gesprek is al voorbij */ }
+  }
+
+  async function bekeken() {
+    if (!member) return;
+    const tekst = groeten.map((x) => x.soort === "speeltijd" ? `${x.van} geeft je ${x.minuten} minuten extra speeltijd!` : `${x.van} stuurt je een ${naamVan(x.soort)}!`).join(" ");
+    speak(tekst, "nl");
+    if (groeten.some((x) => x.soort === "speeltijd")) onSpeeltijd();
+    setGroeten([]);
+    await supabase.rpc("kind_groeten_gezien", { p_member_id: member.id });
+  }
+
+  return <>
+    {toon && <div className="bel-inkomend" role="dialog" aria-label={`${toon.ander.naam} belt`}>
+      <div>
+        <div className="bel-groot-avatar bel-trilt">{toon.ander.avatar}</div>
+        <h2>{toon.ander.naam} belt!</h2>
+        <div className="row">
+          <button className="bel-opnemen" onClick={() => antwoord(true)}>📞 Opnemen</button>
+          <button className="bel-ophang" onClick={() => antwoord(false)}>Nu niet</button>
+        </div>
+      </div>
+    </div>}
+    {groeten.length > 0 && <button className="groet-kaart" onClick={bekeken}>
+      <span className="groet-tekens">{[...new Set(groeten.map((x) => groetTeken(x.soort)))].slice(0, 3).join("")}</span>
+      <span>{groetZin(groeten)}</span>
+    </button>}
+  </>;
+}
+
+const naamVan = (s: Groet) => ({ duim: "duimpje", hart: "hartje", ster: "ster", knuffel: "knuffel", speeltijd: "extra speeltijd" }[s]);
+
+function groetZin(lijst: { soort: Groet; minuten: number | null; van: string }[]) {
+  const van = [...new Set(lijst.map((x) => x.van))].join(" en ");
+  const min = lijst.filter((x) => x.soort === "speeltijd").reduce((a, x) => a + (x.minuten ?? 0), 0);
+  const rest = lijst.filter((x) => x.soort !== "speeltijd");
+  if (min && !rest.length) return `${van} geeft je ${min} minuten extra speeltijd!`;
+  if (min) return `${van} stuurt je groetjes en ${min} minuten extra speeltijd!`;
+  if (rest.length === 1) return `${van} stuurt je een ${naamVan(rest[0].soort)}!`;
+  return `${van} stuurt je groetjes!`;
+}

@@ -50,6 +50,9 @@ import KlusjesOuder from "./pages/ouder/KlusjesOuder";
 import Klusjes from "./pages/kind/klusjes/Klusjes";
 import Spaarpot from "./pages/kind/klusjes/Spaarpot";
 import Zinnen from "./pages/ouder/Zinnen";
+import GastOpaOma from "./pages/OpaOma";
+import OpaOmaOuder from "./pages/ouder/OpaOmaOuder";
+import KindBellen from "./pages/kind/bellen/Bellen";
 
 function Loading() {
   return <div className="wrap"><p className="muted">Even laden…</p></div>;
@@ -151,6 +154,9 @@ export default function App() {
       <Route path="/kind/leren/voorlezen" element={<ChildOnly><Voorlezen /></ChildOnly>} />
       <Route path="/kind/leren/vak/:vak" element={<ChildOnly><VakPagina /></ChildOnly>} />
       <Route path="/opname/:token" element={<GastInspreken />} />
+      <Route path="/opa/:token" element={<GastOpaOma />} />
+      <Route path="/opa-oma" element={<ParentOnly><OpaOmaOuder /></ParentOnly>} />
+      <Route path="/kind/bellen" element={<ChildOnly><KindBellen /></ChildOnly>} />
       <Route path="/voorlezen" element={<AdultOnly><Inspreken /></AdultOnly>} />
       <Route path="/kind/tekenboek" element={<ChildOnly><TekenBoek kind /></ChildOnly>} />
       <Route path="/tekenboek" element={<AdultOnly><TekenBoek /></AdultOnly>} />

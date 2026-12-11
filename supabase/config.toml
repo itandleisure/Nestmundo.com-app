@@ -46,3 +46,7 @@ verify_jwt = true
 [functions.samenspelen]
 # Alleen ingelogde kinderen; de functie controleert zelf of het kind tegen de ander mag spelen.
 verify_jwt = true
+
+[functions.opa-oma]
+# Opa en oma met een opa/oma-link hebben geen account; de functie controleert zelf de link of het ingelogde gezinslid.
+verify_jwt = false
