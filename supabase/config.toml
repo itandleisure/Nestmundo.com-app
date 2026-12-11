@@ -40,8 +40,9 @@ verify_jwt = false
 verify_jwt = true
 
 [functions.search-console]
-# Alleen beheerders; de functie controleert zelf is_platform_admin().
-verify_jwt = true
+# Google stuurt de beheerder na het inloggen terug zonder Supabase-token (GET, gecontroleerd met een eenmalige state).
+# Alle andere aanroepen controleert de functie zelf met is_platform_admin().
+verify_jwt = false
 
 [functions.samenspelen]
 # Alleen ingelogde kinderen; de functie controleert zelf of het kind tegen de ander mag spelen.
