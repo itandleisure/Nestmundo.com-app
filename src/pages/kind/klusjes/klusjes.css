@@ -1,0 +1,80 @@
+/* Klusjes en spaarpot (kinderschermen en ouderpagina). Kleuren uit de huisstijl. */
+.kl-lijst { display: grid; gap: .8rem; margin-bottom: 2rem; }
+@media (min-width: 760px) { .kl-lijst { grid-template-columns: 1fr 1fr; } }
+.kl-kaart { display: flex; align-items: center; gap: .8rem; background: #fff; color: var(--ink); border-radius: 20px;
+  padding: .7rem; border-bottom: 5px solid #e4ded6; }
+.kl-kaart.kl-s-goed { background: #eef8f1; border-bottom-color: #3aa66a; }
+.kl-kaart.kl-s-wacht { background: #fdf6e3; border-bottom-color: #efc56b; }
+.kl-kaart.kl-s-opnieuw { border-bottom-color: #c8643b; }
+.kl-plaatje { position: relative; flex: none; background: #f7f3ee; border: none; border-radius: 16px; padding: .3rem; cursor: pointer; }
+.kl-plaatje:active { transform: scale(.96); }
+.kl-luister { position: absolute; right: -4px; bottom: -4px; font-size: 1.1rem; background: #fff; border-radius: 999px; padding: .1rem .25rem; box-shadow: 0 1px 3px #0002; }
+.kl-midden { flex: 1; display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
+.kl-titel { font-size: 1.15rem; line-height: 1.2; }
+.kl-lijst.klein .kl-titel { font-size: .95rem; color: var(--zacht); }
+.kl-bericht { font-size: .95rem; color: var(--zacht); }
+.kl-beloning { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.kl-geld, .kl-tijd { display: inline-flex; align-items: center; gap: .15rem; }
+.kl-geld b, .kl-tijd b { margin-left: .2rem; }
+.kl-tijd .vak-icoon { width: 30px; height: 30px; }
+.kl-knop { flex: none; }
+.kl-vink { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; width: 84px; min-height: 84px;
+  border-radius: 22px; background: #3aa66a; border: none; border-bottom: 5px solid #2b8253; color: #fff; font-weight: 800; padding: .3rem; }
+.kl-vink:active { transform: translateY(3px); border-bottom-width: 2px; }
+.kl-vink:disabled { opacity: .5; }
+.kl-klaar, .kl-wacht { font-size: 2.6rem; display: inline-block; width: 84px; text-align: center; }
+.kl-wacht { animation: kl-wiebel 2s ease-in-out infinite; }
+@keyframes kl-wiebel { 50% { transform: rotate(14deg); } }
+@media (prefers-reduced-motion: reduce) { .kl-wacht { animation: none; } }
+
+.kl-spaarbalk { display: flex; align-items: center; gap: .8rem; background: #fff; color: var(--ink) !important; border-radius: 20px;
+  padding: .6rem .9rem; margin-bottom: 1rem; text-decoration: none; border-bottom: 5px solid #eba07a; }
+.kl-spaarbalk > span:nth-child(2) { display: flex; flex-direction: column; flex: 1; }
+.kl-pijl { font-size: 1.5rem; font-weight: 800; color: #c8643b; }
+
+/* Spaarpot */
+.nest-avond .sp-pot, .nest-avond .sp-doel, .nest-avond .sp-lijst, .nest-avond .sp-potje { color: var(--ink); }
+.sp-pot { cursor: pointer; text-align: center; }
+.sp-muntjes { display: flex; flex-wrap: wrap; gap: .3rem; justify-content: center; align-items: center; padding: .5rem; }
+.sp-meer { font-weight: 800; font-size: 1.2rem; }
+.sp-bedrag { font-size: 1.8rem; font-weight: 800; margin: .3rem 0 0; color: #163a5b; }
+.sp-doel { display: flex; gap: .8rem; align-items: center; width: 100%; font: inherit; color: var(--ink); cursor: pointer; }
+.sp-rondjes { display: flex; flex-wrap: wrap; gap: .25rem; margin: .4rem 0; }
+.sp-rondjes span { width: 22px; height: 22px; border-radius: 999px; border: 3px dashed #d9a441; }
+.sp-rondjes span.vol { background: #efc56b; border: 3px solid #d9a441; }
+.sp-balk { height: 16px; background: #f7f3ee; border-radius: 999px; overflow: hidden; margin: .4rem 0; }
+.sp-balk span { display: block; height: 100%; background: linear-gradient(90deg, #efc56b, #3aa66a); border-radius: 999px; }
+.sp-regel { display: grid; grid-template-columns: 4rem 1fr auto; gap: .5rem; padding: .35rem 0; border-bottom: 1px solid #e4ded6; align-items: center; }
+.sp-regel:last-child { border-bottom: none; }
+.sp-regel b.plus { color: #2b8253; }
+.sp-regel b.min { color: #a54f2c; }
+.sp-oms { min-width: 0; overflow-wrap: anywhere; }
+.sp-pot-label { margin-left: .4rem; font-size: .75rem; background: #f7f3ee; border-radius: 6px; padding: .05rem .35rem; color: var(--zacht); }
+.sp-potjes { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.sp-potje { display: flex; flex-direction: column; align-items: center; text-align: center; margin: 0 0 1rem; border-bottom: 5px solid; }
+.sp-potje b { font-size: 1.25rem; }
+.sp-potnaam { font-weight: 700; }
+.sp-uitgeven { border-bottom-color: #3d8fd1; }
+.sp-sparen { border-bottom-color: #efc56b; }
+.sp-geven { border-bottom-color: #3aa66a; }
+.sp-verplaats { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.sp-verplaats input, .sp-verplaats select { margin: 0; }
+.sp-doelkeuze, .ko-pictos { display: flex; flex-wrap: wrap; gap: .4rem; }
+.sp-doelkeuze button, .ko-pictos button { background: #fff; border: 2px solid #e4ded6; border-radius: 14px; padding: .2rem; }
+.sp-doelkeuze button.on, .ko-pictos button.on { border-color: #c8643b; background: #fbeee6; }
+.nest-avond .card h3 { color: var(--ink); }
+
+/* Ouderpagina (mobile first) */
+.ko-tabs { display: flex; gap: .4rem; overflow-x: auto; margin-bottom: 1rem; }
+.ko-tabs .chip { flex: none; padding: .4rem .65rem; font-size: .95rem; }
+.sp-bereik { width: 100%; }
+.ko-melding { display: flex; gap: .7rem; align-items: center; }
+.ko-melding .klus-picto { flex: none; background: #f7f3ee; border-radius: 12px; }
+.ko-knoppen { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: .6rem; }
+.ko-knoppen button { margin: 0; min-height: 48px; }
+.ko-klus { display: flex; gap: .7rem; align-items: center; }
+.ko-klus .klus-picto { flex: none; }
+.ko-klus.uit { opacity: .55; }
+.ko-kind-kop { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+.ko-saldo { font-size: 1.5rem; font-weight: 800; color: #163a5b; }
+.ko-rij { display: flex; flex-wrap: wrap; gap: .4rem; margin: .3rem 0 .6rem; }

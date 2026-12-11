@@ -14,6 +14,7 @@ import { TaalcoachesTegelTekst } from "./TaalcoachesBinnenkort";
 import { VerhuisgidsTegelTekst } from "./Verhuisgids";
 import { VerhaalMelding, VerhaalTegelTekst } from "./Verhuisverhaal";
 import { useNieuweAntwoorden } from "../../components/CommunityVragen";
+import { KlusjesMelding, useWachtendeKlusjes } from "./KlusjesOuder";
 import Startscherm, { type Snelkoppeling, type Tegel } from "./Startscherm";
 
 // Startscherm voor ouders (tegels in eigen volgorde, plus vastgezette snelkoppelingen): de verhuisgids (emigratie-checklist), zelf spelen, leren en filmpjes kijken, de kinderen van vandaag, en Beheer.
@@ -41,6 +42,7 @@ export default function ParentHome() {
 
   const nieuweAntwoorden = useNieuweAntwoorden();
   const aantalNieuw = nieuweAntwoorden.reduce((a, b) => a + b.aantal, 0);
+  const klusjesWacht = useWachtendeKlusjes();
   const device = getDevice();
   const online = useOnline();
   const self = (path: string) => () => { startSelfPlay(); nav(path); };
@@ -58,6 +60,8 @@ export default function ParentHome() {
     { id: "coach", icoon: "🗣️", label: "Taalcoaches", to: "/taalcoaches", extra: <TaalcoachesTegelTekst /> },
     { id: "community", icoon: "💬", label: "Community", to: "/community",
       extra: aantalNieuw > 0 ? <span className="tile-bolletje" aria-label={`${aantalNieuw} nieuw`}>{aantalNieuw}</span> : null },
+    { id: "klusjes", icoon: "🧹", label: "Klusjes en zakgeld", to: "/klusjes",
+      extra: klusjesWacht > 0 ? <span className="tile-bolletje" aria-label={`${klusjesWacht} te bekijken`}>{klusjesWacht}</span> : null },
     { id: "samen", icoon: "🌍", label: "Samen spelen", to: "/samenspelen" },
     { id: "teken", icoon: "📒", label: "Tekenboek", to: "/tekenboek" },
     { id: "voorlezen", icoon: "🎙️", label: "Voorlezen", to: "/voorlezen" },
@@ -89,6 +93,7 @@ export default function ParentHome() {
       <TopBar />
       <div className="wrap">
         <GemeldeFotosMelding />
+        <KlusjesMelding />
         <NieuweTekeningenMelding />
         <SamenVerzoekMelding />
         <VerhaalMelding />

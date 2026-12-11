@@ -77,6 +77,21 @@ voor spelletjes en filmpjes.
   (`supabase/functions/_shared/samen/`), controleert elke zet en geeft geheime delen (bootjes) niet aan de ander. Spelstand in
   `samen_staat` (alleen server), partijen in `samen_partijen` (live via Realtime). Ouder haalt vriendje weg of zet samen spelen uit =
   lopende spellen stoppen meteen. Uitnodigingen verlopen na 3 dagen, stilgevallen spellen na 14 dagen.
+- **Klusjes en zakgeld** (ouders: `/klusjes`, tegel "Klusjes en zakgeld" en een melding op het ouderscherm, mobile first;
+  kind: tegel "Klusjes" op het startscherm zodra er iets is klaargezet, `/kind/klusjes` en `/kind/spaarpot`, alleen online):
+  ouders maken klusjes met een eigen getekend pictogram (bed opmaken, tafel dekken, huisdier eten geven … 19 stuks,
+  `src/huisstijl/KlusPicto.tsx`), kiezen voor welke kinderen, welke dagen (of één keer) en een beloning: zakgeld
+  (tot € 20), extra speeltijd voor die dag (tot 60 min) of allebei. Het kind tikt op het plaatje om het te horen en op het groene
+  vinkje als het klaar is; een ouder keurt goed (met een berichtje, beloning eventueel aanpassen) of vraagt "nog een keer".
+  Pas bij goedkeuren komt de beloning erbij; dat rekent de server uit. Een eigen naam van een klusje leest het toestel voor
+  (gaat niet naar de gedeelde stem). **Spaarpot** per kind: vast zakgeld per week op een gekozen dag (komt er vanzelf bij,
+  hooguit 8 weken terug), en ouders boeken "geld erbij" of "uitgegeven" (het echte geld blijft bij de ouders).
+  Per leeftijdsgroep: **3-5** muntjes en plaatjes zonder bedragen, alles voorgelezen; **6-7** hele euro's en muntjes tellen,
+  spaardoel tot 20 euro als rondjes; **8-9** euro's met centen, zelf een spaardoel kiezen en zien hoeveel weken het nog duurt;
+  **10-12** budgetteren met drie potjes (uitgeven, sparen, geven), een eigen verdeling van wat binnenkomt, geld verplaatsen
+  en een afschrift. Database: `klusjes`, `klus_meldingen`, `zakgeld`, `zakgeld_boekingen`; schrijven alleen via functies
+  (`klus_klaar`, `klus_beoordelen`, `klus_opslaan`, `zakgeld_status`, `zakgeld_weekgeld`, `zakgeld_boeken`,
+  `zakgeld_verplaatsen`, `zakgeld_plan`). Speeltijd gaat via `playtime_bonus` (reden `klusje`).
 - **Filmpjes**: alleen YouTube-kanalen die ouders kiezen, in de officiële speler (youtube-nocookie.com).
   Logo en advertenties van YouTube worden niet afgedekt.
 - **Uitjes** (`/uitjes`, vroeger Inspiratiekaart; `/kaart` stuurt door; tegel op het ouderscherm en bij opa/oma; niet voor kinderen): één gedeelde kaart met

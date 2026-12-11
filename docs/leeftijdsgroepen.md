@@ -154,3 +154,15 @@ Uitslag via `record_learning` met subject `<vak>-<groep>` (bijv. `geschiedenis-1
 `src/pages/kind/vakken/` als vraagbank: `[niveau, vraag, antwoorden (eerste is goed), uitleg]`. Een ronde kiest vooral
 vragen van het huidige niveau en het niveau eronder; vragen van de laatste rondes komen pas later terug.
 Nieuwe vragen toevoegen kan zonder iets anders te veranderen. Leerlijn per groep: `vakken.ts`.
+
+## Klusjes en zakgeld
+
+Onder Klusjes op het startscherm van het kind (`src/pages/kind/klusjes/`). Geen niveau 1-5: het kind leert met echt
+(zak)geld. De klusjes zelf zijn voor elke groep hetzelfde (groot pictogram, tik = voorlezen, groen vinkje = klaar).
+
+| Groep | Beloning bij een klusje | Spaarpot |
+| --- | --- | --- |
+| **3-5** | Muntjes en een klokje, zonder bedragen | Muntjes tellen (één gouden munt per euro, een koperen voor de centen), voorgelezen |
+| **6-7** | Muntjes met "1" en het bedrag in hele euro's ("1 euro en 50 cent") | Ook het bedrag; spaardoel tot 20 euro als rondjes om te vullen |
+| **8-9** | Bedrag met komma (€ 0,50) | Spaardoel zelf kiezen, "nog € 4,50 · nog 2 weken sparen", wat erbij kwam |
+| **10-12** | Bedrag met komma | Drie potjes (uitgeven, sparen, geven), eigen verdeling in procenten, geld verplaatsen, afschrift, % van het spaardoel |

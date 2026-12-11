@@ -12,6 +12,7 @@ import { nestThema } from "../../huisstijl/kleuren";
 import { speak } from "../../lib/words";
 import { useVerhaalKind } from "../../lib/verhuisverhaalData";
 import { nieuwVandaag } from "./luisteren/VerhaalVanDeDag";
+import { haalKlusjesVandaag, haalSpaarpot } from "../../lib/klusjes";
 import { bewaarKomendeVerhalen, verhaalOpToestel, verhaalVanDeDag } from "./luisteren/luisterverhalen";
 
 export default function KidHome() {
@@ -35,6 +36,13 @@ export default function KidHome() {
     window.addEventListener("online", go);
     return () => window.removeEventListener("online", go);
   }, [member, preview, refresh]);
+  // Klusjes en spaarpot: tegel alleen als de ouders er iets voor hebben klaargezet.
+  const [klusjes, setKlusjes] = useState<{ open: number; tonen: boolean } | null>(null);
+  useEffect(() => {
+    if (!member || member.role !== "child" || !online) return;
+    Promise.all([haalKlusjesVandaag(member.id), haalSpaarpot(member.id)]).then(([l, p]) =>
+      setKlusjes({ open: (l ?? []).filter((k) => k.status === null || k.status === "opnieuw").length, tonen: !!l?.length || !!p?.actief }));
+  }, [member, online]);
   const sec = status?.sections;
   const off = (s: "learn" | "games" | "videos") => sec && (!sec[s]?.enabled || (s !== "learn" && (sec[s]?.remaining_seconds ?? 0) <= 0));
 
@@ -54,7 +62,8 @@ export default function KidHome() {
         <VakTegel nr={3} to="/kind/verhaal" icoon="luisteren" kleur="navy" titel="Verhaal van vandaag" alleenOnline={!online && !verhaalKlaar}
           nieuw={nieuwVandaag(member?.id)} />
         <VakTegel nr={4} to="/kind/stickers" icoon="stickers" kleur="blad" titel="Stickerboek" alleenOnline={!online} />
-        {verhaal.gids?.vertrek && <VakTegel nr={5} to="/kind/verhuizen" icoon="verhuizen" kleur="perzik" titel="Ons verhuisavontuur" />}
+        {klusjes?.tonen && <VakTegel nr={5} to="/kind/klusjes" icoon="klusjes" kleur="honing" titel="Klusjes" bolletje={klusjes.open} />}
+        {verhaal.gids?.vertrek && <VakTegel nr={6} to="/kind/verhuizen" icoon="verhuizen" kleur="perzik" titel="Ons verhuisavontuur" />}
       </div>
       <p style={{ textAlign: "center", marginTop: "2rem" }}>
         <button className="secondary" onClick={async () => { if (preview) { stopPreview(); nav("/"); return; } await supabase.auth.signOut(); nav("/kinderen"); }}>👋 Stoppen</button>

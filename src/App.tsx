@@ -44,6 +44,9 @@ import Inspreken from "./pages/ouder/Inspreken";
 import GastInspreken from "./pages/GastInspreken";
 import { VerhuisHoofdstuk, VerhuisPad } from "./pages/kind/verhuizen/Verhuizen";
 import Verhuisverhaal from "./pages/ouder/Verhuisverhaal";
+import KlusjesOuder from "./pages/ouder/KlusjesOuder";
+import Klusjes from "./pages/kind/klusjes/Klusjes";
+import Spaarpot from "./pages/kind/klusjes/Spaarpot";
 
 function Loading() {
   return <div className="wrap"><p className="muted">Even laden…</p></div>;
@@ -149,6 +152,10 @@ export default function App() {
       <Route path="/kind/verhuizen" element={<ChildOnly><VerhuisPad /></ChildOnly>} />
       <Route path="/kind/verhuizen/:id" element={<ChildOnly><VerhuisHoofdstuk /></ChildOnly>} />
       <Route path="/verhuisverhaal" element={<ParentOnly><Verhuisverhaal /></ParentOnly>} />
+      <Route path="/klusjes" element={<ParentOnly><KlusjesOuder /></ParentOnly>} />
+      <Route path="/zakgeld" element={<Navigate to="/klusjes?tab=zakgeld" replace />} />
+      <Route path="/kind/klusjes" element={<ChildOnly><Klusjes /></ChildOnly>} />
+      <Route path="/kind/spaarpot" element={<ChildOnly><Spaarpot /></ChildOnly>} />
       <Route path="/kind/stickers" element={<ChildOnly><StickerBook /></ChildOnly>} />
       <Route path="/kind/spelletjes" element={<ChildOnly><Games /></ChildOnly>} />
       <Route path="/kind/filmpjes" element={<ChildOnly><Videos /></ChildOnly>} />
