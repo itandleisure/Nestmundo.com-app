@@ -59,8 +59,8 @@ voor spelletjes en filmpjes.
   met elk 10 stops: 6 lessen, een snelle ronde, een herhaalronde en een kroonronde. Geen klassement. Het kind ziet wat er komt ("nog 2 lessen tot de snelle ronde"). Alles goed =
   een les overslaan, veel fout = dezelfde les iets makkelijker. Voortgang op het toestel (werkt offline) en in `learn_path`
   (via `leerpad_stap`); sterren, stickers en speeltijd blijven via `record_learning`. Kinderen die al een niveau hadden, beginnen op dat stuk.
-- **Prikbord** (`/prikbord`, tegel op het ouderscherm, alleen ouders, mobile first): voor nu één prikbord voor Spanje en één
-  voor Nederland (later op te splitsen per streek). Een hulpvraag, een tip, samen iets doen, spullen te geef of te koop, of lenen,
+- **Prikbord** (`/prikbord`, tegel op het ouderscherm, alleen ouders, mobile first): voor nu één prikbord per land: Spanje, Nederland,
+  Duitsland en Engeland (later op te splitsen per streek). Een hulpvraag, een tip, samen iets doen, spullen te geef of te koop, of lenen,
   met een plaatsnaam. Andere ouders zien alleen je voornaam als je dat wilt, anders "Een gezin". Nummers, e-mail, links en namen
   uit je gezin gaan uit openbare berichten; je nummer delen kan alleen in een privéreactie (alleen jullie twee zien die, en die gaat
   niet naar de vertaaldienst). Openbare berichten worden vertaald (DeepL via `vertaal-tips`). Eén melding verbergt een bericht,
@@ -207,7 +207,7 @@ voor spelletjes en filmpjes.
     (en eventueel `STRIPE_CONNECT_WEBHOOK_SECRET`), `WHEREBY_API_KEY`. Stripe-webhook naar `.../functions/v1/stripe-webhook` met
     `checkout.session.completed`, `checkout.session.async_payment_succeeded` en `account.updated`. Zonder deze sleutels werken
     aanmelden, screenen, kennismaken boeken en lessen plannen al wel; betalen en het leslokaal geven dan een nette melding.
-- **Community** (`/community`, tegel op het ouderscherm; alleen ouders): ouders stellen elkaar vragen per onderwerp
+- **Community** (`/community`, tegel op het ouderscherm; alleen ouders): ouders kiezen eerst het land (Spanje, Nederland, Duitsland, Engeland; kolom `gids_berichten.land`), daarna het onderwerp (tegels), en stellen elkaar vragen per onderwerp
   (Papieren, Verhuizen, Wonen, School, Zorg, Geld en belasting, Auto, Taal, Overig) en antwoorden erop (`gids_berichten`).
   Staat los van de Verhuisgids: elke stap linkt naar zijn onderwerp (`src/lib/community.ts`), dus de checklist kan veranderen
   zonder dat vragen zoekraken. Meldingen alleen voor wat je volgt: je eigen vraag volg je automatisch, andere vragen met

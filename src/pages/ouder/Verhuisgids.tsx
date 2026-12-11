@@ -4,7 +4,10 @@ import TopBar from "../../components/TopBar";
 import { useSession } from "../../lib/session";
 import { errText, supabase } from "../../lib/supabase";
 import { useCommunityAantallen } from "../../components/CommunityVragen";
-import { onderwerpVan, onderwerpVanStap } from "../../lib/community";
+import { landVan, onderwerpVan, onderwerpVanStap } from "../../lib/community";
+
+// Het land van bestemming, als de Community dat land kent.
+const communityLand = (naar: string) => landVan(naar.toLowerCase())?.id ?? null;
 import { bewaarOffline, isNetwerkFout, leesOffline, metLimiet } from "../../lib/offline";
 import {
   BESTEMMINGEN, dagenTot, datumVanStap, fasesVoor, GECONTROLEERD, huidigeFase, LANDEN, landNaam, landVlag, STANDAARD_ROUTE,
@@ -187,7 +190,7 @@ function StapKaart({ stap, status, vertrek, open, onOpen, onZet, vragen, naar }:
             {status === "bezig" && <button className="secondary" onClick={() => onZet(null)}>Toch nog niet bezig</button>}
             {status !== "klaar" && <button onClick={() => onZet("klaar")}>✓ Klaar</button>}
           </div>
-          <Link className="vg-vraagknop" to={`/community?onderwerp=${ow.id}`}>
+          <Link className="vg-vraagknop" to={`/community?onderwerp=${ow.id}${communityLand(naar) ? `&land=${communityLand(naar)}` : ""}`}>
             💬 {vragen > 0 ? `${vragen} ${vragen === 1 ? "vraag" : "vragen"} over ${ow.label.toLowerCase()} in de Community` : `Stel een vraag over ${ow.label.toLowerCase()} in de Community`} →
           </Link>
         </div>}
@@ -203,7 +206,7 @@ export default function Verhuisgids() {
   const route = routeVan(gids);
   const stappen = useMemo(() => stappenVoor(route), [route.van, route.naar]); // eslint-disable-line react-hooks/exhaustive-deps
   const fases = fasesVoor(route);
-  const aantalVragen = useCommunityAantallen();
+  const aantalVragen = useCommunityAantallen(communityLand(route.naar));
   const [fase, setFase] = useState<Fase | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [datumOpen, setDatumOpen] = useState(false);

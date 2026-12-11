@@ -12,6 +12,19 @@ export const ONDERWERPEN = [
 ] as const;
 export type Onderwerp = (typeof ONDERWERPEN)[number]["id"];
 
+// Eerst kies je het land waar je vraag over gaat, daarna het onderwerp. Zelfde lijst als de check op gids_berichten.land.
+export const LANDEN = [
+  { id: "es", naam: "Spanje", vlag: "🇪🇸" },
+  { id: "nl", naam: "Nederland", vlag: "🇳🇱" },
+  { id: "de", naam: "Duitsland", vlag: "🇩🇪" },
+  { id: "gb", naam: "Engeland", vlag: "🇬🇧" },
+] as const;
+export type Land = (typeof LANDEN)[number]["id"];
+export const landVan = (id: string | null | undefined) => LANDEN.find((l) => l.id === id);
+const LAND_KEY = "nestmundo.community.land";
+export const bewaardLand = () => { try { return landVan(localStorage.getItem(LAND_KEY))?.id ?? null; } catch { return null; } };
+export const bewaarLand = (id: string) => { try { localStorage.setItem(LAND_KEY, id); } catch { /* niets */ } };
+
 export const onderwerpVan = (id: string | null | undefined) => ONDERWERPEN.find((o) => o.id === id);
 
 // Bij welk onderwerp hoort een stap van de Verhuisgids? Onbekende stappen: Overig.

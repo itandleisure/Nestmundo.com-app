@@ -9,7 +9,7 @@ import {
   REGIOS, SOORTEN, STANDAARD_REGIO, TAALNAAM, VOORBEELD, hoeLang, regioVan, soortVan, type Soort,
 } from "../../lib/prikbord";
 
-// Prikbord (alleen voor ouders, mobile first), voor nu één voor Spanje en één voor Nederland: hulpvragen, tips, samen iets doen, spullen en lenen.
+// Prikbord (alleen voor ouders, mobile first), voor nu één per land (Spanje, Nederland, Duitsland, Engeland): hulpvragen, tips, samen iets doen, spullen en lenen.
 // Privacy: andere gezinnen zien alleen je voornaam als je dat wilt, anders "Een gezin". Nummers, e-mail en links
 // halen we uit openbare berichten. Je nummer delen kan alleen privé, met het gezin dat het bericht plaatste.
 
@@ -99,7 +99,7 @@ export default function Prikbord() {
     .sort((a, b) => Number(a.geregeld || a.verlopen) - Number(b.geregeld || b.verlopen) || b.created_at.localeCompare(a.created_at)), [lijst, filter]);
   const reactiesBij = (id: string) => lijst.filter((r) => r.bericht_id === id).sort((a, b) => a.created_at.localeCompare(b.created_at));
 
-  // Wisselen tussen Spanje en Nederland. We onthouden de keuze voor de volgende keer.
+  // Wisselen tussen de landen. We onthouden de keuze voor de volgende keer.
   function kiesRegio(id: string) {
     if (id === regio) return;
     setRegio(id); setGeladen(false); setLijst([]); setOpen(null);
@@ -120,7 +120,7 @@ export default function Prikbord() {
         <h1 className="pb-h1">📌 Prikbord · {r?.naam}</h1>
         <div className="pb-landen" role="tablist" aria-label="Land">
           {REGIOS.map((x) => <button key={x.id} role="tab" aria-selected={regio === x.id} className={regio === x.id ? "on" : ""}
-            onClick={() => kiesRegio(x.id)}>{x.vlag} {x.naam}</button>)}
+            onClick={() => kiesRegio(x.id)}><span aria-hidden="true">{x.vlag}</span>{x.naam}</button>)}
         </div>
         <p className="muted" style={{ margin: ".4rem 0 0" }}>Van en voor ouders: vraag het aan wie {r?.naam} al kent. Kinderen zien het prikbord nooit.</p>
         <div className="pb-filters" role="tablist" aria-label="Soort bericht">

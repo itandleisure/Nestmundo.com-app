@@ -528,8 +528,9 @@ img { -webkit-touch-callout: none; }
 /* Prikbord, per land (mobile first) */
 .pb { padding-bottom: 6rem; }
 .pb-h1 { font-size: 1.35rem; margin: 0 0 .6rem; }
-.pb-landen { display: flex; background: #fff; border: 1px solid var(--lijn); border-radius: 999px; padding: .25rem; gap: .25rem; }
-.pb-landen button { flex: 1; background: none; color: var(--navy); padding: .55rem .5rem; }
+.pb-landen { display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; border: 1px solid var(--lijn); border-radius: 16px; padding: .25rem; gap: .25rem; }
+.pb-landen button { flex-direction: column; gap: .1rem; background: none; color: var(--navy); padding: .45rem .2rem; border-radius: 12px; font-size: .85rem; }
+.pb-landen button span { font-size: 1.35rem; line-height: 1; }
 .pb-landen button.on { background: var(--navy); color: #fff; }
 .pb-filters { display: flex; gap: .4rem; overflow-x: auto; padding: .75rem 0 .6rem; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .pb-filters::-webkit-scrollbar { display: none; }
@@ -564,3 +565,28 @@ img { -webkit-touch-callout: none; }
   .overlay:has(.pb-blad) { align-items: flex-end; padding: 0; }
   .overlay .card.pb-blad { border-radius: 18px 18px 0 0; margin: 0; max-height: 94vh; }
 }
+
+/* Community: eerst het land, dan het onderwerp (mobile first) */
+.cm-stap { margin-top: 1rem; font-size: 1.1rem; }
+.cm-landen { display: grid; grid-template-columns: repeat(2, 1fr); gap: .75rem; }
+.cm-land, .cm-tegel { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: .15rem; text-align: left;
+  background: #fff; color: var(--ink); border: 1px solid var(--lijn); border-radius: 16px; padding: 1rem; font-weight: 400;
+  box-shadow: 0 1px 2px rgba(29,36,48,.04); transition: border-color .15s, transform .15s; }
+.cm-land:hover, .cm-tegel:hover { border-color: var(--navy); transform: translateY(-1px); }
+.cm-land.on { border-color: var(--terra); background: var(--terrabg); }
+.cm-land strong, .cm-tegel strong { font-size: 1.02rem; }
+.cm-land .muted, .cm-tegel .muted { font-size: .82rem; }
+.cm-vlag { font-size: 2.4rem; line-height: 1; margin-bottom: .35rem; }
+.cm-kop { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; margin-bottom: .25rem; }
+.cm-kop h1 { margin: 0; font-size: 1.4rem; }
+.cm-landknop { background: #fff; color: var(--navy); border: 1px solid var(--lijn); padding: .45rem .85rem; font-size: .92rem; }
+.cm-tegels { display: grid; grid-template-columns: repeat(2, 1fr); gap: .6rem; margin: .75rem 0 1rem; }
+@media (min-width: 620px) { .cm-tegels { grid-template-columns: repeat(3, 1fr); } .cm-landen { grid-template-columns: repeat(4, 1fr); } }
+.cm-tegel { padding: .85rem; }
+.cm-tegel-icoon { font-size: 1.7rem; line-height: 1; width: 2.6rem; height: 2.6rem; display: grid; place-items: center;
+  background: var(--sand); border-radius: 12px; margin-bottom: .4rem; }
+.cm-alles { width: 100%; }
+.cm-voet { margin-top: 1.25rem; }
+.cm .gv-vraag { background: #fff; border: 1px solid var(--lijn); border-radius: 16px; padding: .9rem 1rem; margin: 0 0 .75rem; }
+.cm .gv-vraag.opgelost { opacity: .85; }
+.cm .gv > label[for="gv-nieuw"] { font-size: 1.05rem; margin-top: 1.25rem; }
