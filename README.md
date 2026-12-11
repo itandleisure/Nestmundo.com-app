@@ -88,7 +88,8 @@ voor spelletjes en filmpjes.
 - **Gratis speelvriendje**: een gezin met abonnement kan bij `/samenspelen` per kind een uitnodigingslink maken
   (`speelvriend_link_maken`, één keer te gebruiken, 30 dagen geldig, max 20 per dag) voor een vriendje zonder Nestmundo. De andere ouder
   opent `/speelvriend/<link>`, maakt een gratis account, een gezin (`families.soort = 'speelvriend'`) en een kind, en de kinderen zijn
-  meteen vriendjes. Zo'n gezin ziet alleen Samen spelen (ouder: `SpeelvriendHome`, kind: alleen de spellen voor twee). Regel:
+  meteen vriendjes. Zo'n gezin kan alleen Samen spelen (en Zeezoeker/Hokjespik); de rest is te zien maar grijs met een slotje
+  (`VakTegel slot`): een kind krijgt "Vraag papa of mama" (geen koopknop), de ouder een korte uitleg met link naar nestmundo.com. Regel:
   **minstens één van de twee gezinnen betaalt** (`samen_gratis`, `samen_mag`): twee gratis gezinnen kunnen geen vriendjes worden of
   samen spelen, ook broertjes en zusjes in een gratis gezin niet. Geen klassement van het land voor gratis gezinnen.
   Voor de betaalmuur (Stripe): gezinnen met `soort = 'speelvriend'` hoeven niet te betalen maar krijgen alleen Samen spelen;

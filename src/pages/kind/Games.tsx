@@ -16,6 +16,7 @@ import Oogstmeester from "./games/actie/Oogstmeester";
 import Landjepik from "./games/actie/Landjepik";
 import { memberAgeLevel } from "../../lib/ageLevel";
 import { telSpelStart, useGameLevel } from "../../lib/gameLevel";
+import SlotMelding from "../../huisstijl/SlotMelding";
 import { SPELLEN, zichtbareSpellen, type SpelId } from "../../lib/games";
 import Welkom from "../../huisstijl/Welkom";
 import VakTegel from "../../huisstijl/VakTegel";
@@ -108,16 +109,18 @@ export default function Games() {
   const wacht = wachtOpMij(partijen);
   const uitnodiging = (partijen ?? []).find((p) => p.status === "uitnodiging" && p.ik === 1);
   // Alleen de spellen die bij de leeftijdsgroep passen (of die een ouder voor dit kind heeft aangezet).
-  // Gratis speelvriend-gezin: alleen Samen spelen en de spellen voor twee.
+  // Gratis speelvriend-gezin: alleen Samen spelen en de spellen voor twee; de andere spellen zijn te zien maar op slot.
   const gratis = family?.soort === "speelvriend";
-  const zichtbaar = gratis ? ["samen", ...TWEE] as SpelId[] : zichtbareSpellen(member, memberAgeLevel(member));
+  const magGratis = ["samen", ...TWEE] as SpelId[];
+  const zichtbaar = gratis ? [...new Set([...magGratis, ...zichtbareSpellen(member, memberAgeLevel(member))])] : zichtbareSpellen(member, memberAgeLevel(member));
+  const [slotWat, setSlotWat] = useState<string | null>(null);
   // Niveau binnen de leeftijdsgroep (1-5) per spel, uit learn_levels (subject "spel-...").
   const [brushLevel, saveBrushLevel] = useGameLevel(member?.id, "spel-poetsen");
   const remaining = usePlaytimeMeter(member?.id, "games", game !== null);
   return (
     <div className="wrap">
       <div className="row" style={{ justifyContent: "space-between", margin: ".5rem 0 1rem" }}>
-        {game ? <button className="nest-terug" style={{ border: 0 }} onClick={() => setGame(null)}>← Andere spelletjes</button> : gratis ? <span /> : <Link className="nest-terug" to="/kind">← Terug</Link>}
+        {game ? <button className="nest-terug" style={{ border: 0 }} onClick={() => setGame(null)}>← Andere spelletjes</button> : <Link className="nest-terug" to="/kind">← Terug</Link>}
         {game && <span className="clock">⏰ {fmtMin(remaining)}</span>}
       </div>
       {!game && <>
@@ -126,11 +129,13 @@ export default function Games() {
           🎉 <b>{tegenNaam(uitnodiging, homeLang(member, family))}</b> wil {SAMEN_INFO[uitnodiging.spel].naam} met je spelen! Tik hier.
         </button>}
         <div className="vaktegels">
-          {SPELLEN.filter((sp) => zichtbaar.includes(sp.id)).map((sp, n) => (
+          {SPELLEN.filter((sp) => zichtbaar.includes(sp.id))
+            .sort((a, b) => (gratis ? Number(!magGratis.includes(a.id)) - Number(!magGratis.includes(b.id)) : 0)).map((sp, n) => (
             <VakTegel key={sp.id} nr={n} {...vakStijl(sp.id)} titel={sp.naam} onClick={() => { setGame(sp.id); telSpelStart(member?.id, sp.id); }}
-              bolletje={sp.id === "samen" ? wacht : undefined} />
+              bolletje={sp.id === "samen" ? wacht : undefined} slot={gratis && !magGratis.includes(sp.id) ? () => setSlotWat(sp.naam) : undefined} />
           ))}
         </div>
+        {slotWat && <SlotMelding wat={slotWat} onSluit={() => setSlotWat(null)} />}
       </>}
       {game === "paartjes" && <Paartjes start={MEMORY_PAIRS[memberAgeLevel(member)] ?? 6} memberId={member?.id} onSluit={() => setGame(null)} />}
       {game === "ballonnen" && <Ballonnen memberId={member?.id} startOffset={BAND_OFFSET[memberAgeLevel(member)] ?? 0} />}

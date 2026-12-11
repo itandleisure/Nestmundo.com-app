@@ -2,6 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { stopPreview, useSession } from "../../lib/session";
 import { supabase } from "../../lib/supabase";
 import { useEffect, useMemo, useState } from "react";
+import SlotMelding from "../../huisstijl/SlotMelding";
 import { useOnline } from "../../lib/online";
 import { fmtMin, usePlaytimeStatus } from "../../lib/playtime";
 import { flushPending } from "../../lib/leerWachtrij";
@@ -18,8 +19,12 @@ import { OpaOmaOpStart } from "./bellen/Bellen";
 import { bewaarKomendeVerhalen, verhaalOpToestel, verhaalVanDeDag } from "./luisteren/luisterverhalen";
 
 export default function KidHome() {
-  const { member, preview } = useSession();
+  const { member, family, preview } = useSession();
   const nav = useNavigate();
+  // Gratis speelvriend-account: alleen Spelletjes (met Samen spelen) werkt; de rest is te zien maar op slot.
+  const gratis = family?.soort === "speelvriend";
+  const [slotWat, setSlotWat] = useState<string | null>(null);
+  const slot = (wat: string) => (gratis ? () => setSlotWat(wat) : undefined);
   const online = useOnline();
   // Luisterverhaal van vandaag (en morgen) alvast op het toestel zetten; offline kan het dan gewoon.
   const [verhaalKlaar, setVerhaalKlaar] = useState(false);
@@ -63,17 +68,19 @@ export default function KidHome() {
       {!preview && <CoachlesBanner />}
       {!preview && <OpaOmaOpStart data={opaOma} wie={opaWie} onSpeeltijd={refresh} />}
       <div className="vaktegels groot">
-        <VakTegel nr={0} to="/kind/leren" icoon="leren" kleur="honing" titel="Leren" uit={!!off("learn")} />
+        <VakTegel nr={0} to="/kind/leren" icoon="leren" kleur="honing" titel="Leren" uit={!gratis && !!off("learn")} slot={slot("Leren")} />
         <VakTegel nr={1} to="/kind/spelletjes" icoon="spelletjes" kleur="lucht" titel="Spelletjes" uit={!!off("games")} />
-        <VakTegel nr={2} to="/kind/filmpjes" icoon="filmpjes" kleur="terra" titel="Filmpjes" uit={!!off("videos")} alleenOnline={!online} />
-        <VakTegel nr={3} to="/kind/verhaal" icoon="luisteren" kleur="navy" titel="Verhaal van vandaag" alleenOnline={!online && !verhaalKlaar}
-          nieuw={nieuwVandaag(member?.id)} />
-        <VakTegel nr={4} to="/kind/stickers" icoon="stickers" kleur="blad" titel="Stickerboek" alleenOnline={!online} />
+        <VakTegel nr={2} to="/kind/filmpjes" icoon="filmpjes" kleur="terra" titel="Filmpjes" uit={!gratis && !!off("videos")} alleenOnline={!gratis && !online} slot={slot("Filmpjes")} />
+        <VakTegel nr={3} to="/kind/verhaal" icoon="luisteren" kleur="navy" titel="Verhaal van vandaag" alleenOnline={!gratis && !online && !verhaalKlaar}
+          nieuw={!gratis && nieuwVandaag(member?.id)} slot={slot("Verhaal van vandaag")} />
+        <VakTegel nr={4} to="/kind/stickers" icoon="stickers" kleur="blad" titel="Stickerboek" alleenOnline={!gratis && !online} slot={slot("Stickerboek")} />
         {klusjes?.tonen && <VakTegel nr={5} to="/kind/klusjes" icoon="klusjes" kleur="honing" titel="Klusjes" bolletje={klusjes.open} />}
         {belContacten.length > 0 && <VakTegel nr={6} to="/kind/bellen" icoon="bellen" kleur="blad"
           titel={belContacten.length === 1 ? `Bel ${belContacten[0].naam}` : "Bel opa en oma"} alleenOnline={!online} />}
         {verhaal.gids?.vertrek && <VakTegel nr={7} to="/kind/verhuizen" icoon="verhuizen" kleur="perzik" titel="Ons verhuisavontuur" />}
+        {gratis && <VakTegel nr={5} icoon="klusjes" kleur="honing" titel="Klusjes" slot={slot("Klusjes")} />}
       </div>
+      {slotWat && <SlotMelding wat={slotWat} onSluit={() => setSlotWat(null)} />}
       <p style={{ textAlign: "center", marginTop: "2rem" }}>
         <button className="secondary" onClick={async () => { if (preview) { stopPreview(); nav("/"); return; } await supabase.auth.signOut(); nav("/kinderen"); }}>👋 Stoppen</button>
       </p>
