@@ -19,18 +19,20 @@ export const VOORBEELD: Record<Soort, { titel: string; tekst: string }> = {
   lenen: { titel: "Autostoeltje te leen voor opa en oma", tekst: "Van 20 tot 27 december, ze komen op bezoek." },
 };
 
-// Voor nu één prikbord per land: Spanje en Nederland. Spanjaarden geven tips over Spanje, Nederlanders over Nederland.
+// Voor nu één prikbord per land: Spanje, Nederland, Duitsland en Engeland. Spanjaarden geven tips over Spanje, Nederlanders over Nederland.
 // Komen er veel berichten, dan kunnen we later per streek opsplitsen; de database kent de vorm "land-naam" al.
 export type Regio = { id: string; naam: string; vlag: string };
 export const REGIOS: Regio[] = [
   { id: "es-spanje", naam: "Spanje", vlag: "🇪🇸" },
   { id: "nl-nederland", naam: "Nederland", vlag: "🇳🇱" },
+  { id: "de-duitsland", naam: "Duitsland", vlag: "🇩🇪" },
+  { id: "gb-engeland", naam: "Engeland", vlag: "🇬🇧" },
 ];
 export const STANDAARD_REGIO = REGIOS[0].id;
 export const regioVan = (id: string | null | undefined) => REGIOS.find((r) => r.id === id);
 
 // Zelfde controle als in de database.
-export const REGIO_VORM = /^(es|nl|it)-[a-z0-9-]{2,40}$/;
+export const REGIO_VORM = /^(es|nl|it|de|gb)-[a-z0-9-]{2,40}$/;
 
 export const TAALNAAM: Record<string, string> = {
   nl: "het Nederlands", es: "het Spaans", en: "het Engels", de: "het Duits", fr: "het Frans", pt: "het Portugees", it: "het Italiaans",

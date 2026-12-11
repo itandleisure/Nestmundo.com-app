@@ -15,21 +15,30 @@ const TAALNAAM: Record<string, string> = {
 };
 const datum = (s: string) => new Date(s).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" });
 
-// Aantal vragen per onderwerp.
-export function useCommunityAantallen() {
-  const [aantallen, setAantallen] = useState<Record<string, number>>({});
+// Aantal vragen per land en onderwerp.
+type Telling = { land: string; onderwerp: string; aantal: number };
+export function useCommunityTellingen() {
+  const [rijen, setRijen] = useState<Telling[]>([]);
   useEffect(() => {
     (async () => {
       const { data, error } = await metLimiet(supabase.rpc("community_aantallen"));
-      if (error || !data) return;
-      setAantallen(Object.fromEntries((data as { onderwerp: string; aantal: number }[]).map((r) => [r.onderwerp, r.aantal])));
+      if (!error && data) setRijen(data as Telling[]);
     })();
   }, []);
-  return aantallen;
+  return rijen;
+}
+// Aantal vragen per onderwerp (in één land, of in alle landen).
+export function telPerOnderwerp(rijen: Telling[], land?: string | null) {
+  const uit: Record<string, number> = {};
+  for (const r of rijen) if (!land || r.land === land) uit[r.onderwerp] = (uit[r.onderwerp] ?? 0) + r.aantal;
+  return uit;
+}
+export function useCommunityAantallen(land?: string | null) {
+  return telPerOnderwerp(useCommunityTellingen(), land);
 }
 
 // Gevolgde vragen met nieuwe antwoorden (voor het bolletje en de melding op het ouderscherm).
-export type NieuwAntwoord = { vraag_id: string; onderwerp: string; vraag: string; aantal: number };
+export type NieuwAntwoord = { vraag_id: string; onderwerp: string; vraag: string; aantal: number; land?: string };
 export function useNieuweAntwoorden() {
   const { family, member } = useSession();
   const taal = (member?.language || family?.language || "nl").slice(0, 2);
@@ -48,7 +57,7 @@ export function useNieuweAntwoorden() {
 }
 
 // Vragen en antwoorden van gezinnen in één onderwerp ("alle" = alles). Zonder namen, vertaald in de eigen taal.
-export default function CommunityVragen({ onderwerp, opNieuw }: { onderwerp: string; opNieuw?: () => void }) {
+export default function CommunityVragen({ onderwerp, land, opNieuw }: { onderwerp: string; land: string; opNieuw?: () => void }) {
   const alle = onderwerp === "alle";
   const [nieuwOnderwerp, setNieuwOnderwerp] = useState("");
   const { family, member, session } = useSession();
@@ -66,9 +75,9 @@ export default function CommunityVragen({ onderwerp, opNieuw }: { onderwerp: str
   const [bezig, setBezig] = useState(false);
 
   const laad = useCallback(async (vertaal = true) => {
-    const { data, error } = await metLimiet(supabase.rpc("community_berichten", { p_onderwerp: alle ? null : onderwerp, p_taal: taal }));
+    const { data, error } = await metLimiet(supabase.rpc("community_berichten", { p_onderwerp: alle ? null : onderwerp, p_taal: taal, p_land: land }));
     if (error && isNetwerkFout(error)) {
-      const oud = uid ? leesUitje<Bericht[]>(uid, "community", onderwerp) : null;
+      const oud = uid ? leesUitje<Bericht[]>(uid, "community", `${land}:${onderwerp}`) : null;
       setOfflineSinds(oud?.tijd ?? "");
       setLijst(oud?.data ?? []);
       return;
@@ -76,7 +85,7 @@ export default function CommunityVragen({ onderwerp, opNieuw }: { onderwerp: str
     if (error) return setErr(errText(error));
     const l = (data as Bericht[]) ?? [];
     setLijst(l); setOfflineSinds(null);
-    if (uid) bewaarUitje(uid, "community", onderwerp, l);
+    if (uid) bewaarUitje(uid, "community", `${land}:${onderwerp}`, l);
     // Nieuwe antwoorden op gevolgde vragen zijn nu gezien (ze blijven in deze lijst nog als "Nieuw" gemarkeerd).
     const gezien = [...new Set(l.filter((b) => b.nieuw && b.vraag_id).map((b) => b.vraag_id as string))];
     if (vertaal && gezien.length) supabase.rpc("markeer_vragen_gezien", { p_vraag_ids: gezien }).then(() => window.dispatchEvent(new Event("community-gezien")));
@@ -84,7 +93,7 @@ export default function CommunityVragen({ onderwerp, opNieuw }: { onderwerp: str
       const { data: v, error: ve } = await supabase.functions.invoke("vertaal-tips", { body: { onderwerp, taal } });
       if (!ve && (v as { vertaald?: number })?.vertaald) laad(false);
     }
-  }, [onderwerp, alle, taal, uid]);
+  }, [onderwerp, alle, taal, uid, land]);
   useEffect(() => { laad(); }, [laad]);
 
   const vragen = useMemo(() => lijst.filter((b) => !b.vraag_id), [lijst]);
@@ -97,7 +106,7 @@ export default function CommunityVragen({ onderwerp, opNieuw }: { onderwerp: str
     if (!vraagId && !ow) return setErr("Kies eerst een onderwerp voor je vraag.");
     setErr(""); setMelding(""); setBezig(true);
     const { data, error } = await supabase.rpc("plaats_community_bericht", {
-      p_family_id: family.id, p_onderwerp: vraagId ? null : ow, p_vraag_id: vraagId, p_tekst: tekst,
+      p_family_id: family.id, p_onderwerp: vraagId ? null : ow, p_vraag_id: vraagId, p_tekst: tekst, p_land: land,
     });
     setBezig(false);
     if (error) return setErr(isNetwerkFout(error) ? "Geen internet: niet geplaatst. Probeer het straks opnieuw." : errText(error));
