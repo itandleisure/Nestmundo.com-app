@@ -8,14 +8,46 @@ import { SAMEN_INFO } from "../lib/samen";
 import { speak } from "../lib/words";
 import { VakIcoon } from "../huisstijl/Iconen";
 import { Bord, Spelers } from "../pages/kind/games/samen/Samen";
-import type { SamenSpelId } from "../../supabase/functions/_shared/samen/index.ts";
+import type { BelSpelId, SamenSpelId } from "../../supabase/functions/_shared/samen/index.ts";
+import { DamBord, PaarBord, SchaakBord, TekenBord } from "./BelBorden";
 import "../pages/kind/games/samen/samen.css";
 import "./belscherm.css";
 
-const SPELLEN: { id: SamenSpelId; icoon: string }[] = [
+const SPELLEN: { id: BelSpelId; icoon: string; vanaf6?: boolean }[] = [
   { id: "vier", icoon: "vierinhetnest" }, { id: "drie", icoon: "drieopeentak" },
+  { id: "paar", icoon: "paartjes" }, { id: "teken", icoon: "tekenen" },
   { id: "zee", icoon: "zee" }, { id: "hokjes", icoon: "hokjes" },
+  { id: "dam", icoon: "dammen" }, { id: "schaak", icoon: "koningsjacht", vanaf6: true },
 ];
+const NAAM: Record<BelSpelId, string> = {
+  ...Object.fromEntries(Object.entries(SAMEN_INFO).map(([k, v]) => [k, v.naam])) as Record<SamenSpelId, string>,
+  paar: "Paartjes Samen", dam: "Dam in het Nest", schaak: "Koningsjacht", teken: "Teken en Raad",
+};
+const UITLEG: Partial<Record<BelSpelId, string>> = {
+  paar: "Draai om de beurt twee kaartjes om. Een paartje? Dan mag je nog een keer.",
+  dam: "Schuif je eitje schuin vooruit. Spring over een eitje van de ander om het te pakken.",
+  schaak: "Tik op een stuk en dan op waar het heen mag. Pak de koning van de ander om te winnen!",
+  teken: "Eén tekent, de ander raadt door op het goede plaatje te tikken. Samen sterren verdienen!",
+};
+// Nog geen zet gedaan? Dan staat de korte uitleg erbij.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const nogNietBegonnen = (spel: BelSpelId, st: any) =>
+  spel === "paar" ? st.gezien.length === 0 : spel === "teken" ? st.ronde === 0 && st.lijnen.length === 0 : st.laatste == null;
+const OUDE = ["vier", "drie", "zee", "hokjes"];
+
+// Het juiste bord voor het spelletje.
+function BelBord({ spel, staat, ik, magZetten, onZet, naamAnder, kleuter, bezig }: {
+  spel: BelSpelId; staat: unknown; ik: 0 | 1; magZetten: boolean; onZet: (z: Record<string, unknown>) => void;
+  naamAnder: string; kleuter: boolean; bezig: boolean;
+}) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const s = staat as any;
+  if (OUDE.includes(spel)) return <Bord spel={spel as SamenSpelId} staat={staat} ik={ik} magZetten={magZetten} onZet={onZet} />;
+  if (spel === "paar") return <PaarBord s={s} magZetten={magZetten} onZet={onZet} />;
+  if (spel === "dam") return <DamBord s={s} ik={ik} magZetten={magZetten} onZet={onZet} />;
+  if (spel === "schaak") return <SchaakBord s={s} ik={ik} magZetten={magZetten} onZet={onZet} />;
+  return <TekenBord s={s} ik={ik} naamAnder={naamAnder} kleuter={kleuter} bezig={bezig} onZet={onZet} />;
+}
 
 export default function BelScherm(props: Parameters<typeof Gesprekscherm>[0]) {
   return <div className="bel-vol"><Gesprekscherm {...props} /></div>;
@@ -50,7 +82,7 @@ function Gesprekscherm({ wie, gesprekId, mijnNaam, kind = false, onKlaar }: {
   // Om de paar seconden: wie is er, hoeveel video is er nog, wat deed de ander in het spel?
   useEffect(() => {
     ping();
-    const t = window.setInterval(ping, 3000);
+    const t = window.setInterval(ping, 2000);
     return () => window.clearInterval(t);
   }, [ping]);
 
@@ -111,18 +143,37 @@ function Gesprekscherm({ wie, gesprekId, mijnNaam, kind = false, onKlaar }: {
   </div>;
 
   const klaar = spel && spel.status !== "bezig";
+  const teken = spel?.spel === "teken";
   const mijnBeurt = spel?.status === "bezig" && spel.beurt === ik;
+  const kleuter = g.groep === "3-5";
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const st = spel?.staat as any;
   let spelTekst = "";
-  if (spel?.status === "bezig") spelTekst = mijnBeurt ? "Jij bent aan de beurt!" : `${ander.naam} is aan de beurt…`;
-  else if (spel?.status === "klaar") spelTekst = spel.winnaar === null ? "Gelijkspel!" : spel.winnaar === ik ? "Jij wint! 🎉" : `${ander.naam} wint!`;
+  if (teken) spelTekst = spel?.status === "klaar" ? `Samen ${st.sterren} van de ${st.rondes} geraden! ⭐` : "";
+  else if (spel?.status === "bezig") {
+    spelTekst = mijnBeurt ? "Jij bent aan de beurt!" : `${ander.naam} is aan de beurt…`;
+    if (mijnBeurt && spel.spel === "dam" && st.verder >= 0) spelTekst = "Spring nog een keer!";
+  } else if (spel?.status === "klaar") spelTekst = spel.winnaar === null ? "Gelijkspel!" : spel.winnaar === ik ? "Jij wint! 🎉" : `${ander.naam} wint!`;
+  const spellen = SPELLEN.filter((x) => !(x.vanaf6 && kleuter));
 
-  return <div className="bel-scherm">
+  // Een lijn tekenen gaat zonder te wachten (anders hapert het tekenen); de rest wacht op de server.
+  const zet = (z: Record<string, unknown>) => {
+    if (!spel) return;
+    if (teken) {
+      opaOma<{ spel_info: SpelInfo | null }>(wie, { actie: "zet", gesprek: gesprekId, zet: z })
+        .then((r) => zetSpel(r.spel_info)).catch((e) => { if ((e as { status?: number }).status !== 409) setFout((e as Error).message); ping(); });
+      return;
+    }
+    if (mijnBeurt) doe({ actie: "zet", zet: z, versie: spel.versie });
+  };
+
+  return <div className={`bel-scherm ${spel ? "met-spel" : ""}`}>
     <div className="bel-video">
       {src ? <iframe key={geluid ? "geluid" : "video"} src={src} title={`Bellen met ${ander.naam}`}
         allow={geluid ? "microphone; autoplay; speaker" : "camera; microphone; autoplay; speaker; fullscreen"} />
         : <div className="bel-wacht"><span className="bel-groot-avatar">{ander.avatar}</span><p>Even verbinden…</p></div>}
-      {geluid && <div className="bel-melding">🔊 Jullie bellen nu met alleen geluid: de 5 uur video van deze maand zijn op. Volgende maand kan er weer video bij.</div>}
-      {!geluid && g.tegoed.over < 30 * 60 && <div className="bel-melding">Nog {uren(g.tegoed.over)} video deze maand. Daarna kunnen jullie gewoon verder met geluid.</div>}
+      {geluid && <div className="bel-melding">🔊 Alleen geluid: de 5 uur video van deze maand zijn op.</div>}
+      {!geluid && g.tegoed.over < 30 * 60 && <div className="bel-melding">Nog {uren(g.tegoed.over)} video deze maand, daarna alleen geluid.</div>}
       <button className="bel-ophang" onClick={async () => { await ophangen(); onKlaar(); }}>📞 Ophangen</button>
     </div>
 
@@ -131,23 +182,29 @@ function Gesprekscherm({ wie, gesprekId, mijnNaam, kind = false, onKlaar }: {
       {!spel ? <>
         <h3 className="bel-kop">Samen een spelletje doen?</h3>
         <div className="bel-spellen">
-          {SPELLEN.map((s) => <button key={s.id} className="bel-spelknop" disabled={bezig} onClick={() => doe({ actie: "spel", spel: s.id })}
-            aria-label={SAMEN_INFO[s.id].naam}>
-            <VakIcoon naam={s.icoon} size={72} />
-            <span>{SAMEN_INFO[s.id].naam}</span>
+          {spellen.map((x) => <button key={x.id} className="bel-spelknop" disabled={bezig} onClick={() => doe({ actie: "spel", spel: x.id })}
+            aria-label={NAAM[x.id]}>
+            <VakIcoon naam={x.icoon} size={56} />
+            <span>{NAAM[x.id]}</span>
           </button>)}
         </div>
         <p className="muted bel-uitleg">{kind ? "Tik op een plaatje. Jullie spelen samen, ieder op je eigen scherm." : "Kies een spelletje: jullie zien het allebei en spelen om de beurt."}</p>
       </> : <>
         <div className="bel-spelkop">
-          <strong>{SAMEN_INFO[spel.spel].naam}</strong>
+          <strong>{NAAM[spel.spel]}</strong>
           <button className="secondary" onClick={() => doe({ actie: "spel_stop" })}>Ander spelletje</button>
         </div>
-        <Spelers spel={spel.spel} namen={namen} beurt={spel.beurt} klaar={!!klaar} staat={spel.staat} />
-        {spelTekst && <p className={`bel-beurt ${mijnBeurt ? "aan" : ""}`}>{spelTekst}</p>}
-        <div className={bezig ? "sm-wacht" : ""}>
-          <Bord spel={spel.spel} staat={spel.staat} ik={ik} magZetten={!!mijnBeurt && !bezig}
-            onZet={(z) => { if (mijnBeurt) doe({ actie: "zet", zet: z, versie: spel.versie }); }} />
+        {!teken && (OUDE.includes(spel.spel)
+          ? <Spelers spel={spel.spel as SamenSpelId} namen={namen} beurt={spel.beurt} klaar={!!klaar} staat={spel.staat} />
+          : <div className="bb-score">
+            <span className={!klaar && spel.beurt === 0 ? "aan" : ""} style={{ borderColor: "#e3ae3f" }}>{namen[0]}{spel.spel === "paar" ? ` · ${st.score[0]}` : ""}</span>
+            <span className={!klaar && spel.beurt === 1 ? "aan" : ""} style={{ borderColor: "#c8643b" }}>{namen[1]}{spel.spel === "paar" ? ` · ${st.score[1]}` : ""}</span>
+          </div>)}
+        {spelTekst && <p className={`bel-beurt ${mijnBeurt || klaar ? "aan" : ""}`}>{spelTekst}</p>}
+        {!klaar && UITLEG[spel.spel] && nogNietBegonnen(spel.spel, st) && <p className="muted bel-uitleg" style={{ marginTop: 0 }}>{UITLEG[spel.spel]}</p>}
+        <div className={bezig && !teken ? "sm-wacht" : ""}>
+          <BelBord spel={spel.spel} staat={spel.staat} ik={ik} magZetten={!!mijnBeurt && !bezig} onZet={zet}
+            naamAnder={ander.naam} kleuter={kleuter} bezig={bezig} />
         </div>
         {klaar && <div className="bel-knoppen">
           <button onClick={() => doe({ actie: "spel", spel: spel.spel })}>Nog een keer</button>

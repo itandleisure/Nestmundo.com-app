@@ -125,7 +125,7 @@ function Gastlinks({ familyId }: { familyId: string }) {
     <div className="card">
       <h2 style={{ marginTop: 0 }}>👵 Opa of oma laten inspreken</h2>
       <p className="muted" style={{ marginTop: 0 }}>Stuur opa of oma een link via WhatsApp. Ze hoeven geen account te maken: ze openen de link,
-        kiezen een boekje en spreken het in, ook op hun eigen manier. Met de link zien ze verder niets van jullie gezin, tenzij je bij <Link to="/opa-oma">Opa en oma</Link> bellen of meekijken aanzet.
+        kiezen een boekje en spreken het in, ook op hun eigen manier. Met de link zien ze verder niets van jullie gezin, tenzij je bij <Link to="/opa-oma">Familie en vrienden</Link> bellen of meekijken aanzet.
         De link blijft werken zolang hij gebruikt wordt (tot 90 dagen na de laatste keer). Je kunt hem altijd intrekken.</p>
 
       {gemaakt && <div className="ok" style={{ color: "var(--ink)" }}>

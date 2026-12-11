@@ -23,7 +23,7 @@ export default function GastInspreken() {
         : !info ? <div className="wrap"><p className="muted">Even laden…</p></div>
         : <InspreekStudio api={api} ik={{ member_id: info.member_id, naam: info.naam, avatar: info.avatar }}
           boven={<>
-            <p style={{ margin: 0 }}><Link to={`/opa/${token}`}>← Naar de kleinkinderen</Link></p>
+            <p style={{ margin: 0 }}><Link to={`/opa/${token}`}>← Naar de kinderen</Link></p>
             <h1>{info.avatar} Hoi {info.naam}!</h1>
             <div className="card">
               <p style={{ marginTop: 0 }}><strong>Lees een verhaaltje voor de kinderen.</strong> Zo gaat het:</p>

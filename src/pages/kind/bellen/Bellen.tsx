@@ -19,7 +19,7 @@ export default function KindBellen() {
   const [bezig, setBezig] = useState(false);
   const [melding, setMelding] = useState("");
 
-  if (preview) return <div className="wrap"><div className="card"><p>Bellen met opa en oma kan alleen als het kind zelf is ingelogd.</p>
+  if (preview) return <div className="wrap"><div className="card"><p>Bellen kan alleen als het kind zelf is ingelogd.</p>
     <button onClick={() => nav("/kind")}>← Terug</button></div></div>;
 
   if (gesprek && wie && member) return <BelScherm wie={wie} gesprekId={gesprek} mijnNaam={member.display_name} kind
@@ -49,7 +49,7 @@ export default function KindBellen() {
     {melding && <div className="error">{melding}</div>}
     {fout && !data && <div className="error">Dat lukte niet. Is er internet?</div>}
     {!data && !fout && <p className="muted">Even laden…</p>}
-    {data && !contacten.length && <div className="card"><p>Papa of mama kan bellen met opa en oma aanzetten.</p></div>}
+    {data && !contacten.length && <div className="card"><p>Papa of mama kan bellen met opa, oma en familie aanzetten.</p></div>}
     <div className="bel-contacten">
       {contacten.map((c) => <button key={c.id} className="bel-contact" disabled={bezig}
         onClick={() => bel(c.id, c.naam)}>

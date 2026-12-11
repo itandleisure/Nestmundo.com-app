@@ -71,3 +71,73 @@
 @media (max-width: 899px), (orientation: portrait) {
   .bel-video iframe, .bel-wacht { height: 42vh; }
 }
+
+/* ---------- Extra spelletjes tijdens het bellen ---------- */
+.bb-score { display: flex; gap: .5rem; justify-content: center; margin: .2rem 0 .4rem; }
+.bb-score span { border: 3px solid transparent; border-radius: 999px; padding: .2rem .8rem; font-weight: 800; background: var(--sand); }
+.bb-score span.aan { box-shadow: 0 3px 0 #0002; transform: scale(1.05); }
+/* Paartjes Samen */
+.bb-paar { --kol: 4; display: grid; grid-template-columns: repeat(var(--kol), 1fr); gap: 6px; max-width: min(100%, 480px); margin: .3rem auto; }
+.bb-kaart { aspect-ratio: 1; border-radius: 14px; border: 3px solid transparent; background: var(--navy) !important; font-size: clamp(1.3rem, 6vw, 2.4rem);
+  padding: 0; color: var(--ink) !important; transition: transform .25s; }
+.bb-kaart.open { background: #fff !important; border-color: var(--lijn); transform: rotateY(360deg); }
+.bb-kaart.gevonden { background: #fffaf0 !important; opacity: .85; }
+.bb-kaart:disabled { opacity: 1; cursor: default; }
+.bb-kaart-rug { font-size: .9em; opacity: .75; }
+/* Damboard en schaakbord */
+.bb-bord { --n: 8; display: grid; grid-template-columns: repeat(var(--n), 1fr); border-radius: 12px; overflow: hidden; border: 6px solid var(--navy);
+  max-width: min(100%, 480px); margin: .3rem auto; }
+.bb-vak { aspect-ratio: 1; border-radius: 0 !important; padding: 0; background: #f6e7d4 !important; display: grid; place-items: center; position: relative;
+  box-shadow: none !important; min-width: 0; }
+.bb-vak.donker { background: #c99a6b !important; }
+.bb-vak:disabled { opacity: 1; cursor: default; }
+.bb-vak.laatste { box-shadow: inset 0 0 0 3px #ffffffaa !important; }
+.bb-vak.gekozen { box-shadow: inset 0 0 0 4px var(--groen) !important; }
+.bb-vak.doel::after { content: ""; width: 32%; height: 32%; border-radius: 50%; background: #0a7a5599; position: absolute; }
+.bb-vak.doel.slaan::after { width: 86%; height: 86%; background: transparent; border: 4px solid #b3261ecc; }
+.bb-stuk { position: relative; display: grid; place-items: center; width: 82%; }
+.bb-stuk svg { width: 100%; height: auto; }
+.bb-kroon { position: absolute; top: -12%; font-size: clamp(.7rem, 3vw, 1.2rem); }
+.bb-schaakstuk { font-size: clamp(1.3rem, 7.5vw, 2.6rem); line-height: 1; text-shadow: 0 2px 0 #163a5b, 0 0 2px #163a5b; }
+/* Teken en Raad */
+.bb-teken-kop { display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; align-items: center; margin-bottom: .3rem; font-weight: 600; }
+.bb-woord { font-size: 1.2rem; }
+.bb-sterren { color: var(--zacht); font-size: .9rem; }
+.bb-blad { display: block; width: 100%; max-width: 480px; aspect-ratio: 1; margin: 0 auto; background: #fff; border: 3px solid var(--lijn); border-radius: 16px; touch-action: none; }
+.bb-blad.tekent { border-color: var(--terra); cursor: crosshair; }
+.bb-lijn { fill: none; stroke: #163a5b; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-width: 5px; }
+.bb-opties { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: .5rem; margin-top: .5rem; }
+.bb-opties button { flex-direction: column; gap: 0; background: var(--sand) !important; color: var(--ink) !important; border: 2px solid var(--lijn); border-radius: 14px; padding: .4rem; }
+.bb-opties button.fout { opacity: .35; text-decoration: line-through; }
+.bb-optie-teken { font-size: 2rem; line-height: 1.1; }
+
+/* ---------- Telefoon (en tablet staand): video en spel samen in beeld, zonder scrollen ---------- */
+@media (max-width: 899px), (orientation: portrait) {
+  .bel-scherm:not(.bel-klaar) { display: flex; flex-direction: column; height: 100dvh; padding: .4rem; gap: .4rem; }
+  .bel-scherm:not(.bel-klaar) .bel-video { flex: none; height: 46dvh; min-height: 0; border-radius: 14px; }
+  .bel-scherm.met-spel .bel-video { height: 30dvh; }
+  .bel-scherm .bel-video iframe, .bel-scherm .bel-wacht { height: 100%; min-height: 0; flex: 1; }
+  .bel-scherm .bel-video .bel-ophang { right: .5rem; bottom: .5rem; font-size: .9rem; padding: .45rem .8rem; }
+  .bel-scherm .bel-melding { position: absolute; top: 0; left: 0; right: 0; font-size: .8rem; padding: .25rem .5rem; z-index: 1; }
+  .bel-scherm .bel-spel { flex: 1; min-height: 0; overflow: auto; padding: .5rem; border-radius: 14px; }
+  .bel-kop { font-size: 1rem; margin: 0 0 .4rem; }
+  .bel-spellen { grid-template-columns: repeat(4, 1fr); gap: .4rem; }
+  .bel-spelknop { padding: .4rem .2rem; font-size: .72rem; border-radius: 12px; }
+  .bel-spelknop .vak-icoon { width: 40px; height: 40px; }
+  .bel-uitleg { font-size: .8rem; margin: .3rem 0; }
+  .bel-spelkop { margin-bottom: .1rem; }
+  .bel-spelkop strong { font-size: .95rem; }
+  .bel-beurt { margin: .1rem 0 .2rem; font-size: .95rem; }
+  .bel-scherm .sm-spelers { margin: .1rem 0 .2rem; gap: .3rem; }
+  .bel-scherm .sm-speler { padding: .1rem .6rem .1rem .3rem; font-size: .85rem; }
+  /* Borden passen in de ruimte onder de video: niet breder dan de hoogte die over is. */
+  .bel-scherm .sm-vier, .bel-scherm .sm-drie, .bel-scherm .sm-hokjes, .bel-scherm .bb-bord, .bel-scherm .bb-paar, .bel-scherm .bb-blad {
+    max-width: min(100%, calc(100dvh - 30dvh - 11rem)); margin: .2rem auto; }
+  .bel-scherm .sm-zeeen { margin: .2rem 0; grid-template-columns: 2fr 1fr; gap: .5rem; }
+  .bel-scherm .sm-eigen { max-width: none; margin: 0; }
+  .bel-scherm .sm-zee-kop { font-size: .8rem; }
+  .bel-knoppen { margin-top: .4rem; }
+  .bel-knoppen button { padding: .45rem .9rem; }
+  .bb-opties { grid-template-columns: repeat(4, 1fr); gap: .3rem; }
+  .bb-optie-teken { font-size: 1.6rem; }
+}

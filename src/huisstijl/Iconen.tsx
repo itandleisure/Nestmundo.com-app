@@ -520,6 +520,24 @@ const iconen: Record<string, () => React.ReactNode> = {
     <path d="M62 60c1 8 7 14 15 15l3-4-5-4-3 2c-3-1-5-3-6-6l2-3-4-5z" fill={K.wit} />
     <path d="M22 26a8 8 0 0 1 6-4" stroke={K.wit} strokeWidth="3" fill="none" {...S} opacity=".7" />
   </>,
+  // Dam in het Nest: een damboard met eitjes en een kroontje.
+  dammen: () => <>
+    <rect x="12" y="12" width="72" height="72" rx="10" fill={K.perzikLicht} />
+    {[0, 1, 2, 3].flatMap((r) => [0, 1, 2, 3].map((c) => (r + c) % 2 ? <rect key={`${r}${c}`} x={12 + c * 18} y={12 + r * 18} width="18" height="18" fill={K.terra} opacity=".55" /> : null))}
+    <ellipse cx="39" cy="60" rx="11" ry="13" fill={K.honing} /><ellipse cx="35" cy="55" rx="3" ry="4" fill={K.wit} opacity=".6" />
+    <ellipse cx="57" cy="38" rx="11" ry="13" fill={K.terra} /><ellipse cx="53" cy="33" rx="3" ry="4" fill={K.wit} opacity=".6" />
+    <path d="M47 20l4 6 6-7 6 7 4-6v10H47z" fill={K.honingDonker} />
+  </>,
+  // Koningsjacht: een koningsstuk met een kroon.
+  koningsjacht: () => <>
+    <circle cx="48" cy="48" r="38" fill={K.luchtLicht} />
+    <path d="M30 80h36l-4-10H34z" fill={K.navy} />
+    <path d="M36 70c2-12 4-22 2-30h20c-2 8 0 18 2 30z" fill={K.navy} />
+    <ellipse cx="48" cy="40" rx="14" ry="5" fill={K.diep} />
+    <path d="M34 34l4-14 6 8 4-12 4 12 6-8 4 14z" fill={K.honing} />
+    <circle cx="48" cy="14" r="3.5" fill={K.honing} />
+    <path d="M40 50v14" stroke={K.wit} strokeWidth="3" {...S} opacity=".5" />
+  </>,
   ster: () => <path d="M48 10l11 23 25 3-18 17 5 25-23-12-23 12 5-25-18-17 25-3z" fill={K.honing} />,
 };
 

@@ -16,11 +16,11 @@ interface Beheer {
   groeten: { soort: Groet; minuten: number | null; created_at: string; kind: string; opa: string; opa_avatar: string }[];
 }
 
-const AVATARS = ["👵", "👴", "🧓", "👩", "👨"];
+const AVATARS = ["👵", "👴", "🧓", "👩", "👨", "👩‍🦰", "👨‍🦱", "🧔", "👱‍♀️", "🧑"];
 const wanneer = (s: string) => new Date(s).toLocaleString("nl-NL", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 export function opaLinkTekst(naam: string, url: string) {
-  return `Hoi ${naam}! Met deze link kun je de kleinkinderen bellen (met een spelletje erbij), zien wat ze leren en ze een duimpje sturen. `
+  return `Hoi ${naam}! Met deze link kun je met de kinderen bellen (met een spelletje erbij), zien wat ze leren en ze een duimpje sturen. `
     + `Ook kun je een verhaaltje voorlezen:\n${url}\n\n`
     + "Je hebt geen account nodig. De eerste keer bellen vraagt je telefoon of de camera en microfoon aan mogen: kies Toestaan. "
     + "Deze link is alleen voor jou, stuur hem niet door.";
@@ -74,11 +74,11 @@ export default function OpaOmaOuder() {
     <TopBar />
     <div className="wrap">
       <p><Link to="/">← Terug</Link></p>
-      <h1>👵 Opa en oma</h1>
+      <h1>👵 Familie en vrienden</h1>
       <div className="card">
-        <p style={{ marginTop: 0 }}>Opa en oma kunnen met de kinderen <strong>videobellen en tijdens het bellen samen een spelletje doen</strong>,
+        <p style={{ marginTop: 0 }}>Opa en oma, maar ook een oom, tante, peetoom of een vriend van de familie kunnen met de kinderen <strong>videobellen en tijdens het bellen samen een spelletje doen</strong>,
           zien wat de kinderen deze week hebben geleerd en ze een <strong>duimpje, hartje, ster of knuffel</strong> sturen, of wat extra speeltijd.</p>
-        <p className="muted" style={{ marginBottom: 0 }}>Jij bepaalt per kind wat mag; alles staat eerst uit. Opa en oma zien alleen welke vakken
+        <p className="muted" style={{ marginBottom: 0 }}>Jij bepaalt per kind wat mag; alles staat eerst uit. Zij zien alleen welke vakken
           er geoefend zijn en hoe vaak, geen antwoorden of fouten. Er wordt niets opgenomen en er is geen chat. Jij ziet hieronder wie wanneer belde.</p>
       </div>
 
@@ -118,7 +118,7 @@ export default function OpaOmaOuder() {
 
       <div className="card">
         {nieuw ? <>
-          <label>Naam (zo ziet het kind het)<input type="text" value={naam} maxLength={40} placeholder="Bijvoorbeeld Oma Ria" onChange={(e) => setNaam(e.target.value)} /></label>
+          <label>Naam (zo ziet het kind het)<input type="text" value={naam} maxLength={40} placeholder="Bijvoorbeeld Oma Ria of Tante Ans" onChange={(e) => setNaam(e.target.value)} /></label>
           <div className="row" style={{ gap: ".4rem", margin: ".5rem 0" }}>
             {AVATARS.map((a) => <button key={a} className={`chip ${avatar === a ? "on" : ""}`} style={{ fontSize: "1.4rem" }} onClick={() => setAvatar(a)}>{a}</button>)}
           </div>
@@ -127,15 +127,15 @@ export default function OpaOmaOuder() {
             <button className="secondary" onClick={() => setNieuw(false)}>Annuleren</button>
           </div>
         </> : <>
-          <button onClick={() => { setNieuw(true); setLink(null); }}>➕ Opa of oma toevoegen (met een link)</button>
-          <p className="muted" style={{ marginBottom: 0 }}>Met een link heeft opa of oma geen account nodig. Liever met een eigen account?
+          <button onClick={() => { setNieuw(true); setLink(null); }}>➕ Iemand toevoegen (met een link)</button>
+          <p className="muted" style={{ marginBottom: 0 }}>Met een link is geen account nodig. Liever met een eigen account?
             Gebruik <Link to="/uitnodigen">Uitnodigen</Link>.</p>
         </>}
       </div>
 
       {b.kinderen.length > 0 && <div className="card">
-        <h2 style={{ marginTop: 0 }}>⏰ Extra speeltijd van opa en oma</h2>
-        <p className="muted" style={{ marginTop: 0 }}>Hoeveel minuten opa en oma samen per dag extra mogen geven.</p>
+        <h2 style={{ marginTop: 0 }}>⏰ Extra speeltijd van familie en vrienden</h2>
+        <p className="muted" style={{ marginTop: 0 }}>Hoeveel minuten zij samen per dag extra mogen geven.</p>
         {b.kinderen.map((k) => <label key={k.id} className="row" style={{ justifyContent: "space-between", fontWeight: 500 }}>
           <span>{k.avatar} {k.naam}</span>
           <select style={{ width: "auto" }} value={k.speeltijd} onChange={(e) => speeltijd(k.id, Number(e.target.value))}>
