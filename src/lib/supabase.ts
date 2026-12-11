@@ -41,6 +41,8 @@ export interface Family {
   goals: string[];
   onboarded_at: string | null;
   timezone: string;
+  // Land waar het gezin woont (ISO-code, bijv. ES). Bepaalt samen met timezone wanneer de dag begint.
+  land?: string | null;
   // "speelvriend": gratis gezin dat via een uitnodiging alleen Samen spelen mag (zie migratie speelvriend).
   soort?: "volledig" | "speelvriend";
   // Keuze van het gezin: tablet vastzetten op Nestmundo (stappenplan in Beheer → Tablet).

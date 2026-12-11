@@ -12,6 +12,7 @@ import type { BelSpelId, SamenSpelId } from "../../supabase/functions/_shared/sa
 import { DamBord, PaarBord, SchaakBord, TekenBord } from "./BelBorden";
 import "../pages/kind/games/samen/samen.css";
 import "./belscherm.css";
+import { verversInBeeld } from "../lib/verversen";
 
 const SPELLEN: { id: BelSpelId; icoon: string; vanaf6?: boolean }[] = [
   { id: "vier", icoon: "vierinhetnest" }, { id: "drie", icoon: "drieopeentak" },
@@ -82,8 +83,7 @@ function Gesprekscherm({ wie, gesprekId, mijnNaam, kind = false, onKlaar }: {
   // Om de paar seconden: wie is er, hoeveel video is er nog, wat deed de ander in het spel?
   useEffect(() => {
     ping();
-    const t = window.setInterval(ping, 2000);
-    return () => window.clearInterval(t);
+    return verversInBeeld(ping, 2000);
   }, [ping]);
 
   // Zodra het gesprek loopt: de link van de videokamer ophalen.

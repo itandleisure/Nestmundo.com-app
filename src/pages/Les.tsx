@@ -4,6 +4,7 @@ import { useSession } from "../lib/session";
 import { errText, supabase } from "../lib/supabase";
 import { serverFunctie, uurTekst } from "../lib/coaches";
 import { Melden } from "./ouder/CoachLessen";
+import { verversInBeeld } from "../lib/verversen";
 
 type Lokaal = {
   les_id: string; rol: "coach" | "leerling" | "kijker"; naam: string; andere_naam: string; start_at: string; eind_at: string;
@@ -34,8 +35,7 @@ export default function Les() {
   // Zolang we nog niet binnen zijn: elke 15 seconden kijken (de coach ziet ook of er een ouder meekijkt).
   useEffect(() => {
     if (l?.url && l.rol !== "coach") return;
-    const t = setInterval(laad, 15_000);
-    return () => clearInterval(t);
+    return verversInBeeld(laad, 15_000);
   }, [l?.url, l?.rol, laad]);
 
   const terug = l?.rol === "coach" ? "/coach" : kind ? "/kind" : "/taalcoaches/lessen";

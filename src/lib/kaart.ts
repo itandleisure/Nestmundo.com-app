@@ -96,10 +96,16 @@ export const prijsTekst = (x: Prijs | null) => (x === "gratis" ? "Gratis" : x ==
 export const START: [number, number] = [36.72, -4.42];
 export const START_ZOOM = 9;
 
-// Kaarttegels. Later te vervangen door een betaalde aanbieder (MapTiler e.d.) via VITE_KAART_TEGELS.
-export const TEGELS = import.meta.env.VITE_KAART_TEGELS || "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+// Kaarttegels en adressen zoeken. De gratis diensten van OpenStreetMap verbieden druk gebruik door apps.
+// Staat VITE_MAPTILER_KEY in Vercel (MapTiler, Zwitsers, AVG-proof), dan gebruiken we MapTiler voor tegels en zoeken.
+// Zonder sleutel blijft alles werken op OpenStreetMap, goed genoeg voor de proef met een paar gezinnen.
+// VITE_KAART_TEGELS kan elke andere aanbieder instellen (een URL met {z}/{x}/{y}).
+const MAPTILER = (import.meta.env.VITE_MAPTILER_KEY as string | undefined)?.trim() || "";
+const OSM_BRON = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>';
+export const TEGELS = import.meta.env.VITE_KAART_TEGELS
+  || (MAPTILER ? `https://api.maptiler.com/maps/streets-v2/256/{z}/{x}/{y}.png?key=${MAPTILER}` : "https://tile.openstreetmap.org/{z}/{x}/{y}.png");
 export const TEGELS_BRON = import.meta.env.VITE_KAART_BRON
-  || '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>';
+  || (MAPTILER ? `<a href="https://www.maptiler.com/copyright/" target="_blank" rel="noreferrer">© MapTiler</a> ${OSM_BRON}` : OSM_BRON);
 
 export function leeftijdTekst(min: number | null, max: number | null) {
   if (min == null && max == null) return "alle leeftijden";
@@ -151,7 +157,13 @@ export function gevondenPlekken(): Record<string, [number, number] | null> {
   try { return JSON.parse(localStorage.getItem(ZOEK_KEY) || "{}"); } catch { return {}; }
 }
 export async function zoekOpNaam(naam: string, plaats: string): Promise<[number, number] | null> {
-  const vraag = async (q: string) => {
+  const vraag = async (q: string): Promise<[number, number] | null> => {
+    if (MAPTILER) {
+      const r = await fetch(`https://api.maptiler.com/geocoding/${encodeURIComponent(q)}.json?limit=1&language=nl&key=${MAPTILER}`);
+      const d = r.ok ? await r.json() : null;
+      const c = d?.features?.[0]?.center;
+      return Array.isArray(c) ? [Number(c[1]), Number(c[0])] : null;
+    }
     const r = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=nl&q="
       + encodeURIComponent(q));
     const d = r.ok ? await r.json() : [];

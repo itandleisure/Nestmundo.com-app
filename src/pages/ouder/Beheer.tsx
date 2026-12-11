@@ -8,6 +8,7 @@ import ChildSettings from "./ChildSettings";
 import ProfielEdit from "../../components/ProfielEdit";
 import Vinkjes from "../../components/Vinkjes";
 import { GezinTalen, PersoonTalen } from "../../components/Talen";
+import { GezinLand } from "../../components/LandKeuze";
 import { HOME_SECTIONS, LEARN_SUBJECTS } from "../../lib/sections";
 import Leerstof from "./Leerstof";
 import Channels from "./Channels";
@@ -100,6 +101,7 @@ export default function Beheer() {
         {tab === "leerstof" && !isMe && (kid ? <Leerstof key={kid.id} kid={kid} onChanged={load} /> : noKids)}
         {tab === "filmpjes" && <Channels embedded />}
         {tab === "gezin" && <>
+          {family && <GezinLand key={`land-${family.id}`} family={family} onSaved={saved} />}
           {family && <GezinTalen key={family.id} family={family} onSaved={saved} />}
           {mijnProfiel}
           <div className="card">

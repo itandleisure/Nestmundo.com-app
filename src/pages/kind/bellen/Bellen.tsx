@@ -8,6 +8,7 @@ import { useSession } from "../../../lib/session";
 import { supabase } from "../../../lib/supabase";
 import { speak } from "../../../lib/words";
 import "../../../components/belscherm.css";
+import { verversInBeeld } from "../../../lib/verversen";
 
 export default function KindBellen() {
   const { member, preview } = useSession();
@@ -81,8 +82,7 @@ export function OpaOmaOpStart({ data, wie, onSpeeltijd }: { data: Overzicht | nu
     if (!member || member.role !== "child") return;
     const laad = () => supabase.rpc("kind_groeten", { p_member_id: member.id }).then(({ data: d }) => setGroeten((d as typeof groeten) ?? []));
     laad();
-    const t = window.setInterval(laad, 30000);
-    return () => window.clearInterval(t);
+    return verversInBeeld(laad, 30_000);
   }, [member]);
 
   async function antwoord(ja: boolean) {
