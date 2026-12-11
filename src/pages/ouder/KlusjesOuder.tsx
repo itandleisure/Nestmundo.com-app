@@ -6,7 +6,7 @@ import { useSession } from "../../lib/session";
 import { errText, supabase } from "../../lib/supabase";
 import { DOEL_PICTOS, KLUS_PICTOS, KlusPicto } from "../../huisstijl/KlusPicto";
 import {
-  DAG_LANG, DAGEN, euro, haalSpaarpot, POT_NAAM, type Band, type Klus, type Pot, type Spaarpot,
+  DAG_LANG, DAGEN, euro, haalSpaarpot, POT_NAAM, VORMEN, type Band, type Vorm, type Klus, type Pot, type Spaarpot,
 } from "../../lib/klusjes";
 
 interface Kind { id: string; display_name: string; avatar: string; age_band: Band | null }
@@ -39,15 +39,18 @@ export default function KlusjesOuder() {
   const [klusjes, setKlusjes] = useState<Klus[]>([]);
   const [meldingen, setMeldingen] = useState<Melding[]>([]);
   const [geladen, setGeladen] = useState(false);
+  const [vormen, setVormen] = useState<Record<string, Vorm>>({});
 
   const laad = useCallback(async () => {
     if (!family) return;
-    const [{ data: k }, { data: kl }, { data: m }] = await Promise.all([
+    const [{ data: k }, { data: kl }, { data: m }, { data: z }] = await Promise.all([
       supabase.from("family_members").select("id, display_name, avatar, age_band").eq("family_id", family.id).eq("role", "child").order("created_at"),
       supabase.from("klusjes").select("*").eq("family_id", family.id).order("created_at"),
       supabase.from("klus_meldingen").select("*, klusjes(titel, picto, bedrag_cent, minuten)").eq("family_id", family.id)
         .order("created_at", { ascending: false }).limit(40),
+      supabase.from("zakgeld").select("member_id, vorm").eq("family_id", family.id),
     ]);
+    setVormen(Object.fromEntries(((z as { member_id: string; vorm: Vorm }[]) ?? []).map((x) => [x.member_id, x.vorm])));
     setKinderen((k as Kind[]) ?? []);
     setKlusjes((kl as Klus[]) ?? []);
     setMeldingen((m as Melding[]) ?? []);
@@ -73,19 +76,20 @@ export default function KlusjesOuder() {
           <button role="tab" aria-selected={huidig === "zakgeld"} className={`chip${huidig === "zakgeld" ? " on" : ""}`} onClick={() => kies("zakgeld")}>🐷 Zakgeld</button>
         </div>
         {geladen && !kinderen.length && <div className="card"><p>Voeg eerst een kind toe.</p><Link className="btn" to="/kind-toevoegen">➕ Kind toevoegen</Link></div>}
-        {huidig === "bekijken" && <Bekijken wacht={wacht} klaar={meldingen.filter((m) => m.status !== "wacht").slice(0, 15)} kind={kind} opnieuw={laad} />}
+        {huidig === "bekijken" && <Bekijken wacht={wacht} klaar={meldingen.filter((m) => m.status !== "wacht").slice(0, 15)} kind={kind} opnieuw={laad} tijd={(id) => vormen[id] === "speeltijd"} />}
         {huidig === "klusjes" && kinderen.length > 0 && <KlusjesLijst klusjes={klusjes} kinderen={kinderen} opnieuw={laad} />}
         {huidig === "zakgeld" && kinderen.map((k) => <ZakgeldKind key={k.id} kind={k} />)}
+        {huidig === "zakgeld" && kinderen.length > 0 && <p className="muted">Per kind kies je zelf de beloning: muntjes, euro's met centen of alleen speeltijd. Standaard gaat het volgens de leeftijd.</p>}
       </div>
     </>
   );
 }
 
 // ---------------------------------------------------------------- Bekijken
-function Bekijken({ wacht, klaar, kind, opnieuw }: { wacht: Melding[]; klaar: Melding[]; kind: (id: string) => Kind | undefined; opnieuw: () => void }) {
+function Bekijken({ wacht, klaar, kind, opnieuw, tijd }: { wacht: Melding[]; klaar: Melding[]; kind: (id: string) => Kind | undefined; opnieuw: () => void; tijd: (id: string) => boolean }) {
   return <>
     {!wacht.length && <p className="muted">Er wacht niets op je. Als een kind op "Klaar!" tikt, zie je het hier en op je startscherm.</p>}
-    {wacht.map((m) => <Beoordeel key={m.id} m={m} kind={kind(m.member_id)} klaar={opnieuw} />)}
+    {wacht.map((m) => <Beoordeel key={m.id} m={m} kind={kind(m.member_id)} klaar={opnieuw} alleenTijd={tijd(m.member_id)} />)}
     {klaar.length > 0 && <>
       <h2 style={{ marginTop: "1.5rem" }}>Eerder bekeken</h2>
       {klaar.map((m) => <div key={m.id} className="card ko-melding">
@@ -100,7 +104,7 @@ function Bekijken({ wacht, klaar, kind, opnieuw }: { wacht: Melding[]; klaar: Me
   </>;
 }
 
-function Beoordeel({ m, kind, klaar }: { m: Melding; kind?: Kind; klaar: () => void }) {
+function Beoordeel({ m, kind, klaar, alleenTijd }: { m: Melding; kind?: Kind; klaar: () => void; alleenTijd: boolean }) {
   const [bericht, setBericht] = useState(COMPLIMENTEN[0]);
   const [aanpassen, setAanpassen] = useState(false);
   const [cent, setCent] = useState(m.klusjes?.bedrag_cent ?? 0);
@@ -123,7 +127,8 @@ function Beoordeel({ m, kind, klaar }: { m: Melding; kind?: Kind; klaar: () => v
       <KlusPicto naam={m.klusjes?.picto ?? "ster"} size={64} />
       <div>
         <strong>{kind?.avatar} {kind?.display_name ?? "Kind"} is klaar met: {m.klusjes?.titel ?? "een klusje"}</strong>
-        <div className="muted">Om {wanneer} · {beloning(aanpassen ? cent : m.klusjes?.bedrag_cent ?? 0, aanpassen ? min : m.klusjes?.minuten ?? 0)}</div>
+        <div className="muted">Om {wanneer} · {beloning(alleenTijd ? 0 : aanpassen ? cent : m.klusjes?.bedrag_cent ?? 0, aanpassen ? min : m.klusjes?.minuten ?? 0)}
+          {alleenTijd && " (alleen speeltijd voor dit kind)"}</div>
       </div>
     </div>
     <div className="ko-rij" style={{ marginTop: ".6rem" }}>
@@ -269,7 +274,7 @@ function ZakgeldKind({ kind }: { kind: Kind }) {
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState("");
   const [ok, setOk] = useState("");
-  const groot = kind.age_band === "10-12";
+  const groot = kind.age_band === "10-12" && (!pot?.vorm || pot.vorm === "euros");
 
   const zet = (p: Spaarpot | null) => {
     setPot(p);
@@ -303,8 +308,14 @@ function ZakgeldKind({ kind }: { kind: Kind }) {
       <span className="ko-saldo">{euro(pot.totaal)}</span>
     </div>
     {groot && <p className="muted" style={{ margin: ".2rem 0" }}>{(["uitgeven", "sparen", "geven"] as Pot[]).map((p) => `${POT_NAAM[p]} ${euro(pot.potjes[p])}`).join(" · ")}</p>}
-    {kind.age_band && <p className="muted" style={{ fontSize: ".85rem", margin: ".2rem 0 .6rem" }}>{kind.age_band} jaar: {LEEFTIJD_TIP[kind.age_band]}</p>}
+    <label>Beloning voor {kind.display_name}</label>
+    <div className="ko-rij">{VORMEN.map((v) => <button key={v.id ?? "leeftijd"} className={`chip${(pot.vorm ?? null) === v.id ? " on" : ""}`} disabled={bezig}
+      onClick={() => rpc("zakgeld_vorm", { p_member_id: kind.id, p_vorm: v.id }, v.id ? `${kind.display_name}: ${v.label.replace(/^\S+ /, "").toLowerCase()}.` : `${kind.display_name}: volgens leeftijd.`)}>{v.label}</button>)}</div>
+    <p className="muted" style={{ fontSize: ".85rem", margin: "0 0 .6rem" }}>{pot.vorm ? VORMEN.find((v) => v.id === pot.vorm)?.uitleg
+      : kind.age_band ? `${kind.age_band} jaar: ${LEEFTIJD_TIP[kind.age_band]}` : VORMEN[0].uitleg}</p>
 
+    {pot.vorm === "speeltijd" && pot.week_cent > 0 && <p className="muted">Let op: het vaste zakgeld van {euro(pot.week_cent)} per week loopt nog door. Zet het op 0 als je dat niet wilt.</p>}
+    {(pot.vorm !== "speeltijd" || pot.week_cent > 0 || pot.totaal > 0) && <>
     <label>Vast zakgeld per week</label>
     <div className="row" style={{ alignItems: "center" }}>
       <input type="text" inputMode="decimal" placeholder="€ 0,00" value={week} onChange={(e) => setWeek(e.target.value)} style={{ width: "7rem", margin: 0 }} aria-label="Bedrag per week" />
@@ -335,6 +346,7 @@ function ZakgeldKind({ kind }: { kind: Kind }) {
         p_deel_sparen: pot.deel_sparen, p_deel_geven: pot.deel_geven }, cent ? "Spaardoel bewaard." : "Spaardoel weggehaald.")) setDoelOpen(false);
     }} annuleer={() => setDoelOpen(false)} />}
 
+    </>}
     {fout && <div className="error">{fout}</div>}
     {ok && <p style={{ color: "var(--groen)", margin: ".4rem 0 0" }}>✓ {ok}</p>}
     {pot.boekingen.length > 0 && <details style={{ marginTop: ".6rem" }}>

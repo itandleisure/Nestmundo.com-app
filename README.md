@@ -90,7 +90,8 @@ voor spelletjes en filmpjes.
   Per leeftijdsgroep: **3-5** muntjes en plaatjes zonder bedragen, alles voorgelezen; **6-7** hele euro's en muntjes tellen,
   spaardoel tot 20 euro als rondjes; **8-9** euro's met centen, zelf een spaardoel kiezen en zien hoeveel weken het nog duurt;
   **10-12** budgetteren met drie potjes (uitgeven, sparen, geven), een eigen verdeling van wat binnenkomt, geld verplaatsen
-  en een afschrift. Database: `klusjes`, `klus_meldingen`, `zakgeld`, `zakgeld_boekingen`; schrijven alleen via functies
+  en een afschrift. Ouders kunnen per kind zelf de vorm kiezen (Zakgeld → "Beloning voor …"): volgens leeftijd (standaard),
+  muntjes, euro's met centen, of alleen speeltijd (dan leveren klusjes geen zakgeld op). Kolom `zakgeld.vorm`, functie `zakgeld_vorm`. Database: `klusjes`, `klus_meldingen`, `zakgeld`, `zakgeld_boekingen`; schrijven alleen via functies
   (`klus_klaar`, `klus_beoordelen`, `klus_opslaan`, `zakgeld_status`, `zakgeld_weekgeld`, `zakgeld_boeken`,
   `zakgeld_verplaatsen`, `zakgeld_plan`). Speeltijd gaat via `playtime_bonus` (reden `klusje`).
 - **Filmpjes**: alleen YouTube-kanalen die ouders kiezen, in de officiële speler (youtube-nocookie.com).

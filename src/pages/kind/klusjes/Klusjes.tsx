@@ -10,7 +10,7 @@ import { Confetti } from "../../../huisstijl/Feest";
 import { VakIcoon } from "../../../huisstijl/Iconen";
 import { KlusPicto, Munt } from "../../../huisstijl/KlusPicto";
 import {
-  geldVoorKind, haalKlusjesVandaag, haalSpaarpot, nieuwGoedgekeurd, type Band, type KlusVandaag, type Spaarpot,
+  geldVoorKind, haalKlusjesVandaag, weergave, haalSpaarpot, nieuwGoedgekeurd, type Band, type KlusVandaag, type Spaarpot,
 } from "../../../lib/klusjes";
 
 // Wat je krijgt, in woorden om voor te lezen.
@@ -42,9 +42,12 @@ export function Beloning({ cent, min, band }: { cent: number; min: number; band:
 export default function Klusjes() {
   const { member, preview } = useSession();
   const online = useOnline();
-  const band = member?.age_band;
   const [lijst, setLijst] = useState<KlusVandaag[] | null>(null);
   const [pot, setPot] = useState<Spaarpot | null>(null);
+  // Ouders kiezen per kind de vorm (muntjes, euro's of alleen speeltijd); anders volgens leeftijd.
+  const band = weergave(member?.age_band, pot?.vorm);
+  const tijd = pot?.vorm === "speeltijd";
+  const kleuter = member?.age_band === "3-5";
   const [feest, setFeest] = useState(false);
   const [fout, setFout] = useState("");
 
@@ -53,16 +56,17 @@ export default function Klusjes() {
     const [l, p] = await Promise.all([haalKlusjesVandaag(member.id), haalSpaarpot(member.id)]);
     setLijst(l ?? []);
     setPot(p);
+    const b = weergave(member.age_band, p?.vorm);
     if (l && !preview) {
       const nieuw = nieuwGoedgekeurd(member.id, l);
       if (nieuw.length) {
         setFeest(true);
         const k = nieuw[0];
-        const zin = beloningZin(k.kreeg_cent ?? 0, k.kreeg_minuten ?? 0, band);
+        const zin = beloningZin(k.kreeg_cent ?? 0, k.kreeg_minuten ?? 0, b);
         void spreek(`Papa of mama vindt het goed gedaan!${zin ? ` Je krijgt ${zin}.` : ""}`, "nl", { wacht: true });
       }
     }
-  }, [member, preview, band]);
+  }, [member, preview]);
 
   useEffect(() => { if (online) laad(); }, [laad, online]);
   // Elke halve minuut kijken of papa of mama al heeft gekeken.
@@ -73,7 +77,7 @@ export default function Klusjes() {
   }, [online, lijst, laad]);
 
   function lees(k: KlusVandaag) {
-    const zin = beloningZin(k.bedrag_cent, k.minuten, band);
+    const zin = beloningZin(tijd ? 0 : k.bedrag_cent, k.minuten, band);
     const uitleg = k.status === "wacht" ? "Papa of mama komt kijken."
       : k.status === "goed" ? "Dit klusje is klaar. Goed gedaan!"
       : zin ? `Dan krijg je ${zin}. Druk op het groene vinkje als je klaar bent.` : "Druk op het groene vinkje als je klaar bent.";
@@ -105,25 +109,25 @@ export default function Klusjes() {
         {preview && <p className="muted" style={{ textAlign: "center" }}>Je kijkt mee als ouder: "Klaar!" werkt hier niet.</p>}
         {fout && <div className="error">{fout}</div>}
 
-        {pot?.actief && <Link to="/kind/spaarpot" className="kl-spaarbalk">
+        {pot?.actief && !tijd && <Link to="/kind/spaarpot" className="kl-spaarbalk">
           <VakIcoon naam="spaarpot" size={56} />
           <span><strong>Mijn spaarpot</strong>
             <span>{band === "3-5" ? "Kijk hoeveel muntjes erin zitten" : geldVoorKind(pot.totaal, band)}</span></span>
           <span className="kl-pijl">→</span>
         </Link>}
 
-        <div className={`kl-lijst${band === "3-5" ? " klein" : ""}`}>
+        <div className={`kl-lijst${kleuter ? " klein" : ""}`}>
           {lijst?.map((k) => (
             <div key={k.id} className={`kl-kaart kl-s-${k.status ?? "open"}`}>
               <button className="kl-plaatje" onClick={() => lees(k)} aria-label={`${k.titel}, voorlezen`}>
-                <KlusPicto naam={k.picto} size={band === "3-5" ? 110 : 88} />
+                <KlusPicto naam={k.picto} size={kleuter ? 110 : 88} />
                 <span className="kl-luister" aria-hidden="true">🔊</span>
               </button>
               <div className="kl-midden">
                 <strong className="kl-titel">{k.titel}</strong>
                 {k.status === "goed"
                   ? <Beloning cent={k.kreeg_cent ?? 0} min={k.kreeg_minuten ?? 0} band={band} />
-                  : <Beloning cent={k.bedrag_cent} min={k.minuten} band={band} />}
+                  : <Beloning cent={tijd ? 0 : k.bedrag_cent} min={k.minuten} band={band} />}
                 {k.bericht && <span className="kl-bericht">💬 {k.bericht}</span>}
                 {k.status === "opnieuw" && !k.bericht && <span className="kl-bericht">🔁 Nog een keer proberen</span>}
               </div>
@@ -133,7 +137,7 @@ export default function Klusjes() {
                 {(k.status === null || k.status === "opnieuw") &&
                   <button className="kl-vink" disabled={!online || !!preview} onClick={() => klaar(k)} aria-label="Klaar!">
                     <svg viewBox="0 0 40 40" width="44" height="44" aria-hidden="true"><path d="M9 21l8 8 15-17" stroke="#fff" strokeWidth="6" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                    {band !== "3-5" && <span>Klaar!</span>}
+                    {!kleuter && <span>Klaar!</span>}
                   </button>}
               </div>
             </div>
