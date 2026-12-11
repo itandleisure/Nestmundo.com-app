@@ -26,6 +26,7 @@ interface Partij {
   id: string; spel: string; groep: string; speler_a: string; speler_b: string; status: string;
   beurt: number; winnaar: number | null; punten_a: number; punten_b: number; versie: number; updated_at: string;
   klaar_op?: string | null;
+  reactie_a?: string | null; reactie_b?: string | null;
 }
 
 // Punten voor het klassement: winnen 3, gelijk 2, verliezen 1 (meedoen telt ook). Opgeven: 0.
@@ -149,6 +150,16 @@ Deno.serve(async (req) => {
           Object.assign(wijziging, { status: "klaar", winnaar: u.winnaar, punten_a: pa, punten_b: pb, klaar_op: new Date().toISOString() });
         }
         const n = await bewaar(p, wijziging, staat);
+        if (!n) return json(req, { error: "opnieuw" }, 409);
+        return antwoord(req, n, staat, wie);
+      }
+
+      // Na afloop één vaste emoticon naar de tegenstander. Geen tekst, geen chat.
+      case "reactie": {
+        const EMO = ["duim", "feest", "klap", "lach", "hand", "wauw"];
+        if (!["klaar", "opgegeven"].includes(p.status)) return json(req, { error: "Dat kan pas als het spel klaar is." }, 409);
+        if (typeof body.emoticon !== "string" || !EMO.includes(body.emoticon)) return json(req, { error: "bad_request" }, 400);
+        const n = await bewaar(p, wie === 0 ? { reactie_a: body.emoticon } : { reactie_b: body.emoticon });
         if (!n) return json(req, { error: "opnieuw" }, 409);
         return antwoord(req, n, staat, wie);
       }

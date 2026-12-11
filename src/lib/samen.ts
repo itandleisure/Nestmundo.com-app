@@ -94,6 +94,15 @@ export const SAMEN_INFO: Record<SamenSpelId, { naam: string; kort: string; regel
   },
 };
 
+// Na een potje mag je de ander één van deze vaste emoticons sturen. Bewust geen chat of eigen tekst.
+export type Emoticon = "duim" | "feest" | "klap" | "lach" | "hand" | "wauw";
+export const EMOTICONS: { id: Emoticon; teken: string; naam: string }[] = [
+  { id: "duim", teken: "👍", naam: "Duimpje" }, { id: "feest", teken: "🎉", naam: "Feest" },
+  { id: "klap", teken: "👏", naam: "Goed gedaan" }, { id: "lach", teken: "😄", naam: "Leuk!" },
+  { id: "hand", teken: "🤝", naam: "Goed gespeeld" }, { id: "wauw", teken: "😮", naam: "Wauw" },
+];
+export const emoticonTeken = (e?: string | null) => EMOTICONS.find((x) => x.id === e)?.teken ?? "";
+
 // Kleuren van de twee spelers (eigen kleuren uit de huisstijl).
 export const SPELER_KLEUR = ["#e3ae3f", "#c8643b"] as const; // honing, terra
 export const SPELER_NAAM_KLEUR = ["geel", "oranje"] as const;
@@ -105,6 +114,7 @@ export interface Partij {
   id: string; spel: SamenSpelId; groep: string; speler_a: string; speler_b: string;
   status: "uitnodiging" | "bezig" | "klaar" | "opgegeven" | "geweigerd" | "ingetrokken" | "gestopt" | "verlopen";
   beurt: Speler; winnaar: Speler | null; punten_a: number; punten_b: number; versie: number; updated_at: string;
+  reactie_a?: Emoticon | null; reactie_b?: Emoticon | null;
 }
 export interface PartijAntwoord { partij: Partij; ik: Speler; staat: unknown }
 
@@ -127,7 +137,7 @@ export async function samenActie(body: Record<string, unknown>): Promise<PartijA
 export interface Tegenstander extends Bijnaam { member_id: string; soort: "gezin" | "vriend"; naam: string | null; avatar: string | null }
 export interface PartijRij extends Bijnaam {
   id: string; spel: SamenSpelId; groep: string; status: Partij["status"]; beurt: Speler; winnaar: Speler | null;
-  versie: number; updated_at: string; ik: Speler; punten: number;
+  versie: number; updated_at: string; ik: Speler; punten: number; ik_reactie?: Emoticon | null; tegen_reactie?: Emoticon | null;
   tegen_id: string; tegen_naam: string | null; tegen_avatar: string | null; tegen_a: string | null; tegen_b: string | null; tegen_nummer: number | null;
 }
 

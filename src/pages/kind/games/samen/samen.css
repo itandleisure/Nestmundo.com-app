@@ -107,3 +107,13 @@
 .sm-stand li:nth-child(3) .sm-plek { background: #eba07a; }
 .nest-avond .sm-klassement .muted, .nest-avond .sm-hub > .muted, .nest-avond .sm-hub p.muted { color: #dcebf9; }
 .sm-melding { display: block; width: 100%; text-align: left; font-size: 1.1rem; border: 3px solid var(--nm-honing, #efc56b) !important; cursor: pointer; }
+
+/* Emoticons na een potje (geen chat) */
+.sm-emo { text-align: center; margin: 1rem auto; padding: .8rem; border-radius: 20px; background: #ffffffe6; color: var(--nm-diep, #163a5b); max-width: 520px; }
+.sm-emo-van { font-weight: 800; font-size: 1.1rem; margin-bottom: .5rem; animation: sm-plof .4s ease-out; }
+.sm-emo-groot { font-size: 2.6rem; vertical-align: middle; }
+.sm-emo-vraag { font-weight: 700; margin-bottom: .4rem; }
+.sm-emo-knoppen { display: flex; gap: .5rem; justify-content: center; flex-wrap: wrap; }
+.sm-emo-knop { width: 64px; height: 64px; border-radius: 50%; border: 3px solid transparent; background: #f4efe8; font-size: 2rem; cursor: pointer; box-shadow: 0 4px 0 #1f4e7926 !important; padding: 0; }
+.sm-emo-knop.on { border-color: var(--nm-honing, #efc56b); background: #fdf1d3; transform: scale(1.1); }
+.sm-emo-klein { font-size: 1.6rem; }
