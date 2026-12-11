@@ -15,6 +15,7 @@ import { VerhuisgidsTegelTekst } from "./Verhuisgids";
 import { VerhaalMelding, VerhaalTegelTekst } from "./Verhuisverhaal";
 import { useNieuweAntwoorden } from "../../components/CommunityVragen";
 import { KlusjesMelding, useWachtendeKlusjes } from "./KlusjesOuder";
+import { usePrikbordNieuw } from "./Prikbord";
 import Startscherm, { type Snelkoppeling, type Tegel } from "./Startscherm";
 
 // Startscherm voor ouders (tegels in eigen volgorde, plus vastgezette snelkoppelingen): de verhuisgids (emigratie-checklist), zelf spelen, leren en filmpjes kijken, de kinderen van vandaag, en Beheer.
@@ -43,6 +44,7 @@ export default function ParentHome() {
   const nieuweAntwoorden = useNieuweAntwoorden();
   const aantalNieuw = nieuweAntwoorden.reduce((a, b) => a + b.aantal, 0);
   const klusjesWacht = useWachtendeKlusjes();
+  const prikbordNieuw = usePrikbordNieuw();
   const device = getDevice();
   const online = useOnline();
   const self = (path: string) => () => { startSelfPlay(); nav(path); };
@@ -61,6 +63,8 @@ export default function ParentHome() {
     { id: "coach", icoon: "🗣️", label: "Taalcoaches", to: "/taalcoaches", extra: <TaalcoachesTegelTekst /> },
     { id: "community", icoon: "💬", label: "Community", to: "/community",
       extra: aantalNieuw > 0 ? <span className="tile-bolletje" aria-label={`${aantalNieuw} nieuw`}>{aantalNieuw}</span> : null },
+    { id: "prikbord", icoon: "📌", label: "Prikbord", to: "/prikbord",
+      extra: prikbordNieuw > 0 ? <span className="tile-bolletje" aria-label={`${prikbordNieuw} nieuw`}>{prikbordNieuw}</span> : null },
     { id: "klusjes", icoon: "🧹", label: "Klusjes en zakgeld", to: "/klusjes",
       extra: klusjesWacht > 0 ? <span className="tile-bolletje" aria-label={`${klusjesWacht} te bekijken`}>{klusjesWacht}</span> : null },
     { id: "samen", icoon: "🌍", label: "Samen spelen", to: "/samenspelen" },
@@ -101,6 +105,10 @@ export default function ParentHome() {
         {nieuweAntwoorden.length > 0 && <Link to={`/community?onderwerp=${nieuweAntwoorden[0].onderwerp}`} className="card cm-melding">
           <strong>💬 {aantalNieuw === 1 ? "Er is een antwoord" : `Er zijn ${aantalNieuw} antwoorden`} op {nieuweAntwoorden.length === 1 ? "een vraag die je volgt" : `${nieuweAntwoorden.length} vragen die je volgt`}</strong>
           <p style={{ margin: ".25rem 0 0" }}>"{nieuweAntwoorden[0].vraag.length > 90 ? nieuweAntwoorden[0].vraag.slice(0, 90) + "…" : nieuweAntwoorden[0].vraag}" Bekijk het in de Community →</p>
+        </Link>}
+        {prikbordNieuw > 0 && <Link to="/prikbord" className="card cm-melding">
+          <strong>📌 {prikbordNieuw === 1 ? "Er is een nieuwe reactie" : `Er zijn ${prikbordNieuw} nieuwe reacties`} op het prikbord</strong>
+          <p style={{ margin: ".25rem 0 0" }}>Bekijk het op het prikbord →</p>
         </Link>}
         <h1>Hoi {member?.display_name}!</h1>
         <Startscherm tegels={tegels} snelkoppelingen={snelkoppelingen} />
