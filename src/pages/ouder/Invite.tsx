@@ -27,11 +27,11 @@ export default function Invite({ embedded = false }: { embedded?: boolean }) {
           <h1>Iemand uitnodigen</h1>
           <label>Wie nodig je uit?</label>
           <div className="row">
-            <button type="button" className={`chip ${role === "grandparent" ? "on" : ""}`} onClick={() => setRole("grandparent")}>👵 Opa of oma</button>
+            <button type="button" className={`chip ${role === "grandparent" ? "on" : ""}`} onClick={() => setRole("grandparent")}>👵 Opa, oma of familie</button>
             <button type="button" className={`chip ${role === "parent" ? "on" : ""}`} onClick={() => setRole("parent")}>🧑 Andere ouder</button>
           </div>
           <label htmlFor="n">Naam</label>
-          <input id="n" type="text" placeholder="Bijvoorbeeld: Oma Ria" value={name} onChange={(e) => setName(e.target.value)} />
+          <input id="n" type="text" placeholder="Bijvoorbeeld: Oma Ria of Tante Ans" value={name} onChange={(e) => setName(e.target.value)} />
           {err && <div className="error">{err}</div>}
           <button style={{ marginTop: "1rem" }}>Uitnodigingslink maken</button>
           {link && <div className="ok" style={{ wordBreak: "break-all" }}>
@@ -39,7 +39,7 @@ export default function Invite({ embedded = false }: { embedded?: boolean }) {
             <div><button type="button" className="link" onClick={() => navigator.clipboard.writeText(link)}>Kopiëren</button></div>
           </div>}
           <p className="muted" style={{ marginTop: ".75rem" }}>
-            {role === "parent" ? "Een ouder kan kinderen en instellingen beheren." : "Opa en oma kunnen meekijken, maar geen instellingen wijzigen."}</p>
+            {role === "parent" ? "Een ouder kan kinderen en instellingen beheren." : "Opa, oma en andere familie kunnen meekijken, maar geen instellingen wijzigen."}</p>
         </form>
       </div>
     </>

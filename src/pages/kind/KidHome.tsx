@@ -76,7 +76,7 @@ export default function KidHome() {
         <VakTegel nr={4} to="/kind/stickers" icoon="stickers" kleur="blad" titel="Stickerboek" alleenOnline={!gratis && !online} slot={slot("Stickerboek")} />
         {klusjes?.tonen && <VakTegel nr={5} to="/kind/klusjes" icoon="klusjes" kleur="honing" titel="Klusjes" bolletje={klusjes.open} />}
         {belContacten.length > 0 && <VakTegel nr={6} to="/kind/bellen" icoon="bellen" kleur="blad"
-          titel={belContacten.length === 1 ? `Bel ${belContacten[0].naam}` : "Bel opa en oma"} alleenOnline={!online} />}
+          titel={belContacten.length === 1 ? `Bel ${belContacten[0].naam}` : "Bellen"} alleenOnline={!online} />}
         {verhaal.gids?.vertrek && <VakTegel nr={7} to="/kind/verhuizen" icoon="verhuizen" kleur="perzik" titel="Ons verhuisavontuur" />}
         {gratis && <VakTegel nr={5} icoon="klusjes" kleur="honing" titel="Klusjes" slot={slot("Klusjes")} />}
       </div>

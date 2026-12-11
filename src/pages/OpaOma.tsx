@@ -74,7 +74,7 @@ export function OpaOmaPaneel({ wie, mijnNaam }: { wie: Wie; mijnNaam: string }) 
     {fout && <div className="error">{fout}</div>}
     {!kinderen && !fout && <p className="muted">Even laden…</p>}
     {kinderen && !kinderen.length && <div className="card">
-      <p style={{ margin: 0 }}>Hier kun je straks bellen met de kleinkinderen, samen een spelletje doen en zien wat ze leren.
+      <p style={{ margin: 0 }}>Hier kun je straks bellen met de kinderen, samen een spelletje doen en zien wat ze leren.
         Papa of mama zet in de app aan wat er kan.</p>
     </div>}
 
@@ -139,7 +139,7 @@ export default function GastOpaOma() {
           <OpaOmaPaneel wie={wie} mijnNaam={data.ik.naam} />
           <Link className="card" to={`/opname/${token}`} style={{ display: "block", textDecoration: "none", color: "inherit" }}>
             <strong>🎙️ Een verhaaltje voorlezen</strong>
-            <p className="muted" style={{ margin: ".2rem 0 0" }}>Spreek een boekje in. De kleinkinderen horen jouw stem op hun tablet.</p>
+            <p className="muted" style={{ margin: ".2rem 0 0" }}>Spreek een boekje in. De kinderen horen jouw stem op hun tablet.</p>
           </Link>
           <p className="muted">Deze link is alleen voor jou. Bewaar hem (bijvoorbeeld op je beginscherm) en stuur hem niet door.
             De eerste keer bellen vraagt je telefoon of de camera en microfoon aan mogen: kies <strong>Toestaan</strong>.</p>

@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { functionsUrl, publishableKey, supabase } from "./supabase";
 import { LEARN_SUBJECTS } from "./sections";
-import type { SamenSpelId, Speler } from "../../supabase/functions/_shared/samen/index.ts";
+import type { BelSpelId as SamenSpelId, Speler } from "../../supabase/functions/_shared/samen/index.ts";
 
 export interface Contact { id: string; naam: string; avatar: string; bellen: boolean; leren: boolean }
 export interface Tegoed { gebruikt: number; max: number; over: number }

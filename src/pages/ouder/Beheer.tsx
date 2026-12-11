@@ -26,7 +26,7 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 const TAB_KEY = "nestmundo.beheer.tab";
-const ROLE = { owner: "hoofdouder", parent: "ouder", grandparent: "opa/oma", child: "kind" } as Record<string, string>;
+const ROLE = { owner: "hoofdouder", parent: "ouder", grandparent: "familie", child: "kind" } as Record<string, string>;
 
 // Beheer voor ouders: knoppen bovenaan, één onderdeel tegelijk. De laatst gekozen knop wordt onthouden.
 // ?tab=... en ?kind=... openen meteen een onderdeel (gebruikt door snelkoppelingen op het startscherm).

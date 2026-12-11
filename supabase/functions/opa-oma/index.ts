@@ -6,7 +6,7 @@
 // Geheime sleutel in Supabase: WHEREBY_API_KEY.
 import { corsHeaders, json } from "../_shared/cors.ts";
 import { gebruikerId } from "../_shared/db.ts";
-import { isGroep, isSamenSpel, REGELS, SpelFout, type Speler } from "../_shared/samen/index.ts";
+import { BEL_REGELS, isBelSpel, isGroep, SpelFout, type Speler } from "../_shared/samen/index.ts";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!;
 const KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -50,7 +50,7 @@ async function laadGesprek(id: string, actor: string): Promise<Gesprek> {
 function spelZicht(g: Gesprek, wie: Speler) {
   if (!g.spel || !g.spel_staat) return null;
   // deno-lint-ignore no-explicit-any
-  const regels = REGELS[g.spel as keyof typeof REGELS] as any;
+  const regels = BEL_REGELS[g.spel as keyof typeof BEL_REGELS] as any;
   return {
     spel: g.spel, groep: g.spel_groep, status: g.spel_status, beurt: g.spel_beurt, winnaar: g.spel_winnaar, versie: g.versie,
     staat: g.spel_status === "bezig" ? regels.zicht(g.spel_staat, wie) : g.spel_staat,
@@ -158,13 +158,14 @@ Deno.serve(async (req) => {
       case "spel": {
         const g = await laadGesprek(gid, actor);
         if (g.status !== "bezig") return json(req, { error: "Neem eerst op." }, 409);
-        if (!isSamenSpel(body.spel)) return json(req, { error: "bad_request" }, 400);
+        if (!isBelSpel(body.spel)) return json(req, { error: "bad_request" }, 400);
         const kind = await api(`/rest/v1/family_members?id=eq.${g.kind_id}&select=age_band`);
         const band = (kind.data as { age_band: string | null }[] | null)?.[0]?.age_band;
         const groep = isGroep(band) ? band : "6-7";
-        const staat = REGELS[body.spel].nieuw(groep);
+        if (body.spel === "schaak" && groep === "3-5") return json(req, { error: "Koningsjacht is vanaf 6 jaar." }, 400);
+        const staat = BEL_REGELS[body.spel].nieuw(groep);
         const n = await bewaar(g, { spel: body.spel, spel_groep: groep, spel_staat: staat, spel_status: "bezig",
-          spel_beurt: REGELS[body.spel].beurt(staat), spel_winnaar: null });
+          spel_beurt: BEL_REGELS[body.spel].beurt(staat), spel_winnaar: null });
         if (!n) return json(req, { error: "opnieuw" }, 409);
         return json(req, { spel_info: spelZicht(n, g.kind_id === actor ? 0 : 1) });
       }
@@ -175,7 +176,7 @@ Deno.serve(async (req) => {
         if (g.status !== "bezig" || g.spel_status !== "bezig" || !g.spel) return json(req, { error: "Er is geen spelletje bezig." }, 409);
         if (typeof body.versie === "number" && body.versie !== g.versie) return json(req, { error: "opnieuw" }, 409);
         // deno-lint-ignore no-explicit-any
-        const regels = REGELS[g.spel as keyof typeof REGELS] as any;
+        const regels = BEL_REGELS[g.spel as keyof typeof BEL_REGELS] as any;
         const staat = regels.zet(g.spel_staat, wie, body.zet);
         const u = regels.uitslag(staat);
         const n = await bewaar(g, { spel_staat: staat, spel_beurt: regels.beurt(staat),

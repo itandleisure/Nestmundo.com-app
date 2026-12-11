@@ -233,13 +233,16 @@ voor spelletjes en filmpjes.
   `gezin-opheffen` alle bestanden (tekeningen, voorlezen, plekfoto's, supportfoto's), het gezin met alles wat eraan hangt en de
   inlogs van de gezinsleden (niet als iemand ook coach, beheerder of lid van een ander gezin is). Openbare plekken op de kaart
   blijven staan zonder gezin. Kan niet zolang er een taalles gepland staat of nog met een coach wordt afgerekend.
-- **Opa en oma** (ouders: `/opa-oma`, tegel op het ouderscherm, mobile first): ouders zetten per opa/oma en per kind aan wat mag
+- **Familie en vrienden** (voorheen "Opa en oma"; ouders: `/opa-oma`, tegel op het ouderscherm, mobile first): opa en oma, maar ook
+  een oom, tante, peetoom of vriend van de familie, met een eigen naam en plaatje (intern rol `grandparent`). Ouders zetten per persoon en per kind aan wat mag
   (alles staat eerst uit): **📞 bellen** en/of **⭐ zien wat het kind leert en iets sturen**, plus hoeveel extra speeltijd opa en oma
   samen per dag mogen geven (standaard tot 10 min, `child_settings.opa_oma_speeltijd`). Werkt voor opa/oma met een account
   (startscherm opa/oma) én zonder account met een opa/oma-link (`/opa/<link>`, dezelfde link als bij Voorlezen; aan te maken op
-  `/opa-oma` of bij Voorlezen). **Videobellen met een spelletje erbij**: het kind belt vanaf de tegel "Bel opa en oma" (of opa/oma
+  `/opa-oma` of bij Voorlezen). **Videobellen met een spelletje erbij**: het kind belt vanaf de tegel "Bel …" (of opa/oma
   belt het kind: "Oma belt!" over het hele scherm met een belletje); naast de video kiezen ze met een plaatje een spelletje
-  (Vier in het Nest, Drie op een Tak, Zeezoeker, Hokjespik) en spelen ieder op het eigen scherm. Video via Whereby Embedded
+  (Vier in het Nest, Drie op een Tak, Paartjes Samen, Teken en Raad, Zeezoeker, Hokjespik, Dam in het Nest, Koningsjacht vanaf 6 jaar)
+  en spelen ieder op het eigen scherm. Regels in `supabase/functions/_shared/samen/` (`paar.ts`, `dam.ts`, `schaak.ts`, `teken.ts`, `BEL_REGELS`);
+  Teken en Raad is samen (geen winnaar). Op de telefoon en een staande tablet staan video en spel samen in beeld zonder scrollen. Video via Whereby Embedded
   (Europees, geen opnames, geen chat), serverfunctie `opa-oma` (scheidsrechter met de spelregels van Samen spelen; geen
   klassement). **5 uur video per gezin per maand** zit in het abonnement (`video_tegoed`); daarna gaat het gesprek door met
   alleen geluid (de camera mag dan niet meer). De beltijd telt alleen als allebei aan de lijn zijn. Niet opgenomen na 45 seconden =
