@@ -203,11 +203,11 @@ export function MeldReactie({ reactie, sluit, gemeld, rpc = "meld_plek_reactie",
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="meldreactie-titel">
       <div className="card">
-        <h2 id="meldreactie-titel">{wat === "reactie" ? "Reactie" : "Bericht"} melden</h2>
+        <h2 id="meldreactie-titel">{wat[0].toUpperCase() + wat.slice(1)} melden</h2>
         <blockquote className="muted" style={{ margin: "0 0 .5rem" }}>{reactie.tekst}</blockquote>
-        <p className="muted">{wat === "reactie"
-          ? "De reactie verdwijnt meteen. Het gezin dat hem schreef of iemand van Nestmundo bekijkt hem daarna."
-          : "Het bericht verdwijnt meteen. Het gezin dat het schreef of iemand van Nestmundo bekijkt het daarna."} Niemand ziet wie meldde.</p>
+        <p className="muted">{wat === "bericht"
+          ? "Het bericht verdwijnt meteen. Het gezin dat het schreef of iemand van Nestmundo bekijkt het daarna."
+          : `De ${wat} verdwijnt meteen. Het gezin dat hem schreef of iemand van Nestmundo bekijkt hem daarna.`} Niemand ziet wie meldde.</p>
         {REDENEN.map((r) => (
           <label key={r.id} className="plekfoto-vinkje">
             <input type="radio" name="reden" value={r.id} checked={reden === r.id} onChange={() => setReden(r.id)} />

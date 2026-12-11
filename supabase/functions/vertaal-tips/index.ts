@@ -1,4 +1,4 @@
-// Vertaalt de tips bij één plek (plek_ref) of de community-vragen in één onderwerp (onderwerp, of "alle") naar de taal van de lezer, via DeepL (geheime sleutel DEEPL_API_KEY in Supabase).
+// Vertaalt de tips bij één plek (plek_ref), de community-vragen in één onderwerp (onderwerp, of "alle") of de aanbevelingen bij één bedrijf (bedrijf_id) naar de taal van de lezer, via DeepL (geheime sleutel DEEPL_API_KEY in Supabase).
 // Elke tip wordt per taal maar één keer vertaald; daarna komt de vertaling uit de database.
 // Privacy: naar DeepL gaat alleen de tekst van de tip, zonder naam, gezin of plek.
 // Gebruik voor echte gezinnen DeepL API Pro: dan bewaart DeepL de teksten niet en traint er niet mee.
@@ -15,22 +15,28 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json(req, { error: "method" }, 405);
   if (!DEEPL) return json(req, { error: "geen_sleutel" }, 503);
 
-  const body = await req.json().catch(() => null) as { plek_ref?: string; onderwerp?: string; taal?: string } | null;
+  const body = await req.json().catch(() => null) as { plek_ref?: string; onderwerp?: string; bedrijf_id?: string; taal?: string } | null;
   const plekRef = String(body?.plek_ref ?? "").slice(0, 120);
   const onderwerp = String(body?.onderwerp ?? "").slice(0, 20);
+  const bedrijfId = String(body?.bedrijf_id ?? "");
   const taal = String(body?.taal ?? "").toLowerCase();
-  if ((!plekRef && !onderwerp) || !DOEL[taal]) return json(req, { error: "bad_request" }, 400);
-  const gids = !plekRef;
+  const bedrijf = /^[0-9a-f-]{36}$/i.test(bedrijfId);
+  if ((!plekRef && !onderwerp && !bedrijf) || !DOEL[taal]) return json(req, { error: "bad_request" }, 400);
+  const gids = !plekRef && !bedrijf;
+  const soort = bedrijf ? "bedrijf" : gids ? "gids" : "plek";
+  const TE_VERTALEN = { bedrijf: "aanbevelingen_te_vertalen", gids: "community_te_vertalen", plek: "tips_te_vertalen" }[soort];
+  const BEWAAR = { bedrijf: "bewaar_aanbeveling_vertalingen", gids: "bewaar_gids_vertalingen", plek: "bewaar_tip_vertalingen" }[soort];
 
   // Namens de lezer vragen welke tips nog vertaald moeten worden (de database controleert of dat mag).
-  const r = await fetch(`${URL_}/rest/v1/rpc/${gids ? "community_te_vertalen" : "tips_te_vertalen"}`, {
+  const r = await fetch(`${URL_}/rest/v1/rpc/${TE_VERTALEN}`, {
     method: "POST",
     headers: {
       apikey: req.headers.get("apikey") ?? "",
       Authorization: req.headers.get("authorization") ?? "",
       "Content-Type": "application/json",
     },
-    body: JSON.stringify(gids ? { p_onderwerp: onderwerp === "alle" ? null : onderwerp, p_taal: taal } : { p_plek_ref: plekRef, p_taal: taal }),
+    body: JSON.stringify(bedrijf ? { p_bedrijf_id: bedrijfId, p_taal: taal }
+      : gids ? { p_onderwerp: onderwerp === "alle" ? null : onderwerp, p_taal: taal } : { p_plek_ref: plekRef, p_taal: taal }),
   });
   if (!r.ok) return json(req, { error: "geen_toegang" }, 403);
   const tips = (await r.json()) as { id: string; tekst: string }[];
@@ -52,7 +58,7 @@ Deno.serve(async (req) => {
 
   const headers: Record<string, string> = { apikey: SERVICE, "Content-Type": "application/json" };
   if (SERVICE.startsWith("eyJ")) headers.Authorization = `Bearer ${SERVICE}`;
-  const s = await fetch(`${URL_}/rest/v1/rpc/${gids ? "bewaar_gids_vertalingen" : "bewaar_tip_vertalingen"}`, {
+  const s = await fetch(`${URL_}/rest/v1/rpc/${BEWAAR}`, {
     method: "POST", headers, body: JSON.stringify({ p_items: items }),
   });
   if (!s.ok) return json(req, { error: "opslaan_mislukt" }, 500);
