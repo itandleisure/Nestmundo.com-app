@@ -4,6 +4,8 @@ import { errText, supabase, type Member } from "../../lib/supabase";
 import { useSession } from "../../lib/session";
 import ChildForm from "../../components/ChildForm";
 import TopBar from "../../components/TopBar";
+import { LandKeuze } from "../../components/LandKeuze";
+import { raadLand, tijdzoneVoor } from "../../lib/tijdzones";
 
 const LANGS = [
   { key: "nl", label: "Nederlands", flag: "🇳🇱" },
@@ -28,6 +30,8 @@ export default function Onboarding() {
   const [goals, setGoals] = useState<string[]>(["taal", "schermtijd"]);
   const [familyName, setFamilyName] = useState("");
   const [parentName, setParentName] = useState("");
+  const [land, setLand] = useState<string | null>(() => raadLand());
+  const [tijdzone, setTijdzone] = useState(() => { const l = raadLand(); return l ? tijdzoneVoor(l) : "Europe/Madrid"; });
   const [kids, setKids] = useState<Member[]>([]);
   const [err, setErr] = useState("");
 
@@ -45,11 +49,14 @@ export default function Onboarding() {
   async function createFamily() {
     setErr("");
     if (!familyName.trim()) return setErr("Vul een naam voor je gezin in.");
-    const { error } = await supabase.rpc("create_family", {
+    if (!land) return setErr("Kies in welk land jullie wonen.");
+    const { data: fid, error } = await supabase.rpc("create_family", {
       p_name: familyName.trim(), p_language: language, p_learn_language: learn,
       p_goals: goals, p_parent_name: parentName.trim() || null,
     });
     if (error) return setErr(errText(error));
+    // Land en tijdzone apart opslaan; mislukt dat, dan kan de ouder het later in Beheer → Gezin zetten.
+    if (fid) await supabase.from("families").update({ land, timezone: tijdzone }).eq("id", fid as string);
     await reload();
     setStep(3);
   }
@@ -103,6 +110,9 @@ export default function Onboarding() {
           <input id="fname" type="text" maxLength={80} placeholder="Bijvoorbeeld: Familie Jansen" value={familyName} onChange={(e) => setFamilyName(e.target.value)} />
           <label htmlFor="pname">Hoe noemen de kinderen jou?</label>
           <input id="pname" type="text" maxLength={40} placeholder="Bijvoorbeeld: Mama of Papa" value={parentName} onChange={(e) => setParentName(e.target.value)} />
+          <label htmlFor="land">In welk land wonen jullie?</label>
+          <LandKeuze land={land} tijdzone={tijdzone} onChange={(l, t) => { setLand(l); setTijdzone(t); }} />
+          <p className="muted" style={{ marginTop: ".25rem" }}>Zo begint de speeltijd elke nacht om 00:00 in jullie eigen tijd opnieuw.</p>
           <p className="muted" style={{ marginTop: ".75rem" }}>Jij wordt de hoofdouder: je beheert het gezin en later ook het abonnement.</p>
           {err && <div className="error">{err}</div>}
           <div className="row" style={{ marginTop: "1rem" }}>

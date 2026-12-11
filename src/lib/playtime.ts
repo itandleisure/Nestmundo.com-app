@@ -155,7 +155,7 @@ function leftFor(st: PlaytimeStatus, memberId: string, section: "games" | "video
 }
 
 // Houdt de speeltijd bij zolang een spel of filmpje open staat.
-// Meldt elke 30 seconden het verbruik aan de server; zonder internet wordt het op dit toestel bewaard.
+// Meldt elke minuut het verbruik aan de server (en meteen als de app naar de achtergrond gaat); zonder internet wordt het op dit toestel bewaard.
 export function usePlaytimeMeter(memberId: string | undefined, section: "games" | "videos", active = true) {
   const [remaining, setRemaining] = useState<number | null>(null);
   const last = useRef(Date.now());
@@ -181,7 +181,7 @@ export function usePlaytimeMeter(memberId: string | undefined, section: "games" 
     if (!memberId || !active || isSelfPlay()) return;
     last.current = Date.now();
     haalStatus(memberId).then((st) => setRemaining(leftFor(st, memberId, section)));
-    const t = setInterval(report, 30_000);
+    const t = setInterval(report, 60_000);
     const tick = setInterval(() => setRemaining((r) => (r == null ? r : Math.max(r - 1, 0))), 1000);
     const onHide = () => { if (document.visibilityState === "hidden") report(); else last.current = Date.now(); };
     document.addEventListener("visibilitychange", onHide);

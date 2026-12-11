@@ -12,6 +12,7 @@ import { KlusPicto, Munt } from "../../../huisstijl/KlusPicto";
 import {
   geldVoorKind, haalKlusjesVandaag, weergave, haalSpaarpot, nieuwGoedgekeurd, type Band, type KlusVandaag, type Spaarpot,
 } from "../../../lib/klusjes";
+import { verversInBeeld } from "../../../lib/verversen";
 
 // Wat je krijgt, in woorden om voor te lezen.
 function beloningZin(cent: number, min: number, band: Band | null | undefined, st = 0) {
@@ -74,8 +75,7 @@ export default function Klusjes() {
   // Elke halve minuut kijken of papa of mama al heeft gekeken.
   useEffect(() => {
     if (!online || !lijst?.some((k) => k.status === "wacht")) return;
-    const t = setInterval(laad, 30000);
-    return () => clearInterval(t);
+    return verversInBeeld(laad, 60_000);
   }, [online, lijst, laad]);
 
   function lees(k: KlusVandaag) {

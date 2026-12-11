@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { supabase } from "../../lib/supabase";
 import { LEARN_SUBJECTS } from "../../lib/sections";
 import { uurTekst } from "../../lib/coaches";
+import { verversInBeeld } from "../../lib/verversen";
 
 type Les = { id: string; coach_voornaam: string; coach_avatar: string; start_at: string; duur_min: number; ouder_in_buurt: boolean };
 type Huiswerk = { coach_voornaam: string; coach_avatar: string; huiswerk: string[] };
@@ -20,8 +21,7 @@ export default function CoachlesBanner() {
     };
     laad();
     supabase.rpc("mijn_huiswerk").then(({ data }) => setHw(((data as Huiswerk[]) ?? [])[0] ?? null));
-    const t = setInterval(laad, 30_000);
-    return () => clearInterval(t);
+    return verversInBeeld(laad, 60_000);
   }, []);
 
   const open = les && nu > new Date(les.start_at).getTime() - 10 * 60_000;

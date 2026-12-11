@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { functionsUrl, publishableKey, supabase } from "./supabase";
 import type { SamenSpelId, Speler } from "../../supabase/functions/_shared/samen/index.ts";
+import { verversInBeeld } from "./verversen";
 
 export type { SamenSpelId } from "../../supabase/functions/_shared/samen/index.ts";
 
@@ -167,15 +168,19 @@ export function useSamenPartijen(memberId: string | undefined, actief = true) {
   useEffect(() => {
     if (!memberId || !actief) return;
     laad();
+    const wijziging = () => {
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(laad, 250);
+    };
+    // Alleen partijen waarin dit kind meespeelt. Zonder filter krijgt elk kind elke zet van iedereen binnen,
+    // en dat loopt vast bij veel gezinnen.
     const kanaal = supabase.channel(`samen-${memberId}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "samen_partijen" }, () => {
-        window.clearTimeout(timer.current);
-        timer.current = window.setTimeout(laad, 250);
-      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "samen_partijen", filter: `speler_a=eq.${memberId}` }, wijziging)
+      .on("postgres_changes", { event: "*", schema: "public", table: "samen_partijen", filter: `speler_b=eq.${memberId}` }, wijziging)
       .subscribe();
-    // Voor het geval live bijwerken niet lukt: elke 20 seconden opnieuw kijken.
-    const poll = window.setInterval(laad, 20000);
-    return () => { supabase.removeChannel(kanaal); window.clearInterval(poll); window.clearTimeout(timer.current); };
+    // Voor het geval live bijwerken niet lukt: elke minuut opnieuw kijken, alleen als het scherm in beeld is.
+    const stop = verversInBeeld(laad, 60_000);
+    return () => { supabase.removeChannel(kanaal); stop(); window.clearTimeout(timer.current); };
   }, [memberId, actief, laad]);
   return { partijen, fout, laad };
 }
@@ -207,8 +212,8 @@ export function usePartij(partijId: string | null, ik: string | undefined) {
         if (v > versie.current) laad();
       })
       .subscribe();
-    const poll = window.setInterval(laad, 8000);
-    return () => { supabase.removeChannel(kanaal); window.clearInterval(poll); };
+    const stop = verversInBeeld(laad, 15_000);
+    return () => { supabase.removeChannel(kanaal); stop(); };
   }, [partijId, ik, laad]);
   const doe = useCallback(async (body: Record<string, unknown>) => {
     if (!partijId || !ik) return;
