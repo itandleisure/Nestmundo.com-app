@@ -7,8 +7,10 @@ import { isParent } from "./lib/supabase";
 import Login from "./pages/Login";
 import ResetPassword from "./pages/ResetPassword";
 import AcceptInvite from "./pages/AcceptInvite";
+import Speelvriend from "./pages/Speelvriend";
 import Onboarding from "./pages/ouder/Onboarding";
 import ParentHome from "./pages/ouder/ParentHome";
+import SpeelvriendHome from "./pages/ouder/SpeelvriendHome";
 import ChildSettings from "./pages/ouder/ChildSettings";
 import AddChild from "./pages/ouder/AddChild";
 import Channels from "./pages/ouder/Channels";
@@ -69,7 +71,15 @@ function Home() {
   if (member.role === "child") return <Navigate to="/kind" replace />;
   if (member.role === "grandparent") return <GrandparentHome />;
   if (!family?.onboarded_at) return <Navigate to="/welkom" replace />;
+  if (family.soort === "speelvriend") return <SpeelvriendHome />;
   return <ParentHome />;
+}
+
+// Een kind van een gratis speelvriend-gezin heeft alleen de spelletjes (met Samen spelen).
+function KindStart() {
+  const { family } = useSession();
+  if (family?.soort === "speelvriend") return <Navigate to="/kind/spelletjes" replace />;
+  return <KidHome />;
 }
 
 function ParentOnly({ children }: { children: React.ReactNode }) {
@@ -121,6 +131,7 @@ export default function App() {
       <Route path="/inloggen" element={<Login />} />
       <Route path="/wachtwoord" element={<ResetPassword />} />
       <Route path="/uitnodiging/:token" element={<AcceptInvite />} />
+      <Route path="/speelvriend/:token" element={<Speelvriend />} />
       <Route path="/welkom" element={<ParentOnly><Onboarding /></ParentOnly>} />
       <Route path="/kind-toevoegen" element={<ParentOnly><AddChild /></ParentOnly>} />
       <Route path="/kinderen/:id" element={<ParentOnly><ChildSettings /></ParentOnly>} />
@@ -145,7 +156,7 @@ export default function App() {
       <Route path="/kaart" element={<Navigate to="/uitjes" replace />} />
       <Route path="/plekfotos" element={<AdultOnly><MijnPlekFotos /></AdultOnly>} />
       <Route path="/kinderen" element={<div className="kid nest-sfeer nest-dag"><KidPicker /></div>} />
-      <Route path="/kind" element={<ChildOnly><KidHome /></ChildOnly>} />
+      <Route path="/kind" element={<ChildOnly><KindStart /></ChildOnly>} />
       <Route path="/kind/verhaal" element={<ChildOnly><VerhaalVanDeDag /></ChildOnly>} />
       <Route path="/kind/leren" element={<ChildOnly><Learn /></ChildOnly>} />
       <Route path="/kind/leren/kassa" element={<ChildOnly><Kassa /></ChildOnly>} />

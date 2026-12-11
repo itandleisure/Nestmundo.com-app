@@ -41,6 +41,8 @@ export interface Family {
   goals: string[];
   onboarded_at: string | null;
   timezone: string;
+  // "speelvriend": gratis gezin dat via een uitnodiging alleen Samen spelen mag (zie migratie speelvriend).
+  soort?: "volledig" | "speelvriend";
 }
 
 export interface SectionStatus {
