@@ -43,6 +43,8 @@ export interface Family {
   timezone: string;
   // "speelvriend": gratis gezin dat via een uitnodiging alleen Samen spelen mag (zie migratie speelvriend).
   soort?: "volledig" | "speelvriend";
+  // Keuze van het gezin: tablet vastzetten op Nestmundo (stappenplan in Beheer → Tablet).
+  tablet_vastzetten?: boolean;
 }
 
 export interface SectionStatus {
