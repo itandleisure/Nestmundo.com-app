@@ -56,17 +56,19 @@ const schoon = (t: string) => t.replace(/\p{Extended_Pictographic}/gu, "").repla
 
 // Zeg een zin. Standaard stopt wat er nog klonk; met wacht: true komt hij erachteraan.
 // tempo: afspeelsnelheid van de opname (bijv. 0.75 = langzaam, om na te zeggen); ook de stem van het toestel gaat dan trager.
-export function spreek(tekst: string, taal: string, o: { karakter?: StemKarakter; wacht?: boolean; snelheid?: number; tempo?: number } = {}): Promise<void> {
+// Met toestel: true leest altijd het toestel voor (voor eigen tekst van een gezin, zoals de naam van een klusje:
+// die hoort niet in de gedeelde opnames).
+export function spreek(tekst: string, taal: string, o: { karakter?: StemKarakter; wacht?: boolean; snelheid?: number; tempo?: number; toestel?: boolean } = {}): Promise<void> {
   const t = schoon(tekst);
   if (!t) return Promise.resolve();
   if (!o.wacht) stilte();
   const mijn = beurt;
-  rij = rij.then(() => (mijn === beurt ? zeg(t, taal.slice(0, 2).toLowerCase(), o.karakter ?? "nesto", o.snelheid, mijn, o.tempo ?? 1) : undefined));
+  rij = rij.then(() => (mijn === beurt ? zeg(t, taal.slice(0, 2).toLowerCase(), o.karakter ?? "nesto", o.snelheid, mijn, o.tempo ?? 1, o.toestel) : undefined));
   return rij;
 }
 
-async function zeg(t: string, taal: string, karakter: StemKarakter, snelheid: number | undefined, mijn: number, tempo: number) {
-  const url = MENSELIJK.includes(taal) ? await opnameVoor(t, taal, karakter) : null;
+async function zeg(t: string, taal: string, karakter: StemKarakter, snelheid: number | undefined, mijn: number, tempo: number, alleenToestel = false) {
+  const url = MENSELIJK.includes(taal) && !alleenToestel ? await opnameVoor(t, taal, karakter) : null;
   if (mijn !== beurt) return;
   if (url && (await speel(url, mijn, tempo))) return;
   if (mijn === beurt) await toestel(t, taal, (snelheid ?? 0.88) * tempo);

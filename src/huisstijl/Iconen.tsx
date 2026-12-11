@@ -478,6 +478,25 @@ const iconen: Record<string, () => React.ReactNode> = {
     <circle cx="78" cy="30" r="12" fill="none" stroke={K.terra} strokeWidth="4.5" strokeDasharray="5 4" />
     <circle cx="38" cy="76" r="10" fill={K.wit} stroke={K.navy} strokeWidth="5" /><path d="M45 83l8 8" stroke={K.navy} strokeWidth="6" {...S} />
   </>,
+  klusjes: () => <>
+    <path d="M62 10L44 52" stroke={K.terraDonker} strokeWidth="7" {...S} />
+    <path d="M30 48l26 10-8 24c-1 3-4 4-7 3L18 76c-3-1-4-4-3-7z" fill={K.honing} />
+    <path d="M24 66l20 8M28 56l-4 12M38 60l-4 12M48 64l-4 12" stroke={K.honingDonker} strokeWidth="4" {...S} />
+    <path d="M74 52l4 9 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill={K.blad} />
+    <path d="M72 20l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z" fill={K.lucht} />
+    <path d="M34 52l14 5" stroke={K.wit} strokeWidth="4" {...S} opacity=".8" />
+  </>,
+  spaarpot: () => <>
+    <rect x="40" y="8" width="18" height="18" rx="9" fill={K.honing} />
+    <path d="M44 17h10" stroke={K.honingDonker} strokeWidth="3" {...S} />
+    <ellipse cx="46" cy="56" rx="34" ry="26" fill={K.perzik} />
+    <circle cx="76" cy="54" r="10" fill={K.perzik} /><circle cx="78" cy="54" r="5" fill={K.terra} />
+    <path d="M26 34l-4-10 12 4" fill={K.perzik} />
+    <rect x="38" y="32" width="18" height="5" rx="2.5" fill={K.terraDonker} />
+    <path d="M28 76v10M60 76v10" stroke={K.terra} strokeWidth="8" {...S} />
+    <circle cx="60" cy="48" r="3.5" fill={K.diep} />
+    <path d="M20 54a24 24 0 0 1 10-14" stroke={K.perzikLicht} strokeWidth="4" {...S} fill="none" />
+  </>,
   ster: () => <path d="M48 10l11 23 25 3-18 17 5 25-23-12-23 12 5-25-18-17 25-3z" fill={K.honing} />,
 };
 
