@@ -38,6 +38,7 @@ export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor }: {
   const [woord, setWoord] = useState(-1);
   const [ronde, setRonde] = useState(0);
   const [uit, setUit] = useState(false);
+  const [melding, setMelding] = useState("");
   const audio = useRef<HTMLAudioElement>(null);
   const beurt = useRef(0);
   const klokken = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -54,7 +55,7 @@ export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor }: {
     klokken.current.forEach(clearTimeout); klokken.current = [];
     try { speechSynthesis.cancel(); } catch { /* geen spraak */ }
     const a = audio.current;
-    if (a) { a.onended = null; a.pause(); }
+    if (a) { a.onended = null; a.onerror = null; a.pause(); }
     if (url.current?.startsWith("blob:")) URL.revokeObjectURL(url.current);
     url.current = null;
     setWoord(-1);
@@ -81,18 +82,33 @@ export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor }: {
     klokken.current.push(setTimeout(async () => {
       const opname = stem?.paginas[pagina];
       if (opname) {
-        const u = await (urlVoor ? urlVoor(opname.bestand, opname) : opnameUrl(opname.bestand));
+        const u = await (urlVoor ? urlVoor(opname.bestand, opname) : opnameUrl(opname.bestand)).catch(() => null);
         if (mijn !== beurt.current) { if (u?.startsWith("blob:")) URL.revokeObjectURL(u); return; }
         const a = audio.current;
         if (u && a) {
           url.current = u;
           a.src = u;
           a.onended = klaar;
-          a.play().catch(() => { if (mijn === beurt.current) setSpeelt(false); });
+          a.onerror = () => {
+            // Opname kan op dit toestel niet spelen (bijv. een formaat dat de browser niet kent): zeg het, en lees zelf voor.
+            if (mijn !== beurt.current) return;
+            a.onerror = null;
+            setMelding(`De opname van ${stem?.naam ?? "deze stem"} kan op dit toestel niet worden afgespeeld. De voorleesstem leest nu voor.`);
+            leesZelf();
+          };
+          a.play().catch((e: Error) => {
+            if (mijn !== beurt.current) return;
+            if (e?.name === "NotAllowedError") setSpeelt(false); // de browser wil eerst een tik: dan op ▶️ drukken
+            else a.onerror?.(new Event("error"));
+          });
           return;
         }
+        setMelding(`De opname van ${stem?.naam ?? "deze stem"} kon niet worden opgehaald. Is er internet? De voorleesstem leest nu voor.`);
       }
-      // Voorleesstem van het toestel.
+      leesZelf();
+    }, 600));
+    // Voorleesstem van het toestel.
+    function leesZelf() {
       const schatting = tekst.length * 85 + 2500;
       if (!("speechSynthesis" in window)) { klokken.current.push(setTimeout(klaar, schatting)); return; }
       const u = new SpeechSynthesisUtterance(tekst);
@@ -108,7 +124,7 @@ export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor }: {
       speechSynthesis.speak(u);
       // Sommige toestellen melden het einde niet: dan na een ruime schatting toch door.
       klokken.current.push(setTimeout(() => { try { if (!speechSynthesis.speaking) klaar(); } catch { klaar(); } }, schatting * 1.6));
-    }, 600));
+    }
     return stil;
   }, [pagina, speelt, zelf, stem, ronde]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -134,6 +150,7 @@ export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor }: {
         </p>}
       </div>
       <audio ref={audio} preload="auto" />
+      {melding && <p className="muted" role="status" style={{ textAlign: "center", margin: ".3rem 0 0" }}>{melding}</p>}
       <div className="lezer-knoppen">
         <button className="secondary" disabled={pagina === 0} onClick={() => naar(pagina - 1)} aria-label="Vorige bladzijde">◀</button>
         {!zelf && <button className="lezer-speel" onClick={() => setSpeelt((s) => !s)} aria-label={speelt ? "Pauze" : "Voorlezen"}>{speelt ? "⏸" : "▶️"}</button>}
