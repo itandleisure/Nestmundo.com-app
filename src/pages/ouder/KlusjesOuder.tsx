@@ -12,12 +12,13 @@ import {
 interface Kind { id: string; display_name: string; avatar: string; age_band: Band | null }
 interface Melding {
   id: string; klus_id: string; member_id: string; dag: string; status: string; created_at: string;
-  bedrag_cent: number; minuten: number; bericht: string | null; beoordeeld_at: string | null;
-  klusjes: { titel: string; picto: string; bedrag_cent: number; minuten: number } | null;
+  bedrag_cent: number; minuten: number; stickers?: number; bericht: string | null; beoordeeld_at: string | null;
+  klusjes: { titel: string; picto: string; bedrag_cent: number; minuten: number; stickers?: number } | null;
 }
 
 const GELD = [0, 10, 20, 50, 100, 200];
 const MINUTEN = [0, 5, 10, 15];
+const STICKERS = [0, 1, 2, 3];
 const COMPLIMENTEN = ["Goed gedaan! 👍", "Super, dankjewel! 💚", "Wat een hulp ben jij! ⭐"];
 const OPNIEUW = ["Nog niet helemaal af", "Kijk nog even goed", "Samen nog een keer?"];
 const LEEFTIJD_TIP: Record<string, string> = {
@@ -28,7 +29,8 @@ const LEEFTIJD_TIP: Record<string, string> = {
 };
 
 const naarCent = (s: string) => Math.round(parseFloat(s.replace(",", ".").replace(/[^0-9.]/g, "")) * 100) || 0;
-const beloning = (cent: number, min: number) => [cent ? euro(cent) : "", min ? `+${min} min speeltijd` : ""].filter(Boolean).join(" · ") || "Geen beloning";
+const beloning = (cent: number, min: number, st = 0) => [cent ? euro(cent) : "", min ? `+${min} min speeltijd` : "",
+  st ? `${st} ${st === 1 ? "sticker" : "stickers"} ⭐` : ""].filter(Boolean).join(" · ") || "Geen beloning";
 
 // Voor ouders (mobile first): klusjes goedkeuren, klusjes maken en zakgeld per kind.
 export default function KlusjesOuder() {
@@ -46,7 +48,7 @@ export default function KlusjesOuder() {
     const [{ data: k }, { data: kl }, { data: m }, { data: z }] = await Promise.all([
       supabase.from("family_members").select("id, display_name, avatar, age_band").eq("family_id", family.id).eq("role", "child").order("created_at"),
       supabase.from("klusjes").select("*").eq("family_id", family.id).order("created_at"),
-      supabase.from("klus_meldingen").select("*, klusjes(titel, picto, bedrag_cent, minuten)").eq("family_id", family.id)
+      supabase.from("klus_meldingen").select("*, klusjes(titel, picto, bedrag_cent, minuten, stickers)").eq("family_id", family.id)
         .order("created_at", { ascending: false }).limit(40),
       supabase.from("zakgeld").select("member_id, vorm").eq("family_id", family.id),
     ]);
@@ -96,7 +98,7 @@ function Bekijken({ wacht, klaar, kind, opnieuw, tijd }: { wacht: Melding[]; kla
         <KlusPicto naam={m.klusjes?.picto ?? "ster"} size={44} />
         <div>
           <strong>{kind(m.member_id)?.avatar} {kind(m.member_id)?.display_name}: {m.klusjes?.titel ?? "Klusje"}</strong>
-          <div className="muted">{m.status === "goed" ? `✅ ${beloning(m.bedrag_cent, m.minuten)}` : "🔁 Nog een keer gevraagd"}
+          <div className="muted">{m.status === "goed" ? `✅ ${beloning(m.bedrag_cent, m.minuten, m.stickers ?? 0)}` : "🔁 Nog een keer gevraagd"}
             {m.bericht ? ` · “${m.bericht}”` : ""} · {new Date(m.dag).toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "short" })}</div>
         </div>
       </div>)}
@@ -109,6 +111,7 @@ function Beoordeel({ m, kind, klaar, alleenTijd }: { m: Melding; kind?: Kind; kl
   const [aanpassen, setAanpassen] = useState(false);
   const [cent, setCent] = useState(m.klusjes?.bedrag_cent ?? 0);
   const [min, setMin] = useState(m.klusjes?.minuten ?? 0);
+  const [st, setSt] = useState(m.klusjes?.stickers ?? 0);
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState("");
   const wanneer = new Date(m.created_at).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
@@ -117,7 +120,8 @@ function Beoordeel({ m, kind, klaar, alleenTijd }: { m: Melding; kind?: Kind; kl
     setBezig(true); setFout("");
     const { error } = await supabase.rpc("klus_beoordelen", { p_melding_id: m.id, p_goed: goed,
       p_bericht: goed ? bericht : (COMPLIMENTEN.includes(bericht) ? "" : bericht),
-      p_bedrag_cent: goed && aanpassen ? cent : null, p_minuten: goed && aanpassen ? min : null });
+      p_bedrag_cent: goed && aanpassen ? cent : null, p_minuten: goed && aanpassen ? min : null,
+      p_stickers: goed && aanpassen ? st : null });
     setBezig(false);
     if (error) setFout(errText(error)); else klaar();
   }
@@ -127,7 +131,8 @@ function Beoordeel({ m, kind, klaar, alleenTijd }: { m: Melding; kind?: Kind; kl
       <KlusPicto naam={m.klusjes?.picto ?? "ster"} size={64} />
       <div>
         <strong>{kind?.avatar} {kind?.display_name ?? "Kind"} is klaar met: {m.klusjes?.titel ?? "een klusje"}</strong>
-        <div className="muted">Om {wanneer} · {beloning(alleenTijd ? 0 : aanpassen ? cent : m.klusjes?.bedrag_cent ?? 0, aanpassen ? min : m.klusjes?.minuten ?? 0)}
+        <div className="muted">Om {wanneer} · {beloning(alleenTijd ? 0 : aanpassen ? cent : m.klusjes?.bedrag_cent ?? 0, aanpassen ? min : m.klusjes?.minuten ?? 0,
+          aanpassen ? st : m.klusjes?.stickers ?? 0)}
           {alleenTijd && " (alleen speeltijd voor dit kind)"}</div>
       </div>
     </div>
@@ -136,7 +141,7 @@ function Beoordeel({ m, kind, klaar, alleenTijd }: { m: Melding; kind?: Kind; kl
     </div>
     <input type="text" maxLength={200} value={bericht} onChange={(e) => setBericht(e.target.value)} aria-label="Berichtje voor je kind" />
     {!aanpassen && <button className="link" onClick={() => setAanpassen(true)}>Beloning aanpassen</button>}
-    {aanpassen && <BeloningKiezen cent={cent} min={min} zetCent={setCent} zetMin={setMin} />}
+    {aanpassen && <BeloningKiezen cent={cent} min={min} st={st} zetCent={setCent} zetMin={setMin} zetSt={setSt} />}
     {fout && <div className="error">{fout}</div>}
     <div className="ko-knoppen">
       <button className="terra" disabled={bezig} onClick={() => geef(true)}>👍 Goedkeuren</button>
@@ -145,7 +150,8 @@ function Beoordeel({ m, kind, klaar, alleenTijd }: { m: Melding; kind?: Kind; kl
   </div>;
 }
 
-function BeloningKiezen({ cent, min, zetCent, zetMin }: { cent: number; min: number; zetCent: (n: number) => void; zetMin: (n: number) => void }) {
+function BeloningKiezen({ cent, min, st, zetCent, zetMin, zetSt }: { cent: number; min: number; st: number;
+  zetCent: (n: number) => void; zetMin: (n: number) => void; zetSt: (n: number) => void }) {
   const [eigen, setEigen] = useState(GELD.includes(cent) ? "" : (cent / 100).toFixed(2).replace(".", ","));
   return <>
     <label>Zakgeld</label>
@@ -154,6 +160,9 @@ function BeloningKiezen({ cent, min, zetCent, zetMin }: { cent: number; min: num
       onChange={(e) => { setEigen(e.target.value); zetCent(Math.min(naarCent(e.target.value), 2000)); }} aria-label="Ander bedrag" />
     <label>Extra speeltijd (die dag)</label>
     <div className="ko-rij">{MINUTEN.map((x) => <button key={x} className={`chip${min === x ? " on" : ""}`} onClick={() => zetMin(x)}>{x ? `+${x} min` : "Geen"}</button>)}</div>
+    <label>Stickers voor het stickerboek</label>
+    <div className="ko-rij">{STICKERS.map((x) => <button key={x} className={`chip${st === x ? " on" : ""}`} onClick={() => zetSt(x)}>{x ? `${x} ⭐` : "Geen"}</button>)}</div>
+    <p className="muted" style={{ marginTop: ".3rem", fontSize: ".85rem" }}>Een sticker gaat meteen in het stickerboek. Is het boek vol, dan komt de speeltijd voor een vol boek erbij.</p>
   </>;
 }
 
@@ -169,7 +178,7 @@ function KlusjesLijst({ klusjes, kinderen, opnieuw }: { klusjes: Klus[]; kindere
     setFout("");
     const { error } = await supabase.rpc("klus_opslaan", { p_family_id: k.family_id, p_id: k.id, p_picto: k.picto, p_titel: k.titel,
       p_eigen_titel: k.eigen_titel, p_member_ids: k.member_ids, p_dagen: k.dagen, p_eenmalig: k.eenmalig,
-      p_bedrag_cent: k.bedrag_cent, p_minuten: k.minuten, p_actief: !k.actief });
+      p_bedrag_cent: k.bedrag_cent, p_minuten: k.minuten, p_actief: !k.actief, p_stickers: k.stickers ?? 0 });
     if (error) setFout(errText(error)); else opnieuw();
   }
 
@@ -184,7 +193,7 @@ function KlusjesLijst({ klusjes, kinderen, opnieuw }: { klusjes: Klus[]; kindere
       <div style={{ flex: 1, minWidth: 0 }}>
         <strong>{k.titel}</strong>
         <div className="muted">{voorWie(k)} · {wanneer(k)}{k.actief ? "" : k.eenmalig ? " · gedaan" : " · gepauzeerd"}</div>
-        <div className="muted">{beloning(k.bedrag_cent, k.minuten)}</div>
+        <div className="muted">{beloning(k.bedrag_cent, k.minuten, k.stickers ?? 0)}</div>
         <div className="row" style={{ marginTop: ".3rem" }}>
           <button className="link" onClick={() => setBewerk(k)}>Aanpassen</button>
           <button className="link" onClick={() => aanUit(k)}>{k.actief ? "Pauzeren" : "Weer aanzetten"}</button>
@@ -203,6 +212,7 @@ function KlusBewerken({ klus, kinderen, klaar, annuleer }: { klus: Klus | null; 
   const [eenmalig, setEenmalig] = useState(klus?.eenmalig ?? false);
   const [cent, setCent] = useState(klus?.bedrag_cent ?? 20);
   const [min, setMin] = useState(klus?.minuten ?? 5);
+  const [st, setSt] = useState(klus?.stickers ?? 0);
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState("");
   const standaard = (id: string) => KLUS_PICTOS.find((p) => p.id === id)?.titel ?? "";
@@ -220,7 +230,7 @@ function KlusBewerken({ klus, kinderen, klaar, annuleer }: { klus: Klus | null; 
     setBezig(true); setFout("");
     const { error } = await supabase.rpc("klus_opslaan", { p_family_id: family.id, p_id: klus?.id ?? null, p_picto: picto,
       p_titel: titel.trim(), p_eigen_titel: titel.trim() !== standaard(picto), p_member_ids: wie.length ? wie : null,
-      p_dagen: eenmalig || !dagen.length ? null : [...dagen].sort(), p_eenmalig: eenmalig, p_bedrag_cent: cent, p_minuten: min,
+      p_dagen: eenmalig || !dagen.length ? null : [...dagen].sort(), p_eenmalig: eenmalig, p_bedrag_cent: cent, p_minuten: min, p_stickers: st,
       p_actief: klus ? (klus.eenmalig && !eenmalig ? true : klus.actief) : true });
     setBezig(false);
     if (error) setFout(errText(error)); else klaar();
@@ -251,7 +261,7 @@ function KlusBewerken({ klus, kinderen, klaar, annuleer }: { klus: Klus | null; 
       {DAGEN.map((d, i) => <button key={d} className={`chip${!eenmalig && dagen.includes(i + 1) ? " on" : ""}`}
         onClick={() => { setEenmalig(false); setDagen(wissel(dagen, i + 1)); }} aria-label={DAG_LANG[i]}>{d}</button>)}
     </div>
-    <BeloningKiezen cent={cent} min={min} zetCent={setCent} zetMin={setMin} />
+    <BeloningKiezen cent={cent} min={min} st={st} zetCent={setCent} zetMin={setMin} zetSt={setSt} />
     {fout && <div className="error">{fout}</div>}
     <div className="row" style={{ marginTop: ".8rem" }}>
       <button className="terra" disabled={bezig} onClick={bewaar}>💾 Bewaar</button>

@@ -21,12 +21,12 @@ export interface Kleinkind {
   speeltijd_max: number | null; speeltijd_gegeven: number | null;
   mijn_groeten: { soort: Groet; minuten: number | null; gezien: boolean }[] | null;
 }
-export type Groet = "duim" | "hart" | "ster" | "knuffel" | "speeltijd";
-export const GROETEN: { id: Exclude<Groet, "speeltijd">; teken: string; naam: string }[] = [
+export type Groet = "duim" | "hart" | "ster" | "knuffel" | "speeltijd" | "sticker";
+export const GROETEN: { id: Exclude<Groet, "speeltijd" | "sticker">; teken: string; naam: string }[] = [
   { id: "duim", teken: "👍", naam: "Duimpje" }, { id: "hart", teken: "❤️", naam: "Hartje" },
   { id: "ster", teken: "⭐", naam: "Ster" }, { id: "knuffel", teken: "🤗", naam: "Knuffel" },
 ];
-export const groetTeken = (s: Groet) => (s === "speeltijd" ? "⏰" : GROETEN.find((g) => g.id === s)?.teken ?? "💛");
+export const groetTeken = (s: Groet) => (s === "speeltijd" ? "⏰" : s === "sticker" ? "🏅" : GROETEN.find((g) => g.id === s)?.teken ?? "💛");
 
 // Wie ben ik: opa/oma met een link, of een ingelogd gezinslid.
 export type Wie = { token: string } | { ik: string };

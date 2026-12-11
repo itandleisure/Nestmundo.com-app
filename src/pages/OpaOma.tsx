@@ -102,6 +102,9 @@ export function OpaOmaPaneel({ wie, mijnNaam }: { wie: Wie; mijnNaam: string }) 
             {GROETEN.map((x) => <button key={x.id} disabled={!!bezig} onClick={() => geef(k, x.id)} aria-label={`Stuur een ${x.naam}`}>
               {x.teken}<small>{x.naam}</small></button>)}
           </div>
+          <button className="secondary" style={{ marginTop: ".5rem" }} disabled={!!bezig || !!k.mijn_groeten?.some((x) => x.soort === "sticker")}
+            onClick={() => geef(k, "sticker")}>🏅 Sticker voor het stickerboek</button>
+          <p className="muted" style={{ marginTop: ".3rem" }}>Eén sticker per dag. Is het stickerboek daarmee vol, dan krijgt {k.naam} extra speeltijd.</p>
           {(k.speeltijd_max ?? 0) > 0 && <>
             <div className="oo-speeltijd">
               {[5, 10, 15].map((m) => <button key={m} className="secondary" disabled={!!bezig || m > over} onClick={() => geef(k, "speeltijd", m)}>⏰ +{m} min</button>)}

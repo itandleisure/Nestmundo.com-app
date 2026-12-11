@@ -14,14 +14,15 @@ import {
 } from "../../../lib/klusjes";
 
 // Wat je krijgt, in woorden om voor te lezen.
-function beloningZin(cent: number, min: number, band: Band | null | undefined) {
-  const delen = [cent > 0 ? geldVoorKind(cent, band) : "", min > 0 ? `${min} minuten extra spelen` : ""].filter(Boolean);
+function beloningZin(cent: number, min: number, band: Band | null | undefined, st = 0) {
+  const delen = [cent > 0 ? geldVoorKind(cent, band) : "", min > 0 ? `${min} minuten extra spelen` : "",
+    st > 0 ? (st === 1 ? "een sticker voor je stickerboek" : `${st} stickers voor je stickerboek`) : ""].filter(Boolean);
   return delen.join(" en ");
 }
 
 // De beloning als plaatjes: muntjes en een klokje. Kleuters zien alleen plaatjes, daarna ook het bedrag.
-export function Beloning({ cent, min, band }: { cent: number; min: number; band: Band | null | undefined }) {
-  if (!cent && !min) return null;
+export function Beloning({ cent, min, band, st = 0 }: { cent: number; min: number; band: Band | null | undefined; st?: number }) {
+  if (!cent && !min && !st) return null;
   const klein = band === "3-5";
   const euros = Math.floor(cent / 100);
   const centen = cent % 100;
@@ -34,6 +35,7 @@ export function Beloning({ cent, min, band }: { cent: number; min: number; band:
         : <><Munt size={28} /><b>{geldVoorKind(cent, band)}</b></>}
     </span>}
     {min > 0 && <span className="kl-tijd"><VakIcoon naam="klok" size={30} /><b>+{min}{klein ? "" : " min"}</b></span>}
+    {st > 0 && <span className="kl-tijd"><VakIcoon naam="stickers" size={30} /><b>{klein ? "⭐".repeat(st) : `+${st}`}</b></span>}
   </span>;
 }
 
@@ -62,7 +64,7 @@ export default function Klusjes() {
       if (nieuw.length) {
         setFeest(true);
         const k = nieuw[0];
-        const zin = beloningZin(k.kreeg_cent ?? 0, k.kreeg_minuten ?? 0, b);
+        const zin = beloningZin(k.kreeg_cent ?? 0, k.kreeg_minuten ?? 0, b, k.kreeg_stickers ?? 0);
         void spreek(`Papa of mama vindt het goed gedaan!${zin ? ` Je krijgt ${zin}.` : ""}`, "nl", { wacht: true });
       }
     }
@@ -77,7 +79,7 @@ export default function Klusjes() {
   }, [online, lijst, laad]);
 
   function lees(k: KlusVandaag) {
-    const zin = beloningZin(tijd ? 0 : k.bedrag_cent, k.minuten, band);
+    const zin = beloningZin(tijd ? 0 : k.bedrag_cent, k.minuten, band, k.stickers ?? 0);
     const uitleg = k.status === "wacht" ? "Papa of mama komt kijken."
       : k.status === "goed" ? "Dit klusje is klaar. Goed gedaan!"
       : zin ? `Dan krijg je ${zin}. Druk op het groene vinkje als je klaar bent.` : "Druk op het groene vinkje als je klaar bent.";
@@ -126,8 +128,8 @@ export default function Klusjes() {
               <div className="kl-midden">
                 <strong className="kl-titel">{k.titel}</strong>
                 {k.status === "goed"
-                  ? <Beloning cent={k.kreeg_cent ?? 0} min={k.kreeg_minuten ?? 0} band={band} />
-                  : <Beloning cent={tijd ? 0 : k.bedrag_cent} min={k.minuten} band={band} />}
+                  ? <Beloning cent={k.kreeg_cent ?? 0} min={k.kreeg_minuten ?? 0} st={k.kreeg_stickers ?? 0} band={band} />
+                  : <Beloning cent={tijd ? 0 : k.bedrag_cent} min={k.minuten} st={k.stickers ?? 0} band={band} />}
                 {k.bericht && <span className="kl-bericht">💬 {k.bericht}</span>}
                 {k.status === "opnieuw" && !k.bericht && <span className="kl-bericht">🔁 Nog een keer proberen</span>}
               </div>

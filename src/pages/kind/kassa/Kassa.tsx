@@ -187,7 +187,7 @@ export default function Kassa() {
       <p style={{ textAlign: "center", marginTop: "1.2rem" }}>
         <button className="opnieuw" style={{ fontSize: "1.3rem", padding: "1rem 2rem" }} onClick={start}>Kassa open! 🛒</button>
       </p>
-      <p className="muted" style={{ textAlign: "center" }}>Elke goed geholpen klant is een ⭐. Verzamel sterren voor stickers en extra speeltijd!</p>
+      <p className="muted" style={{ textAlign: "center" }}>Elke goed geholpen klant is een ⭐. Verzamel sterren voor stickers. Stickerboek vol = extra speeltijd!</p>
     </div>
   );
 

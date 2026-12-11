@@ -62,7 +62,7 @@ export default function KidHome() {
     <div className="wrap">
       <Welkom tekst={`Hoi ${member?.display_name ?? ""}!`} stemming="zwaai"
         sub={status && status.earned_minutes < status.max_earn_minutes
-          ? `Leer iets en verdien extra speeltijd! Nog ${status.max_earn_minutes - status.earned_minutes} minuten te verdienen vandaag.` : undefined}
+          ? `Leer, verzamel stickers en maak je stickerboek vol voor extra speeltijd! Nog ${status.max_earn_minutes - status.earned_minutes} minuten te verdienen vandaag.` : undefined}
         voorlezen={() => speak(`Hoi ${member?.display_name ?? ""}! Wat gaan we doen?`, "nl")}
         rechts={<span className="clock" title="Speeltijd over vandaag">⏰ {fmtMin(status?.remaining_seconds)}</span>} />
       {!preview && <CoachlesBanner />}
