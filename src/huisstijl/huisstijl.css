@@ -82,6 +82,9 @@
 .vt-sterren svg { width: 18px; height: 18px; fill: #e6e0d8; }
 .vt-sterren svg.aan { fill: var(--nm-honing); filter: drop-shadow(0 1px 0 #d9a441); }
 .vaktegel.uit { opacity: .45; pointer-events: none; }
+.vaktegel.op-slot { position: relative; }
+.vaktegel.op-slot .vt-vlak, .vaktegel.op-slot .vt-naam { filter: grayscale(1); opacity: .5; }
+.vt-slot { position: absolute; top: .35rem; right: .45rem; font-size: 1.3rem; z-index: 2; }
 .vt-lucht  { --kl: #3d8fd1; --kd: #2f74ad; --kt: #dcebf9; }
 .vt-honing { --kl: #e3ae3f; --kd: #d9a441; --kt: #fdf1d3; }
 .vt-blad   { --kl: #3aa66a; --kd: #2b8253; --kt: #dcf2e5; }
@@ -216,3 +219,7 @@
 }
 @media (prefers-reduced-motion: reduce) { .hometiles .hometile { animation: none; } }
 .vaktegel .vt-bolletje { position: absolute; top: .5rem; right: .5rem; z-index: 2; }
+
+/* Melding bij een tegel op slot (gratis speelvriend-account) */
+.slot-scherm { position: fixed; inset: 0; background: rgba(20, 40, 60, .45); display: grid; place-items: center; z-index: 50; padding: 1rem; }
+.slot-kaart { max-width: 380px; text-align: center; }

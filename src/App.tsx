@@ -75,13 +75,6 @@ function Home() {
   return <ParentHome />;
 }
 
-// Een kind van een gratis speelvriend-gezin heeft alleen de spelletjes (met Samen spelen).
-function KindStart() {
-  const { family } = useSession();
-  if (family?.soort === "speelvriend") return <Navigate to="/kind/spelletjes" replace />;
-  return <KidHome />;
-}
-
 function ParentOnly({ children }: { children: React.ReactNode }) {
   const { loading, session, member } = useSession();
   if (loading) return <Loading />;
@@ -156,7 +149,7 @@ export default function App() {
       <Route path="/kaart" element={<Navigate to="/uitjes" replace />} />
       <Route path="/plekfotos" element={<AdultOnly><MijnPlekFotos /></AdultOnly>} />
       <Route path="/kinderen" element={<div className="kid nest-sfeer nest-dag"><KidPicker /></div>} />
-      <Route path="/kind" element={<ChildOnly><KindStart /></ChildOnly>} />
+      <Route path="/kind" element={<ChildOnly><KidHome /></ChildOnly>} />
       <Route path="/kind/verhaal" element={<ChildOnly><VerhaalVanDeDag /></ChildOnly>} />
       <Route path="/kind/leren" element={<ChildOnly><Learn /></ChildOnly>} />
       <Route path="/kind/leren/kassa" element={<ChildOnly><Kassa /></ChildOnly>} />

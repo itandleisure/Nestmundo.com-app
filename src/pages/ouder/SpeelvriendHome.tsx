@@ -1,11 +1,23 @@
 // Startscherm voor een gratis speelvriend-gezin: alleen Samen spelen, met de stappen om de tablet klaar te zetten.
 import { useEffect, useState } from "react";
+import VakTegel from "../../huisstijl/VakTegel";
+import type { TegelKleur } from "../../huisstijl/kleuren";
 import { Link } from "react-router-dom";
 import TopBar from "../../components/TopBar";
 import { useSession } from "../../lib/session";
 import { supabase, type Member } from "../../lib/supabase";
 import { getDevice } from "../../lib/device";
 import { SamenVerzoekMelding } from "./SamenSpelenOuder";
+
+// Wat er in heel Nestmundo zit: te zien, maar op slot voor een gratis account.
+const OP_SLOT: { icoon: string; kleur: TegelKleur; titel: string; uitleg: string }[] = [
+  { icoon: "leren", kleur: "honing", titel: "Leren", uitleg: "Rekenen, lezen, taal en de klok, op het niveau van je kind. Met sterren en extra speeltijd." },
+  { icoon: "spelletjes", kleur: "lucht", titel: "Alle spelletjes", uitleg: "Tientallen spelletjes zonder reclame, ook zonder internet." },
+  { icoon: "filmpjes", kleur: "terra", titel: "Filmpjes", uitleg: "Alleen filmpjes en kanalen die jij goedkeurt." },
+  { icoon: "luisteren", kleur: "navy", titel: "Verhaal van vandaag", uitleg: "Elke dag een nieuw voorleesverhaal." },
+  { icoon: "klusjes", kleur: "honing", titel: "Klusjes en zakgeld", uitleg: "Klusjes met plaatjes, een spaarpot en leren omgaan met geld." },
+  { icoon: "stickers", kleur: "blad", titel: "Stickerboek", uitleg: "Stickers sparen met alles wat je kind leert." },
+];
 
 export default function SpeelvriendHome() {
   const { family, member } = useSession();
@@ -16,6 +28,7 @@ export default function SpeelvriendHome() {
       .eq("family_id", family.id).eq("role", "child").order("created_at").then(({ data }) => setKids((data as Member[]) ?? []));
   }, [family]);
   const tablet = !!getDevice();
+  const [uitleg, setUitleg] = useState<(typeof OP_SLOT)[number] | null>(null);
 
   return <>
     <TopBar />
@@ -34,7 +47,17 @@ export default function SpeelvriendHome() {
           <li>Je kind logt in met de plaatjescode en kiest <b>Samen spelen</b>.</li>
         </ol>
       </div>
-      <div className="card">
+      <h2 style={{ marginTop: "1.5rem" }}>Dit zit er ook in Nestmundo</h2>
+      <p className="muted" style={{ marginTop: 0 }}>Met een gratis account kan je kind alleen samen spelen. Tik op een tegel om te zien wat het is.</p>
+      <div className="vaktegels">
+        {OP_SLOT.map((t, n) => <VakTegel key={t.titel} nr={n} icoon={t.icoon} kleur={t.kleur} titel={t.titel} slot={() => setUitleg(t)} />)}
+      </div>
+      {uitleg && <div className="card" style={{ marginTop: "1rem", borderColor: "var(--terra)" }}>
+        <strong>🔒 {uitleg.titel}</strong>
+        <p style={{ margin: ".25rem 0 .5rem" }}>{uitleg.uitleg} Dit zit in Nestmundo met een abonnement.</p>
+        <a className="btn terra" href="https://www.nestmundo.com" target="_blank" rel="noopener">Bekijk Nestmundo</a>
+      </div>}
+      <div className="card" style={{ marginTop: "1rem" }}>
         <strong>💛 Gratis speelvriendje</strong>
         <p style={{ margin: ".25rem 0 0" }}>Een gezin met een abonnement heeft jullie uitgenodigd. Jullie kind kan gratis online spelen met de kinderen
           van gezinnen met een abonnement: geen chat, geen reclame, alleen vriendjes die jullie zelf goedkeuren.

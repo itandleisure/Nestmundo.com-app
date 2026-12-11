@@ -64,7 +64,7 @@ export default function Speelvriend() {
   const uitleg = <div className="card">
     <h1>{bijnaamIcoon(info)} Samen spelen met {info.gezin}</h1>
     <p>Het kind van <b>{info.gezin}</b> (speelnaam <b>{bijnaamTekst(info)}</b>) wil online spelletjes met jullie kind spelen in Nestmundo:
-      {" "}{Object.values(SAMEN_INFO).map((s) => s.naam).join(", ")}. Ook als jullie ver van elkaar wonen.</p>
+      {" "}{Object.values(SAMEN_INFO).map((s) => s.naam).join(", ")} en nog veel meer. Ook als jullie ver van elkaar wonen.</p>
     <ul>
       <li><b>Gratis</b> voor jullie: {info.gezin} heeft een abonnement.</li>
       <li><b>Veilig</b>: geen chat, alleen vaste plaatjes na een potje. Andere kinderen zien alleen een speelnaam, nooit de echte naam.</li>
