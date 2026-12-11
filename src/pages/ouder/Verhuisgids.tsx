@@ -10,6 +10,7 @@ import {
   BESTEMMINGEN, dagenTot, datumVanStap, fasesVoor, GECONTROLEERD, huidigeFase, LANDEN, landNaam, landVlag, STANDAARD_ROUTE,
   stappenVoor, telling, VERTREKLANDEN, type Fase, type Land, type Route, type Stap, type StapStatus, type Vertrekland, type Voortgang,
 } from "../../lib/verhuisgids";
+import { situatieVanStap } from "../../lib/zinnen";
 
 type Gids = { vertrekdatum: string | null; stappen: Voortgang; van_land?: string | null; naar_land?: string | null };
 
@@ -143,11 +144,12 @@ function RouteKiezen({ route, onKies, onSluit }: { route: Route; onKies: (r: Rou
   </div>;
 }
 
-function StapKaart({ stap, status, vertrek, open, onOpen, onZet, vragen }: {
-  stap: Stap; status: StapStatus | undefined; vertrek: string | null; open: boolean;
+function StapKaart({ stap, status, vertrek, open, onOpen, onZet, vragen, naar }: {
+  stap: Stap; status: StapStatus | undefined; vertrek: string | null; open: boolean; naar: Land;
   onOpen: () => void; onZet: (s: StapStatus | null) => void; vragen: number;
 }) {
   const ow = onderwerpVan(onderwerpVanStap(stap.id))!;
+  const zinnen = naar === "ES" ? situatieVanStap(stap.id) : undefined;
   const d = datumVanStap(vertrek, stap);
   const n = d ? dagenTot(d) : null;
   let label: { tekst: string; soort: string } | null = null;
@@ -175,6 +177,7 @@ function StapKaart({ stap, status, vertrek, open, onOpen, onZet, vragen }: {
           {stap.tip && <p className="vg-tip">💡 <strong>Tip:</strong> {stap.tip}
             {stap.hulp && <><br /><a href={stap.hulp.url} target="_blank" rel="noopener noreferrer">{stap.hulp.naam} →</a></>}</p>}
           {stap.app && <p><Link to={stap.app.pad}>{stap.app.label} →</Link></p>}
+          {zinnen && <p><Link to={`/zinnen?s=${zinnen.id}`}>🇪🇸 Spaanse zinnen hiervoor: {zinnen.titel.toLowerCase()} →</Link></p>}
           {stap.bron && <p className="muted">ℹ️ Bron: <a href={stap.bron.url} target="_blank" rel="noopener noreferrer">{stap.bron.naam}</a></p>}
           <div className="row">
             {status !== "bezig" && status !== "klaar" && <button className="secondary" onClick={() => onZet("bezig")}>Hier ben ik mee bezig</button>}
@@ -268,7 +271,7 @@ export default function Verhuisgids() {
 
         <div className="vg-lijn">
           {lijst.map((s) => <StapKaart key={s.id} stap={s} status={v[s.id]} vertrek={vertrek} open={open === s.id}
-            onOpen={() => setOpen(open === s.id ? null : s.id)} onZet={(st) => zetStap(s.id, st)} vragen={aantalVragen[onderwerpVanStap(s.id)] ?? 0} />)}
+            onOpen={() => setOpen(open === s.id ? null : s.id)} onZet={(st) => zetStap(s.id, st)} vragen={aantalVragen[onderwerpVanStap(s.id)] ?? 0} naar={route.naar} />)}
         </div>
 
         <p className="muted" style={{ marginTop: "1.5rem" }}>

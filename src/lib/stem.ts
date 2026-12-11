@@ -55,20 +55,21 @@ const schoon = (t: string) => t.replace(/\p{Extended_Pictographic}/gu, "").repla
   .replace(/️/g, "").replace(/\s+/g, " ").trim();
 
 // Zeg een zin. Standaard stopt wat er nog klonk; met wacht: true komt hij erachteraan.
-export function spreek(tekst: string, taal: string, o: { karakter?: StemKarakter; wacht?: boolean; snelheid?: number } = {}): Promise<void> {
+// tempo: afspeelsnelheid van de opname (bijv. 0.75 = langzaam, om na te zeggen); ook de stem van het toestel gaat dan trager.
+export function spreek(tekst: string, taal: string, o: { karakter?: StemKarakter; wacht?: boolean; snelheid?: number; tempo?: number } = {}): Promise<void> {
   const t = schoon(tekst);
   if (!t) return Promise.resolve();
   if (!o.wacht) stilte();
   const mijn = beurt;
-  rij = rij.then(() => (mijn === beurt ? zeg(t, taal.slice(0, 2).toLowerCase(), o.karakter ?? "nesto", o.snelheid, mijn) : undefined));
+  rij = rij.then(() => (mijn === beurt ? zeg(t, taal.slice(0, 2).toLowerCase(), o.karakter ?? "nesto", o.snelheid, mijn, o.tempo ?? 1) : undefined));
   return rij;
 }
 
-async function zeg(t: string, taal: string, karakter: StemKarakter, snelheid: number | undefined, mijn: number) {
+async function zeg(t: string, taal: string, karakter: StemKarakter, snelheid: number | undefined, mijn: number, tempo: number) {
   const url = MENSELIJK.includes(taal) ? await opnameVoor(t, taal, karakter) : null;
   if (mijn !== beurt) return;
-  if (url && (await speel(url, mijn))) return;
-  if (mijn === beurt) await toestel(t, taal, snelheid);
+  if (url && (await speel(url, mijn, tempo))) return;
+  if (mijn === beurt) await toestel(t, taal, (snelheid ?? 0.88) * tempo);
 }
 
 async function opnameVoor(t: string, taal: string, karakter: StemKarakter): Promise<string | null> {
@@ -88,7 +89,7 @@ async function opnameVoor(t: string, taal: string, karakter: StemKarakter): Prom
 }
 
 // Speel een opname, eerst van het toestel. Geeft false terug als het niet lukt.
-async function speel(url: string, mijn: number): Promise<boolean> {
+async function speel(url: string, mijn: number, tempo = 1): Promise<boolean> {
   let blob: Blob | null = null;
   try {
     const c = "caches" in window ? await caches.open(CACHE) : null;
@@ -105,6 +106,8 @@ async function speel(url: string, mijn: number): Promise<boolean> {
   if (blobUrl) URL.revokeObjectURL(blobUrl);
   blobUrl = URL.createObjectURL(blob);
   a.src = blobUrl;
+  a.defaultPlaybackRate = tempo;
+  a.playbackRate = tempo;
   return new Promise<boolean>((klaar) => {
     let gedaan = false;
     const einde = (ok: boolean) => { if (!gedaan) { gedaan = true; a.onended = a.onerror = null; klaar(ok); } };
