@@ -1,6 +1,6 @@
 // Uitnodiging als gratis speelvriendje (/speelvriend/<link>).
-// Een gezin met abonnement stuurt deze link naar de ouders van een vriendje. Die maken een gratis account
-// en een kind aan; hun kind kan daarna alleen Samen spelen met kinderen van gezinnen met een abonnement.
+// Een gezin stuurt deze link naar de ouders van een vriendje. Die maken een gratis account en een kind aan; hun kind kan
+// daarna Samen spelen: onbeperkt met kinderen van gezinnen met een abonnement, 3 potjes per dag met andere gratis kinderen.
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useSession } from "../lib/session";
@@ -8,7 +8,7 @@ import { errText, isParent, supabase, type Member } from "../lib/supabase";
 import ChildForm from "../components/ChildForm";
 import { bijnaamIcoon, bijnaamTekst, SAMEN_INFO, type Bijnaam } from "../lib/samen";
 
-type Info = (Bijnaam & { gezin: string }) | null;
+type Info = (Bijnaam & { gezin: string; betaalt?: boolean }) | null;
 
 export default function Speelvriend() {
   const { token = "" } = useParams();
@@ -66,7 +66,9 @@ export default function Speelvriend() {
     <p>Het kind van <b>{info.gezin}</b> (speelnaam <b>{bijnaamTekst(info)}</b>) wil online spelletjes met jullie kind spelen in Nestmundo:
       {" "}{Object.values(SAMEN_INFO).map((s) => s.naam).join(", ")} en nog veel meer. Ook als jullie ver van elkaar wonen.</p>
     <ul>
-      <li><b>Gratis</b> voor jullie: {info.gezin} heeft een abonnement.</li>
+      {info.betaalt === false
+        ? <li><b>Gratis</b>: de kinderen kunnen elke dag 3 potjes samen spelen. Met een abonnement onbeperkt.</li>
+        : <li><b>Gratis</b> voor jullie: {info.gezin} heeft een abonnement.</li>}
       <li><b>Veilig</b>: geen chat, alleen vaste plaatjes na een potje. Andere kinderen zien alleen een speelnaam, nooit de echte naam.</li>
       <li>Jullie kind kan alleen spelen met kinderen die jullie zelf goedkeuren.</li>
     </ul>

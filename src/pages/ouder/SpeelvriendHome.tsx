@@ -59,8 +59,8 @@ export default function SpeelvriendHome() {
       </div>}
       <div className="card" style={{ marginTop: "1rem" }}>
         <strong>💛 Gratis speelvriendje</strong>
-        <p style={{ margin: ".25rem 0 0" }}>Een gezin met een abonnement heeft jullie uitgenodigd. Jullie kind kan gratis online spelen met de kinderen
-          van gezinnen met een abonnement: geen chat, geen reclame, alleen vriendjes die jullie zelf goedkeuren.
+        <p style={{ margin: ".25rem 0 0" }}>Jullie kind kan gratis online spelen met vriendjes: onbeperkt met kinderen van gezinnen met een
+          abonnement, 3 potjes per dag met kinderen die ook een gratis account hebben. Geen chat, geen reclame, alleen vriendjes die jullie zelf goedkeuren.
           Wil je alles van Nestmundo? Kijk op <a href="https://www.nestmundo.com" target="_blank" rel="noopener">nestmundo.com</a>.</p>
       </div>
       <div className="row">
