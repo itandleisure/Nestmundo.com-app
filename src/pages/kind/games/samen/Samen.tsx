@@ -12,7 +12,7 @@ import { useOnline } from "../../../../lib/online";
 import { speak } from "../../../../lib/words";
 import { supabase } from "../../../../lib/supabase";
 import {
-  BIJVOEGLIJK, bijnaamIcoon, bijnaamTekst, DIEREN, landInfo, SAMEN_INFO, samenActie, SPELER_NAAM_KLEUR, tegenIcoon, tegenNaam,
+  BIJVOEGLIJK, bijnaamIcoon, EMOTICONS, emoticonTeken, bijnaamTekst, DIEREN, landInfo, SAMEN_INFO, samenActie, SPELER_NAAM_KLEUR, tegenIcoon, tegenNaam,
   usePartij, useSamenPartijen, type Bijnaam, type Klassement, type PartijRij, type Tegenstander,
 } from "../../../../lib/samen";
 import { DrieBord, Eitje, HokjesBord, VierBord, Vogeltje, ZeeBord } from "./Borden";
@@ -264,6 +264,7 @@ export function SamenSpelen({ memberId, band, taal, preview, startSpel, onSluit 
             <button key={p.id} className="sm-rij sm-oud" onClick={() => setOpen(p)}>
               <span className="sm-groot-icoon">{tegenIcoon(p)}</span>
               <span><b>{SAMEN_INFO[p.spel].naam}</b> met {tegenNaam(p, taal)}<small>{uitslagTekst(p)}</small></span>
+              {p.tegen_reactie && <span className="sm-emo-klein" title="Van je vriendje">{emoticonTeken(p.tegen_reactie)}</span>}
               {p.punten > 0 && <span className="sm-punten">+{p.punten}</span>}
             </button>
           ))}
@@ -403,6 +404,17 @@ export function OnlineSpel({ partijId, spel, memberId, taal, tegen, onTerug, onN
       </>}>
       {punten > 0 && <span>+{punten} {punten === 1 ? "punt" : "punten"} voor het klassement</span>}
     </SpelKlaar>}
+    {["klaar", "opgegeven"].includes(p.status) && <div className="sm-emo">
+      {(ik === 0 ? p.reactie_b : p.reactie_a) && <div className="sm-emo-van"><span className="sm-emo-groot">{emoticonTeken(ik === 0 ? p.reactie_b : p.reactie_a)}</span> van {tegen.naam}</div>}
+      <div className="sm-emo-vraag">Stuur {tegen.naam} een plaatje:</div>
+      <div className="sm-emo-knoppen">
+        {EMOTICONS.map((e) => {
+          const gekozen = (ik === 0 ? p.reactie_a : p.reactie_b) === e.id;
+          return <button key={e.id} className={`sm-emo-knop ${gekozen ? "on" : ""}`} aria-label={e.naam} aria-pressed={gekozen}
+            onClick={() => doe({ actie: "reactie", emoticon: e.id })}>{e.teken}</button>;
+        })}
+      </div>
+    </div>}
     {!klaar && <div className="sm-onder">
       {!stoppen ? <button className="secondary" onClick={() => setStoppen(true)}>Stoppen</button> : <>
         <span>Echt stoppen? {p.status === "bezig" ? "Dan wint je vriendje." : ""}</span>
