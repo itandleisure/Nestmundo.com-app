@@ -63,6 +63,7 @@ export default function ParentHome() {
     { id: "coach", icoon: "🗣️", label: "Taalcoaches", to: "/taalcoaches", extra: <TaalcoachesTegelTekst /> },
     { id: "community", icoon: "💬", label: "Community", to: "/community",
       extra: aantalNieuw > 0 ? <span className="tile-bolletje" aria-label={`${aantalNieuw} nieuw`}>{aantalNieuw}</span> : null },
+    { id: "bedrijven", icoon: "🤝", label: "Aanbevolen bedrijven", to: "/bedrijven" },
     { id: "prikbord", icoon: "📌", label: "Prikbord", to: "/prikbord",
       extra: prikbordNieuw > 0 ? <span className="tile-bolletje" aria-label={`${prikbordNieuw} nieuw`}>{prikbordNieuw}</span> : null },
     { id: "klusjes", icoon: "🧹", label: "Klusjes en zakgeld", to: "/klusjes",

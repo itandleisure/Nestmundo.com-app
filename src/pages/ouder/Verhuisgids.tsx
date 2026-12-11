@@ -11,6 +11,7 @@ import {
   stappenVoor, telling, VERTREKLANDEN, type Fase, type Land, type Route, type Stap, type StapStatus, type Vertrekland, type Voortgang,
 } from "../../lib/verhuisgids";
 import { situatieVanStap } from "../../lib/zinnen";
+import { bedrijfSoortVanStap } from "../../lib/bedrijven";
 
 type Gids = { vertrekdatum: string | null; stappen: Voortgang; van_land?: string | null; naar_land?: string | null };
 
@@ -150,6 +151,7 @@ function StapKaart({ stap, status, vertrek, open, onOpen, onZet, vragen, naar }:
 }) {
   const ow = onderwerpVan(onderwerpVanStap(stap.id))!;
   const zinnen = naar === "ES" ? situatieVanStap(stap.id) : undefined;
+  const bedrijven = bedrijfSoortVanStap(stap.id);
   const d = datumVanStap(vertrek, stap);
   const n = d ? dagenTot(d) : null;
   let label: { tekst: string; soort: string } | null = null;
@@ -177,6 +179,7 @@ function StapKaart({ stap, status, vertrek, open, onOpen, onZet, vragen, naar }:
           {stap.tip && <p className="vg-tip">💡 <strong>Tip:</strong> {stap.tip}
             {stap.hulp && <><br /><a href={stap.hulp.url} target="_blank" rel="noopener noreferrer">{stap.hulp.naam} →</a></>}</p>}
           {stap.app && <p><Link to={stap.app.pad}>{stap.app.label} →</Link></p>}
+          {bedrijven && <p><Link to={`/bedrijven?soort=${bedrijven.id}`}>🤝 {bedrijven.meervoud[0].toUpperCase() + bedrijven.meervoud.slice(1)} die andere gezinnen aanraden →</Link></p>}
           {zinnen && <p><Link to={`/zinnen?s=${zinnen.id}`}>🇪🇸 Spaanse zinnen hiervoor: {zinnen.titel.toLowerCase()} →</Link></p>}
           {stap.bron && <p className="muted">ℹ️ Bron: <a href={stap.bron.url} target="_blank" rel="noopener noreferrer">{stap.bron.naam}</a></p>}
           <div className="row">
