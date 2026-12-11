@@ -50,3 +50,8 @@ verify_jwt = true
 [functions.opa-oma]
 # Opa en oma met een opa/oma-link hebben geen account; de functie controleert zelf de link of het ingelogde gezinslid.
 verify_jwt = false
+
+[functions.testgezin-melding]
+# De website roept deze functie aan na een aanmelding (zonder account). De functie meldt alleen
+# aanmeldingen die nog niet gemeld zijn; testberichten alleen voor ingelogde beheerders.
+verify_jwt = false
