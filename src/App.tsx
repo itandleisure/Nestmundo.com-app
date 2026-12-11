@@ -36,6 +36,7 @@ import CoachLessen from "./pages/ouder/CoachLessen";
 import CoachHome from "./pages/coach/CoachHome";
 import Les from "./pages/Les";
 import Community from "./pages/ouder/Community";
+import Prikbord from "./pages/ouder/Prikbord";
 import SamenSpelenOuder from "./pages/ouder/SamenSpelenOuder";
 import Voorlezen from "./pages/kind/voorlezen/Voorlezen";
 import VerhaalVanDeDag from "./pages/kind/luisteren/VerhaalVanDeDag";
@@ -126,6 +127,7 @@ export default function App() {
       <Route path="/verhuisgids" element={<ParentOnly><Verhuisgids /></ParentOnly>} />
       <Route path="/zinnen" element={<ParentOnly><Zinnen /></ParentOnly>} />
       <Route path="/community" element={<ParentOnly><Community /></ParentOnly>} />
+      <Route path="/prikbord" element={<ParentOnly><Prikbord /></ParentOnly>} />
       <Route path="/samenspelen" element={<ParentOnly><SamenSpelenOuder /></ParentOnly>} />
       <Route path="/checklist" element={<Navigate to="/verhuisgids" replace />} />
       <Route path="/taalcoaches" element={<ParentOnly><Taalcoaches /></ParentOnly>} />
