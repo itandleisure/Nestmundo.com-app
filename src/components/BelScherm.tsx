@@ -1,7 +1,7 @@
 // Bellen met opa en oma: video (Whereby, Europees, geen opnames, geen chat) met een spelletje ernaast.
 // Hetzelfde scherm voor het kind (tablet) en voor opa/oma (telefoon, tablet of computer).
 // Het spelletje kies je met een plaatje; de server controleert elke zet (dezelfde spelregels als Samen spelen).
-// Zijn de 10 uur video van deze maand op, dan gaat het gesprek door met alleen geluid.
+// Zijn de 5 uur video van deze maand op, dan gaat het gesprek door met alleen geluid.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { opaOma, uren, type Gesprek, type SpelInfo, type Wie } from "../lib/opaOma";
 import { SAMEN_INFO } from "../lib/samen";
@@ -121,7 +121,7 @@ function Gesprekscherm({ wie, gesprekId, mijnNaam, kind = false, onKlaar }: {
       {src ? <iframe key={geluid ? "geluid" : "video"} src={src} title={`Bellen met ${ander.naam}`}
         allow={geluid ? "microphone; autoplay; speaker" : "camera; microphone; autoplay; speaker; fullscreen"} />
         : <div className="bel-wacht"><span className="bel-groot-avatar">{ander.avatar}</span><p>Even verbinden…</p></div>}
-      {geluid && <div className="bel-melding">🔊 Jullie bellen nu met alleen geluid: de 10 uur video van deze maand zijn op. Volgende maand kan er weer video bij.</div>}
+      {geluid && <div className="bel-melding">🔊 Jullie bellen nu met alleen geluid: de 5 uur video van deze maand zijn op. Volgende maand kan er weer video bij.</div>}
       {!geluid && g.tegoed.over < 30 * 60 && <div className="bel-melding">Nog {uren(g.tegoed.over)} video deze maand. Daarna kunnen jullie gewoon verder met geluid.</div>}
       <button className="bel-ophang" onClick={async () => { await ophangen(); onKlaar(); }}>📞 Ophangen</button>
     </div>
