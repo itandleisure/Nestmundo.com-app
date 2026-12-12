@@ -341,7 +341,7 @@
     "plaatje.auto": "a car",
     "klok.getallen": "zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|twenty-one|twenty-two|twenty-three|twenty-four|twenty-five|twenty-six|twenty-seven|twenty-eight|twenty-nine|thirty",
     "klok.uurwoord": "{n}",
-    "klok.minuten": "minutes",
+    "klok.minuten": "{w} minutes",
     "klok.minuut": "{w} minute",
     "klok.m0": "{uur} o'clock",
     "klok.m1_14": "{min} past {uur}",

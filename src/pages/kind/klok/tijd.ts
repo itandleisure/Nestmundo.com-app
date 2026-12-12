@@ -57,7 +57,9 @@ export function zegTijd(t: number, taal: Taal): string {
     min: lazy(() => minWoord(taal, m)), rest: lazy(() => minWoord(taal, 60 - m)),
     tothalf: lazy(() => minWoord(taal, 30 - m)), nahalf: lazy(() => minWoord(taal, m - 30)),
   };
-  return tekst(taal, `klok.${stuk}`).replace(/\{(\w+)\}/g, (_, k) => v[k]?.() ?? "");
+  // Eigen variant als het uur één is ("ein Uhr" in plaats van "eins Uhr"), als de taal die heeft.
+  const zin = uur12(h) === 1 && heeftTekst(taal, `klok.${stuk}.een`) ? `klok.${stuk}.een` : `klok.${stuk}`;
+  return tekst(taal, zin).replace(/\{(\w+)\}/g, (_, k) => v[k]?.() ?? "");
 }
 
 /** Dagdeel bij een 24-uurstijd: "'s middags", "de la tarde", "in the afternoon". */

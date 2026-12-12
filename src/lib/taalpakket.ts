@@ -12,6 +12,7 @@
 import nl from "../taal/nl.json";
 import es from "../taal/es.json";
 import en from "../taal/en.json";
+import de from "../taal/de.json";
 import { supabase } from "./supabase";
 
 export interface Taalpakket {
@@ -24,7 +25,7 @@ export interface Taalpakket {
   teksten: Record<string, string>;
 }
 
-const INGEBOUWD: Taalpakket[] = [nl, es, en];
+const INGEBOUWD: Taalpakket[] = [nl, es, en, de];
 const OPSLAG = "nestmundo.taalpakketten.v1";
 const RESERVE = ["en", "nl"];
 
@@ -182,7 +183,7 @@ function perTaalObject<T>(maak: (taal: string) => T): Record<string, T> {
 }
 
 /** Een vaste tekst in alle talen, zoals een knop in een spelletje: `vertaald("spel.kader.start")[taal]`. */
-export type Vertaald = { nl: string; es: string; en: string; [taal: string]: string };
+export type Vertaald = { nl: string; es: string; en: string; de: string; [taal: string]: string };
 export const vertaald = (sleutel: string) => meertalig(sleutel, {}) as Vertaald;
 
 /** Als `vertaald`, met invulplekken: tekst "Haal {a} mollen." + { a: 10 } wordt "Haal 10 mollen." */

@@ -2,10 +2,11 @@ import { vertaald } from "../../../../lib/taalpakket";
 // Gedeelde woordenschat voor de woordpuzzels (rebus, kruiswoord): alle woorden met een plaatje uit de
 // woordzoeker-thema's en de leerwoordjes, per taal in hoofdletters zonder accenten.
 import { WORDS } from "../../../../lib/words";
-import { THEMAS, type Taal } from "../woordzoeker/thema";
+import { THEMAS } from "../woordzoeker/thema";
 import { norm } from "../woordzoeker/engine";
 
-export type { Taal };
+// De puzzels hebben eigen woordlijsten in drie talen (nog geen Duits).
+export type Taal = "nl" | "es" | "en";
 export interface LexWoord { emoji: string; tekst: string; letters: string; nl: string; es: string; en: string }
 
 const cache = new Map<Taal, LexWoord[]>();

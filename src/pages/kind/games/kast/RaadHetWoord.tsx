@@ -22,7 +22,7 @@ function maakRonde(band: string, l: number, taal: Taal) {
 }
 
 export default function RaadHetWoord({ lang = "nl", band = "6-7", startLevel = 1, onRound }: SpelProps) {
-  const taal = (["nl", "es", "en"].includes(lang) ? lang : "nl") as Taal;
+  const taal = (["nl", "es", "en", "de"].includes(lang) ? lang : "nl") as Taal;
   const ronde = useRonde(startLevel, (l) => maakRonde(band, l, taal), onRound);
   const p = ronde.p;
   const [geraden, setGeraden] = useState<Set<string>>(new Set());

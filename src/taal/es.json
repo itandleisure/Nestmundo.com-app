@@ -343,7 +343,7 @@
     "klok.uurwoord": "las {n}",
     "klok.uurwoord.1": "la una",
     "klok.minwoord.1": "uno",
-    "klok.minuten": "minutos",
+    "klok.minuten": "{w}",
     "klok.minuut": "{w}",
     "klok.m0": "{uur} en punto",
     "klok.m1_14": "{uur} y {min}",
