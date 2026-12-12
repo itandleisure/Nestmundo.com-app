@@ -13,7 +13,7 @@ export type { SamenSpelId } from "../../supabase/functions/_shared/samen/index.t
 // Bijnamen: alleen vaste woorden, in de taal van wie kijkt.
 // Dezelfde sleutels staan in de database (samen_bijvoeglijk / samen_dieren).
 // ---------------------------------------------------------------
-type Taal = "nl" | "es" | "en";
+type Taal = "nl" | "es" | "en" | "de";
 export const BIJVOEGLIJK: Record<string, Record<Taal, string>> = {
   snel: vertaald("app.samen.snelle"),
   dapper: vertaald("app.samen.dappere"),

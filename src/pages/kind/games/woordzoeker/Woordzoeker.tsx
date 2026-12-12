@@ -27,7 +27,7 @@ export default function Woordzoeker({ lang = "nl", band = "6-7", startLevel = 1,
   lang?: string; band?: AgeLevel; startLevel?: number; onRound?: (r: RoundResult) => void;
 }) {
   const t = TEXT[lang] ?? TEXT.nl;
-  const [taal, setTaal] = useState<Taal>((["nl", "es", "en"].includes(lang) ? lang : "nl") as Taal);
+  const [taal, setTaal] = useState<Taal>((["nl", "es", "en", "de"].includes(lang) ? lang : "nl") as Taal);
   const [thema, setThema] = useState<Thema | null>(null);
   const [lvl, setLvl] = useState(startLevel);
   useEffect(() => { if (!thema) setLvl(startLevel); }, [startLevel, thema]);

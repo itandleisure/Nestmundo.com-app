@@ -4,7 +4,7 @@
 // Woorden die in de puzzel net niet passen, worden soms het oplossingswoord.
 import { meertalig } from "../../../../lib/taalpakket";
 
-export type Taal = "nl" | "es" | "en";
+export type Taal = "nl" | "es" | "en" | "de";
 export interface Woord { emoji: string; nl: string; es: string; en: string; [taal: string]: string }
 export interface Thema { id: string; emoji: string; naam: Record<Taal, string> & Record<string, string>; woorden: Woord[] }
 

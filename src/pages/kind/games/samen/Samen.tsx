@@ -294,7 +294,7 @@ function Kader({ children, onSluit }: { children: React.ReactNode; onSluit: () =
 function BijnaamKiezer({ huidig, taal, onKies }: { huidig: Bijnaam; taal: string; onKies: (a: string, b: string) => void }) {
   const [a, setA] = useState(huidig.bijnaam_a ?? "snel");
   const [b, setB] = useState(huidig.bijnaam_b ?? "uil");
-  const t = (["nl", "es", "en"].includes(taal) ? taal : "nl") as "nl";
+  const t = (["nl", "es", "en", "de"].includes(taal) ? taal : "nl") as "nl";
   return <div className="card sm-bijnaam">
     <div className="sm-bijnaam-voorbeeld">{DIEREN[b]?.icoon} <b>{bijnaamTekst({ bijnaam_a: a, bijnaam_b: b, nummer: huidig.nummer }, taal)}</b></div>
     <div className="sm-chips">{Object.entries(DIEREN).map(([k, d]) => (
