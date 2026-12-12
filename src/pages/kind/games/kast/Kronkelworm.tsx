@@ -78,7 +78,7 @@ export default function Kronkelworm({ lang = "nl", band = "6-7", startLevel = 1,
   const vak = 100 / c.n;
   return (
     <Kader lang={lang} id="kronkelworm" titel={tx(lang, vertaald("spel.kronkelworm.kronkelworm"))} lvl={ronde.lvl}
-      uitleg={tx(lang, vertaaldMet("spel.kronkelworm.veeg-of-tik-op-de-pijlen-om-de-worm-te-s", { a: c.doel, b: c.muren ? " Bots niet tegen de rand of tegen jezelf." : " Bots niet tegen jezelf.", c: c.muren ? " Don't hit the edge or yourself." : " Don't bite yourself.", d: c.muren ? " No choques con el borde ni contigo." : " No te muerdas." }))}
+      uitleg={tx(lang, vertaaldMet("spel.kronkelworm.veeg-of-tik-op-de-pijlen-om-de-worm-te-s", { a: c.doel, b: tx(lang, vertaald(c.muren ? "spel.kronkelworm.bots-rand" : "spel.kronkelworm.bots-jezelf")) }))}
       voorlezen={leest(band)} klaar={eind !== null} result={ronde.result} onNieuw={ronde.nieuw} rustig={eind === "bots"}
       klaarTitel={eind === "win" ? tx(lang, vertaald("spel.kronkelworm.de-worm-is-lekker-vol")) : tx(lang, vertaaldMet("spel.kronkelworm.botsing-je-at-bessen-nog-een-keer", { a: gegeten }))}
       extra={<div className="ns-pijlen" role="group" aria-label={ui("ui.kind.games.kast.kronkelworm.sturen")}>

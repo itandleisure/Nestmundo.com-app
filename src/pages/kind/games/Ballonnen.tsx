@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useGameLevel } from "../../../lib/gameLevel";
 import { SpelKlaar, SpelKop } from "../../../huisstijl/Spel";
-import { ui } from "../../../lib/taalpakket";
+import { ui, uiv } from "../../../lib/taalpakket";
 
 // Ballonnen prikken, ook voor kleuters (geen tekst nodig):
 // elk level heeft een doel (10, 15 of 20 ballonnen), te zien als rij ballonnetjes bovenin.
@@ -95,7 +95,7 @@ export default function Ballonnen({ memberId, startOffset = 0 }: { memberId?: st
   return (
     <div>
       <SpelKop id="ballonnen" titel={ui("ui.kind.games.ballonnen.ballonnen_prikken")} niveau={Math.min(lvl, 5)} rechts={
-        <span className="bl-teller" aria-label={`${popped} van ${goal}`}>
+        <span className="bl-teller" aria-label={uiv("ui.algemeen.a_van_b", { a: popped, b: goal })}>
           {Array.from({ length: goal }, (_, i) => <span key={i} style={{ opacity: i < popped ? 1 : 0.25, width: 18 }}><BallonTekening kleur={i} klein /></span>)}
         </span>} />
       <div className="bl-lucht">

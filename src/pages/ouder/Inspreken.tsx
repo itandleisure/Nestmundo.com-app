@@ -9,7 +9,7 @@ import { laadLeden, type Lid } from "../kind/voorlezen/Voorlezen";
 import InspreekStudio from "./InspreekStudio";
 import { BOEKJES } from "../kind/voorlezen/boekjes";
 import { deelOfDownload, maakGeluidsbestand } from "../../lib/herinnering";
-import { ui, uiv } from "../../lib/taalpakket";
+import { ui, uiv, datumTaal } from "../../lib/taalpakket";
 
 // Voorlezen inspreken met een account (ouders en opa/oma). Ouders kunnen hier ook een inspreeklink maken
 // voor opa of oma zonder account.
@@ -50,13 +50,12 @@ interface Gast { id: string; display_name: string; avatar: string }
 interface GastLink { id: string; member_id: string; verloopt_at: string; ingetrokken_at: string | null; laatst_gebruikt_at: string | null }
 
 const AVATARS = ["👵", "👴", "🧓", "👩", "👨"];
-const datum = (s: string) => new Date(s).toLocaleDateString("nl-NL", { day: "numeric", month: "long" });
+const datum = (s: string) => new Date(s).toLocaleDateString(datumTaal(), { day: "numeric", month: "long" });
 
 export function gastLinkTekst(naam: string, url: string) {
-  return `Hoi ${naam}! Wil je een verhaaltje voorlezen voor de kinderen? Tik op deze link:\n${url}\n\n`
-    + "1. Kies een boekje.\n2. Druk op 🎙️ Opnemen en lees de tekst voor. Druk daarna op Stop.\n"
-    + "3. Druk op ✅ Bewaren. Dan ga je vanzelf naar de volgende bladzijde.\n\n"
-    + "Je hebt geen account nodig. Je telefoon vraagt één keer of de microfoon aan mag: kies Toestaan. "
+  return `${uiv("ui.ouder.inspreken.gastlink_hoi", { naam })}\n${url}\n\n`
+    + `${ui("ui.ouder.inspreken.gastlink_stappen")}\n\n`
+    + ui("ui.ouder.inspreken.gastlink_geen_account")
     + ui("ui.ouder.inspreken.de_kinderen_horen_jouw_stem");
 }
 
@@ -142,14 +141,14 @@ function Gastlinks({ familyId }: { familyId: string }) {
         return (
           <div key={g.id} className="row" style={{ justifyContent: "space-between", borderTop: "1px solid var(--lijn)", padding: ".6rem 0", gap: ".4rem" }}>
             <span><strong>{g.avatar} {g.display_name}</strong><br />
-              <span className="muted">{l ? uiv("ui.ouder.inspreken.link_werkt_tot_ab", { a: datum(l.verloopt_at), b: l.laatst_gebruikt_at ? ` · laatst gebruikt ${datum(l.laatst_gebruikt_at)}` : " · nog niet gebruikt" }) : ui("ui.ouder.inspreken.geen_werkende_link")}</span>
+              <span className="muted">{l ? uiv("ui.ouder.inspreken.link_werkt_tot_ab", { a: datum(l.verloopt_at), b: l.laatst_gebruikt_at ? uiv("ui.ouder.inspreken.laatst_gebruikt_a", { a: datum(l.laatst_gebruikt_at) }) : ui("ui.ouder.inspreken.nog_niet_gebruikt") }) : ui("ui.ouder.inspreken.geen_werkende_link")}</span>
             </span>
             <span className="row" style={{ gap: ".4rem" }}>
               <button className="secondary" disabled={bezig} onClick={() => maak(g.id, g.display_name)}>{l ? ui("ui.ouder.inspreken.nieuwe_link") : ui("ui.ouder.inspreken.link_maken")}</button>
               {l && <button className="secondary" onClick={() => intrekken(l.id)}>{ui("ui.ouder.inspreken.intrekken")}</button>}
               {weg === g.id
                 ? <button className="secondary" style={{ color: "var(--rood)" }} disabled={bezig} onClick={() => verwijder(g)}>{ui("ui.ouder.inspreken.ja_alles_weg")}</button>
-                : <button className="secondary" onClick={() => setWeg(g.id)} aria-label={`${g.display_name} verwijderen`}>🗑️</button>}
+                : <button className="secondary" onClick={() => setWeg(g.id)} aria-label={uiv("ui.ouder.childsettings.display_name_verwijderen", { display_name: g.display_name })}>🗑️</button>}
             </span>
             {weg === g.id && <p className="muted" style={{ width: "100%", margin: 0 }}>{uiv("ui.ouder.inspreken.display_name_en_alle_opnames", { display_name: g.display_name, display_name2: g.display_name })}</p>}
           </div>

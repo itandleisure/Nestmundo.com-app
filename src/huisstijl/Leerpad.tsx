@@ -71,7 +71,7 @@ export default function Leerpad({ klaar, kleur, onKies, onDicht, netKlaar }: {
   return (
     <div className={`leerpad vt-${kleur}`}>
       <div className="lp-stand">
-        <div className="lp-kroontjes" aria-label={`${kroonen} van de 5 kroontjes`}>
+        <div className="lp-kroontjes" aria-label={uiv("ui.huisstijl.leerpad.a_van_de_5_kroontjes", { a: kroonen })}>
           {STUKKEN.map((_, i) => <span key={i} className={i < kroonen ? "aan" : ""}><SoortIcoon soort="kroon" kleur={i < kroonen ? K.honing : "#d8d3cc"} size={30} /></span>)}
         </div>
         <div className="lp-vooruit">
@@ -108,7 +108,7 @@ export default function Leerpad({ klaar, kleur, onKies, onDicht, netKlaar }: {
           const links = p.x < 50; // Nesto en het decor aan de buitenkant van de bocht
           return <div key={s.nr} className={`lp-stop lp-${status} lp-${s.soort}${net ? " lp-net" : ""}`} style={{ left: `${p.x}%`, top: p.y }}>
             <button ref={status === "nu" ? nu : undefined} type="button" className="lp-steen"
-              aria-label={`${s.titel}${status === "klaar" ? ", klaar" : status === "dicht" ? ui("ui.huisstijl.leerpad.nog_dicht") : ui("ui.huisstijl.leerpad.hier_ben_je")}`}
+              aria-label={`${s.titel}${status === "klaar" ? ui("ui.huisstijl.leerpad.klaar_aria") : status === "dicht" ? ui("ui.huisstijl.leerpad.nog_dicht") : ui("ui.huisstijl.leerpad.hier_ben_je")}`}
               onClick={() => (status === "dicht" ? onDicht?.(s) : onKies(s))}>
               <SoortIcoon soort={icoon} kleur={ik} size={s.soort === "les" ? 36 : 42} />
               {status === "dicht" && s.soort === "les" && <span className="lp-slotje"><SoortIcoon soort="slot" kleur="#b9b2a8" size={18} /></span>}

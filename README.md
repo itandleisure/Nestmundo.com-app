@@ -302,8 +302,10 @@ Alle teksten van één taal staan in één taalpakket: `src/taal/nl.json`, `es.j
 sleutels (`woord.hond`, `kassa.appel`, `woordzoeker.dieren.hond`, `kleur.rood`, `plaatje.vis`), zie `src/lib/taalpakket.ts`.
 Op pakketten: de woordjes, het winkeltje, de woordzoeker, Pixelnest, klokkijken (`klok.*`, ook hoe je een tijd zegt:
 per stuk van het uur een zinnetje met invulplekken, zie `src/pages/kind/klok/tijd.ts`), de zinnen voor ouders (`zin.*`;
-uitspraak, tips en uitleg staan in het pakket van wie leest, nu Nederlands) en de knoppen en uitleg van de spelletjes
+uitspraak, tips en uitleg staan in het pakket van wie leest: uitspraakhulp is er voor Nederlandse en Duitse lezers; een zin die
+per lezer anders moet, zoals "Somos alemanes", staat als `zin.<id>.lezer.<taal>` in het pakket van de doeltaal) en de knoppen en uitleg van de spelletjes
 (`spel.*`, `app.samen.*`). Een tekst met invulplekken gebruikt `vertaaldMet("sleutel", { a: … })`.
+Datums en tijden volgen de taal van wie leest: gebruik `toLocaleDateString(datumTaal())`, nooit een vaste `"nl-NL"`.
 Ook op pakketten: het verhuisverhaal (`verhaal.*`, de opbouw staat in `src/lib/verhuisverhaal.ts`), taalnamen
 (`taal.<code>`, ook voor talen zonder eigen pakket, via `taalnaam()`), Oma/Opa (`karakter.*`) en de voorleesstem
 (veld `stem` van het pakket). Ook alle schermteksten (knoppen, uitleg, meldingen, leerstof) staan in de pakketten, onder `ui.<scherm>.*`, en komen
@@ -320,6 +322,20 @@ Regel voor nieuw werk: geen zichtbare tekst vast in de code, altijd een sleutel 
 - **Nieuwe sleutels in de app**: toevoegen in `src/taal/*.json` en daarna
   `node scripts/taalpakketten/naar-sql.mjs > supabase/migrations/<tijd>_taalpakketten_bijwerken.sql`.
   Nieuwe sleutels komen erbij; verbeteringen die al in de database staan blijven staan.
+
+## Duitse versie (Duits naar Spaans)
+
+Voor Duitse gezinnen die naar Spanje verhuizen (vooral Mallorca en de Canarische Eilanden). Kies bij de keuzehulp Deutsch als
+taal en Spaans als leertaal: alle schermen, de ouderkant, de leerstof-uitleg en de verhuisgids zijn dan in het Duits; de
+Spaanse leerstof is dezelfde als voor Nederlandse gezinnen.
+- **Zinnen voor ouders**: uitspraakhulp geschreven zoals een Duitser leest (`MU-tschas GRA-thjas`), en zinnen die bij Duitsers
+  passen ("Somos alemanes", overmaken naar Duitsland).
+- **Verhuisgids**: zonder gekozen route begint een Duitstalig gezin op Duitsland naar Spanje (`standaardRoute()`). Stappen kunnen
+  per vertrekland een eigen tekst of bron hebben (`perVan`), bijv. het S1-formulier via de Krankenkasse en het Duitse rijbewijs.
+  Eigen stappen bij vertrek uit Duitsland: school, auto, Krankenkasse, Familienkasse, contracten, Abmeldung, Rentenversicherung,
+  online toegang (ELSTER, Online-Ausweis), post nasturen, belasting over het vertrekjaar, Duits bijhouden en paspoort vanuit het buitenland.
+- **Nog niet in het Duits**: het Verhaal van vandaag (ingesproken in het Nederlands) en de schoolvakken Aardrijkskunde en
+  Geschiedenis (volgen de Nederlandse leerlijn).
 
 ## Menselijke stemmen (ElevenLabs)
 Voorlezen in Leren, de spelletjes, tekenen en het verhuisverhaal gaat via `spreek()` in `src/lib/stem.ts`:

@@ -161,6 +161,8 @@ export function andereLeesTaal(voorkeur?: string | null): string | null {
   const taal = schermtaal(voorkeur);
   return taal === leesTaal ? null : taal;
 }
+/** De taalcode voor datums en tijden in de taal van wie leest ("de-DE": 12. Dezember), voor toLocaleDateString. */
+export const datumTaal = () => pakket(leesTaal)?.stem ?? "nl-NL";
 /** Een schermtekst: ui("ui.ouder.bedrijven.opslaan"). */
 export const ui = (sleutel: string) => tekst(leesTaal, sleutel);
 /** Een schermtekst met invulplekken: uiv("ui.x.nog_dagen", { n: 3 }) bij "Nog {n} dagen". */

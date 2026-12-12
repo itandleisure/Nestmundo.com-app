@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { ui } from "./taalpakket";
 
 // Dit zijn openbare gegevens; de beveiliging zit in de database-regels.
 const url = import.meta.env.VITE_SUPABASE_URL ?? "https://pnudjevqmhnqdcarcuor.supabase.co";
@@ -71,24 +72,25 @@ export interface PlaytimeStatus {
 
 export const isParent = (r?: Role) => r === "owner" || r === "parent";
 
-// Vriendelijke foutmelding in het Nederlands.
+// Vriendelijke foutmelding in de taal van wie leest (uit de taalpakketten).
 // Zelfde regels als in Supabase (Authentication > Email): minstens 10 tekens, met een kleine letter,
 // een hoofdletter en een cijfer. Supabase weigert daarnaast wachtwoorden die eerder zijn uitgelekt.
-export const WACHTWOORD_REGELS = "Kies een wachtwoord van minstens 10 tekens, met een hoofdletter, een kleine letter en een cijfer.";
+// Een functie (geen vaste tekst): taalpakket.ts gebruikt dit bestand ook, dus pas bij gebruik de tekst ophalen.
+const wachtwoordRegels = () => ui("ui.lib.supabase.wachtwoord_regels");
 export function wachtwoordFout(pw: string): string | null {
-  return pw.length >= 10 && /[a-z]/.test(pw) && /[A-Z]/.test(pw) && /[0-9]/.test(pw) ? null : WACHTWOORD_REGELS;
+  return pw.length >= 10 && /[a-z]/.test(pw) && /[A-Z]/.test(pw) && /[0-9]/.test(pw) ? null : wachtwoordRegels();
 }
 
 export function errText(e: unknown): string {
   const msg = (e as { message?: string })?.message ?? String(e);
-  if (/captcha/i.test(msg)) return "De robotcheck is verlopen of mislukt. Probeer het nog eens.";
-  if (/Invalid login credentials/i.test(msg)) return "E-mailadres of wachtwoord klopt niet.";
-  if (/Email not confirmed/i.test(msg)) return "Bevestig eerst je e-mailadres via de link in je mail.";
-  if (/already registered/i.test(msg)) return "Er bestaat al een account met dit e-mailadres.";
+  if (/captcha/i.test(msg)) return ui("ui.lib.supabase.robotcheck");
+  if (/Invalid login credentials/i.test(msg)) return ui("ui.lib.supabase.inlog_klopt_niet");
+  if (/Email not confirmed/i.test(msg)) return ui("ui.lib.supabase.bevestig_email");
+  if (/already registered/i.test(msg)) return ui("ui.lib.supabase.account_bestaat");
   // Supabase controleert nieuwe wachtwoorden tegen bekende gelekte wachtwoorden (HaveIBeenPwned).
   if (/known to be weak|pwned|leaked/i.test(msg))
-    return "Dit wachtwoord is eerder uitgelekt bij een ander bedrijf en is daardoor niet veilig. Kies een ander wachtwoord.";
-  if (/Password should contain/i.test(msg)) return WACHTWOORD_REGELS;
-  if (/Password should be/i.test(msg)) return WACHTWOORD_REGELS;
+    return ui("ui.lib.supabase.wachtwoord_uitgelekt");
+  if (/Password should contain/i.test(msg)) return wachtwoordRegels();
+  if (/Password should be/i.test(msg)) return wachtwoordRegels();
   return msg;
 }

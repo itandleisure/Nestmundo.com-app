@@ -196,7 +196,7 @@ function Spel({ inst, onSluit }: { inst: Instellingen; onSluit: () => void }) {
 
       {staat.winnaar !== null && (
         <div className="overlay">
-          <SpelKlaar titel={staat.winnaar === 0 ? ui("ui.kind.games.kiezels.kiezels.gewonnen_al_je_kiezels_liggen") : `${staat.spelers[staat.winnaar].naam} wint dit keer`} rustig={staat.winnaar !== 0} knoppen={<>
+          <SpelKlaar titel={staat.winnaar === 0 ? ui("ui.kind.games.kiezels.kiezels.gewonnen_al_je_kiezels_liggen") : uiv("ui.kind.games.naam_wint_dit_keer", { naam: staat.spelers[staat.winnaar].naam })} rustig={staat.winnaar !== 0} knoppen={<>
             <button className="opnieuw" onClick={() => setStaat(maak())}>{ui("ui.kind.games.kiezels.kiezels.nog_een_keer")}</button>
             <button className="secondary" onClick={onSluit}>{ui("ui.kind.games.kiezels.kiezels.sluiten")}</button>
           </>}><span className="muted">{staat.melding}</span></SpelKlaar>

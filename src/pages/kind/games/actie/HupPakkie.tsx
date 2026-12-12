@@ -411,7 +411,7 @@ export default function HupPakkie({ memberId, band, lang, onSluit }: { memberId?
     cfg.auto ? ui("ui.kind.games.actie.huppakkie.de_meter_gaat_vanzelf_op")
       : ui("ui.kind.games.actie.huppakkie.houd_je_vinger_op_het"),
     ui("ui.kind.games.actie.huppakkie.pakkie_maakt_een_salto_land"),
-    uiv("ui.kind.games.actie.huppakkie.haal_doel_meubels_b_precies", { doel: cfg.doel, b: cfg.levens ? ` Je hebt ${cfg.levens} levens.` : "" }),
+    uiv("ui.kind.games.actie.huppakkie.haal_doel_meubels_b_precies", { doel: cfg.doel, b: cfg.levens ? uiv("ui.kind.games.actie.huppakkie.je_hebt_n_levens", { n: cfg.levens }) : "" }),
     ...(cfg.beweeg ? [ui("ui.kind.games.actie.huppakkie.sommige_meubels_bewegen_op_en")] : []),
   ];
   function klaar(g: boolean, w: Wereld) {

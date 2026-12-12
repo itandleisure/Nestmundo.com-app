@@ -17,9 +17,9 @@ import { ui, uiv, huidigeLeesTaal } from "../../../lib/taalpakket";
 
 // Wat je krijgt, in woorden om voor te lezen.
 function beloningZin(cent: number, min: number, band: Band | null | undefined, st = 0) {
-  const delen = [cent > 0 ? geldVoorKind(cent, band) : "", min > 0 ? `${min} minuten extra spelen` : "",
-    st > 0 ? (st === 1 ? ui("ui.kind.klusjes.klusjes.een_sticker_voor_je_stickerboek") : `${st} stickers voor je stickerboek`) : ""].filter(Boolean);
-  return delen.join(" en ");
+  const delen = [cent > 0 ? geldVoorKind(cent, band) : "", min > 0 ? uiv("ui.kind.klusjes.klusjes.n_minuten_extra_spelen", { n: min }) : "",
+    st > 0 ? (st === 1 ? ui("ui.kind.klusjes.klusjes.een_sticker_voor_je_stickerboek") : uiv("ui.kind.klusjes.klusjes.n_stickers_voor_je_stickerboek", { n: st })) : ""].filter(Boolean);
+  return delen.join(` ${ui("ui.algemeen.en")} `);
 }
 
 // De beloning als plaatjes: muntjes en een klokje. Kleuters zien alleen plaatjes, daarna ook het bedrag.

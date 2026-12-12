@@ -7,7 +7,7 @@ import Weekrooster from "./Weekrooster";
 import { errText, supabase, wachtwoordFout } from "../../lib/supabase";
 import { LEARN_SUBJECTS } from "../../lib/sections";
 import { euro, GROEPEN, groepLabel, LAND, lesduur, lesprijs, serverFunctie, TALEN, tijdTekst, verwerkGeld } from "../../lib/coaches";
-import { ui, uiv } from "../../lib/taalpakket";
+import { ui, uiv, datumTaal } from "../../lib/taalpakket";
 
 type Profiel = {
   id: string; voornaam: string; avatar: string; over_mij: string; talen: string[]; groepen: string[]; land: string;
@@ -197,7 +197,7 @@ function Dashboard({ profiel: p, herlaad }: { profiel: Profiel; herlaad: () => P
       </div>}
       {p.status === "gepauzeerd" && <div className="error">{ui("ui.coach.coachhome.je_profiel_staat_op_pauze")}{" "}{p.pauze_reden}</div>}
       {p.status === "afgewezen" && <div className="error">{ui("ui.coach.coachhome.je_aanmelding_is_helaas_niet")}</div>}
-      {p.zichtbaar && <div className="ok">{uiv("ui.coach.coachhome.je_profiel_is_zichtbaar_voor", { a: p.mag_kinderen ? "" : " (alleen voor lessen aan ouders)" })}{p.bewijs_geldig_tot && ` Je bewijs van goed gedrag is geldig tot ${new Date(p.bewijs_geldig_tot).toLocaleDateString("nl-NL")}.`}</div>}
+      {p.zichtbaar && <div className="ok">{uiv("ui.coach.coachhome.je_profiel_is_zichtbaar_voor", { a: p.mag_kinderen ? "" : ui("ui.coach.coachhome.alleen_lessen_aan_ouders") })}{p.bewijs_geldig_tot && uiv("ui.coach.coachhome.bewijs_geldig_tot", { a: new Date(p.bewijs_geldig_tot).toLocaleDateString(datumTaal()) })}</div>}
 
       {!p.uitbetaling_klaar && <div className="card">
         <b>{ui("ui.coach.coachhome.uitbetalen_instellen")}</b>

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "./supabase";
 import { bewaarOffline, isNetwerkFout, leesOffline, metLimiet } from "./offline";
 import type { Land, Vertrekland } from "./verhuisgids";
-import { STANDAARD_ROUTE } from "./verhuisgids";
+import { standaardRoute } from "./verhuisgids";
 import type { Antwoord } from "./verhuisverhaal";
 import { ui } from "./taalpakket";
 
@@ -15,7 +15,7 @@ type Rij = { vertrekdatum: string | null; verhaal_start: string | null; van_land
 const naarGids = (r: Rij | undefined): Gids => ({
   vertrek: r?.vertrekdatum ?? null,
   start: r?.verhaal_start ?? null,
-  route: r?.naar_land ? { van: (r.van_land ?? "anders") as Vertrekland, naar: r.naar_land as Land } : STANDAARD_ROUTE,
+  route: r?.naar_land ? { van: (r.van_land ?? "anders") as Vertrekland, naar: r.naar_land as Land } : standaardRoute(),
   open: r?.verhaal_open ?? [],
 });
 

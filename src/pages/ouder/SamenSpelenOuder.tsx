@@ -9,7 +9,7 @@ import { useSession } from "../../lib/session";
 import { errText, supabase } from "../../lib/supabase";
 import { bijnaamIcoon, bijnaamTekst, LANDEN, SAMEN_INFO, type Bijnaam, type SamenSpelId } from "../../lib/samen";
 import { homeLang } from "../../lib/lang";
-import { ui, uiv } from "../../lib/taalpakket";
+import { ui, uiv, datumTaal } from "../../lib/taalpakket";
 
 interface Vriend extends Bijnaam { id: string; label: string | null; gezin: string; status: "vriendjes" | "wacht_op_ander" | "wacht_op_jou" }
 interface Kind extends Bijnaam {
@@ -130,7 +130,7 @@ function KindKaart({ k, taal, gratis, onVeranderd }: { k: Kind; taal: string; gr
 
     <label className="samen-schakel">
       <input type="checkbox" checked={k.online} onChange={(e) => rpc("samen_instellen", { p_member: k.member_id, p_online: e.target.checked, p_openbaar: null, p_land: null },
-        e.target.checked ? "Samen spelen staat aan." : "Samen spelen staat uit. Lopende spellen zijn gestopt.")} />
+        e.target.checked ? ui("ui.ouder.samenspelenouder.staat_aan") : ui("ui.ouder.samenspelenouder.staat_uit"))} />
       <span><b>{ui("ui.ouder.samenspelenouder.samen_spelen_aan")}</b><small>{ui("ui.ouder.samenspelenouder.uit_niet_online_spelen_ook")}</small></span>
     </label>
 
@@ -140,7 +140,7 @@ function KindKaart({ k, taal, gratis, onVeranderd }: { k: Kind; taal: string; gr
         <input placeholder={ui("ui.ouder.samenspelenouder.hoe_noemen_jullie_dit_vriendje_2")} maxLength={40} value={labelOk} onChange={(e) => setLabelOk(e.target.value)} />
         <div className="row">
           <button onClick={() => rpc("samen_vriend_antwoord", { p_id: v.id, p_ja: true, p_label: labelOk || null }, "Goedgekeurd! Ze kunnen nu samen spelen.").then(() => setLabelOk(""))}>{ui("ui.ouder.samenspelenouder.goedkeuren")}</button>
-          <button className="secondary" onClick={() => rpc("samen_vriend_antwoord", { p_id: v.id, p_ja: false }, "Niet goedgekeurd.")}>{ui("ui.ouder.samenspelenouder.nee")}</button>
+          <button className="secondary" onClick={() => rpc("samen_vriend_antwoord", { p_id: v.id, p_ja: false }, ui("ui.ouder.samenspelenouder.niet_goedgekeurd"))}>{ui("ui.ouder.samenspelenouder.nee")}</button>
         </div>
       </div>
     ))}
@@ -176,12 +176,12 @@ function KindKaart({ k, taal, gratis, onVeranderd }: { k: Kind; taal: string; gr
     <p>{ui("ui.ouder.samenspelenouder.geef_deze_code_aan_de")}{" "}<b className="samen-code">{k.vriendcode}</b></p>
     <div className="row">
       <button className="secondary" onClick={deel}>{ui("ui.ouder.samenspelenouder.code_delen")}</button>
-      <button className="secondary" onClick={() => rpc("samen_code_vernieuwen", { p_member: k.member_id }, "Nieuwe code gemaakt. De oude werkt niet meer (bestaande vriendjes blijven).")}>{ui("ui.ouder.samenspelenouder.nieuwe_code")}</button>
+      <button className="secondary" onClick={() => rpc("samen_code_vernieuwen", { p_member: k.member_id }, ui("ui.ouder.samenspelenouder.nieuwe_code_gemaakt"))}>{ui("ui.ouder.samenspelenouder.nieuwe_code")}</button>
     </div>
 
     <>
       <h3>{ui("ui.ouder.samenspelenouder.vriendje_zonder_nestmundo")}</h3>
-      <p className="muted">{uiv("ui.ouder.samenspelenouder.stuur_de_ouders_een_uitnodiging", { display_name: k.display_name, b: gratis ? " Omdat jullie allebei een gratis account hebben, kunnen ze 3 potjes per dag samen spelen." : "" })}</p>
+      <p className="muted">{uiv("ui.ouder.samenspelenouder.stuur_de_ouders_een_uitnodiging", { display_name: k.display_name, b: gratis ? ui("ui.ouder.samenspelenouder.gratis_3_potjes") : "" })}</p>
       <button className="secondary" onClick={nodigUit}>{ui("ui.ouder.samenspelenouder.vriendje_gratis_uitnodigen")}</button>
     </>
 
@@ -199,7 +199,7 @@ function KindKaart({ k, taal, gratis, onVeranderd }: { k: Kind; taal: string; gr
     <details onToggle={(e) => { if ((e.target as HTMLDetailsElement).open && !gespeeld) supabase.rpc("samen_ouder_partijen", { p_member: k.member_id }).then(({ data }) => setGespeeld((data as Gespeeld[]) ?? [])); }}>
       <summary>{uiv("ui.ouder.samenspelenouder.met_wie_speelde_display_name", { display_name: k.display_name })}</summary>
       {gespeeld === null ? <p className="muted">{ui("ui.ouder.samenspelenouder.even_laden")}</p> : gespeeld.length === 0 ? <p className="muted">{ui("ui.ouder.samenspelenouder.nog_niets_gespeeld")}</p> :
-        <ul>{gespeeld.map((g, i) => <li key={i}>{uiv("ui.ouder.samenspelenouder.naam_met_bc_d", { naam: SAMEN_INFO[g.spel]?.naam, b: g.tegen_naam || bijnaamTekst({ bijnaam_a: g.tegen_a, bijnaam_b: g.tegen_b, nummer: g.tegen_nummer }, taal), c: g.uitslag ? ` (${g.uitslag})` : "", d: new Date(g.updated_at).toLocaleDateString("nl-NL") })}</li>)}</ul>}
+        <ul>{gespeeld.map((g, i) => <li key={i}>{uiv("ui.ouder.samenspelenouder.naam_met_bc_d", { naam: SAMEN_INFO[g.spel]?.naam, b: g.tegen_naam || bijnaamTekst({ bijnaam_a: g.tegen_a, bijnaam_b: g.tegen_b, nummer: g.tegen_nummer }, taal), c: g.uitslag ? ` (${g.uitslag})` : "", d: new Date(g.updated_at).toLocaleDateString(datumTaal()) })}</li>)}</ul>}
     </details>
     {err && <div className="error">{err}</div>}
     {msg && <div className="ok">{msg}</div>}

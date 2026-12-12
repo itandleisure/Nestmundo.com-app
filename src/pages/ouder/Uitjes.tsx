@@ -12,7 +12,7 @@ import { soortNaam,
   SOORTEN, soortKort, soortVan, standaardPrijs, START, START_ZOOM, TEGELS, TEGELS_BRON, uitKaartLink, veiligeLink,
   zoekOpNaam, type KaartPlek, type OsmPlek, type Prijs,
 } from "../../lib/kaart";
-import { ui, uiv } from "../../lib/taalpakket";
+import { ui, uiv, datumTaal } from "../../lib/taalpakket";
 
 const FILTER_KEY = "kaart.filter";
 const WEERGAVE_KEY = "kaart.weergave";
@@ -20,7 +20,7 @@ const OSM_KEY = "kaart.osm";
 const PRIJS_KEY = "kaart.prijs";
 const KENMERK_KEY = "kaart.kenmerken";
 const LEEFTIJD_KEY = "kaart.leeftijd";
-export const datumTekst = (iso: string) => new Date(iso).toLocaleString("nl-NL", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+export const datumTekst = (iso: string) => new Date(iso).toLocaleString(datumTaal(), { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 const OSM_ZOOM = 14;
 
 function pin(icoon: string, kleur: string, klein = false) {
@@ -568,7 +568,7 @@ function PlekForm({ bewerk, pin, setPin, waarBenIk, klaar, annuleer }: {
     if (!naam.trim()) return setErr(ui("ui.ouder.uitjes.geef_de_plek_een_naam"));
     if (!pin) return setErr(ui("ui.ouder.uitjes.tik_op_de_kaart_waar_2"));
     if (lmin && lmax && Number(lmin) > Number(lmax)) return setErr(ui("ui.ouder.uitjes.de_leeftijd_vanaf_is_hoger"));
-    if (info.trim() && !veiligeLink(info)) return setErr("De website moet beginnen met https://");
+    if (info.trim() && !veiligeLink(info)) return setErr(ui("ui.ouder.uitjes.website_https"));
     if (!bewerk && !openbaar) return setErr(ui("ui.ouder.uitjes.vink_aan_dat_dit_een"));
     setBezig(true);
     const velden = {

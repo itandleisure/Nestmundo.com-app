@@ -372,7 +372,7 @@ export function OnlineSpel({ partijId, spel, memberId, taal, tegen, onTerug, onN
   const klaar = !["uitnodiging", "bezig"].includes(p.status);
   const mijnBeurt = p.status === "bezig" && p.beurt === ik;
   let tekst = "";
-  if (p.status === "uitnodiging") tekst = ik === 0 ? uiv("ui.kind.games.samen.samen.wachten_tot_naam_meedoet", { naam: tegen.naam }) : `${tegen.naam} wil met je spelen!`;
+  if (p.status === "uitnodiging") tekst = ik === 0 ? uiv("ui.kind.games.samen.samen.wachten_tot_naam_meedoet", { naam: tegen.naam }) : uiv("ui.kind.games.samen.samen.naam_wil_met_je_spelen", { naam: tegen.naam });
   else if (p.status === "bezig") tekst = mijnBeurt ? ui("ui.kind.games.samen.samen.jij_bent_aan_de_beurt") : `${tegen.naam} is aan de beurt…`;
   const winnaarIk = p.winnaar === ik;
   const punten = ik === 0 ? p.punten_a : p.punten_b;

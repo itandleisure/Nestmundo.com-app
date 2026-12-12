@@ -8,7 +8,7 @@ import { deelTekening, kanDelen, tekeningLinks, type Tekening } from "../lib/tek
 import { lesById, type Les } from "./kind/tekenen/lessen";
 import Scene from "./kind/tekenen/Scene";
 import { knipUit, laadCanvas } from "./kind/tekenen/uitknippen";
-import { ui, uiv } from "../lib/taalpakket";
+import { ui, uiv, datumTaal } from "../lib/taalpakket";
 
 interface Lid { id: string; display_name: string; avatar: string }
 
@@ -58,7 +58,7 @@ export default function TekenBoek({ kind = false }: { kind?: boolean }) {
 
   const kinderen = [...new Set(lijst.map((t) => t.member_id))];
   const zichtbaar = filter ? lijst.filter((t) => t.member_id === filter) : lijst;
-  const datum = (s: string) => new Date(s).toLocaleDateString("nl-NL", { day: "numeric", month: "long" });
+  const datum = (s: string) => new Date(s).toLocaleDateString(datumTaal(), { day: "numeric", month: "long" });
 
   const inhoud = (
     <div className="wrap">
