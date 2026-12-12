@@ -1,13 +1,13 @@
-import { vertaald } from "../../../../lib/taalpakket";
+import { heeftTekst, vertaald } from "../../../../lib/taalpakket";
 // Gedeelde woordenschat voor de woordpuzzels (rebus, kruiswoord): alle woorden met een plaatje uit de
 // woordzoeker-thema's en de leerwoordjes, per taal in hoofdletters zonder accenten.
 import { WORDS } from "../../../../lib/words";
 import { THEMAS } from "../woordzoeker/thema";
 import { norm } from "../woordzoeker/engine";
 
-// De puzzels hebben eigen woordlijsten in drie talen (nog geen Duits).
-export type Taal = "nl" | "es" | "en";
-export interface LexWoord { emoji: string; tekst: string; letters: string; nl: string; es: string; en: string }
+// Een taal = een taalpakket met een alfabet voor de puzzels.
+export type Taal = string;
+export interface LexWoord { emoji: string; tekst: string; letters: string; nl: string; es: string; en: string; [taal: string]: string }
 
 const cache = new Map<Taal, LexWoord[]>();
 
@@ -32,4 +32,4 @@ export function lexicon(taal: Taal): LexWoord[] {
 
 export const ALFABET: Record<Taal, string> = vertaald("spel.lexicon.abcdefghijklmnopqrstuvwxyz");
 
-export const isTaal = (x: string | undefined): x is Taal => x === "nl" || x === "es" || x === "en";
+export const isTaal = (x: string | undefined): x is Taal => !!x && heeftTekst(x, "spel.lexicon.abcdefghijklmnopqrstuvwxyz");

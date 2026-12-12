@@ -182,13 +182,15 @@ export function PlekReacties({ plekRef }: { plekRef: string }) {
 export function MeldReactie({ reactie, sluit, gemeld, rpc = "meld_plek_reactie", wat = "reactie" }: {
   reactie: { id: string; tekst: string }; sluit: () => void; gemeld: () => void; rpc?: string; wat?: string;
 }) {
+  // "reactie" of "bericht", in de taal van de lezer.
+  const woord = ui(`ui.comp.plekreacties.woord.${wat}`);
   const [reden, setReden] = useState("");
   const [toelichting, setToelichting] = useState("");
   const [err, setErr] = useState("");
   const [bezig, setBezig] = useState(false);
 
   async function verstuur() {
-    if (!reden) return setErr(uiv("ui.comp.plekreacties.kies_waarom_je_deze_wat", { wat }));
+    if (!reden) return setErr(uiv("ui.comp.plekreacties.kies_waarom_je_deze_wat", { wat: woord }));
     setBezig(true);
     const { error } = await supabase.rpc(rpc, { p_id: reactie.id, p_reden: reden, p_toelichting: toelichting || null });
     setBezig(false);
@@ -199,11 +201,11 @@ export function MeldReactie({ reactie, sluit, gemeld, rpc = "meld_plek_reactie",
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="meldreactie-titel">
       <div className="card">
-        <h2 id="meldreactie-titel">{uiv("ui.comp.plekreacties.a_melden", { a: wat[0].toUpperCase() + wat.slice(1) })}</h2>
+        <h2 id="meldreactie-titel">{uiv("ui.comp.plekreacties.a_melden", { a: woord[0].toUpperCase() + woord.slice(1) })}</h2>
         <blockquote className="muted" style={{ margin: "0 0 .5rem" }}>{reactie.tekst}</blockquote>
         <p className="muted">{uiv("ui.comp.plekreacties.a_niemand_ziet_wie_meldde", { a: wat === "bericht"
           ? ui("ui.comp.plekreacties.het_bericht_verdwijnt_meteen_het")
-          : uiv("ui.comp.plekreacties.de_wat_verdwijnt_meteen_het", { wat }) })}</p>
+          : uiv("ui.comp.plekreacties.de_wat_verdwijnt_meteen_het", { wat: woord }) })}</p>
         {REDENEN.map((r) => (
           <label key={r.id} className="plekfoto-vinkje">
             <input type="radio" name="reden" value={r.id} checked={reden === r.id} onChange={() => setReden(r.id)} />
