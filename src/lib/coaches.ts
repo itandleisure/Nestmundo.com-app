@@ -1,4 +1,4 @@
-import { vertaald, ui, uiv } from "./taalpakket";
+import { vertaald, ui, uiv, datumTaal } from "./taalpakket";
 import { errText, supabase } from "./supabase";
 
 // Taalcoaches: gedeelde teksten en hulpjes voor ouders, kinderen, coaches en het leslokaal.
@@ -29,8 +29,8 @@ export const lesduur = (_g?: string) => 60;
 export const lesprijs = (uurprijs: number, duur: number) => Math.round((uurprijs * duur) / 60 / 50) * 50;
 
 export const tijdTekst = (iso: string) =>
-  new Date(iso).toLocaleString("nl-NL", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-export const uurTekst = (iso: string) => new Date(iso).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
+  new Date(iso).toLocaleString(datumTaal(), { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+export const uurTekst = (iso: string) => new Date(iso).toLocaleTimeString(datumTaal(), { hour: "2-digit", minute: "2-digit" });
 
 // Serverfunctie aanroepen en een nette foutmelding teruggeven.
 export async function serverFunctie<T = Record<string, unknown>>(naam: string, body: Record<string, unknown>): Promise<T> {

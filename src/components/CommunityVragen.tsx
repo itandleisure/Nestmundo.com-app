@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSession } from "../lib/session";
-import { taalnaam, ui, uiv } from "../lib/taalpakket";
+import { taalnaam, ui, uiv, datumTaal } from "../lib/taalpakket";
 import { errText, supabase } from "../lib/supabase";
 import { bewaarUitje, isNetwerkFout, leesUitje, metLimiet } from "../lib/offline";
 import { MeldReactie } from "./PlekReacties";
@@ -12,7 +12,7 @@ interface Bericht {
   kenner?: string | null; heeft_antwoord?: boolean;
 }
 
-const datum = (s: string) => new Date(s).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" });
+const datum = (s: string) => new Date(s).toLocaleDateString(datumTaal(), { day: "numeric", month: "long", year: "numeric" });
 
 // Aantal vragen per land en onderwerp.
 type Telling = { land: string; onderwerp: string; aantal: number };

@@ -46,7 +46,7 @@ export function Wereldwonder({ perWeekStart, groot }: { perWeekStart: number; gr
     return { zonder, met };
   }, [perWeek, pct, jaren]);
   const ingelegd = zonder[jaren], eind = met[jaren], rente = eind - ingelegd;
-  const zin = `Als je ${jaren} jaar lang elke week ${euro(perWeek)} spaart met ${pct} procent rente, heb je ${euro(eind)}. `
+  const zin = uiv("ui.kind.klusjes.geldwijs.als_je_jaren_spaart", { jaren, bedrag: euro(perWeek), pct, eind: euro(eind) })
     + uiv("ui.kind.klusjes.geldwijs.daarvan_heb_je_zelf_a", { a: euro(ingelegd), b: euro(rente) });
   return <div className="card gw">
     <h3>{ui("ui.kind.klusjes.geldwijs.het_8e_wereldwonder_rente_op")}</h3>

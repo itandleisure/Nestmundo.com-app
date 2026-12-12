@@ -2,7 +2,7 @@
 // Alles draait in de app zelf, zodat het spel ook offline werkt.
 import { AGE_LEVELS, memberAgeLevel } from "../../../lib/ageLevel";
 import { COINS, NOTES, PRODUCTS, euro, sayEuro, type Product } from "./products";
-import { ui, uiv } from "../../../lib/taalpakket";
+import { huidigeLeesTaal, ui, uiv } from "../../../lib/taalpakket";
 
 export type Level = 0 | 1 | 2 | 3;
 export type PriceMode = "none" | "whole" | "cents";
@@ -39,7 +39,7 @@ export interface Line { product: Product; price: number; note?: string }
 export interface Task {
   kind: TaskKind;
   text: string;          // wat op het scherm staat
-  say: string;           // wat de app in het Nederlands uitspreekt
+  say: string;           // wat de app uitspreekt in de taal van wie leest
   sayLearn?: string;     // wat de klant in de leertaal zegt
   options?: string[];    // keuzeknoppen
   correct?: string;      // juiste keuze
@@ -57,6 +57,9 @@ const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 export const shuffle = <T,>(a: T[]) => [...a].sort(() => Math.random() - 0.5);
 
 export const productName = (p: Product, lang: string) => (p as unknown as Record<string, string>)[lang] ?? p.es;
+// De naam in de taal van wie leest. Met lidwoord ("der Apfel") voor "Dat is ...", zonder lidwoord in andere zinnen.
+export const leesNaam = (p: Product) => productName(p, huidigeLeesTaal());
+export const leesNaamKort = (p: Product) => leesNaam(p).replace(/^(der|die|das|the|el|la|los|las|het|de)\s+/i, "");
 
 function fmt(cents: number, mode: PriceMode) { return euro(cents, mode === "whole"); }
 
@@ -115,15 +118,16 @@ export function makeCustomer(level: Level, lang: string, boost = 0, kind?: TaskK
       const name = productName(want, lang);
       task = { kind: k, text: uiv("ui.kind.kassa.game.de_klant_vraagt_name_welke", { name }), say: ui("ui.kind.kassa.game.de_klant_vraagt"), sayLearn: name,
         options: shuffle([want, ...others]).map((p) => p.emoji), correct: want.emoji,
-        explain: uiv("ui.kind.kassa.game.name_is_bnl_emoji", { name, b: want.nl === name ? "" : "in het Nederlands: ", nl: want.nl, emoji: want.emoji }),
-        sayExplain: uiv("ui.kind.kassa.game.dat_is_anl", { a: want.nl === name ? "" : "in het Nederlands: ", nl: want.nl }) };
+        explain: uiv("ui.kind.kassa.game.name_is_bnl_emoji", { name, b: leesNaam(want) === name ? "" : ui("ui.kind.kassa.game.in_de_leestaal"), nl: leesNaam(want), emoji: want.emoji }),
+        sayExplain: uiv("ui.kind.kassa.game.dat_is_anl", { a: leesNaam(want) === name ? "" : ui("ui.kind.kassa.game.in_de_leestaal"), nl: leesNaam(want) }) };
       break;
     }
     case "coinPerItem": {
       const n = lines.length;
-      task = { kind: k, text: uiv("ui.kind.kassa.game.elk_product_kost_1_munt", { a: n === 1 ? "1 munt" : `${n} munten` }),
-        say: uiv("ui.kind.kassa.game.elk_product_kost_een_munt", { n, b: n === 1 ? "munt" : "munten" }), target: n * 100,
-        explain: `${n} producten, dus ${n} ${n === 1 ? "munt" : "munten"}.` };
+      const munten = n === 1 ? ui("ui.kind.kassa.game.een_munt") : uiv("ui.kind.kassa.game.n_munten", { n });
+      task = { kind: k, text: uiv("ui.kind.kassa.game.elk_product_kost_1_munt", { a: munten }),
+        say: uiv("ui.kind.kassa.game.elk_product_kost_een_munt", { n, b: n === 1 ? ui("ui.kind.kassa.game.munt") : ui("ui.kind.kassa.game.munten") }), target: n * 100,
+        explain: uiv("ui.kind.kassa.game.n_producten_dus", { n, munten }) };
       break;
     }
     case "pay": {
@@ -157,10 +161,10 @@ export function makeCustomer(level: Level, lang: string, boost = 0, kind?: TaskK
         const deal = lines[0];
         lines = [{ ...deal, note: ui("ui.kind.kassa.game.2_halen_1_betalen") }, { ...deal, price: 0, note: ui("ui.kind.kassa.game.gratis") }, ...lines.slice(1)];
         const total = sum(lines);
-        task = { kind: k, text: uiv("ui.kind.kassa.game.aanbieding_nl_2_halen_1", { nl: deal.product.nl }),
+        task = { kind: k, text: uiv("ui.kind.kassa.game.aanbieding_nl_2_halen_1", { nl: leesNaamKort(deal.product) }),
           say: ui("ui.kind.kassa.game.er_is_een_aanbieding_twee"),
           options: numberOptions(total, pick([5, 10, 50]), mode), correct: fmt(total, mode),
-          explain: `De tweede ${deal.product.nl} is gratis: ${lines.filter((l) => l.price).map((l) => fmt(l.price, mode)).join(" + ")} = ${fmt(total, mode)}` };
+          explain: uiv("ui.kind.kassa.game.tweede_gratis", { naam: leesNaamKort(deal.product), som: lines.filter((l) => l.price).map((l) => fmt(l.price, mode)).join(" + "), totaal: fmt(total, mode) }) };
       } else {
         const pct = pick([50, 25, 10]);
         const idx = lines.findIndex((l) => (l.price * pct) % 500 === 0);
@@ -168,12 +172,12 @@ export function makeCustomer(level: Level, lang: string, boost = 0, kind?: TaskK
         const p = idx >= 0 ? pct : 50;
         const base = idx >= 0 || lines[i].price % 10 === 0 ? lines[i].price : lines[i].price + 5;
         const disc = Math.round((base * p) / 100 / 5) * 5;
-        lines = lines.map((l, j) => j === i ? { ...l, price: base - disc, note: `${p}% korting (was ${fmt(base, mode)})` } : l);
+        lines = lines.map((l, j) => j === i ? { ...l, price: base - disc, note: uiv("ui.kind.kassa.game.pct_korting_was", { p, oud: fmt(base, mode) }) } : l);
         const total = sum(lines);
-        task = { kind: k, text: `${lines[i].product.nl} heeft ${p}% korting. Hoeveel kost alles samen?`,
+        task = { kind: k, text: uiv("ui.kind.kassa.game.naam_heeft_korting", { naam: leesNaamKort(lines[i].product), p }),
           say: uiv("ui.kind.kassa.game.er_is_p_procent_korting", { p }),
           options: numberOptions(total, pick([5, 10, 50]), mode), correct: fmt(total, mode),
-          explain: `${p}% van ${fmt(base, mode)} is ${fmt(disc, mode)}. Samen: ${fmt(total, mode)}` };
+          explain: uiv("ui.kind.kassa.game.pct_van_is", { p, basis: fmt(base, mode), korting: fmt(disc, mode), totaal: fmt(total, mode) }) };
       }
       break;
     }
@@ -183,7 +187,7 @@ export function makeCustomer(level: Level, lang: string, boost = 0, kind?: TaskK
       task = { kind: k, text: uiv("ui.kind.kassa.game.de_klant_heeft_maar_a", { a: fmt(budget, mode) }),
         say: uiv("ui.kind.kassa.game.de_klant_heeft_maar_a_2", { a: sayEuro(budget) }),
         options: shuffle(lines.map((l) => l.product.emoji)), correct: back.product.emoji,
-        explain: uiv("ui.kind.kassa.game.zonder_nl_b_kost_het", { nl: back.product.nl, b: fmt(back.price, mode), c: fmt(budget, mode) }) };
+        explain: uiv("ui.kind.kassa.game.zonder_nl_b_kost_het", { nl: leesNaamKort(back.product), b: fmt(back.price, mode), c: fmt(budget, mode) }) };
       break;
     }
     case "bestbuy":
@@ -193,10 +197,10 @@ export function makeCustomer(level: Level, lang: string, boost = 0, kind?: TaskK
       const r = rnd(0, 2);
       const big = n * p.cents + (r === 0 ? -rnd(2, 6) * 5 : r === 1 ? rnd(2, 6) * 5 : 0);
       const correct = r === 0 ? ui("ui.kind.kassa.game.grote_pak") : r === 1 ? ui("ui.kind.kassa.game.losse") : ui("ui.kind.kassa.game.even_duur");
-      task = { kind: "bestbuy", text: uiv("ui.kind.kassa.game.wat_is_voordeliger_1_nl", { nl: p.nl, emoji: p.emoji, c: fmt(p.cents, mode), n, e: fmt(big, mode) }),
+      task = { kind: "bestbuy", text: uiv("ui.kind.kassa.game.wat_is_voordeliger_1_nl", { nl: leesNaamKort(p), emoji: p.emoji, c: fmt(p.cents, mode), n, e: fmt(big, mode) }),
         say: ui("ui.kind.kassa.game.wat_is_voordeliger_de_losse"),
         options: [ui("ui.kind.kassa.game.losse"), ui("ui.kind.kassa.game.grote_pak"), ui("ui.kind.kassa.game.even_duur")], correct,
-        explain: `${n} losse kosten ${n} × ${fmt(p.cents, mode)} = ${fmt(n * p.cents, mode)}. Het grote pak kost ${fmt(big, mode)}.` };
+        explain: uiv("ui.kind.kassa.game.losse_kosten", { n, prijs: fmt(p.cents, mode), som: fmt(n * p.cents, mode), groot: fmt(big, mode) }) };
       lines = [{ product: p, price: p.cents }];
       break;
     }

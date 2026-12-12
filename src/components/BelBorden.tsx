@@ -71,7 +71,7 @@ export function SchaakBord({ s, ik, magZetten, onZet }: { s: SchaakStaat; ik: Sp
     {volgorde.map((i) => {
       const r = Math.floor(i / 8), c = i % 8, donker = (r + c) % 2 === 1;
       const v = s.bord[i];
-      return <button key={i} className={`bb-vak ${donker ? "donker" : ""} ${gekozen === i ? "gekozen" : ""} ${doelen.has(i) ? (v ? ui("ui.comp.belborden.doel_slaan") : "doel") : ""} ${s.laatste?.includes(i) ? "laatste" : ""}`}
+      return <button key={i} className={`bb-vak ${donker ? "donker" : ""} ${gekozen === i ? "gekozen" : ""} ${doelen.has(i) ? (v ? "doel slaan" : "doel") : ""} ${s.laatste?.includes(i) ? "laatste" : ""}`}
         disabled={!magZetten || !(doelen.has(i) || kanKiezen.has(i))}
         aria-label={v ? STUK_NAAM[v[1]] : undefined}
         onClick={() => {
@@ -110,7 +110,7 @@ export function TekenBord({ s, ik, naamAnder, kleuter, bezig, onZet }: {
     <div className="bb-teken-kop">
       {ikTeken && !s.onthuld && s.woord && <span>{ui("ui.comp.belborden.teken")}{" "}<b className="bb-woord">{s.woord.teken} {s.woord.naam}</b></span>}
       {!ikTeken && !s.onthuld && <span>{uiv("ui.comp.belborden.naamander_tekent_wat_is_het", { naamAnder })}</span>}
-      {s.onthuld && s.woord && <span>{s.goed ? "Goed geraden! " : "Het was: "}<b className="bb-woord">{s.woord.teken} {s.woord.naam}</b></span>}
+      {s.onthuld && s.woord && <span>{s.goed ? ui("ui.comp.belborden.goed_geraden") : ui("ui.comp.belborden.het_was")}{" "}<b className="bb-woord">{s.woord.teken} {s.woord.naam}</b></span>}
       <span className="bb-sterren">{uiv("ui.comp.belborden.sterren_rondje_b_rondes", { sterren: s.sterren, b: s.ronde + 1, rondes: s.rondes })}</span>
     </div>
     <svg ref={svg} className={`bb-blad ${kanTekenen ? "tekent" : ""}`} viewBox="0 0 100 100" preserveAspectRatio="none"

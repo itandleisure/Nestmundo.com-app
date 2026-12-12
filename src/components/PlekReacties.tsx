@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSession } from "../lib/session";
-import { taalnaam, ui, uiv } from "../lib/taalpakket";
+import { taalnaam, ui, uiv, datumTaal } from "../lib/taalpakket";
 import { errText, supabase } from "../lib/supabase";
 import { bewaarUitje, isNetwerkFout, leesUitje, metLimiet } from "../lib/offline";
 
@@ -17,7 +17,7 @@ const REDENEN = [
   { id: "anders", tekst: ui("ui.comp.plekreacties.iets_anders") },
 ];
 
-const datum = (s: string) => new Date(s).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" });
+const datum = (s: string) => new Date(s).toLocaleDateString(datumTaal(), { day: "numeric", month: "long", year: "numeric" });
 
 // Eigen gezinsnotitie: alleen jullie gezin ziet hem.
 export function PlekNotitie({ plekRef }: { plekRef: string }) {

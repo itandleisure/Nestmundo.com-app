@@ -159,7 +159,7 @@ export function legBeurt(s: Staat, tafel: Rij[], rek: Steen[]): Staat {
   const aantal = speler.rek.length - rek.length;
   const rijen = tafel.filter((t) => t.length > 0).map((t) => orden(t, s.regels.hoogsteGetal)!.stenen);
   const spelers = s.spelers.map((p, i) => (i === s.beurt ? { ...p, rek, uitgekomen: true } : p));
-  if (rek.length === 0) return { ...s, spelers, tafel: rijen, winnaar: s.beurt, melding: `${speler.naam} heeft geen stenen meer en wint! 🎉` };
+  if (rek.length === 0) return { ...s, spelers, tafel: rijen, winnaar: s.beurt, melding: uiv("ui.kind.games.kiezels.engine.naam_wint", { naam: speler.naam }) };
   return {
     ...s, spelers, tafel: rijen, beurt: volgende(s), pakkenZonderPot: 0,
     melding: `${speler.naam} legt ${aantal} ${aantal === 1 ? "steen" : "stenen"}.`,
@@ -182,7 +182,7 @@ export function pakSteen(s: Staat): Staat {
   const pot = [...s.pot];
   const steen = pot.pop()!;
   const spelers = s.spelers.map((p, i) => (i === s.beurt ? { ...p, rek: [...p.rek, steen] } : p));
-  return { ...s, pot, spelers, beurt: volgende(s), melding: `${speler.naam} pakt een steen.` };
+  return { ...s, pot, spelers, beurt: volgende(s), melding: uiv("ui.kind.games.kiezels.engine.naam_pakt_steen", { naam: speler.naam }) };
 }
 
 // ---------- Computerspeler (en tips) ----------

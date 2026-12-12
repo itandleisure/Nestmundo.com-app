@@ -4,7 +4,7 @@ import { COMPUTER_SPELERS, KLEUREN, KLEUR_INFO, type Kleur, type Leeftijd } from
 import Opzet, { type Instellingen } from "../spelbasis/Opzet";
 import { ACTIE_INFO, bovenste, computerZet, doeZet, nieuwSpel, pastOp, regelsVoor, type Kaart, type Staat } from "./engine";
 import "../spelbasis/spellen.css";
-import { ui } from "../../../../lib/taalpakket";
+import { ui, uiv } from "../../../../lib/taalpakket";
 
 export function regelTekst(l: Leeftijd): string[] {
   const r = regelsVoor(l);
@@ -142,7 +142,7 @@ function Spel({ inst, onSluit }: { inst: Instellingen; onSluit: () => void }) {
 
       {staat.winnaar !== null && (
         <div className="overlay">
-          <SpelKlaar titel={staat.winnaar === 0 ? ui("ui.kind.games.vlieguit.vlieguit.jij_vliegt_uit_gewonnen") : `${staat.spelers[staat.winnaar].naam} wint dit keer`} rustig={staat.winnaar !== 0} knoppen={<>
+          <SpelKlaar titel={staat.winnaar === 0 ? ui("ui.kind.games.vlieguit.vlieguit.jij_vliegt_uit_gewonnen") : uiv("ui.kind.games.naam_wint_dit_keer", { naam: staat.spelers[staat.winnaar].naam })} rustig={staat.winnaar !== 0} knoppen={<>
             <button className="opnieuw" onClick={() => setStaat(maak())}>{ui("ui.kind.games.vlieguit.vlieguit.nog_een_keer")}</button>
             <button className="secondary" onClick={onSluit}>{ui("ui.kind.games.vlieguit.vlieguit.sluiten")}</button>
           </>}><span className="muted">{staat.melding}</span></SpelKlaar>

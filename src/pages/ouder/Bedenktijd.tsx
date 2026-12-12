@@ -5,7 +5,7 @@ import { euro, tijdTekst, verwerkGeld } from "../../lib/coaches";
 import { ui, uiv } from "../../lib/taalpakket";
 
 // Wettelijke bedenktijd van 14 dagen bij lessen die online worden gekocht.
-export const AKKOORD_TEKST = "Ik wil dat de lessen binnen de bedenktijd van 14 dagen mogen beginnen. Herroep ik daarna, "
+export const AKKOORD_TEKST = ui("ui.ouder.bedenktijd.ik_wil_dat_de_lessen")
   + ui("ui.ouder.bedenktijd.dan_krijg_ik_het_geld");
 
 export function BedenktijdVinkje({ akkoord, zet }: { akkoord: boolean; zet: (v: boolean) => void }) {

@@ -90,7 +90,7 @@ export default function ChildSettings({ memberId, embedded = false, onChanged }:
   }
 
   async function remove() {
-    if (!kid || !confirm(`${kid.display_name} en alle gegevens verwijderen? Dit kan niet ongedaan worden.`)) return;
+    if (!kid || !confirm(uiv("ui.ouder.childsettings.naam_en_alle_gegevens_verwijderen", { naam: kid.display_name }))) return;
     const { error } = await supabase.from("family_members").delete().eq("id", id);
     if (error) return setErr(errText(error));
     nav("/");

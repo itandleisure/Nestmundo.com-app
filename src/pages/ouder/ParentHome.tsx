@@ -89,13 +89,13 @@ export default function ParentHome() {
       { id: `snel:kijk:${k.id}`, groep: `${k.avatar} ${k.display_name}`, icoon: k.avatar, label: uiv("ui.ouder.parenthome.bekijk_als_display_name", { display_name: k.display_name }),
         keuze: ui("ui.ouder.parenthome.bekijk_als_kind"), onClick: () => { startPreview(k.id); nav("/kind"); } },
     ]),
-    { id: "snel:filmpjes", groep: "Gezin en instellingen", icoon: "📺", label: ui("ui.ouder.parenthome.kanalen_goedkeuren"), to: "/beheer?tab=filmpjes" },
-    { id: "snel:tekeningen", groep: "Gezin en instellingen", icoon: "🖼️", label: ui("ui.ouder.parenthome.tekeningen_van_de_kinderen"), to: "/tekeningen" },
-    { id: "snel:gezin", groep: "Gezin en instellingen", icoon: "👨‍👩‍👧", label: ui("ui.ouder.parenthome.gezin_en_uitnodigen"), to: "/beheer?tab=gezin" },
-    { id: "snel:tablet", groep: "Gezin en instellingen", icoon: "📱", label: ui("ui.ouder.parenthome.tablet_instellen"), to: "/beheer?tab=tablet" },
-    { id: "snel:coachlessen", groep: "Gezin en instellingen", icoon: "📅", label: ui("ui.ouder.parenthome.lessen_taalcoach"), to: "/taalcoaches/lessen" },
-    { id: "snel:plekfotos", groep: "Gezin en instellingen", icoon: "📷", label: ui("ui.ouder.parenthome.mijn_plekfoto_s"), to: "/plekfotos" },
-    { id: "snel:hulp", groep: "Gezin en instellingen", icoon: "💬", label: ui("ui.ouder.parenthome.hulp_en_contact"), to: "/beheer?tab=hulp" },
+    { id: "snel:filmpjes", groep: ui("ui.ouder.parenthome.gezin_en_instellingen"), icoon: "📺", label: ui("ui.ouder.parenthome.kanalen_goedkeuren"), to: "/beheer?tab=filmpjes" },
+    { id: "snel:tekeningen", groep: ui("ui.ouder.parenthome.gezin_en_instellingen"), icoon: "🖼️", label: ui("ui.ouder.parenthome.tekeningen_van_de_kinderen"), to: "/tekeningen" },
+    { id: "snel:gezin", groep: ui("ui.ouder.parenthome.gezin_en_instellingen"), icoon: "👨‍👩‍👧", label: ui("ui.ouder.parenthome.gezin_en_uitnodigen"), to: "/beheer?tab=gezin" },
+    { id: "snel:tablet", groep: ui("ui.ouder.parenthome.gezin_en_instellingen"), icoon: "📱", label: ui("ui.ouder.parenthome.tablet_instellen"), to: "/beheer?tab=tablet" },
+    { id: "snel:coachlessen", groep: ui("ui.ouder.parenthome.gezin_en_instellingen"), icoon: "📅", label: ui("ui.ouder.parenthome.lessen_taalcoach"), to: "/taalcoaches/lessen" },
+    { id: "snel:plekfotos", groep: ui("ui.ouder.parenthome.gezin_en_instellingen"), icoon: "📷", label: ui("ui.ouder.parenthome.mijn_plekfoto_s"), to: "/plekfotos" },
+    { id: "snel:hulp", groep: ui("ui.ouder.parenthome.gezin_en_instellingen"), icoon: "💬", label: ui("ui.ouder.parenthome.hulp_en_contact"), to: "/beheer?tab=hulp" },
   ];
 
   return (
@@ -108,13 +108,13 @@ export default function ParentHome() {
         <SamenVerzoekMelding />
         <VerhaalMelding />
         {nieuweAntwoorden.length > 0 && <Link to={`/community?onderwerp=${nieuweAntwoorden[0].onderwerp}${nieuweAntwoorden[0].land ? `&land=${nieuweAntwoorden[0].land}` : ""}`} className="card cm-melding">
-          <strong>{uiv("ui.ouder.parenthome.a_op_b", { a: aantalNieuw === 1 ? ui("ui.ouder.parenthome.er_is_een_antwoord") : uiv("ui.ouder.parenthome.er_zijn_aantalnieuw_antwoorden", { aantalNieuw }), b: nieuweAntwoorden.length === 1 ? ui("ui.ouder.parenthome.een_vraag_die_je_volgt") : `${nieuweAntwoorden.length} vragen die je volgt` })}</strong>
+          <strong>{uiv("ui.ouder.parenthome.a_op_b", { a: aantalNieuw === 1 ? ui("ui.ouder.parenthome.er_is_een_antwoord") : uiv("ui.ouder.parenthome.er_zijn_aantalnieuw_antwoorden", { aantalNieuw }), b: nieuweAntwoorden.length === 1 ? ui("ui.ouder.parenthome.een_vraag_die_je_volgt") : uiv("ui.ouder.parenthome.n_vragen_die_je_volgt", { n: nieuweAntwoorden.length }) })}</strong>
           <p style={{ margin: ".25rem 0 0" }}>{uiv("ui.ouder.parenthome.a_bekijk_het_in_de", { a: nieuweAntwoorden[0].vraag.length > 90 ? nieuweAntwoorden[0].vraag.slice(0, 90) + "…" : nieuweAntwoorden[0].vraag })}</p>
         </Link>}
         {hulpNieuw.length > 0 && (() => {
           const h = hulpNieuw[0], l = landVan(h.land);
           return l ? <Link to={`/community?land=${h.land}&onderwerp=alle&open=1`} className="card cm-melding">
-            <strong>{uiv("ui.ouder.parenthome.a_over_vlag_naam", { a: h.nieuw === 1 ? ui("ui.ouder.parenthome.een_nieuwe_vraag") : `${h.nieuw} nieuwe vragen`, vlag: l.vlag, naam: l.naam })}</strong>
+            <strong>{uiv("ui.ouder.parenthome.a_over_vlag_naam", { a: h.nieuw === 1 ? ui("ui.ouder.parenthome.een_nieuwe_vraag") : uiv("ui.ouder.parenthome.n_nieuwe_vragen", { n: h.nieuw }), vlag: l.vlag, naam: l.naam })}</strong>
             <p style={{ margin: ".25rem 0 0" }}>{uiv("ui.ouder.parenthome.jij_kent_naam_kun_jij", { naam: l.naam })}</p>
           </Link> : null;
         })()}

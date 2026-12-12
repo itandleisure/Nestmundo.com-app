@@ -16,9 +16,9 @@ import { spreek, stilte } from "../../lib/stem";
 import { karakterNaam } from "../../huisstijl/karakters";
 import type { AgeBand } from "../../lib/ageBands";
 import "../kind/verhuizen/verhuizen.css";
-import { ui, uiv } from "../../lib/taalpakket";
+import { ui, uiv, datumTaal } from "../../lib/taalpakket";
 
-const fmt = (d: Date) => d.toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" });
+const fmt = (d: Date) => d.toLocaleDateString(datumTaal(), { weekday: "long", day: "numeric", month: "long" });
 const wanneer = (d: Date) => {
   const n = dagenTussen(vandaag(), d);
   return n <= 0 ? "vandaag" : n === 1 ? "morgen" : n < 7 ? uiv("ui.ouder.verhuisverhaal.over_n_dagen_b", { n, b: fmt(d) }) : fmt(d);
@@ -236,7 +236,7 @@ function KindAntwoord({ kind, h, a, gids }: { kind: Member; h: Hoofdstuk; a?: An
   const dag = DAGEN.find((d) => d.id === a.dag);
   return <div className="vv-kind">
     {kind.avatar} <strong>{kind.display_name}</strong>
-    {a._klaar && <span className="muted" style={{ fontSize: ".85rem" }}> · {new Date(a._klaar).toLocaleDateString("nl-NL", { day: "numeric", month: "short" })}</span>}
+    {a._klaar && <span className="muted" style={{ fontSize: ".85rem" }}> · {new Date(a._klaar).toLocaleDateString(datumTaal(), { day: "numeric", month: "short" })}</span>}
     <div>
       {pills}
       {gevoel.map((g) => <span key={g!.id} className={`vv-pill ${["verdrietig", "boos", "spannend"].includes(g!.id) ? "zwaar" : ""}`}>{g!.emoji} {g!.label}</span>)}

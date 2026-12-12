@@ -4,7 +4,9 @@
 //
 // De teksten staan in de taalpakketten (src/taal/*.json), sleutels "zin.*":
 //   zin.<zin-id>                 de zin (Spaans pakket) en de betekenis (Nederlands pakket)
-//   zin.<zin-id>.uit             de uitspraak, geschreven voor wie de uitleg leest (Nederlands pakket)
+//   zin.<zin-id>.uit             de uitspraak, geschreven voor wie de uitleg leest (pakket van de lezer: nu Nederlands en Duits)
+//   zin.<zin-id>.lezer.<taal>    (in het pakket van de doeltaal) een eigen versie van de zin voor lezers van die taal,
+//                                bijv. "Somos alemanes" voor Duitse lezers in plaats van "Somos holandeses"
 //   zin.<zin-id>.tip             tip bij de zin
 //   zin.<zin-id>.<plek>.<n>      invulwoorden die bij één zin horen; zin.lijst.<naam>.<n> = vaste lijstjes
 //   zin.sit.<situatie>.titel / .uitleg, zin.<situatie>.hoor.<n> = wat je te horen krijgt
@@ -13,7 +15,7 @@
 // Een zin kan invulplekken hebben, zoals {kind} of {waar}. De ouder kiest uit vaste woorden, zodat de zin
 // klopt (lidwoorden, mannelijk/vrouwelijk) en de opname voor alle gezinnen hetzelfde blijft. Geen vrije tekst:
 // dan zouden namen of adressen naar de stemdienst kunnen gaan.
-// Uitspraak: geschreven zoals een Nederlander het leest. HOOFDLETTERS = klemtoon. Uitleg in UITSPRAAK_UITLEG.
+// Uitspraak: geschreven zoals de lezer het in de eigen taal leest (Nederlands of Duits). HOOFDLETTERS = klemtoon. Uitleg in UITSPRAAK_UITLEG.
 // Een zin-id nooit hergebruiken voor iets anders (bewaarde zinnen staan op id).
 
 import type { AgeBand } from "./ageBands";
@@ -44,7 +46,7 @@ export const UITSPRAAK_UITLEG = tekst(LEZER, "zin.uitspraak.uitleg");
 const metUitspraak = <T extends object>(sleutel: string, vast: T) =>
   meertalig(sleutel, Object.defineProperty(vast, "uit", { get: () => uitspraak(sleutel), enumerable: true }));
 
-// De uitspraak is geschreven voor lezers van één taal (nu Nederlands). Heeft de taal van de lezer er geen, dan geen
+// De uitspraak is geschreven voor lezers van één taal (nu Nederlands en Duits). Heeft de taal van de lezer er geen, dan geen
 // uitspraak: die van een andere taal zou verkeerd gelezen worden.
 const uitspraak = (sleutel: string) => (heeftTekst(LEZER, sleutel + ".uit") ? tekst(LEZER, sleutel + ".uit") : "");
 
@@ -243,8 +245,10 @@ export const doelVanLand = (land: string): string | null => PER_LAND[land] ?? nu
 const voorvoegsel = (doel: string) => (doel === "es" ? "zin." : `zin-${doel}.`);
 
 // Een tekst-object met de taalvelden uit de pakketten, plus de zin in de doeltaal en de uitspraak voor de lezer.
+// Heeft de doeltaal een eigen versie van de zin voor deze lezer (zin.<id>.lezer.<taal>), dan die.
 function metDoel<T extends object>(doel: string, sleutel: string, vast: T) {
-  Object.defineProperty(vast, "doel", { get: () => tekst(doel, sleutel), enumerable: true });
+  const eigen = `${sleutel}.lezer.${LEZER}`;
+  Object.defineProperty(vast, "doel", { get: () => tekst(doel, heeftTekst(doel, eigen) ? eigen : sleutel), enumerable: true });
   return metUitspraak(sleutel, vast);
 }
 

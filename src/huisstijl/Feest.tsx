@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { juich } from "../lib/stem";
 import "./huisstijl.css";
+import { uiv } from "../lib/taalpakket";
 
 const KLEUREN = ["#3d8fd1", "#efc56b", "#3aa66a", "#c8643b", "#eba07a", "#ffffff"];
 
@@ -17,7 +18,7 @@ export function Confetti({ aantal = 40, geluid = false }: { aantal?: number; gel
 }
 
 export function SterrenRij({ aantal, van }: { aantal: number; van: number }) {
-  return <div className="nest-sterrenrij" aria-label={`${aantal} van ${van} goed`}>
+  return <div className="nest-sterrenrij" aria-label={uiv("ui.huisstijl.feest.a_van_b_goed", { a: aantal, b: van })}>
     {Array.from({ length: van }, (_, i) => <svg key={i} viewBox="0 0 24 24" className={i < aantal ? "aan" : ""}
       style={{ animationDelay: `${i * 90 + 300}ms` }}><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z" /></svg>)}
   </div>;

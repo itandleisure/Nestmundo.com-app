@@ -30,7 +30,7 @@ export default function StarReward({ r, correct }: { r: Reward; correct: number 
       {r.minutes_earned > 0 && <p style={{ fontSize: "1.2rem" }}>{uiv("ui.comp.starreward.minutes_earned_minuten_extra_speeltijd", { minutes_earned: r.minutes_earned })}</p>}
       {r.book_full && r.minutes_earned === 0 && !r.preview &&
         <p className="muted">{ui("ui.comp.starreward.je_hebt_vandaag_al_het")}</p>}
-      {r.stickers_per_book != null && <p className="muted">{ui("ui.comp.starreward.stickerboek")}{" "}{r.stickers_in_book}{" "}{uiv("ui.comp.starreward.van_a_stickersb", { a: r.stickers_per_book, b: nog != null && nog > 0 ? ` · nog ${nog} ⭐ tot je volgende sticker` : "" })}<br />{ui("ui.comp.starreward.stickerboek_vol_extra_speeltijd")}</p>}
+      {r.stickers_per_book != null && <p className="muted">{ui("ui.comp.starreward.stickerboek")}{" "}{r.stickers_in_book}{" "}{uiv("ui.comp.starreward.van_a_stickersb", { a: r.stickers_per_book, b: nog != null && nog > 0 ? uiv("ui.comp.starreward.nog_n_tot_sticker", { n: nog }) : "" })}<br />{ui("ui.comp.starreward.stickerboek_vol_extra_speeltijd")}</p>}
     </>
   );
 }

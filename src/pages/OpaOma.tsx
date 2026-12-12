@@ -41,7 +41,7 @@ export function OpaOmaPaneel({ wie, mijnNaam }: { wie: Wie; mijnNaam: string }) 
   async function bel(k: Kleinkind) {
     setBezig(`bel-${k.id}`); setFout("");
     try { setGesprek((await opaOma<Gesprek>(wie, { actie: "bel", ander: k.id })).id); }
-    catch (e) { setFout((e as Error).message === "bezet" ? `${k.naam} is al aan het bellen. Probeer het straks nog eens.` : (e as Error).message); }
+    catch (e) { setFout((e as Error).message === "bezet" ? uiv("ui.opaoma.naam_is_al_aan_het_bellen", { naam: k.naam }) : (e as Error).message); }
     finally { setBezig(""); }
   }
 

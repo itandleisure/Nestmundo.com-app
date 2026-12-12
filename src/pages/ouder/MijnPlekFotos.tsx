@@ -4,7 +4,7 @@ import TopBar from "../../components/TopBar";
 import { fotoLinks, REDENEN } from "../../components/plekfoto/PlekFotos";
 import { useSession } from "../../lib/session";
 import { errText, supabase } from "../../lib/supabase";
-import { ui, uiv } from "../../lib/taalpakket";
+import { ui, uiv, datumTaal } from "../../lib/taalpakket";
 
 interface MijnFoto {
   id: string; plek_ref: string; bestand: string; status: "zichtbaar" | "verborgen" | "controle"; created_at: string;
@@ -80,7 +80,7 @@ export default function MijnPlekFotos() {
               ) : (
                 <>
                   <p>{ui("ui.ouder.mijnplekfotos.zichtbaar_voor_andere_gezinnen")}</p>
-                  <p className="muted">{uiv("ui.ouder.mijnplekfotos.geplaatst_op_a", { a: new Date(f.created_at).toLocaleDateString("nl-NL") })}{f.gezichten_vervaagd > 0 && ` · ${f.gezichten_vervaagd} smiley(s)`}</p>
+                  <p className="muted">{uiv("ui.ouder.mijnplekfotos.geplaatst_op_a", { a: new Date(f.created_at).toLocaleDateString(datumTaal()) })}{f.gezichten_vervaagd > 0 && ` · ${f.gezichten_vervaagd} smiley(s)`}</p>
                   <button className="secondary" onClick={() => verwijder(f)}>{ui("ui.ouder.mijnplekfotos.verwijderen")}</button>
                 </>
               )}
@@ -104,7 +104,7 @@ export function GemeldeFotosMelding() {
   if (!aantal) return null;
   return (
     <div className="plekfoto-let-op">
-      <strong>{aantal === 1 ? ui("ui.ouder.mijnplekfotos.een_foto_van_jullie_is") : `${aantal} foto's van jullie zijn gemeld`}</strong>
+      <strong>{aantal === 1 ? ui("ui.ouder.mijnplekfotos.een_foto_van_jullie_is") : uiv("ui.ouder.mijnplekfotos.n_fotos_gemeld", { n: aantal })}</strong>
       <p>{ui("ui.ouder.mijnplekfotos.hij_staat_niet_meer_op")}{" "}<Link to="/plekfotos">{ui("ui.ouder.mijnplekfotos.bekijk_wat_er_aan_de")}</Link></p>
     </div>
   );

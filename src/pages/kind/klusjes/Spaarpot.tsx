@@ -13,7 +13,7 @@ import {
 } from "../../../lib/klusjes";
 
 import { Beleggen, Wereldwonder } from "./Geldwijs";
-import { ui, uiv, huidigeLeesTaal } from "../../../lib/taalpakket";
+import { ui, uiv, huidigeLeesTaal, datumTaal } from "../../../lib/taalpakket";
 
 const SOORT: Record<string, string> = { klus: ui("ui.kind.klusjes.spaarpot.klusje"), zakgeld: ui("ui.kind.klusjes.spaarpot.zakgeld"), extra: ui("ui.kind.klusjes.spaarpot.extra"), uitgave: ui("ui.kind.klusjes.spaarpot.uitgegeven"), verplaatst: ui("ui.kind.klusjes.spaarpot.verplaatst"), rente: ui("ui.kind.klusjes.spaarpot.rente") };
 
@@ -38,7 +38,7 @@ function Doel({ pot, band, gespaard, perWeek }: { pot: Pot_; band: Band | null |
   const pct = Math.min(100, Math.round((gespaard / d.cent) * 100));
   const zin = nog === 0 ? uiv("ui.kind.klusjes.spaarpot.je_hebt_genoeg_gespaard_voor", { a: d.naam ?? ui("ui.kind.klusjes.spaarpot.je_spaardoel") })
     : uiv("ui.kind.klusjes.spaarpot.je_spaart_voor_a_nog", { a: d.naam ?? ui("ui.kind.klusjes.spaarpot.iets_moois"), b: geldVoorKind(nog, band) })
-      + (weken ? ` Met je zakgeld ben je er over ${weken} ${weken === 1 ? "week" : "weken"}.` : "");
+      + (weken ? (weken === 1 ? ui("ui.kind.klusjes.spaarpot.over_een_week") : uiv("ui.kind.klusjes.spaarpot.over_n_weken", { n: weken })) : "");
   return <button className="card sp-doel" onClick={() => spreek(zin, huidigeLeesTaal(), { toestel: true })}>
     <KlusPicto naam={d.picto ?? "ster"} size={72} />
     <div style={{ flex: 1, textAlign: "left" }}>
@@ -124,7 +124,7 @@ export default function Spaarpot() {
 }
 
 function Regel({ b, band, groot }: { b: Boeking; band: Band | null | undefined; groot: boolean }) {
-  const wanneer = new Date(b.created_at).toLocaleDateString("nl-NL", { day: "numeric", month: "short" });
+  const wanneer = new Date(b.created_at).toLocaleDateString(datumTaal(), { day: "numeric", month: "short" });
   const tekst = b.soort === "verplaatst" ? `${b.bedrag_cent < 0 ? ui("ui.kind.klusjes.spaarpot.naar") : ui("ui.kind.klusjes.spaarpot.van")} ${POT_NAAM[(b.omschrijving ?? "").split(" ")[1] as Pot] ?? ui("ui.kind.klusjes.spaarpot.ander_potje")}`
     : b.soort === "rente" ? ui("ui.kind.klusjes.spaarpot.rente_van_de_ouderbank") : b.omschrijving ?? SOORT[b.soort] ?? b.soort;
   return <div className="sp-regel">

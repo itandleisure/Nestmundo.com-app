@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import TopBar from "../../components/TopBar";
 import { errText, supabase } from "../../lib/supabase";
 import { maakSupportFoto, supportFotoLinks, uploadSupportFoto } from "../../lib/supportFoto";
-import { ui } from "../../lib/taalpakket";
+import { ui, datumTaal } from "../../lib/taalpakket";
 
 // Foto kiezen of maken (bijvoorbeeld van een foutmelding). Wordt op het toestel verkleind, zonder locatiegegevens.
 function FotoKiezer({ foto, onChange }: { foto: Blob | null; onChange: (b: Blob | null) => void }) {
@@ -90,7 +90,7 @@ export default function Support({ embedded = false }: { embedded?: boolean }) {
           <h2 style={{ marginTop: ".5rem" }}>{open.subject}</h2>
           {msgs.map((m) => (
             <div key={m.id} className="card" style={{ background: m.from_staff ? "var(--groenbg)" : "#fff" }}>
-              <div className="muted">{m.from_staff ? "Nestmundo" : ui("ui.ouder.support.jij")} · {new Date(m.created_at).toLocaleString("nl-NL")}</div>
+              <div className="muted">{m.from_staff ? "Nestmundo" : ui("ui.ouder.support.jij")} · {new Date(m.created_at).toLocaleString(datumTaal())}</div>
               <p style={{ whiteSpace: "pre-wrap" }}>{m.body}</p>
             </div>
           ))}
@@ -115,7 +115,7 @@ export default function Support({ embedded = false }: { embedded?: boolean }) {
           {tickets.map((t) => (
             <div key={t.id} className="card" style={{ cursor: "pointer" }} onClick={() => openTicket(t)}>
               <strong>{t.subject}</strong>
-              <div className="muted">{STATUS[t.status] ?? t.status} · {new Date(t.updated_at).toLocaleDateString("nl-NL")}</div>
+              <div className="muted">{STATUS[t.status] ?? t.status} · {new Date(t.updated_at).toLocaleDateString(datumTaal())}</div>
             </div>
           ))}
         </>}
