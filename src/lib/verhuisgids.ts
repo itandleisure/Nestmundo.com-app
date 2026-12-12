@@ -89,7 +89,7 @@ const ALLE_STAPPEN: Stap[] = [
     kort: ui("ui.lib.verhuisgids.geboorte_en_huwelijksakten_meertalig"),
     uitleg: ui("ui.lib.verhuisgids.instanties_in_naar_vragen_vaak"),
     tip: ui("ui.lib.verhuisgids.hebben_jullie_kinderen_maar_zijn"),
-    bron: { naam: "rijksoverheid.nl", url: "https://www.rijksoverheid.nl/" },
+    bron: { naam: "rijksoverheid.nl", url: "https://www.rijksoverheid.nl/onderwerpen/trouwen-samenlevingscontract-en-geregistreerd-partnerschap" },
   },
   {
     id: "zorg-regelen", naar: ["ES"], fase: "voor", dag: -90, titel: ui("ui.lib.verhuisgids.zorgverzekering_in_spanje_regelen"),
