@@ -12,12 +12,14 @@ import { ui } from "./taalpakket";
 
 export const GECONTROLEERD = "december 2026";
 
-export type Land = "NL" | "ES" | "IT";
+export type Land = "NL" | "ES" | "IT" | "DE" | "GB";
 export type Vertrekland = Land | "anders";
 export const LANDEN: Record<Land, { naam: string; taal: string; vlag: string }> = {
-  NL: { naam: ui("ui.lib.verhuisgids.nederland"), taal: "Nederlands", vlag: "🇳🇱" },
-  ES: { naam: ui("ui.lib.verhuisgids.spanje"), taal: "Spaans", vlag: "🇪🇸" },
-  IT: { naam: ui("ui.lib.verhuisgids.italie"), taal: "Italiaans", vlag: "🇮🇹" },
+  NL: { naam: ui("ui.lib.verhuisgids.nederland"), taal: ui("ui.lib.zinnen.taal.nl"), vlag: "🇳🇱" },
+  ES: { naam: ui("ui.lib.verhuisgids.spanje"), taal: ui("ui.lib.zinnen.taal.es"), vlag: "🇪🇸" },
+  DE: { naam: ui("ui.lib.verhuisgids.duitsland"), taal: ui("ui.lib.zinnen.taal.de"), vlag: "🇩🇪" },
+  GB: { naam: ui("ui.lib.verhuisgids.engeland"), taal: ui("ui.lib.zinnen.taal.en"), vlag: "🇬🇧" },
+  IT: { naam: ui("ui.lib.verhuisgids.italie"), taal: ui("ui.lib.zinnen.taal.it"), vlag: "🇮🇹" },
 };
 export const BESTEMMINGEN = Object.keys(LANDEN) as Land[];
 export const VERTREKLANDEN: Vertrekland[] = [...BESTEMMINGEN, "anders"];
@@ -268,7 +270,7 @@ const ALLE_STAPPEN: Stap[] = [
     bron: { naam: "nederlandwereldwijd.nl", url: "https://www.nederlandwereldwijd.nl/rijbewijs-buitenland/verlengen-spanje" },
   },
   {
-    id: "paspoort-buitenland", van: ["NL"], fase: "later", dag: 365, titel: "Paspoort verlengen vanuit {naar}",
+    id: "paspoort-buitenland", van: ["NL"], fase: "later", dag: 365, titel: ui("ui.lib.verhuisgids.paspoort_verlengen_vanuit_naar"),
     kort: ui("ui.lib.verhuisgids.via_de_ambassade_of_een"),
     uitleg: ui("ui.lib.verhuisgids.kijk_een_half_jaar_voor"),
     tip: ui("ui.lib.verhuisgids.combineer_het_met_een_bezoek"),
@@ -276,13 +278,13 @@ const ALLE_STAPPEN: Stap[] = [
   },
   // ================= Vertrek uit een ander land (algemeen) =================
   {
-    id: "anders-id-geldig", van: ["anders", "ES", "IT"], fase: "voor", dag: -180, titel: ui("ui.lib.verhuisgids.paspoorten_en_id_kaarten_nakijken"),
+    id: "anders-id-geldig", van: ["anders", "ES", "IT", "DE", "GB"], fase: "voor", dag: -180, titel: ui("ui.lib.verhuisgids.paspoorten_en_id_kaarten_nakijken"),
     kort: ui("ui.lib.verhuisgids.verleng_ze_nu_ook_als"),
     uitleg: ui("ui.lib.verhuisgids.voor_bijna_alles_in_naar_2"),
     tip: ui("ui.lib.verhuisgids.doe_het_hele_gezin_op"),
   },
   {
-    id: "anders-akten", van: ["anders", "ES", "IT"], fase: "voor", dag: -120, titel: ui("ui.lib.verhuisgids.gezinspapieren_regelen"),
+    id: "anders-akten", van: ["anders", "ES", "IT", "DE", "GB"], fase: "voor", dag: -120, titel: ui("ui.lib.verhuisgids.gezinspapieren_regelen"),
     kort: ui("ui.lib.verhuisgids.geboorte_en_huwelijksakten_liefst_meerta"),
     uitleg: ui("ui.lib.verhuisgids.instanties_in_naar_vragen_vaak_2"),
   },
@@ -483,6 +485,47 @@ const ALLE_STAPPEN: Stap[] = [
     uitleg: ui("ui.lib.verhuisgids.een_rijbewijs_uit_een_eu_3"),
     bron: { naam: "rdw.nl", url: "https://www.rdw.nl/" },
   },
+  // ================= Duitsland =================
+  { id: "de-taal-kinderen", naar: ["DE"], fase: "voor", dag: -180, titel: ui("ui.lib.verhuisgids.de_taal_kinderen.titel"), kort: ui("ui.lib.verhuisgids.de_taal_kinderen.kort"), uitleg: ui("ui.lib.verhuisgids.de_taal_kinderen.uitleg"), app: { label: ui("ui.lib.verhuisgids.naar_beheer"), pad: "/beheer" } },
+  { id: "de-kita", naar: ["DE"], fase: "voor", dag: -150, titel: ui("ui.lib.verhuisgids.de_kita.titel"), kort: ui("ui.lib.verhuisgids.de_kita.kort"), uitleg: ui("ui.lib.verhuisgids.de_kita.uitleg"), tip: ui("ui.lib.verhuisgids.de_kita.tip"), bron: { naam: "familienportal.de", url: "https://familienportal.de/familienportal/lebenslagen/ausbildung-beruf/kinderbetreuung/betreuung-fuer-kleinkinder-125514" } },
+  { id: "de-school", naar: ["DE"], fase: "voor", dag: -120, titel: ui("ui.lib.verhuisgids.de_school.titel"), kort: ui("ui.lib.verhuisgids.de_school.kort"), uitleg: ui("ui.lib.verhuisgids.de_school.uitleg"), tip: ui("ui.lib.verhuisgids.de_school.tip"), bron: { naam: "kmk.org", url: "https://www.kmk.org/bildungsministerkonferenz/bildungsthemen/bildungswege-und-abschluesse.html" } },
+  { id: "de-zorg-regelen", naar: ["DE"], fase: "voor", dag: -90, titel: ui("ui.lib.verhuisgids.de_zorg_regelen.titel"), kort: ui("ui.lib.verhuisgids.de_zorg_regelen.kort"), uitleg: ui("ui.lib.verhuisgids.de_zorg_regelen.uitleg"), bron: { naam: "bundesgesundheitsministerium.de", url: "https://www.bundesgesundheitsministerium.de/gesetzlich-versicherte" } },
+  { id: "de-anmeldung", naar: ["DE"], fase: "aankomst", dag: 7, titel: ui("ui.lib.verhuisgids.de_anmeldung.titel"), kort: ui("ui.lib.verhuisgids.de_anmeldung.kort"), uitleg: ui("ui.lib.verhuisgids.de_anmeldung.uitleg"), tip: ui("ui.lib.verhuisgids.de_anmeldung.tip"), bron: { naam: "service.berlin.de", url: "https://service.berlin.de/dienstleistung/120686/" } },
+  { id: "de-bank", naar: ["DE"], fase: "aankomst", dag: 14, titel: ui("ui.lib.verhuisgids.de_bank.titel"), kort: ui("ui.lib.verhuisgids.de_bank.kort"), uitleg: ui("ui.lib.verhuisgids.de_bank.uitleg"), bron: { naam: "bafin.de", url: "https://www.bafin.de/DE/Verbraucher/Bank/Produkte/Basiskonto/basiskonto_node.html" } },
+  { id: "de-arzt", naar: ["DE"], fase: "aankomst", dag: 21, titel: ui("ui.lib.verhuisgids.de_arzt.titel"), kort: ui("ui.lib.verhuisgids.de_arzt.kort"), uitleg: ui("ui.lib.verhuisgids.de_arzt.uitleg"), tip: ui("ui.lib.verhuisgids.de_arzt.tip"), bron: { naam: "116117.de", url: "https://www.116117.de/" } },
+  { id: "de-steuer-id", naar: ["DE"], fase: "aankomst", dag: 30, titel: ui("ui.lib.verhuisgids.de_steuer_id.titel"), kort: ui("ui.lib.verhuisgids.de_steuer_id.kort"), uitleg: ui("ui.lib.verhuisgids.de_steuer_id.uitleg"), tip: ui("ui.lib.verhuisgids.de_steuer_id.tip"), bron: { naam: "bzst.de", url: "https://www.bzst.de/DE/Privatpersonen/SteuerlicheIdentifikationsnummer/FAQ/faq_node.html" } },
+  { id: "de-kindergeld", naar: ["DE"], fase: "aankomst", dag: 30, titel: ui("ui.lib.verhuisgids.de_kindergeld.titel"), kort: ui("ui.lib.verhuisgids.de_kindergeld.kort"), uitleg: ui("ui.lib.verhuisgids.de_kindergeld.uitleg"), tip: ui("ui.lib.verhuisgids.de_kindergeld.tip"), bron: { naam: "arbeitsagentur.de", url: "https://www.arbeitsagentur.de/familie-und-kinder" } },
+  { id: "de-rundfunkbeitrag", naar: ["DE"], fase: "aankomst", dag: 30, titel: ui("ui.lib.verhuisgids.de_rundfunkbeitrag.titel"), kort: ui("ui.lib.verhuisgids.de_rundfunkbeitrag.kort"), uitleg: ui("ui.lib.verhuisgids.de_rundfunkbeitrag.uitleg"), bron: { naam: "rundfunkbeitrag.de", url: "https://www.rundfunkbeitrag.de/buergerinnen-und-buerger/formulare/anmelden" } },
+  { id: "de-haftpflicht", naar: ["DE"], fase: "aankomst", dag: 45, titel: ui("ui.lib.verhuisgids.de_haftpflicht.titel"), kort: ui("ui.lib.verhuisgids.de_haftpflicht.kort"), uitleg: ui("ui.lib.verhuisgids.de_haftpflicht.uitleg") },
+  { id: "de-auto", naar: ["DE"], fase: "aankomst", dag: 60, titel: ui("ui.lib.verhuisgids.de_auto.titel"), kort: ui("ui.lib.verhuisgids.de_auto.kort"), uitleg: ui("ui.lib.verhuisgids.de_auto.uitleg"), tip: ui("ui.lib.verhuisgids.de_auto.tip"), bron: { naam: "verwaltung.bund.de", url: "https://verwaltung.bund.de/leistungsverzeichnis/de/leistung/99036008007005" } },
+  { id: "de-deutsch", naar: ["DE"], fase: "aankomst", dag: 30, titel: ui("ui.lib.verhuisgids.de_deutsch.titel"), kort: ui("ui.lib.verhuisgids.de_deutsch.kort"), uitleg: ui("ui.lib.verhuisgids.de_deutsch.uitleg"), bron: { naam: "bamf.de", url: "https://www.bamf.de/DE/Themen/Integration/ZugewanderteTeilnehmende/Integrationskurse/TeilnahmeKosten/EU-Buerger/eu-buerger-node.html" } },
+  { id: "de-steuererklaerung", naar: ["DE"], fase: "later", dag: 365, titel: ui("ui.lib.verhuisgids.de_steuererklaerung.titel"), kort: ui("ui.lib.verhuisgids.de_steuererklaerung.kort"), uitleg: ui("ui.lib.verhuisgids.de_steuererklaerung.uitleg"), bron: { naam: "elster.de", url: "https://www.elster.de/" } },
+  { id: "de-schule-abmelden", van: ["DE"], fase: "voor", dag: -30, titel: ui("ui.lib.verhuisgids.de_schule_abmelden.titel"), kort: ui("ui.lib.verhuisgids.de_schule_abmelden.kort"), uitleg: ui("ui.lib.verhuisgids.de_schule_abmelden.uitleg") },
+  { id: "de-auto-uit", van: ["DE"], fase: "voor", dag: -30, titel: ui("ui.lib.verhuisgids.de_auto_uit.titel"), kort: ui("ui.lib.verhuisgids.de_auto_uit.kort"), uitleg: ui("ui.lib.verhuisgids.de_auto_uit.uitleg") },
+  { id: "de-krankenkasse-uit", van: ["DE"], fase: "voor", dag: -30, titel: ui("ui.lib.verhuisgids.de_krankenkasse_uit.titel"), kort: ui("ui.lib.verhuisgids.de_krankenkasse_uit.kort"), uitleg: ui("ui.lib.verhuisgids.de_krankenkasse_uit.uitleg") },
+  { id: "de-familienkasse", van: ["DE"], fase: "voor", dag: -30, titel: ui("ui.lib.verhuisgids.de_familienkasse.titel"), kort: ui("ui.lib.verhuisgids.de_familienkasse.kort"), uitleg: ui("ui.lib.verhuisgids.de_familienkasse.uitleg"), bron: { naam: "arbeitsagentur.de", url: "https://www.arbeitsagentur.de/familie-und-kinder" } },
+  { id: "de-vertraege", van: ["DE"], fase: "voor", dag: -14, titel: ui("ui.lib.verhuisgids.de_vertraege.titel"), kort: ui("ui.lib.verhuisgids.de_vertraege.kort"), uitleg: ui("ui.lib.verhuisgids.de_vertraege.uitleg"), bron: { naam: "rundfunkbeitrag.de", url: "https://www.rundfunkbeitrag.de/buergerinnen-und-buerger/formulare" } },
+  { id: "de-abmeldung", van: ["DE"], fase: "voor", dag: -5, titel: ui("ui.lib.verhuisgids.de_abmeldung.titel"), kort: ui("ui.lib.verhuisgids.de_abmeldung.kort"), uitleg: ui("ui.lib.verhuisgids.de_abmeldung.uitleg"), tip: ui("ui.lib.verhuisgids.de_abmeldung.tip"), bron: { naam: "service.berlin.de", url: "https://service.berlin.de/dienstleistung/356639/" } },
+  // ================= Engeland (Verenigd Koninkrijk) =================
+  { id: "gb-taal-kinderen", naar: ["GB"], fase: "voor", dag: -180, titel: ui("ui.lib.verhuisgids.gb_taal_kinderen.titel"), kort: ui("ui.lib.verhuisgids.gb_taal_kinderen.kort"), uitleg: ui("ui.lib.verhuisgids.gb_taal_kinderen.uitleg"), app: { label: ui("ui.lib.verhuisgids.naar_beheer"), pad: "/beheer" } },
+  { id: "gb-visum", naar: ["GB"], fase: "voor", dag: -180, titel: ui("ui.lib.verhuisgids.gb_visum.titel"), kort: ui("ui.lib.verhuisgids.gb_visum.kort"), uitleg: ui("ui.lib.verhuisgids.gb_visum.uitleg"), tip: ui("ui.lib.verhuisgids.gb_visum.tip"), bron: { naam: "gov.uk", url: "https://www.gov.uk/browse/visas-immigration" } },
+  { id: "gb-kinderopvang", naar: ["GB"], fase: "voor", dag: -120, titel: ui("ui.lib.verhuisgids.gb_kinderopvang.titel"), kort: ui("ui.lib.verhuisgids.gb_kinderopvang.kort"), uitleg: ui("ui.lib.verhuisgids.gb_kinderopvang.uitleg"), bron: { naam: "childcarechoices.gov.uk", url: "https://www.childcarechoices.gov.uk/" } },
+  { id: "gb-huis", naar: ["GB"], fase: "voor", dag: -60, titel: ui("ui.lib.verhuisgids.gb_huis.titel"), kort: ui("ui.lib.verhuisgids.gb_huis.kort"), uitleg: ui("ui.lib.verhuisgids.gb_huis.uitleg"), bron: { naam: "gov.uk", url: "https://www.gov.uk/private-renting" } },
+  { id: "gb-school", naar: ["GB"], fase: "voor", dag: -42, titel: ui("ui.lib.verhuisgids.gb_school.titel"), kort: ui("ui.lib.verhuisgids.gb_school.kort"), uitleg: ui("ui.lib.verhuisgids.gb_school.uitleg"), tip: ui("ui.lib.verhuisgids.gb_school.tip"), bron: { naam: "gov.uk", url: "https://www.gov.uk/schools-admissions" } },
+  { id: "gb-gp", naar: ["GB"], fase: "aankomst", dag: 7, titel: ui("ui.lib.verhuisgids.gb_gp.titel"), kort: ui("ui.lib.verhuisgids.gb_gp.kort"), uitleg: ui("ui.lib.verhuisgids.gb_gp.uitleg"), tip: ui("ui.lib.verhuisgids.gb_gp.tip"), bron: { naam: "nhs.uk", url: "https://www.nhs.uk/nhs-services/gps/how-to-register-with-a-gp-surgery/" } },
+  { id: "gb-bank", naar: ["GB"], fase: "aankomst", dag: 10, titel: ui("ui.lib.verhuisgids.gb_bank.titel"), kort: ui("ui.lib.verhuisgids.gb_bank.kort"), uitleg: ui("ui.lib.verhuisgids.gb_bank.uitleg") },
+  { id: "gb-ni-nummer", naar: ["GB"], fase: "aankomst", dag: 14, titel: ui("ui.lib.verhuisgids.gb_ni_nummer.titel"), kort: ui("ui.lib.verhuisgids.gb_ni_nummer.kort"), uitleg: ui("ui.lib.verhuisgids.gb_ni_nummer.uitleg"), bron: { naam: "gov.uk", url: "https://www.gov.uk/apply-national-insurance-number" } },
+  { id: "gb-council-tax", naar: ["GB"], fase: "aankomst", dag: 14, titel: ui("ui.lib.verhuisgids.gb_council_tax.titel"), kort: ui("ui.lib.verhuisgids.gb_council_tax.kort"), uitleg: ui("ui.lib.verhuisgids.gb_council_tax.uitleg"), bron: { naam: "gov.uk", url: "https://www.gov.uk/council-tax" } },
+  { id: "gb-auto", naar: ["GB"], fase: "aankomst", dag: 14, titel: ui("ui.lib.verhuisgids.gb_auto.titel"), kort: ui("ui.lib.verhuisgids.gb_auto.kort"), uitleg: ui("ui.lib.verhuisgids.gb_auto.uitleg"), tip: ui("ui.lib.verhuisgids.gb_auto.tip"), bron: { naam: "gov.uk", url: "https://www.gov.uk/importing-vehicles-into-the-uk" } },
+  { id: "gb-engels", naar: ["GB"], fase: "aankomst", dag: 30, titel: ui("ui.lib.verhuisgids.gb_engels.titel"), kort: ui("ui.lib.verhuisgids.gb_engels.kort"), uitleg: ui("ui.lib.verhuisgids.gb_engels.uitleg") },
+  { id: "gb-child-benefit", naar: ["GB"], fase: "aankomst", dag: 45, titel: ui("ui.lib.verhuisgids.gb_child_benefit.titel"), kort: ui("ui.lib.verhuisgids.gb_child_benefit.kort"), uitleg: ui("ui.lib.verhuisgids.gb_child_benefit.uitleg"), tip: ui("ui.lib.verhuisgids.gb_child_benefit.tip"), bron: { naam: "gov.uk", url: "https://www.gov.uk/child-benefit" } },
+  { id: "gb-belasting", naar: ["GB"], fase: "later", dag: 365, titel: ui("ui.lib.verhuisgids.gb_belasting.titel"), kort: ui("ui.lib.verhuisgids.gb_belasting.kort"), uitleg: ui("ui.lib.verhuisgids.gb_belasting.uitleg"), bron: { naam: "gov.uk", url: "https://www.gov.uk/self-assessment-tax-returns" } },
+  { id: "gb-rijbewijs", naar: ["GB"], fase: "later", dag: 365, titel: ui("ui.lib.verhuisgids.gb_rijbewijs.titel"), kort: ui("ui.lib.verhuisgids.gb_rijbewijs.kort"), uitleg: ui("ui.lib.verhuisgids.gb_rijbewijs.uitleg"), bron: { naam: "gov.uk", url: "https://www.gov.uk/driving-nongb-licence" } },
+  { id: "gb-school-uit", van: ["GB"], fase: "voor", dag: -30, titel: ui("ui.lib.verhuisgids.gb_school_uit.titel"), kort: ui("ui.lib.verhuisgids.gb_school_uit.kort"), uitleg: ui("ui.lib.verhuisgids.gb_school_uit.uitleg") },
+  { id: "gb-auto-uit", van: ["GB"], fase: "voor", dag: -30, titel: ui("ui.lib.verhuisgids.gb_auto_uit.titel"), kort: ui("ui.lib.verhuisgids.gb_auto_uit.kort"), uitleg: ui("ui.lib.verhuisgids.gb_auto_uit.uitleg"), bron: { naam: "gov.uk", url: "https://www.gov.uk/taking-vehicles-out-of-uk" } },
+  { id: "gb-hmrc-uit", van: ["GB"], fase: "voor", dag: -14, titel: ui("ui.lib.verhuisgids.gb_hmrc_uit.titel"), kort: ui("ui.lib.verhuisgids.gb_hmrc_uit.kort"), uitleg: ui("ui.lib.verhuisgids.gb_hmrc_uit.uitleg"), bron: { naam: "gov.uk", url: "https://www.gov.uk/guidance/get-your-income-tax-right-if-youre-leaving-the-uk-p85" } },
+  { id: "gb-council-uit", van: ["GB"], fase: "voor", dag: -14, titel: ui("ui.lib.verhuisgids.gb_council_uit.titel"), kort: ui("ui.lib.verhuisgids.gb_council_uit.kort"), uitleg: ui("ui.lib.verhuisgids.gb_council_uit.uitleg"), bron: { naam: "gov.uk", url: "https://www.gov.uk/council-tax" } },
+  { id: "gb-nhs-uit", van: ["GB"], fase: "voor", dag: -7, titel: ui("ui.lib.verhuisgids.gb_nhs_uit.titel"), kort: ui("ui.lib.verhuisgids.gb_nhs_uit.kort"), uitleg: ui("ui.lib.verhuisgids.gb_nhs_uit.uitleg"), bron: { naam: "nhs.uk", url: "https://www.nhs.uk/" } },
 ];
 
 export type StapStatus = "bezig" | "klaar";
@@ -491,7 +534,7 @@ export type Voortgang = Record<string, StapStatus>;
 function vulIn(t: string, r: Route) {
   const naar = LANDEN[r.naar];
   return t.replaceAll("{naar}", naar.naam).replaceAll("{taal}", naar.taal)
-    .replaceAll("{van}", r.van === "anders" ? "je huidige land" : LANDEN[r.van].naam);
+    .replaceAll("{van}", r.van === "anders" ? ui("ui.lib.verhuisgids.je_huidige_land") : LANDEN[r.van].naam);
 }
 
 // De stappen die bij deze route horen, met de landnamen ingevuld.
