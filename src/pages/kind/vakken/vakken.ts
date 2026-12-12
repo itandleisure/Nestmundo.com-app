@@ -4,6 +4,7 @@
 // Eigen vragen en eigen ontwerp van Nestmundo.
 import type { AgeBand } from "../../../lib/ageBands";
 import type { Kaart } from "./kaart";
+import { ui } from "../../../lib/taalpakket";
 
 export type VakId = "aardrijkskunde" | "topografie" | "geschiedenis" | "natuur";
 
@@ -33,49 +34,49 @@ export interface Vak {
 }
 
 const G: Record<AgeBand, [string, string]> = {
-  "3-5": ["Groep 1-2", "onderbouw"],
-  "6-7": ["Groep 3-4", "onderbouw"],
-  "8-9": ["Groep 5-6", "middenbouw"],
-  "10-12": ["Groep 7-8", "bovenbouw"],
+  "3-5": [ui("ui.kind.vakken.vakken.groep_1_2"), "onderbouw"],
+  "6-7": [ui("ui.kind.vakken.vakken.groep_3_4"), "onderbouw"],
+  "8-9": [ui("ui.kind.vakken.vakken.groep_5_6"), "middenbouw"],
+  "10-12": [ui("ui.kind.vakken.vakken.groep_7_8"), "bovenbouw"],
 };
 const lijn = (t: Record<AgeBand, string>) =>
   Object.fromEntries(Object.entries(t).map(([b, themas]) => [b, { groep: G[b as AgeBand][0], bouw: G[b as AgeBand][1], themas }])) as Record<AgeBand, Leerlijn>;
 
 export const VAKKEN: Vak[] = [
   {
-    id: "aardrijkskunde", naam: "Aardrijkskunde", emoji: "🌍",
+    id: "aardrijkskunde", naam: ui("ui.kind.vakken.vakken.aardrijkskunde"), emoji: "🌍",
     leerlijn: lijn({
-      "3-5": "Weer en seizoenen, wat trek je aan, strand, bos, berg en zee",
-      "6-7": "Seizoenen en maanden, dijken en duinen, windrichtingen, kaart en legenda",
-      "8-9": "Nederland en het water, rivieren, schaal, provincies, Spanje",
-      "10-12": "De wereld: klimaat, evenaar, vulkanen, bevolking, tijdzones",
+      "3-5": ui("ui.kind.vakken.vakken.weer_en_seizoenen_wat_trek"),
+      "6-7": ui("ui.kind.vakken.vakken.seizoenen_en_maanden_dijken_en"),
+      "8-9": ui("ui.kind.vakken.vakken.nederland_en_het_water_rivieren"),
+      "10-12": ui("ui.kind.vakken.vakken.de_wereld_klimaat_evenaar_vulkanen"),
     }),
   },
   {
-    id: "topografie", naam: "Topografie", emoji: "🗺️",
+    id: "topografie", naam: ui("ui.kind.vakken.vakken.topografie"), emoji: "🗺️",
     leerlijn: lijn({
-      "3-5": "Land en water op de kaart, vlaggen, de vorm van Nederland en Spanje",
-      "6-7": "Werelddelen, de zee, de bekendste provincies",
-      "8-9": "Alle provincies en hun hoofdsteden, grote steden, Spanje",
-      "10-12": "Landen en hoofdsteden van Europa, regio's en steden van Spanje, oceanen",
+      "3-5": ui("ui.kind.vakken.vakken.land_en_water_op_de"),
+      "6-7": ui("ui.kind.vakken.vakken.werelddelen_de_zee_de_bekendste"),
+      "8-9": ui("ui.kind.vakken.vakken.alle_provincies_en_hun_hoofdsteden"),
+      "10-12": ui("ui.kind.vakken.vakken.landen_en_hoofdsteden_van_europa"),
     }),
   },
   {
-    id: "geschiedenis", naam: "Geschiedenis", emoji: "🏰",
+    id: "geschiedenis", naam: ui("ui.kind.vakken.vakken.geschiedenis"), emoji: "🏰",
     leerlijn: lijn({
-      "3-5": "Vroeger en nu, opa en oma, ridders en kastelen, dinosaurussen",
-      "6-7": "Hunebedden, Romeinen, ridders, Vikingen, Willem van Oranje",
-      "8-9": "Tijdvakken, middeleeuwen, Gouden Eeuw en VOC, Tachtigjarige Oorlog",
-      "10-12": "Wereldoorlogen, Anne Frank, Watersnood, dekolonisatie, Spanje na Franco",
+      "3-5": ui("ui.kind.vakken.vakken.vroeger_en_nu_opa_en"),
+      "6-7": ui("ui.kind.vakken.vakken.hunebedden_romeinen_ridders_vikingen_wil"),
+      "8-9": ui("ui.kind.vakken.vakken.tijdvakken_middeleeuwen_gouden_eeuw_en"),
+      "10-12": ui("ui.kind.vakken.vakken.wereldoorlogen_anne_frank_watersnood_dek"),
     }),
   },
   {
-    id: "natuur", naam: "Natuur en techniek", emoji: "🔬",
+    id: "natuur", naam: ui("ui.kind.vakken.vakken.natuur_en_techniek"), emoji: "🔬",
     leerlijn: lijn({
-      "3-5": "Dieren en hun jongen, je zintuigen, drijven en zinken, magneten",
-      "6-7": "Insecten en zoogdieren, planten, ijs en stoom, stroom en lampjes",
-      "8-9": "Voedselketen, je lichaam, zon en planeten, duurzame energie, hefbomen",
-      "10-12": "Cellen en DNA, fotosynthese, zwaartekracht, licht, schakelingen, klimaat",
+      "3-5": ui("ui.kind.vakken.vakken.dieren_en_hun_jongen_je"),
+      "6-7": ui("ui.kind.vakken.vakken.insecten_en_zoogdieren_planten_ijs"),
+      "8-9": ui("ui.kind.vakken.vakken.voedselketen_je_lichaam_zon_en"),
+      "10-12": ui("ui.kind.vakken.vakken.cellen_en_dna_fotosynthese_zwaartekracht"),
     }),
   },
 ];

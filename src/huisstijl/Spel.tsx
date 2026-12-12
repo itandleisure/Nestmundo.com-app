@@ -5,13 +5,14 @@ import { vakStijl } from "./kleuren";
 import { Confetti } from "./Feest";
 import "./huisstijl.css";
 import "./spel.css";
+import { ui } from "../lib/taalpakket";
 
 // Vaste onderdelen voor elk spelletje en elke puzzel (docs/huisstijl.md, "Spelletjes"):
 // SpelKop (icoon, naam, niveau), SpelUitleg (Nesto vertelt hoe het werkt) en SpelKlaar (feestje aan het eind).
 
 const STER = "M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z";
 
-export function NiveauSterren({ niveau, max = 5, label = "Niveau" }: { niveau: number; max?: number; label?: string }) {
+export function NiveauSterren({ niveau, max = 5, label = ui("ui.huisstijl.spel.niveau") }: { niveau: number; max?: number; label?: string }) {
   return <span className="spel-sterren" aria-label={`${label} ${niveau} / ${max}`}>
     {Array.from({ length: max }, (_, i) => <svg key={i} viewBox="0 0 24 24" className={i < niveau ? "aan" : ""}><path d={STER} /></svg>)}
   </span>;
@@ -44,7 +45,7 @@ export function SpelUitleg({ children, voorlezen, stemming = "rustig" }: {
   return <div className="spel-uitleg">
     <Nesto size={64} stemming={stemming} onClick={voorlezen} />
     <div className={`su-ballon ${voorlezen ? "kan-lezen" : ""}`} onClick={voorlezen} role={voorlezen ? "button" : undefined}
-      aria-label={voorlezen ? "Voorlezen" : undefined}>
+      aria-label={voorlezen ? ui("ui.huisstijl.spel.voorlezen") : undefined}>
       <span>{children}</span>
       {voorlezen && <Luidspreker />}
     </div>
@@ -62,7 +63,7 @@ export function SpelKlaar({ titel, children, sterren, knoppen, geluid = false, c
     <div className="skl-nesto"><Nesto size={compact ? 72 : 96} stemming={rustig ? "rustig" : "blij"} /></div>
     <div className="skl-tekst">
       <strong>{titel}</strong>
-      {sterren && <span className="skl-sterren"><NiveauSterren niveau={sterren.aantal} max={sterren.van} label="Sterren" /></span>}
+      {sterren && <span className="skl-sterren"><NiveauSterren niveau={sterren.aantal} max={sterren.van} label={ui("ui.huisstijl.spel.sterren")} /></span>}
       {children}
     </div>
     {knoppen && <div className="skl-knoppen">{knoppen}</div>}

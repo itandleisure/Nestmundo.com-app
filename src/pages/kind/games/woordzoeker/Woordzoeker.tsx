@@ -8,45 +8,19 @@ import type { RoundResult } from "../../../../lib/gameLevel";
 import { DIRS, lijn, maakZoeker, roundResult, zoekerConfig, type Dir, type Zoeker } from "./engine";
 import { THEMAS, type Taal, type Thema } from "./thema";
 import "./woordzoeker.css";
+import { tekstenPerTaal, ui } from "../../../../lib/taalpakket";
 
 // Woordzoeker in eigen Nestmundo-stijl, met eigen woordenlijsten in NL, ES en EN.
 // Kleuters: een paar korte woorden van links naar rechts, met plaatjes en voorlezen.
 // 10-12 jaar: groot rooster, woorden in alle richtingen en een oplossingswoord van de overgebleven letters.
 
-const TEXT: Record<string, Record<string, string>> = {
-  nl: {
-    title: "Woordzoeker", theme: "Kies een onderwerp", lang: "In welke taal?", start: "▶ Start",
-    howSimple: "Zoek de woorden. Veeg over de letters, of tik op de eerste en de laatste letter.",
-    howDirs: "De woorden staan kriskras door elkaar: ", dirs2: "naar rechts en naar beneden.", dirs3: "naar rechts, naar beneden en schuin.",
-    dirsAll: "ook schuin en achterstevoren.", solHow: "Van de letters die overblijven maak je het oplossingswoord.",
-    hint: "💡 Tip", solution: "Oplossing", solTap: "Tik de overgebleven letters aan, van links naar rechts en van boven naar beneden.",
-    show: "Laat zien", found: "gevonden", done: "Super! Alle woorden gevonden!", again: "Nog een keer", close: "Sluiten", other: "Ander onderwerp",
-    up: "Volgende keer een beetje moeilijker!", down: "Volgende keer iets makkelijker.", level: "Niveau",
-  },
-  en: {
-    title: "Word search", theme: "Pick a topic", lang: "Which language?", start: "▶ Start",
-    howSimple: "Find the words. Swipe over the letters, or tap the first and the last letter.",
-    howDirs: "The words go in all sorts of ways: ", dirs2: "to the right and down.", dirs3: "to the right, down and diagonally.",
-    dirsAll: "also diagonally and backwards.", solHow: "The letters that are left make the answer word.",
-    hint: "💡 Hint", solution: "Answer", solTap: "Tap the leftover letters, from left to right and top to bottom.",
-    show: "Show me", found: "found", done: "Great! You found all the words!", again: "Play again", close: "Close", other: "Other topic",
-    up: "Next time a bit harder!", down: "Next time a bit easier.", level: "Level",
-  },
-  es: {
-    title: "Sopa de letras", theme: "Elige un tema", lang: "¿En qué idioma?", start: "▶ Empezar",
-    howSimple: "Busca las palabras. Desliza el dedo sobre las letras, o toca la primera y la última letra.",
-    howDirs: "Las palabras están en todas direcciones: ", dirs2: "hacia la derecha y hacia abajo.", dirs3: "hacia la derecha, hacia abajo y en diagonal.",
-    dirsAll: "también en diagonal y al revés.", solHow: "Con las letras que sobran formas la palabra solución.",
-    hint: "💡 Pista", solution: "Solución", solTap: "Toca las letras que sobran, de izquierda a derecha y de arriba abajo.",
-    show: "Muéstrame", found: "encontradas", done: "¡Genial! ¡Has encontrado todas las palabras!", again: "Otra vez", close: "Cerrar", other: "Otro tema",
-    up: "¡La próxima vez un poco más difícil!", down: "La próxima vez un poco más fácil.", level: "Nivel",
-  },
-};
+// Teksten in de taalpakketten: spel.woordzoeker.*
+const TEXT = tekstenPerTaal("spel.woordzoeker", ["title", "theme", "lang", "start", "howSimple", "howDirs", "dirs2", "dirs3", "dirsAll", "solHow", "hint", "solution", "solTap", "show", "found", "done", "again", "close", "other", "up", "down", "level"] as const);
 
 const KLEUREN = ["#14899a", "#e07f12", "#7a4ea3", "#d0517a", "#0a7a55", "#1f4e79", "#c8643b", "#8a6d1d"];
 const ALLE: Dir[] = Object.keys(DIRS) as Dir[];
 const TALEN: { id: Taal; vlag: string; naam: string }[] = [
-  { id: "nl", vlag: "🇳🇱", naam: "Nederlands" }, { id: "es", vlag: "🇪🇸", naam: "Español" }, { id: "en", vlag: "🇬🇧", naam: "English" },
+  { id: "nl", vlag: "🇳🇱", naam: ui("ui.kind.games.woordzoeker.woordzoeker.nederlands") }, { id: "es", vlag: "🇪🇸", naam: ui("ui.kind.games.woordzoeker.woordzoeker.espanol") }, { id: "en", vlag: "🇬🇧", naam: ui("ui.kind.games.woordzoeker.woordzoeker.english") },
 ];
 
 export default function Woordzoeker({ lang = "nl", band = "6-7", startLevel = 1, onRound }: {

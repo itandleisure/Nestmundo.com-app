@@ -1,4 +1,5 @@
 import type { Session } from "@supabase/supabase-js";
+import { ui } from "./taalpakket";
 
 // Hulp voor gebruik zonder internet. Alleen gegevens van de eigen gebruiker blijven op dit toestel.
 
@@ -13,10 +14,10 @@ export function isNetwerkFout(e: unknown): boolean {
 // Zonder (goed) internet kan een vraag aan de server lang blijven hangen. Na een paar seconden geven we op
 // en doen we alsof er geen internet is, zodat de app terugvalt op wat er op het toestel staat.
 export async function metLimiet<T extends { error: unknown }>(vraag: PromiseLike<T>, ms = 8000): Promise<T> {
-  if (typeof navigator !== "undefined" && !navigator.onLine) return { data: null, error: { message: "Failed to fetch (offline)" } } as unknown as T;
+  if (typeof navigator !== "undefined" && !navigator.onLine) return { data: null, error: { message: ui("ui.lib.offline.failed_to_fetch_offline") } } as unknown as T;
   let klok: ReturnType<typeof setTimeout> | undefined;
   const opgeven = new Promise<T>((ok) => {
-    klok = setTimeout(() => ok({ data: null, error: { message: "Failed to fetch (te traag)" } } as unknown as T), ms);
+    klok = setTimeout(() => ok({ data: null, error: { message: ui("ui.lib.offline.failed_to_fetch_te_traag") } } as unknown as T), ms);
   });
   try { return await Promise.race([Promise.resolve(vraag), opgeven]); } finally { clearTimeout(klok); }
 }

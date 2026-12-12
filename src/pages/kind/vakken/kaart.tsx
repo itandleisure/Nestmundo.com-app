@@ -1,6 +1,7 @@
 // Een landkaart voor Topografie: met code getekend (SVG), werkt zonder internet.
 // De vormen staan in kaartdata.ts (gemaakt met scripts/kaarten/maak.py).
 import type { CSSProperties } from "react";
+import { ui } from "../../../lib/taalpakket";
 
 export interface Gebied { id: string; naam: string; d: string; x: number; y: number; g: number; vraag?: boolean }
 export interface Punt { naam: string; x: number; y: number }
@@ -25,7 +26,7 @@ export function KaartBeeld({ kaart, kleuren = {}, punt, onTik, silhouet, namen, 
   return (
     <svg className={`vk-kaart ${onTik ? "tikbaar" : ""} ${silhouet ? "silhouet" : ""}`} viewBox={`0 0 ${kaart.w} ${kaart.h}`}
       style={{ "--verhouding": kaart.w / kaart.h } as CSSProperties}
-      role="img" aria-label={label ?? "Landkaart"}>
+      role="img" aria-label={label ?? ui("ui.kind.vakken.kaart.landkaart")}>
       <rect className="vk-zee" x={0} y={0} width={kaart.w} height={kaart.h} onClick={onTik ? () => onTik("zee") : undefined} />
       {kaart.achter.map((d, i) => <path key={`a${i}`} className="vk-achter" d={d} />)}
       {kaart.gebieden.map((g) => (

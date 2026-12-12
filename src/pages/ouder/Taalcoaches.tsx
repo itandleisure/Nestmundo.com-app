@@ -6,6 +6,7 @@ import { errText, supabase, type Member } from "../../lib/supabase";
 import { euro, groepLabel, LAND, lesduur, lesprijs, serverFunctie, TALEN, tijdTekst } from "../../lib/coaches";
 import { BedenktijdVinkje } from "./Bedenktijd";
 import TaalcoachesBinnenkort from "./TaalcoachesBinnenkort";
+import { ui, uiv } from "../../lib/taalpakket";
 
 type Coach = {
   id: string; voornaam: string; avatar: string; over_mij: string; talen: string[]; groepen: string[]; land: string;
@@ -42,36 +43,33 @@ export default function Taalcoaches() {
     <>
       <TopBar />
       <div className="wrap">
-        <p><Link to={gekozen ? "/taalcoaches" : "/"}>← {gekozen ? "Alle coaches" : "Terug"}</Link></p>
-        {params.get("betaald") && <div className="ok">Bedankt! Je lessen staan klaar. Boek hieronder een tijd.</div>}
+        <p><Link to={gekozen ? "/taalcoaches" : "/"}>← {gekozen ? ui("ui.ouder.taalcoaches.alle_coaches") : ui("ui.ouder.taalcoaches.terug")}</Link></p>
+        {params.get("betaald") && <div className="ok">{ui("ui.ouder.taalcoaches.bedankt_je_lessen_staan_klaar")}</div>}
         {fout && <div className="error">{fout}</div>}
         {coaches?.length === 0 && !gekozen
           ? <TaalcoachesBinnenkort />
           : gekozen
           ? <CoachDetail coach={gekozen} leden={leden} herlaad={laad} />
           : <>
-            <h1>🗣️ Taalcoaches</h1>
-            <p className="muted">Echte leraren die via video les geven, in de app. Alle coaches zijn door ons gescreend,
-              met een bewijs van goed gedrag. Begin met een gratis kennismaking van 15 minuten.</p>
-            <p><Link className="btn secondary" to="/taalcoaches/lessen">📅 Onze lessen</Link></p>
-            {coaches === null && <p className="muted">Even laden…</p>}
+            <h1>{ui("ui.ouder.taalcoaches.taalcoaches")}</h1>
+            <p className="muted">{ui("ui.ouder.taalcoaches.echte_leraren_die_via_video")}</p>
+            <p><Link className="btn secondary" to="/taalcoaches/lessen">{ui("ui.ouder.taalcoaches.onze_lessen")}</Link></p>
+            {coaches === null && <p className="muted">{ui("ui.ouder.taalcoaches.even_laden")}</p>}
             {coaches?.map((c) => (
               <button key={c.id} className="card coach-kaart" onClick={() => setParams({ coach: c.id })}>
                 <span className="coach-avatar">{c.avatar}</span>
                 <span style={{ flex: 1, textAlign: "left" }}>
                   <b>{c.voornaam}</b> <span className="muted">· {LAND[c.land]}</span><br />
                   <span className="muted">{c.talen.map((t) => TALEN[t]).join(" · ")}</span><br />
-                  <span className="muted">Voor: {c.groepen.map(groepLabel).join(", ")}</span><br />
-                  <span>{euro(c.uurprijs_cent)} per uur</span>
-                  {c.tegoed > 0 && <span className="muted"> · nog {c.tegoed} lessen tegoed</span>}
-                  {c.lessen_gegeven > 0 && <span className="muted"> · {c.lessen_gegeven} lessen gegeven</span>}<br />
-                  <span className="muted">{c.eerste_vrije_tijd ? `Eerst vrij: ${tijdTekst(c.eerste_vrije_tijd)}` : "Nu geen vrije tijden"}</span>
+                  <span className="muted">{uiv("ui.ouder.taalcoaches.voor_a", { a: c.groepen.map(groepLabel).join(", ") })}</span><br />
+                  <span>{uiv("ui.ouder.taalcoaches.a_per_uur", { a: euro(c.uurprijs_cent) })}</span>
+                  {c.tegoed > 0 && <span className="muted">{" "}{uiv("ui.ouder.taalcoaches.nog_tegoed_lessen_tegoed", { tegoed: c.tegoed })}</span>}
+                  {c.lessen_gegeven > 0 && <span className="muted">{" "}{uiv("ui.ouder.taalcoaches.lessen_gegeven_lessen_gegeven", { lessen_gegeven: c.lessen_gegeven })}</span>}<br />
+                  <span className="muted">{c.eerste_vrije_tijd ? uiv("ui.ouder.taalcoaches.eerst_vrij_a", { a: tijdTekst(c.eerste_vrije_tijd) }) : ui("ui.ouder.taalcoaches.nu_geen_vrije_tijden")}</span>
                 </span>
               </button>
             ))}
-            <p className="muted">Zo houden we het veilig: lessen gaan alleen via de app, de coach ziet alleen de voornaam
-              en leeftijdsgroep van je kind, en je kunt altijd meekijken op je eigen scherm. Dat kan overal,
-              je hoeft niet in de buurt te zijn. Je ziet en hoort alles, maar je kind en de coach horen jou niet.</p>
+            <p className="muted">{ui("ui.ouder.taalcoaches.zo_houden_we_het_veilig")}</p>
           </>}
       </div>
     </>
@@ -118,7 +116,7 @@ function CoachDetail({ coach, leden, herlaad }: { coach: Coach; leden: Member[];
         location.href = url;
         return;
       }
-      setKlaar("Geboekt! Je vindt de les bij Onze lessen.");
+      setKlaar(ui("ui.ouder.taalcoaches.geboekt_je_vindt_de_les"));
       setTijd(""); setDoel("");
       await herlaad();
       const { data: t } = await supabase.rpc("coach_vrije_tijden", { p_coach_id: coach.id });
@@ -144,15 +142,14 @@ function CoachDetail({ coach, leden, herlaad }: { coach: Coach; leden: Member[];
       <div className="row"><span className="coach-avatar">{coach.avatar}</span><h1 style={{ margin: 0 }}>{coach.voornaam}</h1></div>
       <p className="muted">{coach.talen.map((t) => TALEN[t]).join(" · ")} · {LAND[coach.land]}</p>
       {coach.over_mij && <p style={{ whiteSpace: "pre-wrap" }}>{coach.over_mij}</p>}
-      <p className="muted">Geeft les aan: {coach.groepen.map(groepLabel).join(", ")}.
-        {coach.mag_kinderen ? " ✅ Bewijs van goed gedrag gecontroleerd." : ""}</p>
+      <p className="muted">{uiv("ui.ouder.taalcoaches.geeft_les_aan_a_b", { a: coach.groepen.map(groepLabel).join(", "), b: coach.mag_kinderen ? " ✅ Bewijs van goed gedrag gecontroleerd." : "" })}</p>
 
       <div className="card">
-        <h2>Les boeken</h2>
+        <h2>{ui("ui.ouder.taalcoaches.les_boeken")}</h2>
         {geschikt.length === 0
-          ? <p>Deze coach geeft geen les aan de leeftijdsgroepen in jullie gezin.</p>
+          ? <p>{ui("ui.ouder.taalcoaches.deze_coach_geeft_geen_les")}</p>
           : <>
-            <label>Voor wie?</label>
+            <label>{ui("ui.ouder.taalcoaches.voor_wie")}</label>
             <div className="row">
               {geschikt.map((m) => (
                 <button key={m.id} className={`chip ${leerling === m.id ? "on" : ""}`} onClick={() => setLeerling(m.id)}>
@@ -160,45 +157,37 @@ function CoachDetail({ coach, leden, herlaad }: { coach: Coach; leden: Member[];
                 </button>
               ))}
             </div>
-            <label>Wat?</label>
+            <label>{ui("ui.ouder.taalcoaches.wat")}</label>
             <div className="row">
               {!coach.kennismaking_gehad &&
-                <button className={`chip ${soort === "kennismaking" ? "on" : ""}`} onClick={() => setSoort("kennismaking")}>👋 Kennismaken (15 min, gratis)</button>}
-              <button className={`chip ${soort === "les" ? "on" : ""}`} onClick={() => setSoort("les")}>
-                📘 Les (60 min)
-              </button>
+                <button className={`chip ${soort === "kennismaking" ? "on" : ""}`} onClick={() => setSoort("kennismaking")}>{ui("ui.ouder.taalcoaches.kennismaken_15_min_gratis")}</button>}
+              <button className={`chip ${soort === "les" ? "on" : ""}`} onClick={() => setSoort("les")}>{ui("ui.ouder.taalcoaches.les_60_min")}</button>
             </div>
-            {soort === "les" && <p className="muted">
-              {coach.tegoed > 0 ? `Gaat van jullie tegoed af (nog ${coach.tegoed} lessen).` : `Prijs: ${euro(prijs)}. Je betaalt na het kiezen van een tijd.`}
-              {" "}Annuleren kan kosteloos tot 24 uur van tevoren.
-            </p>}
-            <label>Kies een tijd</label>
-            {tijden === null ? <p className="muted">Even laden…</p>
-              : pastIn.length === 0 ? <p className="muted">Geen vrije tijden. Kijk later nog eens.</p>
+            {soort === "les" && <p className="muted">{uiv("ui.ouder.taalcoaches.a_annuleren_kan_kosteloos_tot", { a: coach.tegoed > 0 ? uiv("ui.ouder.taalcoaches.gaat_van_jullie_tegoed_af", { tegoed: coach.tegoed }) : uiv("ui.ouder.taalcoaches.prijs_a_je_betaalt_na", { a: euro(prijs) }) })}</p>}
+            <label>{ui("ui.ouder.taalcoaches.kies_een_tijd")}</label>
+            {tijden === null ? <p className="muted">{ui("ui.ouder.taalcoaches.even_laden")}</p>
+              : pastIn.length === 0 ? <p className="muted">{ui("ui.ouder.taalcoaches.geen_vrije_tijden_kijk_later")}</p>
               : <div className="row">{pastIn.slice(0, 30).map((t) => (
                 <button key={t.id} className={`chip ${tijd === t.id ? "on" : ""}`} onClick={() => setTijd(t.id)}>{tijdTekst(t.start_at)}</button>
               ))}</div>}
-            <label htmlFor="doel">Waar wil je aan werken? (optioneel)</label>
+            <label htmlFor="doel">{ui("ui.ouder.taalcoaches.waar_wil_je_aan_werken")}</label>
             <input id="doel" type="text" maxLength={300} value={doel} onChange={(e) => setDoel(e.target.value)}
-              placeholder="Bijvoorbeeld: Spaans voor de nieuwe school" />
-            <p className="muted">De coach ziet alleen de voornaam, de leeftijdsgroep en dit doel. Zet er geen achternaam of school in.</p>
+              placeholder={ui("ui.ouder.taalcoaches.bijvoorbeeld_spaans_voor_de_nieuwe")} />
+            <p className="muted">{ui("ui.ouder.taalcoaches.de_coach_ziet_alleen_de")}</p>
             {fout && <div className="error">{fout}</div>}
-            {klaar && <div className="ok">{klaar} <Link to="/taalcoaches/lessen">Bekijk</Link></div>}
+            {klaar && <div className="ok">{klaar} <Link to="/taalcoaches/lessen">{ui("ui.ouder.taalcoaches.bekijk")}</Link></div>}
             {betalen && <BedenktijdVinkje akkoord={akkoordLes} zet={setAkkoordLes} />}
             <button className="terra" disabled={!tijd || !lid || bezig || (betalen && !akkoordLes)} onClick={boek}>
-              {bezig ? "Even geduld…" : betalen ? `Boeken en betalen (${euro(prijs)})` : "Boeken"}
+              {bezig ? ui("ui.ouder.taalcoaches.even_geduld") : betalen ? uiv("ui.ouder.taalcoaches.boeken_en_betalen_a", { a: euro(prijs) }) : ui("ui.ouder.taalcoaches.boeken")}
             </button>
           </>}
       </div>
 
       {geschikt.length > 0 && lid && coach.kan_betalen && <div className="card">
-        <h2>10 lessen voordeliger</h2>
-        <p>Koop 10 lessen voor {lid.display_name} en betaal {euro(Math.max(lesprijs(coach.uurprijs_cent, lesduur(groepVan(lid))) - 200, 500))} per les
-          in plaats van {euro(lesprijs(coach.uurprijs_cent, lesduur(groepVan(lid))))}. Je plant de lessen daarna één voor één. Het pakket is 6 maanden geldig: plan de lessen binnen die tijd.</p>
+        <h2>{ui("ui.ouder.taalcoaches.10_lessen_voordeliger")}</h2>
+        <p>{uiv("ui.ouder.taalcoaches.koop_10_lessen_voor_display", { display_name: lid.display_name, b: euro(Math.max(lesprijs(coach.uurprijs_cent, lesduur(groepVan(lid))) - 200, 500)), c: euro(lesprijs(coach.uurprijs_cent, lesduur(groepVan(lid)))) })}</p>
         <BedenktijdVinkje akkoord={akkoordPakket} zet={setAkkoordPakket} />
-        <button className="secondary" disabled={bezig || !akkoordPakket} onClick={koopPakket}>
-          Koop 10 lessen ({euro(10 * Math.max(lesprijs(coach.uurprijs_cent, lesduur(groepVan(lid))) - 200, 500))})
-        </button>
+        <button className="secondary" disabled={bezig || !akkoordPakket} onClick={koopPakket}>{uiv("ui.ouder.taalcoaches.koop_10_lessen_a", { a: euro(10 * Math.max(lesprijs(coach.uurprijs_cent, lesduur(groepVan(lid))) - 200, 500)) })}</button>
       </div>}
     </>
   );

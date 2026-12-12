@@ -1,4 +1,4 @@
-import { vertaald } from "../../../../lib/taalpakket";
+import { vertaald, ui } from "../../../../lib/taalpakket";
 import { useEffect, useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import type { RoundResult } from "../../../../lib/gameLevel";
@@ -79,7 +79,7 @@ function Keuzes({ lang, taal, cfg, vragen, onBegin, onKlaar }: {
       <div className="rb-rebus">
         {v.ev && <span className="rb-plaatje">{v.ev}</span>}
         <span className="tp-vraag">{v.vraag}</span>
-        <button className="link rb-luister" onClick={zeg} aria-label="Luister">🔊</button>
+        <button className="link rb-luister" onClick={zeg} aria-label={ui("ui.kind.games.puzzels.tegenpolen.luister")}>🔊</button>
       </div>
       <div className="rb-keuzes">
         {v.keuzes.map((c) => (

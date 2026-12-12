@@ -5,6 +5,7 @@ import { useOnline } from "../../lib/online";
 import { errText, supabase } from "../../lib/supabase";
 import HomeIcoon from "../../huisstijl/HomeIcoon";
 import "../../huisstijl/huisstijl.css";
+import { ui } from "../../lib/taalpakket";
 
 export interface Tegel {
   id: string; icoon: string; label: string; extra?: ReactNode;
@@ -86,7 +87,7 @@ export default function Startscherm({ tegels, snelkoppelingen }: { tegels: Tegel
           );
           if (!online && !t.offline) return (
             <div key={t.id} className="hometile alleen-online" data-app={app} aria-disabled="true"
-              title="Werkt alleen met internet">{inhoud}<span className="online-label">Alleen online</span></div>
+              title={ui("ui.ouder.startscherm.werkt_alleen_met_internet")}>{inhoud}<span className="online-label">{ui("ui.ouder.startscherm.alleen_online")}</span></div>
           );
           return t.to
             ? <Link key={t.id} className="hometile" data-app={app} to={t.to}>{inhoud}</Link>
@@ -95,15 +96,14 @@ export default function Startscherm({ tegels, snelkoppelingen }: { tegels: Tegel
       </div>
 
       {!bewerk && online && <p className="indelen-knop">
-        <button className="link" onClick={() => setBewerk(true)}>✏️ Startscherm indelen</button></p>}
+        <button className="link" onClick={() => setBewerk(true)}>{ui("ui.ouder.startscherm.startscherm_indelen")}</button></p>}
 
       {bewerk && <div className="card indelen-kaart">
-        <h2>✏️ Startscherm indelen</h2>
+        <h2>{ui("ui.ouder.startscherm.startscherm_indelen")}</h2>
         {!kanOpslaan
-          ? <p className="error">Indelen lukt nu even niet. Probeer het straks nog eens.</p>
+          ? <p className="error">{ui("ui.ouder.startscherm.indelen_lukt_nu_even_niet")}</p>
           : <>
-            <p className="muted">Schuif tegels met ◀ en ▶ naar een andere plek. Hieronder zet je een snelkoppeling naar een
-              instelling op je startscherm, zodat je niet meer hoeft te zoeken. Met ✕ haal je een snelkoppeling weer weg.</p>
+            <p className="muted">{ui("ui.ouder.startscherm.schuif_tegels_met_en_naar")}</p>
             {groepen.map((g) => (
               <div key={g} className="snel-groep">
                 <h3>{g}</h3>
@@ -123,8 +123,8 @@ export default function Startscherm({ tegels, snelkoppelingen }: { tegels: Tegel
           </>}
         {err && <div className="error">{err}</div>}
         <div className="indelen-acties">
-          <button onClick={() => setBewerk(false)}>Klaar</button>
-          {kanOpslaan && order && <button className="secondary" onClick={standaard}>Terug naar standaard</button>}
+          <button onClick={() => setBewerk(false)}>{ui("ui.ouder.startscherm.klaar")}</button>
+          {kanOpslaan && order && <button className="secondary" onClick={standaard}>{ui("ui.ouder.startscherm.terug_naar_standaard")}</button>}
         </div>
       </div>}
     </>

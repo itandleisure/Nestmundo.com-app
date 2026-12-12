@@ -7,6 +7,7 @@ import "../huisstijl/huisstijl.css";
 import { OpaOmaPaneel } from "./OpaOma";
 import { useMemo } from "react";
 import type { Wie } from "../lib/opaOma";
+import { ui } from "../lib/taalpakket";
 
 export default function GrandparentHome() {
   const { member, family } = useSession();
@@ -17,14 +18,14 @@ export default function GrandparentHome() {
       <div className="wrap">
         <GemeldeFotosMelding />
         <div className="card">
-          <h1>Welkom, {member?.display_name}</h1>
-          <p style={{ marginBottom: 0 }}>Je bent lid van {family?.name}.</p>
+          <h1>{ui("ui.grandparenthome.welkom")}{" "}{member?.display_name}</h1>
+          <p style={{ marginBottom: 0 }}>{ui("ui.grandparenthome.je_bent_lid_van")}{" "}{family?.name}.</p>
         </div>
         {wie && member && <OpaOmaPaneel wie={wie} mijnNaam={member.display_name} />}
         <div className="hometiles">
-          <Link className="hometile" data-app="kaart" to="/uitjes"><HomeIcoon id="kaart" emoji="🎡" /><span className="home-label">Uitjes</span></Link>
-          <Link className="hometile" data-app="teken" to="/tekenboek"><HomeIcoon id="teken" emoji="📒" /><span className="home-label">Tekenboek</span></Link>
-          <Link className="hometile" data-app="voorlezen" to="/voorlezen"><HomeIcoon id="voorlezen" emoji="🎙️" /><span className="home-label">Voorlezen</span></Link>
+          <Link className="hometile" data-app="kaart" to="/uitjes"><HomeIcoon id="kaart" emoji="🎡" /><span className="home-label">{ui("ui.grandparenthome.uitjes")}</span></Link>
+          <Link className="hometile" data-app="teken" to="/tekenboek"><HomeIcoon id="teken" emoji="📒" /><span className="home-label">{ui("ui.grandparenthome.tekenboek")}</span></Link>
+          <Link className="hometile" data-app="voorlezen" to="/voorlezen"><HomeIcoon id="voorlezen" emoji="🎙️" /><span className="home-label">{ui("ui.grandparenthome.voorlezen")}</span></Link>
         </div>
       </div>
     </>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { APP_VERSIE, ONDERDELEN } from "../version";
 import { zoekUpdate } from "../lib/updates";
+import { ui, uiv } from "../lib/taalpakket";
 
 // Onderaan: "Nestmundo · versie N · Zoek naar updates" en het nummer per onderdeel.
 export default function Versie() {
@@ -11,13 +12,11 @@ export default function Versie() {
     sessionStorage.removeItem("nestmundo.herladen");
     const r = await zoekUpdate();
     setBezig(false);
-    if (r === "actueel") setMelding("Je hebt de nieuwste versie.");
-    if (r === "offline") setMelding("Geen verbinding. Probeer het straks nog eens.");
+    if (r === "actueel") setMelding(ui("ui.comp.versie.je_hebt_de_nieuwste_versie"));
+    if (r === "offline") setMelding(ui("ui.comp.versie.geen_verbinding_probeer_het_straks"));
   }
   return (
-    <p className="muted" style={{ textAlign: "center", fontSize: ".85rem", marginTop: "2rem" }}>
-      Nestmundo · versie {APP_VERSIE} ·{" "}
-      <button className="link" onClick={zoek} disabled={bezig}>{bezig ? "Even kijken…" : "Zoek naar updates"}</button>
+    <p className="muted" style={{ textAlign: "center", fontSize: ".85rem", marginTop: "2rem" }}>{uiv("ui.comp.versie.nestmundo_versie_app_versie", { APP_VERSIE })}{" "}<button className="link" onClick={zoek} disabled={bezig}>{bezig ? ui("ui.comp.versie.even_kijken") : ui("ui.comp.versie.zoek_naar_updates")}</button>
       {melding && <><br />{melding}</>}
       <br />{Object.entries(ONDERDELEN).map(([k, v]) => `${k} ${v}`).join(" · ")}
     </p>

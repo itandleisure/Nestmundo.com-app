@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabase";
 import { metLimiet } from "../../lib/offline";
 import { FOTO_LOGO, fotoLinks } from "./PlekFotos";
+import { ui } from "../../lib/taalpakket";
 
 const geenOpslaan = { draggable: false, onContextMenu: (e: React.MouseEvent) => e.preventDefault() };
 
@@ -27,7 +28,7 @@ export default function UitgelichteFoto({ plekRef, klein = false, onClick }: { p
   if (!url) return null;
   return (
     <div className={`uitgelicht-foto${klein ? " klein" : ""}`} onClick={onClick} role={onClick ? "button" : undefined}>
-      <img src={url} alt="Uitgelichte foto van deze plek" {...geenOpslaan} />
+      <img src={url} alt={ui("ui.comp.plekfoto.uitgelichtefoto.uitgelichte_foto_van_deze_plek")} {...geenOpslaan} />
       <img src={FOTO_LOGO} alt="" className="plekfoto-logo klein" {...geenOpslaan} />
     </div>
   );

@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useSession } from "../lib/session";
+import { ui } from "../lib/taalpakket";
 
 // Compacte kopbalk: logo links, gezinsnaam alleen als er ruimte is, rechts jouw plaatje en uitloggen.
 export default function TopBar() {
@@ -15,7 +16,7 @@ export default function TopBar() {
       <div className="top-right">
         {member && <span className="top-me" title={member.display_name}>{member.avatar}<span className="top-name">{member.display_name}</span></span>}
         <button className="link top-out" onClick={async () => { await supabase.auth.signOut(); nav("/inloggen"); }}
-          aria-label="Uitloggen" title="Uitloggen">Uitloggen</button>
+          aria-label={ui("ui.comp.topbar.uitloggen")} title={ui("ui.comp.topbar.uitloggen")}>{ui("ui.comp.topbar.uitloggen")}</button>
       </div>
     </header>
   );

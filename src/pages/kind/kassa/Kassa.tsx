@@ -16,6 +16,7 @@ import Nesto from "../../../huisstijl/Nesto";
 import { VakIcoon } from "../../../huisstijl/Iconen";
 import { Confetti } from "../../../huisstijl/Feest";
 import { passMark } from "../../../lib/questions";
+import { ui, uiv } from "../../../lib/taalpakket";
 
 const CUSTOMERS = 8;
 
@@ -46,7 +47,7 @@ const oops = () => tone([330, 220], 0.12);
 function Money({ cents }: { cents: number }) {
   const note = cents >= 500;
   const label = cents >= 100 ? `€${cents / 100}` : `${cents}c`;
-  return <span className={`geld ${note ? "briefje" : cents >= 100 ? "munt goud" : "munt koper"} m${cents}`}>{label}</span>;
+  return <span className={`geld ${note ? "briefje" : cents >= 100 ? ui("ui.kind.kassa.kassa.munt_goud") : ui("ui.kind.kassa.kassa.munt_koper")} m${cents}`}>{label}</span>;
 }
 
 function MoneyPad({ denoms, showSum, icons, onDone }: { denoms: number[]; showSum: boolean; icons: boolean; onDone: (total: number, pieces: number[]) => void }) {
@@ -54,25 +55,25 @@ function MoneyPad({ denoms, showSum, icons, onDone }: { denoms: number[]; showSu
   const total = tray.reduce((s, x) => s + x, 0);
   return (
     <div>
-      <div className="kassa-la" aria-label="Kassalade">
-        {tray.length === 0 && <span className="muted">{icons ? "👇 🪙" : "Tik op het geld hieronder"}</span>}
+      <div className="kassa-la" aria-label={ui("ui.kind.kassa.kassa.kassalade")}>
+        {tray.length === 0 && <span className="muted">{icons ? "👇 🪙" : ui("ui.kind.kassa.kassa.tik_op_het_geld_hieronder")}</span>}
         {tray.map((c, i) => (
-          <button key={i} className="geld-knop" aria-label={`haal ${euro(c)} weg`} onClick={() => { setTray(tray.filter((_, j) => j !== i)); tone([440], 0.05); }}>
+          <button key={i} className="geld-knop" aria-label={uiv("ui.kind.kassa.kassa.haal_a_weg", { a: euro(c) })} onClick={() => { setTray(tray.filter((_, j) => j !== i)); tone([440], 0.05); }}>
             <Money cents={c} />
           </button>
         ))}
       </div>
-      {showSum && <p className="kassa-som">In de la: <strong>{euro(total)}</strong></p>}
+      {showSum && <p className="kassa-som">{ui("ui.kind.kassa.kassa.in_de_la")}{" "}<strong>{euro(total)}</strong></p>}
       <div className="geld-rij">
         {denoms.map((d) => (
-          <button key={d} className="geld-knop" aria-label={`leg ${euro(d)} neer`} onClick={() => { setTray([...tray, d]); tone([880], 0.04); }}>
+          <button key={d} className="geld-knop" aria-label={uiv("ui.kind.kassa.kassa.leg_a_neer", { a: euro(d) })} onClick={() => { setTray([...tray, d]); tone([880], 0.04); }}>
             <Money cents={d} />
           </button>
         ))}
       </div>
       <div className="row" style={{ justifyContent: "center", marginTop: ".8rem" }}>
-        <button className={`secondary ${icons ? "kassa-icoon-knop" : ""}`} aria-label="Opnieuw" onClick={() => setTray([])} disabled={!tray.length}>{icons ? "↩️" : "Opnieuw"}</button>
-        <button className={`terra ${icons ? "kassa-icoon-knop" : ""}`} aria-label="Klaar" onClick={() => onDone(total, tray)} disabled={!tray.length}>{icons ? "✔️" : "Klaar ✓"}</button>
+        <button className={`secondary ${icons ? "kassa-icoon-knop" : ""}`} aria-label={ui("ui.kind.kassa.kassa.opnieuw")} onClick={() => setTray([])} disabled={!tray.length}>{icons ? "↩️" : ui("ui.kind.kassa.kassa.opnieuw")}</button>
+        <button className={`terra ${icons ? "kassa-icoon-knop" : ""}`} aria-label={ui("ui.kind.kassa.kassa.klaar")} onClick={() => onDone(total, tray)} disabled={!tray.length}>{icons ? "✔️" : ui("ui.kind.kassa.kassa.klaar_2")}</button>
       </div>
     </div>
   );
@@ -120,7 +121,7 @@ export default function Kassa() {
   function nextCustomer() {
     const c = makeCustomer(level, lang, adapt.current.boost);
     setCust(c); setScanned([]); setPhase("scan");
-    say(level === 0 ? "Een nieuwe klant! Tik op de boodschappen om ze te scannen." : "Volgende klant!", "nl", true);
+    say(level === 0 ? ui("ui.kind.kassa.kassa.een_nieuwe_klant_tik_op") : ui("ui.kind.kassa.kassa.volgende_klant"), "nl", true);
   }
 
   function start() {
@@ -152,11 +153,11 @@ export default function Kassa() {
     if (ok) {
       kaching(); setScore((s) => s + 1);
       const a = adapt.current; a.streak++; if (a.streak >= 2) a.boost = 1;
-      say(["Goed zo!", "Super!", "Top!", "Knap gedaan!"][Math.floor(Math.random() * 4)], "nl", true);
+      say([ui("ui.kind.kassa.kassa.goed_zo"), ui("ui.kind.kassa.kassa.super"), ui("ui.kind.kassa.kassa.top"), ui("ui.kind.kassa.kassa.knap_gedaan")][Math.floor(Math.random() * 4)], "nl", true);
     } else {
       oops();
       const a = adapt.current; a.streak = 0; a.boost = a.boost > 0 ? 0 : -1;
-      say("Bijna!", "nl", true);
+      say(ui("ui.kind.kassa.kassa.bijna"), "nl", true);
     }
     // De uitleg wordt altijd voorgelezen, want de jongste kinderen kunnen nog niet lezen.
     say(t.sayExplain ?? t.explain, "nl");
@@ -166,17 +167,17 @@ export default function Kassa() {
   async function next() {
     if (n + 1 < CUSTOMERS) { setN(n + 1); nextCustomer(); return; }
     setN(CUSTOMERS);
-    say(`De winkel is dicht! Je hebt ${score} van de ${CUSTOMERS} klanten goed geholpen.`, "nl", true);
+    say(uiv("ui.kind.kassa.kassa.de_winkel_is_dicht_je", { score, CUSTOMERS }), "nl", true);
     setResult(await recordShift({ member_id: member!.id, subject: subject(level), correct: score, total: CUSTOMERS }));
   }
 
   if (!playing) return (
     <div className="wrap">
-      <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind/leren">← Terug</Link></p>
-      <Welkom tekst="Jij staat achter de kassa!" sub="Scan de boodschappen op de lopende band en help de klanten."
-        rechts={<VakIcoon naam="kassa" size={64} />} voorlezen={() => say("Jij staat achter de kassa! Kies je niveau.", "nl", true)} />
-      {synced > 0 && <div className="ok">Je spelletjes van zonet zijn bewaard. {synced === 1 ? "Je hebt een nieuwe sticker!" : `Je hebt ${synced} nieuwe stickers!`}</div>}
-      <h2 style={{ marginTop: "1rem" }}>Kies je niveau</h2>
+      <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind/leren">{ui("ui.kind.kassa.kassa.terug")}</Link></p>
+      <Welkom tekst={ui("ui.kind.kassa.kassa.jij_staat_achter_de_kassa")} sub={ui("ui.kind.kassa.kassa.scan_de_boodschappen_op_de")}
+        rechts={<VakIcoon naam="kassa" size={64} />} voorlezen={() => say(ui("ui.kind.kassa.kassa.jij_staat_achter_de_kassa_2"), "nl", true)} />
+      {synced > 0 && <div className="ok">{uiv("ui.kind.kassa.kassa.je_spelletjes_van_zonet_zijn", { a: synced === 1 ? ui("ui.kind.kassa.kassa.je_hebt_een_nieuwe_sticker") : uiv("ui.kind.kassa.kassa.je_hebt_synced_nieuwe_stickers", { synced }) })}</div>}
+      <h2 style={{ marginTop: "1rem" }}>{ui("ui.kind.kassa.kassa.kies_je_niveau")}</h2>
       <div className="kassa-niveaus">
         {LEVELS.map((l, i) => (
           <button key={i} className={`tile ${i === level ? "kassa-gekozen" : ""}`} onClick={() => setLevel(i as Level)} aria-pressed={i === level}>
@@ -185,9 +186,9 @@ export default function Kassa() {
         ))}
       </div>
       <p style={{ textAlign: "center", marginTop: "1.2rem" }}>
-        <button className="opnieuw" style={{ fontSize: "1.3rem", padding: "1rem 2rem" }} onClick={start}>Kassa open! 🛒</button>
+        <button className="opnieuw" style={{ fontSize: "1.3rem", padding: "1rem 2rem" }} onClick={start}>{ui("ui.kind.kassa.kassa.kassa_open")}</button>
       </p>
-      <p className="muted" style={{ textAlign: "center" }}>Elke goed geholpen klant is een ⭐. Verzamel sterren voor stickers. Stickerboek vol = extra speeltijd!</p>
+      <p className="muted" style={{ textAlign: "center" }}>{ui("ui.kind.kassa.kassa.elke_goed_geholpen_klant_is")}</p>
     </div>
   );
 
@@ -195,15 +196,15 @@ export default function Kassa() {
     <div className="wrap nest-feest">
       {score >= passMark(CUSTOMERS) && <Confetti geluid={score === CUSTOMERS} />}
       <Nesto size={130} stemming={score >= passMark(CUSTOMERS) ? "blij" : "rustig"} />
-      <h1>Winkel dicht! {score} van de {CUSTOMERS} klanten goed geholpen.</h1>
-      {result == null && <p>Even opslaan…</p>}
-      {result === "offline" && <p style={{ fontSize: "1.2rem" }}>Je speelt zonder internet. {"Je sterren komen in je stickerboek zodra er weer internet is."}</p>}
-      {result === "error" && <div className="error">Opslaan lukte niet. Probeer het later nog eens.</div>}
+      <h1>{uiv("ui.kind.kassa.kassa.winkel_dicht_score_van_de", { score, CUSTOMERS })}</h1>
+      {result == null && <p>{ui("ui.kind.kassa.kassa.even_opslaan")}</p>}
+      {result === "offline" && <p style={{ fontSize: "1.2rem" }}>{ui("ui.kind.kassa.kassa.je_speelt_zonder_internet_je")}</p>}
+      {result === "error" && <div className="error">{ui("ui.kind.kassa.kassa.opslaan_lukte_niet_probeer_het")}</div>}
       {result && typeof result === "object" && <StarReward r={result} correct={score} />}
       <div className="row" style={{ justifyContent: "center", marginTop: "1rem" }}>
-        <button className="opnieuw" onClick={start} aria-label="Nog een dienst">{level === 0 ? "🔁" : "Nog een dienst"}</button>
-        <button className="secondary" onClick={() => setPlaying(false)}>Ander niveau</button>
-        <Link className="btn secondary" to="/kind" aria-label="Klaar">{level === 0 ? "🏠" : "Klaar"}</Link>
+        <button className="opnieuw" onClick={start} aria-label={ui("ui.kind.kassa.kassa.nog_een_dienst")}>{level === 0 ? "🔁" : ui("ui.kind.kassa.kassa.nog_een_dienst")}</button>
+        <button className="secondary" onClick={() => setPlaying(false)}>{ui("ui.kind.kassa.kassa.ander_niveau")}</button>
+        <Link className="btn secondary" to="/kind" aria-label={ui("ui.kind.kassa.kassa.klaar")}>{level === 0 ? "🏠" : ui("ui.kind.kassa.kassa.klaar")}</Link>
       </div>
     </div>
   );
@@ -220,7 +221,7 @@ export default function Kassa() {
       <div className="kassa-toonbank">
         <div className="kassa-klant" aria-hidden>{cust.face}</div>
         <div className="kassa-scherm" aria-live="polite">
-          {scanned.length === 0 && <span>Welkom!</span>}
+          {scanned.length === 0 && <span>{ui("ui.kind.kassa.kassa.welkom")}</span>}
           {scanned.map((i) => {
             const l = cust.lines[i];
             return <div key={i} className="kassa-regel"><span>{l.product.emoji} {t.kind === "word" ? "" : productName(l.product, lang)}</span>
@@ -242,17 +243,17 @@ export default function Kassa() {
         </div>
         <div className="kassa-scanner" aria-hidden><span /></div>
       </div>
-      <div className="kassa-tas" aria-label="Tas van de klant">
+      <div className="kassa-tas" aria-label={ui("ui.kind.kassa.kassa.tas_van_de_klant")}>
         <span className="kassa-tas-icoon">🛍️</span>
         {scanned.map((i) => <span key={i} className="kassa-in-tas">{cust.lines[i].product.emoji}</span>)}
       </div>
 
-      {phase === "scan" && <p className="kassa-uitleg">👆 Tik op de boodschappen om ze te scannen.</p>}
+      {phase === "scan" && <p className="kassa-uitleg">{ui("ui.kind.kassa.kassa.tik_op_de_boodschappen_om")}</p>}
 
       {phase !== "scan" && (
         <div className="kassa-taak">
           <p className="kassa-vraag">
-            <button className="kassa-luister" aria-label="Nog een keer horen" onClick={() => { say(t.say, "nl", true); if (t.sayLearn) say(t.sayLearn, lang); }}>🔊</button>
+            <button className="kassa-luister" aria-label={ui("ui.kind.kassa.kassa.nog_een_keer_horen")} onClick={() => { say(t.say, "nl", true); if (t.sayLearn) say(t.sayLearn, lang); }}>🔊</button>
             {t.text}
           </p>
           {phase === "task" && t.options && (
@@ -267,8 +268,8 @@ export default function Kassa() {
             <div style={{ textAlign: "center" }}>
               {level === 0
                 ? <Feedback good={right}>{t.correct && <span className="kassa-feedback-groot">{t.correct}</span>}</Feedback>
-                : <Feedback good={right} title={right ? "Goed zo!" : "Bijna!"}>
-                    {t.explain}{t.correct && !right && <> Het goede antwoord is <strong>{t.correct}</strong>.</>}
+                : <Feedback good={right} title={right ? ui("ui.kind.kassa.kassa.goed_zo") : ui("ui.kind.kassa.kassa.bijna")}>
+                    {t.explain}{t.correct && !right && <>{" "}{ui("ui.kind.kassa.kassa.het_goede_antwoord_is")}{" "}<strong>{t.correct}</strong>.</>}
                   </Feedback>}
               {!right && t.target != null && (
                 <div className="geld-rij" style={{ justifyContent: "center" }}>
@@ -276,11 +277,11 @@ export default function Kassa() {
                 </div>
               )}
               {level === 0
-                ? <button className="opnieuw kassa-volgende" onClick={next} aria-label={n + 1 < CUSTOMERS ? "Volgende klant" : "Winkel sluiten"}>
+                ? <button className="opnieuw kassa-volgende" onClick={next} aria-label={n + 1 < CUSTOMERS ? ui("ui.kind.kassa.kassa.volgende_klant_2") : ui("ui.kind.kassa.kassa.winkel_sluiten")}>
                     {n + 1 < CUSTOMERS ? "▶" : "🔒"}
                   </button>
                 : <button className="opnieuw" style={{ marginTop: ".8rem", fontSize: "1.2rem" }} onClick={next}>
-                    {n + 1 < CUSTOMERS ? "Volgende klant ▶" : "Winkel sluiten 🔒"}
+                    {n + 1 < CUSTOMERS ? ui("ui.kind.kassa.kassa.volgende_klant_3") : ui("ui.kind.kassa.kassa.winkel_sluiten_2")}
                   </button>}
             </div>
           )}

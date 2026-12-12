@@ -1,4 +1,5 @@
 import { ALFABET, type Taal } from "./lexicon";
+import { ui } from "../../../../lib/taalpakket";
 
 // Gedeelde onderdelen voor de woordpuzzels: een letterbord op het scherm (geen echt toetsenbord nodig op een tablet)
 // en de keuze in welke taal je puzzelt.
@@ -7,7 +8,7 @@ export function Toetsen({ taal, onLetter, onWis, uit }: { taal: Taal; onLetter: 
   return (
     <div className="pz-toetsen">
       {[...ALFABET[taal]].map((l) => <button key={l} disabled={uit} onClick={() => onLetter(l)}>{l}</button>)}
-      <button className="wis" disabled={uit} onClick={onWis} aria-label="Wissen">⌫</button>
+      <button className="wis" disabled={uit} onClick={onWis} aria-label={ui("ui.kind.games.puzzels.toetsen.wissen")}>⌫</button>
     </div>
   );
 }

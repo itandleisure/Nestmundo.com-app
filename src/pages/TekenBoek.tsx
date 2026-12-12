@@ -8,6 +8,7 @@ import { deelTekening, kanDelen, tekeningLinks, type Tekening } from "../lib/tek
 import { lesById, type Les } from "./kind/tekenen/lessen";
 import Scene from "./kind/tekenen/Scene";
 import { knipUit, laadCanvas } from "./kind/tekenen/uitknippen";
+import { ui, uiv } from "../lib/taalpakket";
 
 interface Lid { id: string; display_name: string; avatar: string }
 
@@ -46,13 +47,13 @@ export default function TekenBoek({ kind = false }: { kind?: boolean }) {
     try {
       const c = await laadCanvas(url);
       setOpen({ t, les, src: les.uitknippen ? knipUit(c) : url });
-    } catch { setFout("Deze tekening kon niet worden geladen."); }
+    } catch { setFout(ui("ui.tekenboek.deze_tekening_kon_niet_worden")); }
   }
 
   async function delen(t: Tekening) {
     const les = lesById(t.les);
-    try { await deelTekening(links[t.bestand], `${leden[t.member_id]?.display_name ?? "Tekening"} - ${les?.naam ?? "tekening"}`); }
-    catch (e) { if (!(e instanceof DOMException && e.name === "AbortError")) setFout("Delen lukte niet."); }
+    try { await deelTekening(links[t.bestand], `${leden[t.member_id]?.display_name ?? ui("ui.tekenboek.tekening")} - ${les?.naam ?? "tekening"}`); }
+    catch (e) { if (!(e instanceof DOMException && e.name === "AbortError")) setFout(ui("ui.tekenboek.delen_lukte_niet")); }
   }
 
   const kinderen = [...new Set(lijst.map((t) => t.member_id))];
@@ -61,35 +62,35 @@ export default function TekenBoek({ kind = false }: { kind?: boolean }) {
 
   const inhoud = (
     <div className="wrap">
-      <p><Link to={kind ? "/kind/leren/tekenen" : "/"}>← Terug</Link></p>
-      <h1>📒 Ons tekenboek</h1>
-      <p className="muted">Alle tekeningen van {family?.name ?? "het gezin"}. Alleen jullie gezin kan dit zien.</p>
+      <p><Link to={kind ? "/kind/leren/tekenen" : "/"}>{ui("ui.tekenboek.terug")}</Link></p>
+      <h1>{ui("ui.tekenboek.ons_tekenboek")}</h1>
+      <p className="muted">{uiv("ui.tekenboek.alle_tekeningen_van_a_alleen", { a: family?.name ?? ui("ui.tekenboek.het_gezin") })}</p>
       {fout && <div className="error">{fout}</div>}
       {open ? <div className="card" style={{ textAlign: "center" }}>
-        <h2>{open.les.emoji} {open.les.naam} van {leden[open.t.member_id]?.display_name}</h2>
+        <h2>{uiv("ui.tekenboek.emoji_naam_van_display_name", { emoji: open.les.emoji, naam: open.les.naam, display_name: leden[open.t.member_id]?.display_name })}</h2>
         <Scene soort={open.les.scene} src={open.src} lesId={open.les.id} />
         {open.t.bericht && <p style={{ marginTop: ".75rem", fontSize: "1.1rem" }}>💬 “{open.t.bericht}”</p>}
         <div className="les-knoppen">
-          <button className="secondary" onClick={() => setOpen(null)}>← Terug naar het boek</button>
-          {ouder && kanDelen() && <button onClick={() => delen(open.t)}>📤 Delen</button>}
+          <button className="secondary" onClick={() => setOpen(null)}>{ui("ui.tekenboek.terug_naar_het_boek")}</button>
+          {ouder && kanDelen() && <button onClick={() => delen(open.t)}>{ui("ui.tekenboek.delen")}</button>}
         </div>
       </div> : <>
         {kinderen.length > 1 && <div className="row" style={{ marginBottom: ".75rem" }}>
-          <button className={`chip${filter === "" ? " on" : ""}`} onClick={() => setFilter("")}>Iedereen</button>
+          <button className={`chip${filter === "" ? " on" : ""}`} onClick={() => setFilter("")}>{ui("ui.tekenboek.iedereen")}</button>
           {kinderen.map((id) => <button key={id} className={`chip${filter === id ? " on" : ""}`} onClick={() => setFilter(id)}>
             {leden[id]?.avatar} {leden[id]?.display_name}</button>)}
         </div>}
-        {!zichtbaar.length && <p className="muted">Er staan nog geen tekeningen in het boek. Ga naar Leren en kies 🎨 Tekenen!</p>}
+        {!zichtbaar.length && <p className="muted">{ui("ui.tekenboek.er_staan_nog_geen_tekeningen")}</p>}
         <div className="tekening-grid">
           {zichtbaar.map((t) => (
             <button key={t.id} className="tekening-kaart" onClick={() => openen(t)}>
-              {links[t.bestand] ? <img src={links[t.bestand]} alt={lesById(t.les)?.naam ?? "Tekening"} /> : <span className="big-emoji">{lesById(t.les)?.emoji}</span>}
+              {links[t.bestand] ? <img src={links[t.bestand]} alt={lesById(t.les)?.naam ?? ui("ui.tekenboek.tekening")} /> : <span className="big-emoji">{lesById(t.les)?.emoji}</span>}
               <strong>{leden[t.member_id]?.avatar} {leden[t.member_id]?.display_name}</strong>
               <span className="tekening-status">{lesById(t.les)?.emoji} {lesById(t.les)?.naam} · {datum(t.created_at)}</span>
             </button>
           ))}
         </div>
-        {ouder && <p className="muted" style={{ marginTop: "1rem" }}>Een tekening uit het boek halen of verwijderen doe je bij <Link to="/tekeningen">Tekeningen beoordelen</Link>.</p>}
+        {ouder && <p className="muted" style={{ marginTop: "1rem" }}>{ui("ui.tekenboek.een_tekening_uit_het_boek")}{" "}<Link to="/tekeningen">{ui("ui.tekenboek.tekeningen_beoordelen")}</Link>.</p>}
       </>}
     </div>
   );

@@ -17,6 +17,7 @@ import {
 } from "../../../../lib/samen";
 import { DrieBord, Eitje, HokjesBord, VierBord, Vogeltje, ZeeBord } from "./Borden";
 import "./samen.css";
+import { ui, uiv } from "../../../../lib/taalpakket";
 
 const ALLE: SamenSpelId[] = ["vier", "zee", "hokjes", "drie"];
 type Zet = Record<string, unknown>;
@@ -86,26 +87,26 @@ export function LokaalSpel({ spel, band, memberId, onSluit, onOnline }: {
 
   if (stand === "kies") return <div className="nm-opzet sm-opzet">
     <SpelKop id={spel} titel={info.naam} niveau={level} />
-    <h2>Tegen wie speel je?</h2>
+    <h2>{ui("ui.kind.games.samen.samen.tegen_wie_speel_je")}</h2>
     <div className="sm-keuzes">
       <button className="sm-keuze" onClick={() => { opnieuw(); setStand("vogel"); }}>
-        <span className="sm-keuze-icoon">🦉</span><b>Tegen de Uil</b><small>Werkt altijd, ook zonder internet</small>
+        <span className="sm-keuze-icoon">🦉</span><b>{ui("ui.kind.games.samen.samen.tegen_de_uil")}</b><small>{ui("ui.kind.games.samen.samen.werkt_altijd_ook_zonder_internet")}</small>
       </button>
       {spel !== "zee" && <button className="sm-keuze" onClick={() => { opnieuw(); setStand("samen"); }}>
-        <span className="sm-keuze-icoon">👫</span><b>Samen op deze tablet</b><small>Om de beurt tikken</small>
+        <span className="sm-keuze-icoon">👫</span><b>{ui("ui.kind.games.samen.samen.samen_op_deze_tablet")}</b><small>{ui("ui.kind.games.samen.samen.om_de_beurt_tikken")}</small>
       </button>}
       <button className="sm-keuze sm-online" onClick={onOnline} disabled={!online}>
-        <span className="sm-keuze-icoon">🌍</span><b>Online met een vriendje</b><small>{online ? "Ook als je vriendje ver weg woont" : "Alleen met internet"}</small>
+        <span className="sm-keuze-icoon">🌍</span><b>{ui("ui.kind.games.samen.samen.online_met_een_vriendje")}</b><small>{online ? ui("ui.kind.games.samen.samen.ook_als_je_vriendje_ver") : ui("ui.kind.games.samen.samen.alleen_met_internet")}</small>
       </button>
     </div>
     <div className="card" style={{ marginTop: "1.2rem" }}>
-      <strong>Zo speel je</strong>
+      <strong>{ui("ui.kind.games.samen.samen.zo_speel_je")}</strong>
       <ul className="nm-regels">{info.regels.map((r) => <li key={r}>{r}</li>)}</ul>
     </div>
   </div>;
 
-  const namen: [string, string] = stand === "vogel" ? ["Jij", "Uil"] : [`Speler ${SPELER_NAAM_KLEUR[0]}`, `Speler ${SPELER_NAAM_KLEUR[1]}`];
-  const tekst = u.klaar ? "" : vogelBeurt ? "De Uil denkt na…" : stand === "samen" ? `${namen[beurt]} is aan de beurt.` : "Jij bent aan de beurt!";
+  const namen: [string, string] = stand === "vogel" ? [ui("ui.kind.games.samen.samen.jij"), ui("ui.kind.games.samen.samen.uil")] : [uiv("ui.kind.games.samen.samen.speler_a", { a: SPELER_NAAM_KLEUR[0] }), uiv("ui.kind.games.samen.samen.speler_a", { a: SPELER_NAAM_KLEUR[1] })];
+  const tekst = u.klaar ? "" : vogelBeurt ? ui("ui.kind.games.samen.samen.de_uil_denkt_na") : stand === "samen" ? `${namen[beurt]} is aan de beurt.` : ui("ui.kind.games.samen.samen.jij_bent_aan_de_beurt");
   return <div className="sm-spel">
     <SpelKop id={spel} titel={info.naam} niveau={stand === "vogel" ? level : undefined}
       links={<button className="nest-terug sm-terug" onClick={() => setStand("kies")}>←</button>} />
@@ -114,10 +115,10 @@ export function LokaalSpel({ spel, band, memberId, onSluit, onOnline }: {
     <Bord spel={spel} staat={stand === "vogel" ? R.zicht(staat, 0) : staat} ik={stand === "vogel" ? 0 : beurt}
       magZetten={!u.klaar && !vogelBeurt} onZet={zet} />
     {u.klaar && <SpelKlaar compact geluid={u.winnaar !== 1 || stand === "samen"} rustig={stand === "vogel" && u.winnaar === 1}
-      titel={u.winnaar === null ? "Gelijkspel!" : stand === "vogel" ? (u.winnaar === 0 ? "Jij wint!" : "De Uil wint deze keer.") : `${namen[u.winnaar]} wint!`}
+      titel={u.winnaar === null ? ui("ui.kind.games.samen.samen.gelijkspel") : stand === "vogel" ? (u.winnaar === 0 ? ui("ui.kind.games.samen.samen.jij_wint") : ui("ui.kind.games.samen.samen.de_uil_wint_deze_keer")) : `${namen[u.winnaar]} wint!`}
       knoppen={<>
-        <button className="opnieuw" onClick={opnieuw}>Nog een keer</button>
-        <button className="secondary" onClick={onSluit}>Sluiten</button>
+        <button className="opnieuw" onClick={opnieuw}>{ui("ui.kind.games.samen.samen.nog_een_keer")}</button>
+        <button className="secondary" onClick={onSluit}>{ui("ui.kind.games.samen.samen.sluiten")}</button>
       </>} />}
   </div>;
 }
@@ -145,8 +146,8 @@ export function SamenSpelen({ memberId, band, taal, preview, startSpel, onSluit 
     supabase.rpc("samen_tegenstanders", { p_member: memberId }).then(({ data }) => setTegen((data as Tegenstander[]) ?? []));
   }, [memberId, online, preview]);
 
-  if (preview) return <Kader onSluit={onSluit}><p>Samen spelen werkt als je kind zelf is ingelogd op de tablet. Bij meekijken kun je het niet uitproberen.</p></Kader>;
-  if (!online) return <Kader onSluit={onSluit}><SpelUitleg>Online spelen kan alleen met internet. Tegen de Uil spelen kan altijd!</SpelUitleg></Kader>;
+  if (preview) return <Kader onSluit={onSluit}><p>{ui("ui.kind.games.samen.samen.samen_spelen_werkt_als_je")}</p></Kader>;
+  if (!online) return <Kader onSluit={onSluit}><SpelUitleg>{ui("ui.kind.games.samen.samen.online_spelen_kan_alleen_met")}</SpelUitleg></Kader>;
 
   if (open) {
     const rij = open;
@@ -187,11 +188,11 @@ export function SamenSpelen({ memberId, band, taal, preview, startSpel, onSluit 
   const klaar = (partijen ?? []).filter((p) => !["bezig", "uitnodiging"].includes(p.status)).slice(0, 8);
 
   return <div className="sm-hub">
-    <SpelKop id="samen" titel="Samen spelen" links={<button className="nest-terug sm-terug" onClick={onSluit}>←</button>} />
+    <SpelKop id="samen" titel={ui("ui.kind.games.samen.samen.samen_spelen")} links={<button className="nest-terug sm-terug" onClick={onSluit}>←</button>} />
     {ik && <div className="sm-ik">
       <span className="sm-ik-icoon">{bijnaamIcoon(ik)}</span>
-      <span>Je speelnaam: <b>{bijnaamTekst(ik, taal)}</b><small>Andere kinderen zien alleen deze naam.</small></span>
-      <button className="secondary" onClick={() => setBijnaamKiezen(!bijnaamKiezen)}>Andere naam</button>
+      <span>{ui("ui.kind.games.samen.samen.je_speelnaam")}{" "}<b>{bijnaamTekst(ik, taal)}</b><small>{ui("ui.kind.games.samen.samen.andere_kinderen_zien_alleen_deze")}</small></span>
+      <button className="secondary" onClick={() => setBijnaamKiezen(!bijnaamKiezen)}>{ui("ui.kind.games.samen.samen.andere_naam")}</button>
     </div>}
     {bijnaamKiezen && ik && memberId && <BijnaamKiezer huidig={ik} taal={taal} onKies={async (a, b) => {
       await supabase.rpc("samen_bijnaam", { p_member: memberId, p_a: a, p_b: b });
@@ -199,8 +200,8 @@ export function SamenSpelen({ memberId, band, taal, preview, startSpel, onSluit 
     }} />}
 
     <div className="row sm-tabs" role="tablist">
-      <button className={`chip nm-groot ${tab === "spelen" ? "on" : ""}`} onClick={() => setTab("spelen")}>🎲 Spelen</button>
-      <button className={`chip nm-groot ${tab === "klassement" ? "on" : ""}`} onClick={() => setTab("klassement")}>🏆 Klassement</button>
+      <button className={`chip nm-groot ${tab === "spelen" ? "on" : ""}`} onClick={() => setTab("spelen")}>{ui("ui.kind.games.samen.samen.spelen")}</button>
+      <button className={`chip nm-groot ${tab === "klassement" ? "on" : ""}`} onClick={() => setTab("klassement")}>{ui("ui.kind.games.samen.samen.klassement")}</button>
     </div>
     {fout && <div className="error">{fout}</div>}
 
@@ -210,34 +211,32 @@ export function SamenSpelen({ memberId, band, taal, preview, startSpel, onSluit 
       {uitnodigingen.map((p) => (
         <div key={p.id} className="card sm-uitnodiging">
           <span className="sm-groot-icoon">{tegenIcoon(p)}</span>
-          <div><b>{tegenNaam(p, taal)}</b> wil {SAMEN_INFO[p.spel].naam} met je spelen!</div>
+          <div><b>{tegenNaam(p, taal)}</b>{" "}{uiv("ui.kind.games.samen.samen.wil_naam_met_je_spelen", { naam: SAMEN_INFO[p.spel].naam })}</div>
           <div className="row">
-            <button className="terra" onClick={() => antwoord(p, true)}>Ja, spelen!</button>
-            <button className="secondary" onClick={() => antwoord(p, false)}>Nu niet</button>
+            <button className="terra" onClick={() => antwoord(p, true)}>{ui("ui.kind.games.samen.samen.ja_spelen")}</button>
+            <button className="secondary" onClick={() => antwoord(p, false)}>{ui("ui.kind.games.samen.samen.nu_niet")}</button>
           </div>
         </div>
       ))}
 
       {lopend.length > 0 && <>
-        <h2>Jullie spellen</h2>
+        <h2>{ui("ui.kind.games.samen.samen.jullie_spellen")}</h2>
         <div className="sm-lijst">
           {lopend.map((p) => {
             const jij = p.status === "bezig" && p.beurt === p.ik;
             return <button key={p.id} className={`sm-rij ${jij ? "jouw-beurt" : ""}`} onClick={() => setOpen(p)}>
               <span className="sm-groot-icoon">{tegenIcoon(p)}</span>
-              <span><b>{SAMEN_INFO[p.spel].naam}</b> met {tegenNaam(p, taal)}<small>
-                {p.status === "uitnodiging" ? "Wachten tot je vriendje meedoet…" : jij ? "Jij bent aan de beurt!" : "Je vriendje is aan de beurt"}</small></span>
+              <span><b>{SAMEN_INFO[p.spel].naam}</b>{" "}{uiv("ui.kind.games.samen.samen.met_a", { a: tegenNaam(p, taal) })}<small>
+                {p.status === "uitnodiging" ? ui("ui.kind.games.samen.samen.wachten_tot_je_vriendje_meedoet") : jij ? ui("ui.kind.games.samen.samen.jij_bent_aan_de_beurt") : ui("ui.kind.games.samen.samen.je_vriendje_is_aan_de")}</small></span>
               {jij && <span className="tile-bolletje">!</span>}
             </button>;
           })}
         </div>
       </>}
 
-      <h2>Nieuw spel</h2>
-      {tegen === null ? <p className="muted">Even kijken…</p> : tegen.length === 0 ? <SpelUitleg voorlezen={() => speak("Vraag papa of mama om een vriendje toe te voegen.", "nl")}>
-        Nog niemand om mee te spelen. Vraag papa of mama om een vriendje toe te voegen!
-      </SpelUitleg> : !kiesTegen ? <>
-        <p className="muted">Met wie wil je spelen?</p>
+      <h2>{ui("ui.kind.games.samen.samen.nieuw_spel")}</h2>
+      {tegen === null ? <p className="muted">{ui("ui.kind.games.samen.samen.even_kijken")}</p> : tegen.length === 0 ? <SpelUitleg voorlezen={() => speak(ui("ui.kind.games.samen.samen.vraag_papa_of_mama_om"), "nl")}>{ui("ui.kind.games.samen.samen.nog_niemand_om_mee_te")}</SpelUitleg> : !kiesTegen ? <>
+        <p className="muted">{ui("ui.kind.games.samen.samen.met_wie_wil_je_spelen")}</p>
         <div className="sm-tegen">
           {tegen.map((t) => (
             <button key={t.member_id} className="sm-tegen-knop" onClick={() => setKiesTegen(t)}>
@@ -248,7 +247,7 @@ export function SamenSpelen({ memberId, band, taal, preview, startSpel, onSluit 
           ))}
         </div>
       </> : <>
-        <p>Welk spel speel je met <b>{tegenNaam(kiesTegen, taal)}</b>? <button className="secondary" onClick={() => setKiesTegen(null)}>Iemand anders</button></p>
+        <p>{ui("ui.kind.games.samen.samen.welk_spel_speel_je_met")}{" "}<b>{tegenNaam(kiesTegen, taal)}</b>? <button className="secondary" onClick={() => setKiesTegen(null)}>{ui("ui.kind.games.samen.samen.iemand_anders")}</button></p>
         <div className="vaktegels">
           {ALLE.filter((s) => s !== "drie" || band === "3-5" || band === "6-7").map((s, n) => (
             <VakTegel key={s} nr={n} {...vakStijl(s)} titel={SAMEN_INFO[s].naam} onClick={() => !bezig && nieuw(kiesTegen, s)}
@@ -258,13 +257,13 @@ export function SamenSpelen({ memberId, band, taal, preview, startSpel, onSluit 
       </>}
 
       {klaar.length > 0 && <>
-        <h2>Laatst gespeeld</h2>
+        <h2>{ui("ui.kind.games.samen.samen.laatst_gespeeld")}</h2>
         <div className="sm-lijst">
           {klaar.map((p) => (
             <button key={p.id} className="sm-rij sm-oud" onClick={() => setOpen(p)}>
               <span className="sm-groot-icoon">{tegenIcoon(p)}</span>
-              <span><b>{SAMEN_INFO[p.spel].naam}</b> met {tegenNaam(p, taal)}<small>{uitslagTekst(p)}</small></span>
-              {p.tegen_reactie && <span className="sm-emo-klein" title="Van je vriendje">{emoticonTeken(p.tegen_reactie)}</span>}
+              <span><b>{SAMEN_INFO[p.spel].naam}</b>{" "}{uiv("ui.kind.games.samen.samen.met_a", { a: tegenNaam(p, taal) })}<small>{uitslagTekst(p)}</small></span>
+              {p.tegen_reactie && <span className="sm-emo-klein" title={ui("ui.kind.games.samen.samen.van_je_vriendje")}>{emoticonTeken(p.tegen_reactie)}</span>}
               {p.punten > 0 && <span className="sm-punten">+{p.punten}</span>}
             </button>
           ))}
@@ -276,18 +275,18 @@ export function SamenSpelen({ memberId, band, taal, preview, startSpel, onSluit 
 
 function uitslagTekst(p: { status: string; winnaar: Speler | null; ik: Speler }): string {
   switch (p.status) {
-    case "klaar": return p.winnaar === null ? "Gelijkspel" : p.winnaar === p.ik ? "Jij won! 🎉" : "Je vriendje won";
-    case "opgegeven": return p.winnaar === p.ik ? "Je vriendje stopte. Jij wint!" : "Je bent gestopt";
-    case "geweigerd": return "Je vriendje wilde nu niet";
-    case "verlopen": return "Niemand deed meer een zet";
-    case "gestopt": return "Gestopt door papa of mama";
+    case "klaar": return p.winnaar === null ? ui("ui.kind.games.samen.samen.gelijkspel_2") : p.winnaar === p.ik ? ui("ui.kind.games.samen.samen.jij_won") : ui("ui.kind.games.samen.samen.je_vriendje_won");
+    case "opgegeven": return p.winnaar === p.ik ? ui("ui.kind.games.samen.samen.je_vriendje_stopte_jij_wint") : ui("ui.kind.games.samen.samen.je_bent_gestopt");
+    case "geweigerd": return ui("ui.kind.games.samen.samen.je_vriendje_wilde_nu_niet");
+    case "verlopen": return ui("ui.kind.games.samen.samen.niemand_deed_meer_een_zet");
+    case "gestopt": return ui("ui.kind.games.samen.samen.gestopt_door_papa_of_mama");
     default: return "";
   }
 }
 
 function Kader({ children, onSluit }: { children: React.ReactNode; onSluit: () => void }) {
   return <div className="sm-hub">
-    <SpelKop id="samen" titel="Samen spelen" links={<button className="nest-terug sm-terug" onClick={onSluit}>←</button>} />
+    <SpelKop id="samen" titel={ui("ui.kind.games.samen.samen.samen_spelen")} links={<button className="nest-terug sm-terug" onClick={onSluit}>←</button>} />
     {children}
   </div>;
 }
@@ -304,7 +303,7 @@ function BijnaamKiezer({ huidig, taal, onKies }: { huidig: Bijnaam; taal: string
     <div className="sm-chips">{Object.entries(BIJVOEGLIJK).map(([k, w]) => (
       <button key={k} className={`chip ${k === a ? "on" : ""}`} onClick={() => setA(k)}>{w[t]}</button>
     ))}</div>
-    <button className="terra" onClick={() => onKies(a, b)}>Deze wil ik!</button>
+    <button className="terra" onClick={() => onKies(a, b)}>{ui("ui.kind.games.samen.samen.deze_wil_ik")}</button>
   </div>;
 }
 
@@ -321,33 +320,31 @@ function KlassementView({ memberId, taal, land }: { memberId: string; taal: stri
   const l = landInfo(k?.land ?? land);
   return <div className="sm-klassement">
     <div className="row">
-      <button className={`chip ${bereik === "vrienden" ? "on" : ""}`} onClick={() => setBereik("vrienden")}>👫 Vriendjes</button>
+      <button className={`chip ${bereik === "vrienden" ? "on" : ""}`} onClick={() => setBereik("vrienden")}>{ui("ui.kind.games.samen.samen.vriendjes")}</button>
       <button className={`chip ${bereik === "land" ? "on" : ""}`} onClick={() => setBereik("land")}>{l.vlag} {l.naam}</button>
       <span style={{ flex: 1 }} />
-      <button className={`chip ${week ? "on" : ""}`} onClick={() => setWeek(true)}>Deze week</button>
-      <button className={`chip ${!week ? "on" : ""}`} onClick={() => setWeek(false)}>Altijd</button>
+      <button className={`chip ${week ? "on" : ""}`} onClick={() => setWeek(true)}>{ui("ui.kind.games.samen.samen.deze_week")}</button>
+      <button className={`chip ${!week ? "on" : ""}`} onClick={() => setWeek(false)}>{ui("ui.kind.games.samen.samen.altijd")}</button>
     </div>
     <div className="row sm-chips">
-      <button className={`chip ${spel === null ? "on" : ""}`} onClick={() => setSpel(null)}>Alle spellen</button>
+      <button className={`chip ${spel === null ? "on" : ""}`} onClick={() => setSpel(null)}>{ui("ui.kind.games.samen.samen.alle_spellen")}</button>
       {ALLE.map((s) => <button key={s} className={`chip ${spel === s ? "on" : ""}`} onClick={() => setSpel(s)}>{SAMEN_INFO[s].naam}</button>)}
     </div>
-    <p className="muted">Winnen = 3 punten, gelijk = 2, meedoen = 1.</p>
-    {k === null ? <p className="muted">Even kijken…</p> : <>
-      {k.bereik === "land" && !k.doe_mee && <SpelUitleg voorlezen={() => speak("Wil je ook in het klassement? Vraag papa of mama om het aan te zetten.", "nl")}>
-        Wil jij ook in het klassement van {l.naam}? Vraag papa of mama om het aan te zetten!
-      </SpelUitleg>}
-      {k.rijen.length === 0 ? <p className="muted">Nog niemand heeft punten. Speel een spel en sta bovenaan!</p> :
+    <p className="muted">{ui("ui.kind.games.samen.samen.winnen_3_punten_gelijk_2")}</p>
+    {k === null ? <p className="muted">{ui("ui.kind.games.samen.samen.even_kijken")}</p> : <>
+      {k.bereik === "land" && !k.doe_mee && <SpelUitleg voorlezen={() => speak(ui("ui.kind.games.samen.samen.wil_je_ook_in_het"), "nl")}>{uiv("ui.kind.games.samen.samen.wil_jij_ook_in_het", { naam: l.naam })}</SpelUitleg>}
+      {k.rijen.length === 0 ? <p className="muted">{ui("ui.kind.games.samen.samen.nog_niemand_heeft_punten_speel")}</p> :
         <ol className="sm-stand">
           {k.rijen.map((r, i) => (
             <li key={i} className={r.ik ? "ik" : ""}>
               <span className="sm-plek">{r.plek ?? i + 1}</span>
               <span className="sm-groot-icoon">{r.avatar ?? bijnaamIcoon(r)}</span>
-              <span className="sm-naam">{r.ik ? `Jij (${bijnaamTekst(r, taal)})` : r.naam ?? bijnaamTekst(r, taal)}</span>
+              <span className="sm-naam">{r.ik ? uiv("ui.kind.games.samen.samen.jij_a", { a: bijnaamTekst(r, taal) }) : r.naam ?? bijnaamTekst(r, taal)}</span>
               <b>{r.punten}</b>
             </li>
           ))}
         </ol>}
-      {k.bereik === "land" && <p className="muted">In het klassement van {l.naam} staan alleen kinderen van jouw leeftijd, met hun speelnaam.</p>}
+      {k.bereik === "land" && <p className="muted">{uiv("ui.kind.games.samen.samen.in_het_klassement_van_naam", { naam: l.naam })}</p>}
     </>}
   </div>;
 }
@@ -366,17 +363,17 @@ export function OnlineSpel({ partijId, spel, memberId, taal, tegen, onTerug, onN
   const zet = async (z: Zet) => { setBezig(true); await doe({ actie: "zet", zet: z, versie: data?.partij.versie }); setBezig(false); };
   const p = data?.partij;
   const ik = data?.ik ?? 0;
-  const namen = useMemo<[string, string]>(() => (ik === 0 ? ["Jij", tegen.naam] : [tegen.naam, "Jij"]), [ik, tegen.naam]);
+  const namen = useMemo<[string, string]>(() => (ik === 0 ? [ui("ui.kind.games.samen.samen.jij"), tegen.naam] : [tegen.naam, ui("ui.kind.games.samen.samen.jij")]), [ik, tegen.naam]);
   void taal;
 
   if (!data || !p) return <div className="sm-spel"><SpelKop id={spel} titel={info.naam} links={<button className="nest-terug sm-terug" onClick={onTerug}>←</button>} />
-    {fout ? <div className="error">{fout}</div> : <p className="muted">Even laden…</p>}</div>;
+    {fout ? <div className="error">{fout}</div> : <p className="muted">{ui("ui.kind.games.samen.samen.even_laden")}</p>}</div>;
 
   const klaar = !["uitnodiging", "bezig"].includes(p.status);
   const mijnBeurt = p.status === "bezig" && p.beurt === ik;
   let tekst = "";
-  if (p.status === "uitnodiging") tekst = ik === 0 ? `Wachten tot ${tegen.naam} meedoet…` : `${tegen.naam} wil met je spelen!`;
-  else if (p.status === "bezig") tekst = mijnBeurt ? "Jij bent aan de beurt!" : `${tegen.naam} is aan de beurt…`;
+  if (p.status === "uitnodiging") tekst = ik === 0 ? uiv("ui.kind.games.samen.samen.wachten_tot_naam_meedoet", { naam: tegen.naam }) : `${tegen.naam} wil met je spelen!`;
+  else if (p.status === "bezig") tekst = mijnBeurt ? ui("ui.kind.games.samen.samen.jij_bent_aan_de_beurt") : `${tegen.naam} is aan de beurt…`;
   const winnaarIk = p.winnaar === ik;
   const punten = ik === 0 ? p.punten_a : p.punten_b;
   // Zeezoeker: bootjes schudden mag al tijdens het wachten.
@@ -388,8 +385,8 @@ export function OnlineSpel({ partijId, spel, memberId, taal, tegen, onTerug, onN
     <Spelers spel={spel} namen={namen} beurt={p.beurt} klaar={klaar} staat={data.staat} />
     {tekst && <SpelUitleg stemming={mijnBeurt ? "zwaai" : "rustig"}>{tekst}</SpelUitleg>}
     {p.status === "uitnodiging" && ik === 1 && <div className="row" style={{ justifyContent: "center", marginBottom: ".8rem" }}>
-      <button className="terra nm-groot" onClick={() => doe({ actie: "antwoord", ja: true })}>Ja, spelen!</button>
-      <button className="secondary nm-groot" onClick={() => { doe({ actie: "antwoord", ja: false }); onTerug(); }}>Nu niet</button>
+      <button className="terra nm-groot" onClick={() => doe({ actie: "antwoord", ja: true })}>{ui("ui.kind.games.samen.samen.ja_spelen")}</button>
+      <button className="secondary nm-groot" onClick={() => { doe({ actie: "antwoord", ja: false }); onTerug(); }}>{ui("ui.kind.games.samen.samen.nu_niet")}</button>
     </div>}
     {fout && <div className="error">{fout}</div>}
     <div className={bezig ? "sm-wacht" : ""}>
@@ -397,16 +394,16 @@ export function OnlineSpel({ partijId, spel, memberId, taal, tegen, onTerug, onN
         onZet={(z) => { if (mijnBeurt || (zeeWacht && "schud" in z)) zet(z); }} />
     </div>
     {klaar && <SpelKlaar compact geluid={winnaarIk || p.winnaar === null} rustig={!(winnaarIk || (p.status === "klaar" && p.winnaar === null))}
-      titel={p.status === "klaar" ? (p.winnaar === null ? "Gelijkspel!" : winnaarIk ? "Jij wint!" : `${tegen.naam} wint!`) : uitslagTekst({ status: p.status, winnaar: p.winnaar, ik })}
+      titel={p.status === "klaar" ? (p.winnaar === null ? ui("ui.kind.games.samen.samen.gelijkspel") : winnaarIk ? ui("ui.kind.games.samen.samen.jij_wint") : `${tegen.naam} wint!`) : uitslagTekst({ status: p.status, winnaar: p.winnaar, ik })}
       knoppen={<>
-        {["klaar", "opgegeven"].includes(p.status) && <button className="opnieuw" onClick={onNogEens}>Nog een keer</button>}
-        <button className="secondary" onClick={onTerug}>Terug</button>
+        {["klaar", "opgegeven"].includes(p.status) && <button className="opnieuw" onClick={onNogEens}>{ui("ui.kind.games.samen.samen.nog_een_keer")}</button>}
+        <button className="secondary" onClick={onTerug}>{ui("ui.kind.games.samen.samen.terug")}</button>
       </>}>
-      {punten > 0 && <span>+{punten} {punten === 1 ? "punt" : "punten"} voor het klassement</span>}
+      {punten > 0 && <span>{uiv("ui.kind.games.samen.samen.punten_b_voor_het_klassement", { punten, b: punten === 1 ? "punt" : "punten" })}</span>}
     </SpelKlaar>}
     {["klaar", "opgegeven"].includes(p.status) && <div className="sm-emo">
-      {(ik === 0 ? p.reactie_b : p.reactie_a) && <div className="sm-emo-van"><span className="sm-emo-groot">{emoticonTeken(ik === 0 ? p.reactie_b : p.reactie_a)}</span> van {tegen.naam}</div>}
-      <div className="sm-emo-vraag">Stuur {tegen.naam} een plaatje:</div>
+      {(ik === 0 ? p.reactie_b : p.reactie_a) && <div className="sm-emo-van"><span className="sm-emo-groot">{emoticonTeken(ik === 0 ? p.reactie_b : p.reactie_a)}</span>{" "}{uiv("ui.kind.games.samen.samen.van_naam", { naam: tegen.naam })}</div>}
+      <div className="sm-emo-vraag">{uiv("ui.kind.games.samen.samen.stuur_naam_een_plaatje", { naam: tegen.naam })}</div>
       <div className="sm-emo-knoppen">
         {EMOTICONS.map((e) => {
           const gekozen = (ik === 0 ? p.reactie_a : p.reactie_b) === e.id;
@@ -416,10 +413,10 @@ export function OnlineSpel({ partijId, spel, memberId, taal, tegen, onTerug, onN
       </div>
     </div>}
     {!klaar && <div className="sm-onder">
-      {!stoppen ? <button className="secondary" onClick={() => setStoppen(true)}>Stoppen</button> : <>
-        <span>Echt stoppen? {p.status === "bezig" ? "Dan wint je vriendje." : ""}</span>
-        <button className="terra" onClick={async () => { await doe({ actie: "opgeven" }); setStoppen(false); }}>Ja, stoppen</button>
-        <button className="secondary" onClick={() => setStoppen(false)}>Nee, verder spelen</button>
+      {!stoppen ? <button className="secondary" onClick={() => setStoppen(true)}>{ui("ui.kind.games.samen.samen.stoppen")}</button> : <>
+        <span>{uiv("ui.kind.games.samen.samen.echt_stoppen_a", { a: p.status === "bezig" ? ui("ui.kind.games.samen.samen.dan_wint_je_vriendje") : "" })}</span>
+        <button className="terra" onClick={async () => { await doe({ actie: "opgeven" }); setStoppen(false); }}>{ui("ui.kind.games.samen.samen.ja_stoppen")}</button>
+        <button className="secondary" onClick={() => setStoppen(false)}>{ui("ui.kind.games.samen.samen.nee_verder_spelen")}</button>
       </>}
     </div>}
   </div>;

@@ -12,6 +12,7 @@ import {
 } from "../../lib/zinnen";
 import { routeVan, useVerhuisgids } from "./Verhuisgids";
 import "./zinnen.css";
+import { ui, uiv } from "../../lib/taalpakket";
 
 // Spaans voor ouders: gerichte zinnen per situatie, om te horen, na te zeggen of groot te laten zien.
 // Bewaarde zinnen en gekozen invulwoorden staan alleen op dit toestel.
@@ -50,10 +51,10 @@ function ZinKaart({ zin, keuze, bewaard, onKeuze, onBewaar, onGroot, toonSituati
     <div className="card zn-zin">
       {s && <Link to={`/zinnen?s=${s.id}`} className="zn-van">{s.icoon} {s.titel}</Link>}
       <p className="zn-es" lang="es">{t.es}</p>
-      <p className="zn-uit" aria-label="Uitspraak">🗣️ {t.uit}</p>
+      <p className="zn-uit" aria-label={ui("ui.ouder.zinnen.uitspraak")}>🗣️ {t.uit}</p>
       <p className="zn-nl">{t.nl}</p>
       {zin.plekken && Object.entries(zin.plekken).map(([plek, opties]) => (
-        <div key={plek} className="zn-plek" role="group" aria-label="Kies een woord">
+        <div key={plek} className="zn-plek" role="group" aria-label={ui("ui.ouder.zinnen.kies_een_woord")}>
           {opties.map((o, i) => (
             <button key={o.es} className={`chip${(keuze[plek] ?? 0) === i ? " on" : ""}`} aria-pressed={(keuze[plek] ?? 0) === i}
               onClick={() => onKeuze({ ...keuze, [plek]: i })}>{o.nl}</button>
@@ -62,11 +63,11 @@ function ZinKaart({ zin, keuze, bewaard, onKeuze, onBewaar, onGroot, toonSituati
       ))}
       {zin.tip && <p className="zn-tip">💡 {zin.tip}</p>}
       <div className="zn-knoppen">
-        <button onClick={() => spreek(t.es, "es")} aria-label="Luister">🔊 Luister</button>
-        <button className="secondary" onClick={() => spreek(t.es, "es", { tempo: 0.7 })} aria-label="Luister langzaam">🐢 Langzaam</button>
-        <button className="secondary" onClick={() => onGroot(t)} aria-label="Groot laten zien">📣 Laat zien</button>
+        <button onClick={() => spreek(t.es, "es")} aria-label={ui("ui.ouder.zinnen.luister")}>{ui("ui.ouder.zinnen.luister_2")}</button>
+        <button className="secondary" onClick={() => spreek(t.es, "es", { tempo: 0.7 })} aria-label={ui("ui.ouder.zinnen.luister_langzaam")}>{ui("ui.ouder.zinnen.langzaam")}</button>
+        <button className="secondary" onClick={() => onGroot(t)} aria-label={ui("ui.ouder.zinnen.groot_laten_zien")}>{ui("ui.ouder.zinnen.laat_zien")}</button>
         <button className={`secondary zn-ster${bewaard ? " aan" : ""}`} onClick={onBewaar} aria-pressed={bewaard}
-          aria-label={bewaard ? "Uit mijn zinnen halen" : "Bewaren in mijn zinnen"}>{bewaard ? "⭐" : "☆"}</button>
+          aria-label={bewaard ? ui("ui.ouder.zinnen.uit_mijn_zinnen_halen") : ui("ui.ouder.zinnen.bewaren_in_mijn_zinnen")}>{bewaard ? "⭐" : "☆"}</button>
       </div>
     </div>
   );
@@ -75,8 +76,8 @@ function ZinKaart({ zin, keuze, bewaard, onKeuze, onBewaar, onGroot, toonSituati
 function HoorLijst({ hoor }: { hoor: Hoor[] }) {
   return (
     <div className="card zn-hoor">
-      <h2>👂 Wat je misschien hoort</h2>
-      <p className="muted">Wat de ander vaak terugzegt. Tik om het te horen.</p>
+      <h2>{ui("ui.ouder.zinnen.wat_je_misschien_hoort")}</h2>
+      <p className="muted">{ui("ui.ouder.zinnen.wat_de_ander_vaak_terugzegt")}</p>
       <ul>
         {hoor.map((h) => (
           <li key={h.es}>
@@ -98,12 +99,12 @@ function GrootScherm({ groot, onSluit }: { groot: NonNullable<Groot>; onSluit: (
     return () => window.removeEventListener("keydown", esc);
   }, [onSluit]);
   return (
-    <div className="zn-groot" role="dialog" aria-modal="true" aria-label="Zin groot laten zien">
+    <div className="zn-groot" role="dialog" aria-modal="true" aria-label={ui("ui.ouder.zinnen.zin_groot_laten_zien")}>
       <p className="zn-groot-es" lang="es">{groot.es}</p>
       <p className="zn-groot-nl">{groot.nl}</p>
       <div className="zn-groot-knoppen">
-        <button onClick={() => spreek(groot.es, "es")}>🔊 Luister</button>
-        <button className="secondary" onClick={onSluit}>✕ Sluiten</button>
+        <button onClick={() => spreek(groot.es, "es")}>{ui("ui.ouder.zinnen.luister_2")}</button>
+        <button className="secondary" onClick={onSluit}>{ui("ui.ouder.zinnen.sluiten")}</button>
       </div>
     </div>
   );
@@ -180,15 +181,15 @@ export default function Zinnen() {
       <>
         <TopBar />
         <div className="wrap zinnen">
-          <p><Link to="/zinnen">← Alle situaties</Link></p>
+          <p><Link to="/zinnen">{ui("ui.ouder.zinnen.alle_situaties")}</Link></p>
           <h1>{s.icoon} {s.titel}</h1>
           <p className="zn-uitleg">{s.uitleg}</p>
           {voorJullie.map((z) => kaart(z))}
           {anders.length > 0 && (meer ? anders.map((z) => kaart(z))
-            : <button className="link zn-meer" onClick={() => setMeer(true)}>Meer zinnen voor kinderen van een andere leeftijd ({anders.length})</button>)}
+            : <button className="link zn-meer" onClick={() => setMeer(true)}>{uiv("ui.ouder.zinnen.meer_zinnen_voor_kinderen_van", { length: anders.length })}</button>)}
           <HoorLijst hoor={s.hoor} />
-          <details className="zn-details"><summary>Hoe lees ik de uitspraak?</summary><p>{UITSPRAAK_UITLEG}</p></details>
-          <p className="muted">Geluid ingesproken met een Spaanse stem; wat je hebt geopend werkt ook zonder internet.</p>
+          <details className="zn-details"><summary>{ui("ui.ouder.zinnen.hoe_lees_ik_de_uitspraak")}</summary><p>{UITSPRAAK_UITLEG}</p></details>
+          <p className="muted">{ui("ui.ouder.zinnen.geluid_ingesproken_met_een_spaanse")}</p>
         </div>
         {groot && <GrootScherm groot={groot} onSluit={() => setGroot(null)} />}
       </>
@@ -201,40 +202,39 @@ export default function Zinnen() {
     <>
       <TopBar />
       <div className="wrap zinnen">
-        <p><Link to="/">← Terug</Link></p>
-        <h1>🇪🇸 Spaans voor jou</h1>
-        <p className="zn-uitleg">Geen cursus, maar precies de zinnen die je nodig hebt: bij de huisarts, op school, bij de gemeente.
-          Luister, zeg het na, of laat de zin groot zien aan wie je helpt.</p>
+        <p><Link to="/">{ui("ui.ouder.zinnen.terug")}</Link></p>
+        <h1>{ui("ui.ouder.zinnen.spaans_voor_jou")}</h1>
+        <p className="zn-uitleg">{ui("ui.ouder.zinnen.geen_cursus_maar_precies_de")}</p>
 
-        <input className="zn-zoek" type="search" placeholder="Zoek een zin, bijv. koorts of afspraak" value={zoek}
-          onChange={(e) => setZoek(e.target.value)} aria-label="Zoek een zin" />
+        <input className="zn-zoek" type="search" placeholder={ui("ui.ouder.zinnen.zoek_een_zin_bijv_koorts")} value={zoek}
+          onChange={(e) => setZoek(e.target.value)} aria-label={ui("ui.ouder.zinnen.zoek_een_zin")} />
 
         {gevonden ? <>
-          <p className="muted">{gevonden.length === 0 ? "Niets gevonden. Probeer een ander woord." : `${gevonden.length} ${gevonden.length === 1 ? "zin" : "zinnen"} gevonden`}</p>
+          <p className="muted">{gevonden.length === 0 ? ui("ui.ouder.zinnen.niets_gevonden_probeer_een_ander") : `${gevonden.length} ${gevonden.length === 1 ? "zin" : "zinnen"} gevonden`}</p>
           {gevonden.map((z) => kaart(z, true))}
         </> : <>
-          {naarAnders && <p className="card muted">Jullie gaan naar {LANDEN[route.naar].naam}. Deze zinnen zijn Spaans; {LANDEN[route.naar].taal} komt later.</p>}
+          {naarAnders && <p className="card muted">{uiv("ui.ouder.zinnen.jullie_gaan_naar_naam_deze", { naam: LANDEN[route.naar].naam, taal: LANDEN[route.naar].taal })}</p>}
 
           {!naarAnders && <div className="card zn-nu">
-            <h2>Voor jullie nu</h2>
+            <h2>{ui("ui.ouder.zinnen.voor_jullie_nu")}</h2>
             <p className="muted">{nu.waarom}</p>
             <div className="zn-tegels">
               {nu.ids.map((id) => situatie(id)).filter(Boolean).map((x) => <SituatieTegel key={x!.id} s={x!} />)}
             </div>
-            {!gids?.vertrekdatum && <p className="muted" style={{ marginBottom: 0 }}>Vul jullie vertrekdatum in bij de <Link to="/verhuisgids">Verhuisgids</Link>, dan past dit zich aan.</p>}
+            {!gids?.vertrekdatum && <p className="muted" style={{ marginBottom: 0 }}>{ui("ui.ouder.zinnen.vul_jullie_vertrekdatum_in_bij")}{" "}<Link to="/verhuisgids">{ui("ui.ouder.zinnen.verhuisgids")}</Link>{ui("ui.ouder.zinnen.dan_past_dit_zich_aan")}</p>}
           </div>}
 
           {mijn.length > 0 && <>
-            <h2>⭐ Mijn zinnen</h2>
+            <h2>{ui("ui.ouder.zinnen.mijn_zinnen")}</h2>
             {mijn.map((z) => kaart(z, true))}
           </>}
 
-          <h2>Alle situaties</h2>
+          <h2>{ui("ui.ouder.zinnen.alle_situaties_2")}</h2>
           <div className="zn-tegels">
             {SITUATIES.map((x) => <SituatieTegel key={x.id} s={x} />)}
           </div>
-          {mijn.length === 0 && <p className="muted">Tik op ☆ bij een zin om hem bovenaan bij Mijn zinnen te zetten. Dat blijft alleen op dit toestel.</p>}
-          <p className="muted">Wil je echt Spaans leren praten? Kijk bij de <Link to="/taalcoaches">Taalcoaches</Link>.</p>
+          {mijn.length === 0 && <p className="muted">{ui("ui.ouder.zinnen.tik_op_bij_een_zin")}</p>}
+          <p className="muted">{ui("ui.ouder.zinnen.wil_je_echt_spaans_leren")}{" "}<Link to="/taalcoaches">{ui("ui.ouder.zinnen.taalcoaches")}</Link>.</p>
         </>}
       </div>
       {groot && <GrootScherm groot={groot} onSluit={() => setGroot(null)} />}

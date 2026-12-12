@@ -27,6 +27,7 @@ import { vakInfo, vakSubject, VRAGEN_PER_RONDE, type Vak, type VakId, type VakVr
 import Leerpad, { PadAfloop, RondeTitel, Tijdbalk } from "../../../huisstijl/Leerpad";
 import { niveauVan, padSleutel, SNEL_SECONDEN, SOORT_UITLEG, useLeerpad, type Afloop, type Stop } from "../../../lib/leerpad";
 import "./vakken.css";
+import { ui, uiv } from "../../../lib/taalpakket";
 
 const BANKEN: Record<Exclude<VakId, "topografie">, Bank> = { aardrijkskunde: AARDRIJKSKUNDE, geschiedenis: GESCHIEDENIS, natuur: NATUUR };
 
@@ -41,7 +42,7 @@ function zeg(text: string, cancel = true) {
   void spreek(text.replace(/\p{Regional_Indicator}|\u200D/gu, ""), "nl", { wacht: !cancel, snelheid: 0.9 });
 }
 
-const GOED = ["Goed zo!", "Super!", "Knap gedaan!", "Helemaal goed!", "Top!"];
+const GOED = [ui("ui.kind.vakken.vak.goed_zo"), ui("ui.kind.vakken.vak.super"), ui("ui.kind.vakken.vak.knap_gedaan"), ui("ui.kind.vakken.vak.helemaal_goed"), ui("ui.kind.vakken.vak.top")];
 
 export default function VakPagina() {
   const { vak: id } = useParams();
@@ -135,7 +136,7 @@ function VakSpel({ vak }: { vak: Vak }) {
       zeg(v!.uitleg, false);
       timer.current = window.setTimeout(volgende, Math.min(6000, 1800 + v!.uitleg.length * 45));
     } else {
-      zeg("Bijna!"); zeg(v!.uitleg, false);
+      zeg(ui("ui.kind.vakken.vak.bijna")); zeg(v!.uitleg, false);
     }
   }
 
@@ -170,11 +171,11 @@ function VakSpel({ vak }: { vak: Vak }) {
     return (
       <div className={nestThema(eigen)}>
         <div className="wrap vk">
-          <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind/leren">← Terug</Link></p>
+          <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind/leren">{ui("ui.kind.vakken.vak.terug")}</Link></p>
           <Welkom tekst={groet} sub={`${l.groep}: ${l.themas}`} voorlezen={() => zeg(`${groet}. ${l.themas}. Druk op start!`)}
             rechts={<span className={`vk-kop-icoon vt-${stijl.kleur}`}><VakIcoon naam={stijl.icoon} size={64} /></span>} />
-          {synced > 0 && <div className="ok">Je rondes van zonet zijn bewaard. {synced === 1 ? "Je hebt een nieuwe sticker!" : `Je hebt ${synced} nieuwe stickers!`}</div>}
-          <div className="vk-groepen" role="group" aria-label="Kies je leerlijn">
+          {synced > 0 && <div className="ok">{uiv("ui.kind.vakken.vak.je_rondes_van_zonet_zijn", { a: synced === 1 ? ui("ui.kind.vakken.vak.je_hebt_een_nieuwe_sticker") : uiv("ui.kind.vakken.vak.je_hebt_synced_nieuwe_stickers", { synced }) })}</div>}
+          <div className="vk-groepen" role="group" aria-label={ui("ui.kind.vakken.vak.kies_je_leerlijn")}>
             {AGE_LEVELS.map((g) => {
               const ll = vak.leerlijn[g];
               const lv = sterren[vakSubject(vak.id, g)] ?? 1;
@@ -183,14 +184,14 @@ function VakSpel({ vak }: { vak: Vak }) {
                   onClick={() => { setGroep(g); setNetKlaar(undefined); zeg(ll.groep); }}>
                   <strong>{ll.groep}</strong>
                   <span className="vk-groep-bouw">{ll.bouw}{g === eigen ? " · jouw groep" : ""}</span>
-                  <span className="vk-groep-sterren" aria-label={`Niveau ${lv} van ${MAX_LEVEL}`}>{"★".repeat(lv)}<i>{"★".repeat(MAX_LEVEL - lv)}</i></span>
+                  <span className="vk-groep-sterren" aria-label={uiv("ui.kind.vakken.vak.niveau_lv_van_max_level", { lv, MAX_LEVEL })}>{"★".repeat(lv)}<i>{"★".repeat(MAX_LEVEL - lv)}</i></span>
                 </button>
               );
             })}
           </div>
           <Leerpad klaar={pad.klaar} kleur={stijl.kleur} netKlaar={netKlaar} onKies={start}
-            onDicht={() => zeg("Die les is nog dicht. Doe eerst de les bij Nesto!")} />
-          <p className="nest-tip"><VakIcoon naam="ster" size={28} />Elk goed antwoord is een ster. Verzamel sterren voor stickers. Stickerboek vol = extra speeltijd!</p>
+            onDicht={() => zeg(ui("ui.kind.vakken.vak.die_les_is_nog_dicht"))} />
+          <p className="nest-tip"><VakIcoon naam="ster" size={28} />{ui("ui.kind.vakken.vak.elk_goed_antwoord_is_een")}</p>
         </div>
       </div>
     );
@@ -207,18 +208,18 @@ function VakSpel({ vak }: { vak: Vak }) {
         <div className="wrap nest-feest">
           {blij && <Confetti geluid={score === vragen.length} />}
           <Nesto size={130} stemming={blij ? "blij" : "rustig"} />
-          <h1>{score} van de {vragen.length} goed!</h1>
+          <h1>{uiv("ui.kind.vakken.vak.score_van_de_length_goed", { score, length: vragen.length })}</h1>
           <SterrenRij aantal={score} van={vragen.length} />
-          {result == null && <p>Even opslaan…</p>}
-          {result === "offline" && <p style={{ fontSize: "1.2rem" }}>Je speelt zonder internet. Je sterren komen in je stickerboek zodra er weer internet is.</p>}
-          {result === "error" && <div className="error">Opslaan lukte niet. Probeer het later nog eens.</div>}
+          {result == null && <p>{ui("ui.kind.vakken.vak.even_opslaan")}</p>}
+          {result === "offline" && <p style={{ fontSize: "1.2rem" }}>{ui("ui.kind.vakken.vak.je_speelt_zonder_internet_je")}</p>}
+          {result === "error" && <div className="error">{ui("ui.kind.vakken.vak.opslaan_lukte_niet_probeer_het")}</div>}
           {r && <StarReward r={r} correct={scoreRef.current} />}
           {afloop && <div><PadAfloop afloop={afloop} /></div>}
-          {up && <p className="ok" style={{ display: "inline-block" }}>🚀 Knap! Volgende keer wordt het iets moeilijker.</p>}
-          {down && <p className="muted">Volgende keer wordt het iets makkelijker.</p>}
+          {up && <p className="ok" style={{ display: "inline-block" }}>{ui("ui.kind.vakken.vak.knap_volgende_keer_wordt_het")}</p>}
+          {down && <p className="muted">{ui("ui.kind.vakken.vak.volgende_keer_wordt_het_iets")}</p>}
           <div className="row" style={{ justifyContent: "center", marginTop: "1rem" }}>
-            <button className="opnieuw" onClick={terugNaarPad}>Verder op het pad ▶</button>
-            {stop && <button className="secondary" onClick={() => start(stop)}>Nog een keer</button>}
+            <button className="opnieuw" onClick={terugNaarPad}>{ui("ui.kind.vakken.vak.verder_op_het_pad")}</button>
+            {stop && <button className="secondary" onClick={() => start(stop)}>{ui("ui.kind.vakken.vak.nog_een_keer")}</button>}
           </div>
         </div>
       </div>
@@ -240,12 +241,12 @@ function VakSpel({ vak }: { vak: Vak }) {
     <div className={nestThema(eigen)}>
       <div className="wrap vk">
         <GameHeader onStop={() => { window.clearTimeout(timer.current); stilte(); setVragen(null); setStop(null); }} step={i} total={vragen.length}
-          right={<span title={`Niveau ${niveau} van ${MAX_LEVEL}`}>{stop?.titel}</span>} />
+          right={<span title={uiv("ui.kind.vakken.vak.niveau_niveau_van_max_level", { niveau, MAX_LEVEL })}>{stop?.titel}</span>} />
         {stop && <RondeTitel stop={stop} />}
         {stop?.soort === "snel" && <Tijdbalk key={`${ronde}-${i}`} seconden={SNEL_SECONDEN[groep] ?? 12} stil={goed !== null} onOp={tijdOp} />}
 
         <p className="vk-vraag">
-          <button className="vk-luister" aria-label="Nog een keer horen" onClick={() => zeg(v.vraag)}>🔊</button>
+          <button className="vk-luister" aria-label={ui("ui.kind.vakken.vak.nog_een_keer_horen")} onClick={() => zeg(v.vraag)}>🔊</button>
           <span className={leest ? "" : "vk-vraag-klein"}>{v.vraag}</span>
         </p>
         {v.plaatje && <div className="vk-plaatje" aria-hidden>{v.plaatje}</div>}
@@ -259,7 +260,7 @@ function VakSpel({ vak }: { vak: Vak }) {
         <div className="vk-kant">
         {v.opties.length > 0 && <>
           {!leest && <p style={{ textAlign: "center", margin: ".2rem 0" }}>
-            <button className="link vk-lees-op" onClick={() => { zeg(v.vraag); v.opties.forEach((o) => zeg(o.tekst, false)); }}>🔊 Lees de antwoorden voor</button>
+            <button className="link vk-lees-op" onClick={() => { zeg(v.vraag); v.opties.forEach((o) => zeg(o.tekst, false)); }}>{ui("ui.kind.vakken.vak.lees_de_antwoorden_voor")}</button>
           </p>}
           <div className={`vk-opties ${metPlaatjes ? "plaatjes" : ""} n${v.opties.length}`}>
             {v.opties.map((o, n) => {
@@ -277,8 +278,8 @@ function VakSpel({ vak }: { vak: Vak }) {
 
         {klaar && (
           <div className="vk-uitleg">
-            <Feedback good={goed} title={goed ? "Goed zo!" : "Bijna!"}>{v.uitleg}</Feedback>
-            <button className="opnieuw" onClick={volgende}>{i + 1 < vragen.length ? "Volgende ▶" : "Klaar 🏁"}</button>
+            <Feedback good={goed} title={goed ? ui("ui.kind.vakken.vak.goed_zo") : ui("ui.kind.vakken.vak.bijna")}>{v.uitleg}</Feedback>
+            <button className="opnieuw" onClick={volgende}>{i + 1 < vragen.length ? ui("ui.kind.vakken.vak.volgende") : ui("ui.kind.vakken.vak.klaar")}</button>
           </div>
         )}
         </div>

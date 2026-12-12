@@ -12,6 +12,7 @@ import Lezer from "./Lezer";
 import Welkom from "../../../huisstijl/Welkom";
 import { VakIcoon } from "../../../huisstijl/Iconen";
 import { Confetti } from "../../../huisstijl/Feest";
+import { ui, uiv } from "../../../lib/taalpakket";
 
 export interface Lid { id: string; display_name: string; avatar: string }
 
@@ -82,20 +83,20 @@ export default function Voorlezen() {
   if (boek && einde) return (
     <div className="wrap nest-feest">
       <Confetti aantal={30} />
-      <h1>Einde!</h1>
+      <h1>{ui("ui.kind.voorlezen.voorlezen.einde")}</h1>
       <div className="einde-plaatje"><Plaatje p={boek.bladzijden[boek.bladzijden.length - 1].plaatje} /></div>
       <p className="lezer-titel">{boek.titel}</p>
       <div className="row" style={{ justifyContent: "center", marginTop: "1rem" }}>
-        <button className="opnieuw" onClick={() => setEinde(false)}>🔁 Nog een keer</button>
-        <button className="secondary" onClick={() => setBoek(null)}>📚 Ander boekje</button>
+        <button className="opnieuw" onClick={() => setEinde(false)}>{ui("ui.kind.voorlezen.voorlezen.nog_een_keer")}</button>
+        <button className="secondary" onClick={() => setBoek(null)}>{ui("ui.kind.voorlezen.voorlezen.ander_boekje")}</button>
       </div>
     </div>
   );
 
   if (boek && kiesStem) return (
     <div className="wrap" style={{ textAlign: "center" }}>
-      <p style={{ textAlign: "left" }}><button className="link" onClick={() => setBoek(null)}>← Terug</button></p>
-      <h1>Wie leest voor?</h1>
+      <p style={{ textAlign: "left" }}><button className="link" onClick={() => setBoek(null)}>{ui("ui.kind.voorlezen.voorlezen.terug")}</button></p>
+      <h1>{ui("ui.kind.voorlezen.voorlezen.wie_leest_voor")}</h1>
       <div className="tiles stem-tegels">
         {stemmen.map((s) => (
           <button key={s.member_id} className="tile" onClick={() => { setStem(s); setKiesStem(false); }}>
@@ -103,8 +104,7 @@ export default function Voorlezen() {
           </button>
         ))}
         <button className="tile" onClick={() => { setStem(null); setKiesStem(false); }}>
-          <span className="big-emoji">📱</span>De voorleesstem
-        </button>
+          <span className="big-emoji">📱</span>{ui("ui.kind.voorlezen.voorlezen.de_voorleesstem")}</button>
       </div>
     </div>
   );
@@ -122,8 +122,8 @@ export default function Voorlezen() {
         <Plaatje p={b.bladzijden[0].plaatje} klein />
         <span className="boek-titel">{b.titel}</span>
         <span className="boek-info">
-          {gelezen.includes(b.id) && <span title="Al gelezen">✅</span>}
-          {s.map((x) => <span key={x.member_id} title={`Ingesproken door ${x.naam}`}>🎙️{x.avatar}</span>)}
+          {gelezen.includes(b.id) && <span title={ui("ui.kind.voorlezen.voorlezen.al_gelezen")}>✅</span>}
+          {s.map((x) => <span key={x.member_id} title={uiv("ui.kind.voorlezen.voorlezen.ingesproken_door_naam", { naam: x.naam })}>🎙️{x.avatar}</span>)}
         </span>
       </button>
     );
@@ -131,12 +131,12 @@ export default function Voorlezen() {
 
   return (
     <div className="wrap">
-      <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind/leren">← Terug</Link></p>
-      <Welkom tekst="Welk boekje lezen we?" sub="Kies een boekje. Ik lees het voor en sla de bladzijden om."
+      <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind/leren">{ui("ui.kind.voorlezen.voorlezen.terug")}</Link></p>
+      <Welkom tekst={ui("ui.kind.voorlezen.voorlezen.welk_boekje_lezen_we")} sub={ui("ui.kind.voorlezen.voorlezen.kies_een_boekje_ik_lees")}
         rechts={<VakIcoon naam="voorlezen" size={64} />} />
       <div className="tiles boek-tegels">{eigen.map(tegel)}</div>
       {meer.length > 0 && <>
-        <h2 style={{ marginTop: "1.5rem" }}>Nog meer boekjes</h2>
+        <h2 style={{ marginTop: "1.5rem" }}>{ui("ui.kind.voorlezen.voorlezen.nog_meer_boekjes")}</h2>
         <div className="tiles boek-tegels">{meer.map(tegel)}</div>
       </>}
     </div>

@@ -1,14 +1,15 @@
 import { supabase } from "./supabase";
+import { ui } from "./taalpakket";
 
 export type Band = "3-5" | "6-7" | "8-9" | "10-12";
 export type Pot = "uitgeven" | "sparen" | "geven";
 // Vorm van de beloning die ouders per kind kiezen. Leeg (null) = volgens de leeftijdsgroep.
 export type Vorm = "muntjes" | "euros" | "speeltijd" | null;
 export const VORMEN: { id: Vorm; label: string; uitleg: string }[] = [
-  { id: null, label: "Volgens leeftijd", uitleg: "Zoals past bij de leeftijdsgroep." },
-  { id: "muntjes", label: "🪙 Muntjes", uitleg: "Muntjes tellen, geen bedragen." },
-  { id: "euros", label: "💶 Euro's en centen", uitleg: "Bedragen met komma, zoals € 0,50." },
-  { id: "speeltijd", label: "⏱️ Alleen speeltijd", uitleg: "Klusjes leveren extra speeltijd op, geen zakgeld." },
+  { id: null, label: ui("ui.lib.klusjes.volgens_leeftijd"), uitleg: ui("ui.lib.klusjes.zoals_past_bij_de_leeftijdsgroep") },
+  { id: "muntjes", label: "🪙 Muntjes", uitleg: ui("ui.lib.klusjes.muntjes_tellen_geen_bedragen") },
+  { id: "euros", label: ui("ui.lib.klusjes.euro_s_en_centen"), uitleg: ui("ui.lib.klusjes.bedragen_met_komma_zoals_0") },
+  { id: "speeltijd", label: ui("ui.lib.klusjes.alleen_speeltijd"), uitleg: ui("ui.lib.klusjes.klusjes_leveren_extra_speeltijd_op") },
 ];
 
 // Hoe het kind geld ziet: de leeftijdsgroep, of de vorm die de ouders kozen.
@@ -54,7 +55,7 @@ export interface Spaarpot {
 
 export const DAGEN = ["ma", "di", "wo", "do", "vr", "za", "zo"];
 export const DAG_LANG = ["maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag"];
-export const POT_NAAM: Record<Pot, string> = { uitgeven: "Uitgeven", sparen: "Sparen", geven: "Geven" };
+export const POT_NAAM: Record<Pot, string> = { uitgeven: ui("ui.lib.klusjes.uitgeven"), sparen: ui("ui.lib.klusjes.sparen"), geven: ui("ui.lib.klusjes.geven") };
 
 // Bedrag zoals een volwassene het leest: € 2,50.
 export function euro(cent: number): string {

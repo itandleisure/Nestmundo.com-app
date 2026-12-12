@@ -4,19 +4,20 @@ import { COMPUTER_SPELERS, KLEUREN, KLEUR_INFO, type Leeftijd } from "../spelbas
 import Opzet, { type Instellingen } from "../spelbasis/Opzet";
 import { bedenkBeurt, computerBeurt, controleer, legBeurt, nieuwSpel, orden, pakSteen, regelsVoor, type Rij, type Staat, type Steen } from "./engine";
 import "../spelbasis/spellen.css";
+import { ui, uiv } from "../../../../lib/taalpakket";
 
 export function regelTekst(l: Leeftijd): string[] {
   const r = regelsVoor(l);
   const lijst = [
-    `Je krijgt ${r.stenenPerSpeler} stenen met de cijfers 1 tot en met ${r.hoogsteGetal}.`,
-    "Rijtje: zelfde kleur, cijfers op volgorde, minstens 3. Bijvoorbeeld 🌊 4 5 6.",
-    "Groepje: zelfde cijfer, allemaal een andere kleur, minstens 3. Bijvoorbeeld 7 7 7.",
+    uiv("ui.kind.games.kiezels.kiezels.je_krijgt_a_stenen_met", { a: r.stenenPerSpeler, hoogsteGetal: r.hoogsteGetal }),
+    ui("ui.kind.games.kiezels.kiezels.rijtje_zelfde_kleur_cijfers_op"),
+    ui("ui.kind.games.kiezels.kiezels.groepje_zelfde_cijfer_allemaal_een"),
   ];
-  if (r.kameleons) lijst.push("🦎 De Kameleon mag voor elke steen invallen.");
-  if (r.minimumEerste > 0) lijst.push(`De eerste keer leg je samen minstens ${r.minimumEerste} punten.`);
-  lijst.push("Daarna mag je alles op tafel verschuiven, als het aan het eind maar klopt.");
-  lijst.push("Tik op stenen om ze te kiezen, en dan op de plek waar ze heen moeten.");
-  lijst.push("Kun je niks? Pak een steen. Wie als eerste geen stenen meer heeft, wint!");
+  if (r.kameleons) lijst.push(ui("ui.kind.games.kiezels.kiezels.de_kameleon_mag_voor_elke"));
+  if (r.minimumEerste > 0) lijst.push(uiv("ui.kind.games.kiezels.kiezels.de_eerste_keer_leg_je", { minimumEerste: r.minimumEerste }));
+  lijst.push(ui("ui.kind.games.kiezels.kiezels.daarna_mag_je_alles_op"));
+  lijst.push(ui("ui.kind.games.kiezels.kiezels.tik_op_stenen_om_ze"));
+  lijst.push(ui("ui.kind.games.kiezels.kiezels.kun_je_niks_pak_een"));
   return lijst;
 }
 
@@ -29,7 +30,7 @@ export function SteenView(props: { steen: Steen; gekozen?: boolean; tip?: boolea
       style={info ? { color: info.kleur } : undefined}
       onClick={props.onClick}
       disabled={!props.onClick}
-      aria-label={info ? `${info.naam} ${s.getal}` : "Kameleon"}
+      aria-label={info ? `${info.naam} ${s.getal}` : ui("ui.kind.games.kiezels.kiezels.kameleon")}
       aria-pressed={props.gekozen}
     >
       {info ? <><b>{s.getal}</b><small>{info.icoon}</small></> : <b>🦎</b>}
@@ -41,7 +42,7 @@ function Spel({ inst, onSluit }: { inst: Instellingen; onSluit: () => void }) {
   const regels = regelsVoor(inst.leeftijd);
   const maak = () =>
     nieuwSpel(
-      [{ naam: "Jij", icoon: "🙂", mens: true }, ...COMPUTER_SPELERS.slice(0, inst.tegenstanders).map((c) => ({ ...c, mens: false }))],
+      [{ naam: ui("ui.kind.games.kiezels.kiezels.jij"), icoon: "🙂", mens: true }, ...COMPUTER_SPELERS.slice(0, inst.tegenstanders).map((c) => ({ ...c, mens: false }))],
       regels,
     );
   const [staat, setStaat] = useState<Staat>(maak);
@@ -76,7 +77,7 @@ function Spel({ inst, onSluit }: { inst: Instellingen; onSluit: () => void }) {
   function kies(x: Steen) {
     if (!mijnBeurt) return;
     if (!ik.uitgekomen && vasteIds.has(x.id)) {
-      setFout("Eerst zelf uitkomen met je eigen stenen. Daarna mag je ook stenen op tafel verschuiven.");
+      setFout(ui("ui.kind.games.kiezels.kiezels.eerst_zelf_uitkomen_met_je"));
       return;
     }
     setFout(null);
@@ -106,7 +107,7 @@ function Spel({ inst, onSluit }: { inst: Instellingen; onSluit: () => void }) {
   function naarRek() {
     const p = pakGekozen();
     if (p.stenen.some((x) => !vanRek.has(x.id))) {
-      setFout("Stenen die al op tafel lagen, blijven op tafel.");
+      setFout(ui("ui.kind.games.kiezels.kiezels.stenen_die_al_op_tafel"));
       return;
     }
     setTafel(p.tafel.filter((t) => t.length > 0)); setRek([...p.rek, ...p.stenen]); setGekozen([]);
@@ -124,7 +125,7 @@ function Spel({ inst, onSluit }: { inst: Instellingen; onSluit: () => void }) {
 
   function tip() {
     const plan = bedenkBeurt({ ...staat, tafel: staat.tafel }, "gewoon");
-    if (!plan) { setFout("Ik zie niks om te leggen. Pak maar een steen!"); return; }
+    if (!plan) { setFout(ui("ui.kind.games.kiezels.kiezels.ik_zie_niks_om_te")); return; }
     setFout(null);
     setTips(ik.rek.filter((x) => !plan.rek.some((y) => y.id === x.id)).map((x) => x.id));
   }
@@ -141,14 +142,14 @@ function Spel({ inst, onSluit }: { inst: Instellingen; onSluit: () => void }) {
         {staat.spelers.slice(1).map((p, i) => (
           <div key={i} className={`nm-tegenstander ${staat.beurt === i + 1 ? "aan" : ""}`}>
             <span className="big-emoji">{p.icoon}</span>
-            <div><strong>{p.naam}</strong><div className="muted">{p.rek.length} stenen</div></div>
+            <div><strong>{p.naam}</strong><div className="muted">{uiv("ui.kind.games.kiezels.kiezels.length_stenen", { length: p.rek.length })}</div></div>
           </div>
         ))}
-        <div className="nm-tegenstander"><span className="big-emoji">🫙</span><div><strong>Pot</strong><div className="muted">{staat.pot.length} stenen</div></div></div>
+        <div className="nm-tegenstander"><span className="big-emoji">🫙</span><div><strong>{ui("ui.kind.games.kiezels.kiezels.pot")}</strong><div className="muted">{uiv("ui.kind.games.kiezels.kiezels.length_stenen", { length: staat.pot.length })}</div></div></div>
       </div>
 
       <div className="kz-tafel">
-        {tafel.length === 0 && <p className="muted" style={{ margin: "auto" }}>De tafel is nog leeg.</p>}
+        {tafel.length === 0 && <p className="muted" style={{ margin: "auto" }}>{ui("ui.kind.games.kiezels.kiezels.de_tafel_is_nog_leeg")}</p>}
         {tafel.map((t, i) => {
           const o = orden(t, regels.hoogsteGetal);
           const stenen = o ? o.stenen : t;
@@ -158,19 +159,19 @@ function Spel({ inst, onSluit }: { inst: Instellingen; onSluit: () => void }) {
                 <SteenView key={x.id} steen={x} gekozen={gekozen.includes(x.id)} onClick={mijnBeurt ? () => kies(x) : undefined} />
               ))}
               {mijnBeurt && gekozen.length > 0 && (ik.uitgekomen || !vasteIds.has(t[0].id)) && (
-                <button className="kz-hier" onClick={() => naarRij(i)} aria-label="Leg hier">＋</button>
+                <button className="kz-hier" onClick={() => naarRij(i)} aria-label={ui("ui.kind.games.kiezels.kiezels.leg_hier")}>＋</button>
               )}
             </div>
           );
         })}
         {mijnBeurt && gekozen.length > 0 && (
-          <button className="kz-rij kz-nieuw" onClick={() => naarRij("nieuw")}>＋ Nieuw rijtje of groepje</button>
+          <button className="kz-rij kz-nieuw" onClick={() => naarRij("nieuw")}>{ui("ui.kind.games.kiezels.kiezels.nieuw_rijtje_of_groepje")}</button>
         )}
       </div>
 
       <p className="nm-melding" aria-live="polite">
-        {staat.winnaar === null ? (mijnBeurt ? (ik.uitgekomen ? "Jij bent aan de beurt!" : regels.minimumEerste
-          ? `Jij bent aan de beurt! De eerste keer minstens ${regels.minimumEerste} punten.` : "Jij bent aan de beurt!")
+        {staat.winnaar === null ? (mijnBeurt ? (ik.uitgekomen ? ui("ui.kind.games.kiezels.kiezels.jij_bent_aan_de_beurt") : regels.minimumEerste
+          ? uiv("ui.kind.games.kiezels.kiezels.jij_bent_aan_de_beurt_2", { minimumEerste: regels.minimumEerste }) : ui("ui.kind.games.kiezels.kiezels.jij_bent_aan_de_beurt"))
           : `${aanDeBeurt.icoon} ${aanDeBeurt.naam} denkt na…`) : ""}
         <br /><span className="muted">{staat.melding}</span>
       </p>
@@ -183,23 +184,21 @@ function Spel({ inst, onSluit }: { inst: Instellingen; onSluit: () => void }) {
       </div>
 
       <div className="row" style={{ justifyContent: "center", marginTop: ".8rem" }}>
-        <button className="secondary" onClick={() => setSorteer(sorteer === "kleur" ? "getal" : "kleur")}>
-          Sorteer op {sorteer === "kleur" ? "cijfer" : "kleur"}
-        </button>
+        <button className="secondary" onClick={() => setSorteer(sorteer === "kleur" ? "getal" : "kleur")}>{uiv("ui.kind.games.kiezels.kiezels.sorteer_op_a", { a: sorteer === "kleur" ? "cijfer" : "kleur" })}</button>
         {mijnBeurt && gekozen.some((id) => vanRek.has(id) && !rek.some((x) => x.id === id)) && (
-          <button className="secondary" onClick={naarRek}>Terug in mijn rekje</button>
+          <button className="secondary" onClick={naarRek}>{ui("ui.kind.games.kiezels.kiezels.terug_in_mijn_rekje")}</button>
         )}
-        {mijnBeurt && veranderd && <button className="secondary" onClick={terugzetten}>↩ Terugzetten</button>}
-        {mijnBeurt && regels.hulp && !veranderd && <button className="secondary" onClick={tip}>💡 Tip</button>}
-        {mijnBeurt && !veranderd && <button onClick={() => setStaat(pakSteen(staat))}>{staat.pot.length ? "Pak een steen" : "Pas"}</button>}
-        {mijnBeurt && veranderd && <button className="terra" onClick={klaar}>✓ Klaar</button>}
+        {mijnBeurt && veranderd && <button className="secondary" onClick={terugzetten}>{ui("ui.kind.games.kiezels.kiezels.terugzetten")}</button>}
+        {mijnBeurt && regels.hulp && !veranderd && <button className="secondary" onClick={tip}>{ui("ui.kind.games.kiezels.kiezels.tip")}</button>}
+        {mijnBeurt && !veranderd && <button onClick={() => setStaat(pakSteen(staat))}>{staat.pot.length ? ui("ui.kind.games.kiezels.kiezels.pak_een_steen") : ui("ui.kind.games.kiezels.kiezels.pas")}</button>}
+        {mijnBeurt && veranderd && <button className="terra" onClick={klaar}>{ui("ui.kind.games.kiezels.kiezels.klaar")}</button>}
       </div>
 
       {staat.winnaar !== null && (
         <div className="overlay">
-          <SpelKlaar titel={staat.winnaar === 0 ? "Gewonnen! Al je kiezels liggen op tafel." : `${staat.spelers[staat.winnaar].naam} wint dit keer`} rustig={staat.winnaar !== 0} knoppen={<>
-            <button className="opnieuw" onClick={() => setStaat(maak())}>Nog een keer</button>
-            <button className="secondary" onClick={onSluit}>Sluiten</button>
+          <SpelKlaar titel={staat.winnaar === 0 ? ui("ui.kind.games.kiezels.kiezels.gewonnen_al_je_kiezels_liggen") : `${staat.spelers[staat.winnaar].naam} wint dit keer`} rustig={staat.winnaar !== 0} knoppen={<>
+            <button className="opnieuw" onClick={() => setStaat(maak())}>{ui("ui.kind.games.kiezels.kiezels.nog_een_keer")}</button>
+            <button className="secondary" onClick={onSluit}>{ui("ui.kind.games.kiezels.kiezels.sluiten")}</button>
           </>}><span className="muted">{staat.melding}</span></SpelKlaar>
         </div>
       )}
@@ -209,6 +208,6 @@ function Spel({ inst, onSluit }: { inst: Instellingen; onSluit: () => void }) {
 
 export default function Kiezels({ standaardLeeftijd, onSluit }: { standaardLeeftijd: Leeftijd; onSluit: () => void }) {
   const [inst, setInst] = useState<Instellingen | null>(null);
-  if (!inst) return <Opzet titel="Kiezels" icoon="🪨" vak="kiezels" regels={regelTekst} standaardLeeftijd={standaardLeeftijd} onStart={setInst} />;
+  if (!inst) return <Opzet titel={ui("ui.kind.games.kiezels.kiezels.kiezels")} icoon="🪨" vak="kiezels" regels={regelTekst} standaardLeeftijd={standaardLeeftijd} onStart={setInst} />;
   return <Spel inst={inst} onSluit={onSluit} />;
 }

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useSession } from "../../lib/session";
 import { errText, supabase } from "../../lib/supabase";
 import { TALEN } from "../../lib/coaches";
+import { ui } from "../../lib/taalpakket";
 
 type Aanmelding = { talen: string[]; voor: string[]; created_at: string };
 
@@ -44,80 +45,76 @@ export default function TaalcoachesBinnenkort() {
 
   return (
     <div className="tc-landing">
-      {heeftLessen && <p><Link className="btn terra" to="/taalcoaches/lessen">📅 Onze lessen</Link></p>}
+      {heeftLessen && <p><Link className="btn terra" to="/taalcoaches/lessen">{ui("ui.ouder.taalcoachesbinnenkort.onze_lessen")}</Link></p>}
       <div className="tc-hero">
-        <span className="tc-label">Binnenkort</span>
-        <h1>Je kind leert de nieuwe taal van een echte leraar. En jij kijkt gewoon mee.</h1>
-        <p>Live videolessen in de app met gescreende taalcoaches. Spaans, Nederlands en Engels, voor kinderen én voor jezelf.</p>
+        <span className="tc-label">{ui("ui.ouder.taalcoachesbinnenkort.binnenkort")}</span>
+        <h1>{ui("ui.ouder.taalcoachesbinnenkort.je_kind_leert_de_nieuwe")}</h1>
+        <p>{ui("ui.ouder.taalcoachesbinnenkort.live_videolessen_in_de_app")}</p>
         {aanmelding
-          ? <p className="tc-staat">✅ Jullie staan op de wachtlijst</p>
-          : <button className="terra" onClick={naarFormulier}>Zet ons op de wachtlijst</button>}
+          ? <p className="tc-staat">{ui("ui.ouder.taalcoachesbinnenkort.jullie_staan_op_de_wachtlijst")}</p>
+          : <button className="terra" onClick={naarFormulier}>{ui("ui.ouder.taalcoachesbinnenkort.zet_ons_op_de_wachtlijst")}</button>}
       </div>
 
       <div className="card">
-        <h2>Herken je dit?</h2>
-        <p>Je kind moet straks meekomen op een Spaanse school, of juist zijn Nederlands bijhouden. Een bijlesleraar via een
-          advertentie of een groepsapp? Dan zit je kind een uur met een vreemde achter een scherm. Jij staat erbuiten en hebt
-          geen idee wat er gezegd wordt, of het klikt en of het wel iets oplevert.</p>
-        <p><b>Bij NestMundo hoef je je kind niet los te laten.</b></p>
+        <h2>{ui("ui.ouder.taalcoachesbinnenkort.herken_je_dit")}</h2>
+        <p>{ui("ui.ouder.taalcoachesbinnenkort.je_kind_moet_straks_meekomen")}</p>
+        <p><b>{ui("ui.ouder.taalcoachesbinnenkort.bij_nestmundo_hoef_je_je")}</b></p>
       </div>
 
       <div className="card tc-meekijken">
         <div className="tc-icoon">👀</div>
-        <h2>Jij kijkt mee, wanneer je wilt</h2>
-        <p>Open de les op je eigen telefoon, waar je ook bent: in de keuken, op je werk of in de trein. Je ziet en hoort alles
-          wat de coach en je kind zeggen en laten zien.</p>
-        <p>Jouw microfoon en camera staan uit, dus je kind en de coach worden niet afgeleid. De coach ziet wel dat er een
-          ouder meekijkt. Meekijken is niet verplicht: je kiest het zelf, elke les opnieuw.</p>
+        <h2>{ui("ui.ouder.taalcoachesbinnenkort.jij_kijkt_mee_wanneer_je")}</h2>
+        <p>{ui("ui.ouder.taalcoachesbinnenkort.open_de_les_op_je")}</p>
+        <p>{ui("ui.ouder.taalcoachesbinnenkort.jouw_microfoon_en_camera_staan")}</p>
       </div>
 
       <div className="card">
-        <h2>Zo werkt het</h2>
+        <h2>{ui("ui.ouder.taalcoachesbinnenkort.zo_werkt_het")}</h2>
         <ol className="tc-stappen">
-          <li><b>Kies een coach</b><span>Op taal, leeftijdsgroep en prijs. Alle coaches zijn door ons gesproken en gescreend.</span></li>
-          <li><b>Gratis kennismaken</b><span>Een kwartiertje om te kijken of het klikt, zonder kosten.</span></li>
-          <li><b>Lessen van een uur</b><span>Gewoon in de app, op een tijd die jullie past. Los of voordelig met een pakket van 10.</span></li>
-          <li><b>Verslag en huiswerk</b><span>Na elke les lees je wat er gedaan is. Het huiswerk oefent je kind in NestMundo.</span></li>
+          <li><b>{ui("ui.ouder.taalcoachesbinnenkort.kies_een_coach")}</b><span>{ui("ui.ouder.taalcoachesbinnenkort.op_taal_leeftijdsgroep_en_prijs")}</span></li>
+          <li><b>{ui("ui.ouder.taalcoachesbinnenkort.gratis_kennismaken")}</b><span>{ui("ui.ouder.taalcoachesbinnenkort.een_kwartiertje_om_te_kijken")}</span></li>
+          <li><b>{ui("ui.ouder.taalcoachesbinnenkort.lessen_van_een_uur")}</b><span>{ui("ui.ouder.taalcoachesbinnenkort.gewoon_in_de_app_op")}</span></li>
+          <li><b>{ui("ui.ouder.taalcoachesbinnenkort.verslag_en_huiswerk")}</b><span>{ui("ui.ouder.taalcoachesbinnenkort.na_elke_les_lees_je")}</span></li>
         </ol>
       </div>
 
       <div className="card">
-        <h2>Veilig, zonder gedoe</h2>
+        <h2>{ui("ui.ouder.taalcoachesbinnenkort.veilig_zonder_gedoe")}</h2>
         <ul className="tc-veilig">
-          <li>🛡️ Coaches voor kinderen hebben een geldig bewijs van goed gedrag (VOG of Spaans certificaat).</li>
-          <li>🔒 De coach ziet alleen de voornaam en leeftijdsgroep. Geen telefoonnummers, geen contact buiten de app.</li>
-          <li>🎥 Lessen worden niet opgenomen.</li>
-          <li>🚩 Je kind kan met één tik melden als iets niet goed voelt. De coach gaat dan meteen op pauze.</li>
-          <li>↩️ Annuleren kan kosteloos tot 24 uur van tevoren.</li>
+          <li>{ui("ui.ouder.taalcoachesbinnenkort.coaches_voor_kinderen_hebben_een")}</li>
+          <li>{ui("ui.ouder.taalcoachesbinnenkort.de_coach_ziet_alleen_de")}</li>
+          <li>{ui("ui.ouder.taalcoachesbinnenkort.lessen_worden_niet_opgenomen")}</li>
+          <li>{ui("ui.ouder.taalcoachesbinnenkort.je_kind_kan_met_een")}</li>
+          <li>{ui("ui.ouder.taalcoachesbinnenkort.annuleren_kan_kosteloos_tot_24")}</li>
         </ul>
       </div>
 
       <div className="card tc-form" ref={formRef}>
-        <h2>{aanmelding ? "Jullie staan op de wachtlijst 🎉" : "Zet ons op de wachtlijst"}</h2>
+        <h2>{aanmelding ? ui("ui.ouder.taalcoachesbinnenkort.jullie_staan_op_de_wachtlijst_2") : ui("ui.ouder.taalcoachesbinnenkort.zet_ons_op_de_wachtlijst")}</h2>
         <p className="muted">{aanmelding
-          ? "Zodra de eerste coaches er zijn, laten we het jullie weten. Je kunt je keuze hieronder nog aanpassen."
-          : "We laten het je één keer weten zodra de eerste coaches er zijn. Zo helpen jullie ons ook de juiste coaches te zoeken."}</p>
-        <label>Welke taal?</label>
+          ? ui("ui.ouder.taalcoachesbinnenkort.zodra_de_eerste_coaches_er")
+          : ui("ui.ouder.taalcoachesbinnenkort.we_laten_het_je_een")}</p>
+        <label>{ui("ui.ouder.taalcoachesbinnenkort.welke_taal")}</label>
         <div className="row">
           {Object.entries(TALEN).map(([code, naam]) => (
             <button key={code} className={`chip ${talen.includes(code) ? "on" : ""}`} onClick={() => wissel(talen, setTalen, code)}>{naam}</button>
           ))}
         </div>
-        <label>Voor wie?</label>
+        <label>{ui("ui.ouder.taalcoachesbinnenkort.voor_wie")}</label>
         <div className="row">
-          <button className={`chip ${voor.includes("kinderen") ? "on" : ""}`} onClick={() => wissel(voor, setVoor, "kinderen")}>👧 Mijn kinderen</button>
-          <button className={`chip ${voor.includes("ouders") ? "on" : ""}`} onClick={() => wissel(voor, setVoor, "ouders")}>🙋 Mijzelf</button>
+          <button className={`chip ${voor.includes("kinderen") ? "on" : ""}`} onClick={() => wissel(voor, setVoor, "kinderen")}>{ui("ui.ouder.taalcoachesbinnenkort.mijn_kinderen")}</button>
+          <button className={`chip ${voor.includes("ouders") ? "on" : ""}`} onClick={() => wissel(voor, setVoor, "ouders")}>{ui("ui.ouder.taalcoachesbinnenkort.mijzelf")}</button>
         </div>
         {fout && <div className="error">{fout}</div>}
         <div className="row" style={{ marginTop: "1rem" }}>
           <button className="terra" disabled={bezig || talen.length === 0 || voor.length === 0} onClick={() => bewaar(true)}>
-            {bezig ? "Even geduld…" : aanmelding ? "Keuze bewaren" : "Zet ons op de wachtlijst"}
+            {bezig ? ui("ui.ouder.taalcoachesbinnenkort.even_geduld") : aanmelding ? ui("ui.ouder.taalcoachesbinnenkort.keuze_bewaren") : ui("ui.ouder.taalcoachesbinnenkort.zet_ons_op_de_wachtlijst")}
           </button>
-          {aanmelding && <button className="link" disabled={bezig} onClick={() => bewaar(false)}>Afmelden</button>}
+          {aanmelding && <button className="link" disabled={bezig} onClick={() => bewaar(false)}>{ui("ui.ouder.taalcoachesbinnenkort.afmelden")}</button>}
         </div>
       </div>
 
-      <p className="muted" style={{ textAlign: "center" }}>Geef je zelf taalles? <Link to="/coach">Meld je aan als taalcoach →</Link></p>
+      <p className="muted" style={{ textAlign: "center" }}>{ui("ui.ouder.taalcoachesbinnenkort.geef_je_zelf_taalles")}{" "}<Link to="/coach">{ui("ui.ouder.taalcoachesbinnenkort.meld_je_aan_als_taalcoach")}</Link></p>
     </div>
   );
 }
@@ -126,5 +123,5 @@ export default function TaalcoachesBinnenkort() {
 export function TaalcoachesTegelTekst() {
   const [live, setLive] = useState<boolean | null>(null);
   useEffect(() => { supabase.rpc("taalcoaches_live").then(({ data }) => setLive(data === true)); }, []);
-  return live === false ? <span className="tile-sub">Binnenkort</span> : null;
+  return live === false ? <span className="tile-sub">{ui("ui.ouder.taalcoachesbinnenkort.binnenkort")}</span> : null;
 }

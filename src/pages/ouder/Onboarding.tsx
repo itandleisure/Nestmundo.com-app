@@ -7,14 +7,15 @@ import ChildForm from "../../components/ChildForm";
 import TopBar from "../../components/TopBar";
 import { LandKeuze } from "../../components/LandKeuze";
 import { raadLand, tijdzoneVoor } from "../../lib/tijdzones";
+import { ui } from "../../lib/taalpakket";
 
 const GOALS = [
-  { key: "taal", label: "Kinderen leren een nieuwe taal", emoji: "🗣️" },
-  { key: "schermtijd", label: "Schermtijd in balans", emoji: "⏱️" },
-  { key: "leren", label: "Rekenen en lezen oefenen", emoji: "🧮" },
-  { key: "opaoma", label: "Contact met opa en oma", emoji: "👵" },
-  { key: "verhuizing", label: "Hulp bij de verhuizing naar Spanje", emoji: "🧳" },
-  { key: "veilig", label: "Veilige filmpjes en spelletjes", emoji: "🛡️" },
+  { key: "taal", label: ui("ui.ouder.onboarding.kinderen_leren_een_nieuwe_taal"), emoji: "🗣️" },
+  { key: "schermtijd", label: ui("ui.ouder.onboarding.schermtijd_in_balans"), emoji: "⏱️" },
+  { key: "leren", label: ui("ui.ouder.onboarding.rekenen_en_lezen_oefenen"), emoji: "🧮" },
+  { key: "opaoma", label: ui("ui.ouder.onboarding.contact_met_opa_en_oma"), emoji: "👵" },
+  { key: "verhuizing", label: ui("ui.ouder.onboarding.hulp_bij_de_verhuizing_naar"), emoji: "🧳" },
+  { key: "veilig", label: ui("ui.ouder.onboarding.veilige_filmpjes_en_spelletjes"), emoji: "🛡️" },
 ];
 
 export default function Onboarding() {
@@ -44,8 +45,8 @@ export default function Onboarding() {
 
   async function createFamily() {
     setErr("");
-    if (!familyName.trim()) return setErr("Vul een naam voor je gezin in.");
-    if (!land) return setErr("Kies in welk land jullie wonen.");
+    if (!familyName.trim()) return setErr(ui("ui.ouder.onboarding.vul_een_naam_voor_je"));
+    if (!land) return setErr(ui("ui.ouder.onboarding.kies_in_welk_land_jullie"));
     const { data: fid, error } = await supabase.rpc("create_family", {
       p_name: familyName.trim(), p_language: language, p_learn_language: learn,
       p_goals: goals, p_parent_name: parentName.trim() || null,
@@ -72,69 +73,68 @@ export default function Onboarding() {
         <div className="steps">{Array.from({ length: total }, (_, i) => <span key={i} className={i <= step ? "on" : ""} />)}</div>
 
         {step === 0 && <div className="card">
-          <h1>Welkom bij Nestmundo 👋</h1>
-          <p>We stellen je gezin in een paar stappen in. Dat duurt ongeveer drie minuten.</p>
-          <label>In welke taal wil je de app gebruiken?</label>
+          <h1>{ui("ui.ouder.onboarding.welkom_bij_nestmundo")}</h1>
+          <p>{ui("ui.ouder.onboarding.we_stellen_je_gezin_in")}</p>
+          <label>{ui("ui.ouder.onboarding.in_welke_taal_wil_je")}</label>
           <div className="row">{talen().map((l) => (
             <button type="button" key={l.key} className={`chip ${language === l.key ? "on" : ""}`} onClick={() => setLanguage(l.key)}>{l.flag} {l.label}</button>
           ))}</div>
-          <label>Welke taal leren de kinderen?</label>
+          <label>{ui("ui.ouder.onboarding.welke_taal_leren_de_kinderen")}</label>
           <div className="row">{talen().map((l) => (
             <button type="button" key={l.key} className={`chip ${learn === l.key ? "on" : ""}`} onClick={() => setLearn(l.key)}>{l.flag} {l.label}</button>
           ))}</div>
-          <p className="muted" style={{ marginTop: ".75rem" }}>De app is in deze eerste versie alleen in het Nederlands. Je keuze bewaren we al.</p>
-          <button style={{ marginTop: "1rem" }} onClick={() => setStep(1)}>Volgende</button>
+          <p className="muted" style={{ marginTop: ".75rem" }}>{ui("ui.ouder.onboarding.de_app_is_in_deze")}</p>
+          <button style={{ marginTop: "1rem" }} onClick={() => setStep(1)}>{ui("ui.ouder.onboarding.volgende")}</button>
         </div>}
 
         {step === 1 && <div className="card">
-          <h1>Wat wil je bereiken?</h1>
-          <p className="muted">Kies wat bij jullie past. Je kunt dit later aanpassen.</p>
+          <h1>{ui("ui.ouder.onboarding.wat_wil_je_bereiken")}</h1>
+          <p className="muted">{ui("ui.ouder.onboarding.kies_wat_bij_jullie_past")}</p>
           <div className="row">{GOALS.map((g) => (
             <button type="button" key={g.key} className={`chip ${goals.includes(g.key) ? "on" : ""}`}
               onClick={() => setGoals((s) => s.includes(g.key) ? s.filter((x) => x !== g.key) : [...s, g.key])}>
               {g.emoji} {g.label}</button>
           ))}</div>
           <div className="row" style={{ marginTop: "1rem" }}>
-            <button className="secondary" onClick={() => setStep(0)}>Terug</button>
-            <button onClick={() => setStep(2)}>Volgende</button>
+            <button className="secondary" onClick={() => setStep(0)}>{ui("ui.ouder.onboarding.terug")}</button>
+            <button onClick={() => setStep(2)}>{ui("ui.ouder.onboarding.volgende")}</button>
           </div>
         </div>}
 
         {step === 2 && <div className="card">
-          <h1>Jullie gezin</h1>
-          <label htmlFor="fname">Naam van het gezin</label>
-          <input id="fname" type="text" maxLength={80} placeholder="Bijvoorbeeld: Familie Jansen" value={familyName} onChange={(e) => setFamilyName(e.target.value)} />
-          <label htmlFor="pname">Hoe noemen de kinderen jou?</label>
-          <input id="pname" type="text" maxLength={40} placeholder="Bijvoorbeeld: Mama of Papa" value={parentName} onChange={(e) => setParentName(e.target.value)} />
-          <label htmlFor="land">In welk land wonen jullie?</label>
+          <h1>{ui("ui.ouder.onboarding.jullie_gezin")}</h1>
+          <label htmlFor="fname">{ui("ui.ouder.onboarding.naam_van_het_gezin")}</label>
+          <input id="fname" type="text" maxLength={80} placeholder={ui("ui.ouder.onboarding.bijvoorbeeld_familie_jansen")} value={familyName} onChange={(e) => setFamilyName(e.target.value)} />
+          <label htmlFor="pname">{ui("ui.ouder.onboarding.hoe_noemen_de_kinderen_jou")}</label>
+          <input id="pname" type="text" maxLength={40} placeholder={ui("ui.ouder.onboarding.bijvoorbeeld_mama_of_papa")} value={parentName} onChange={(e) => setParentName(e.target.value)} />
+          <label htmlFor="land">{ui("ui.ouder.onboarding.in_welk_land_wonen_jullie")}</label>
           <LandKeuze land={land} tijdzone={tijdzone} onChange={(l, t) => { setLand(l); setTijdzone(t); }} />
-          <p className="muted" style={{ marginTop: ".25rem" }}>Zo begint de speeltijd elke nacht om 00:00 in jullie eigen tijd opnieuw.</p>
-          <p className="muted" style={{ marginTop: ".75rem" }}>Jij wordt de hoofdouder: je beheert het gezin en later ook het abonnement.</p>
+          <p className="muted" style={{ marginTop: ".25rem" }}>{ui("ui.ouder.onboarding.zo_begint_de_speeltijd_elke")}</p>
+          <p className="muted" style={{ marginTop: ".75rem" }}>{ui("ui.ouder.onboarding.jij_wordt_de_hoofdouder_je")}</p>
           {err && <div className="error">{err}</div>}
           <div className="row" style={{ marginTop: "1rem" }}>
-            <button className="secondary" onClick={() => setStep(1)}>Terug</button>
-            <button onClick={createFamily}>Gezin aanmaken</button>
+            <button className="secondary" onClick={() => setStep(1)}>{ui("ui.ouder.onboarding.terug")}</button>
+            <button onClick={createFamily}>{ui("ui.ouder.onboarding.gezin_aanmaken")}</button>
           </div>
         </div>}
 
         {step === 3 && family && <div className="card">
-          <h1>Kinderen toevoegen</h1>
+          <h1>{ui("ui.ouder.onboarding.kinderen_toevoegen")}</h1>
           {kids.length > 0 && <div className="row" style={{ marginBottom: ".5rem" }}>
             {kids.map((k) => <span key={k.id} className="chip on">{k.avatar} {k.display_name}</span>)}
           </div>}
           <ChildForm familyId={family.id} onDone={loadKids} />
           <hr style={{ margin: "1.5rem 0", border: 0, borderTop: "1px solid var(--lijn)" }} />
           <button onClick={() => setStep(4)} disabled={kids.length === 0}>
-            {kids.length ? "Klaar met kinderen toevoegen" : "Voeg eerst een kind toe"}</button>
-          {kids.length === 0 && <p><button className="link" onClick={() => setStep(4)}>Later doen</button></p>}
+            {kids.length ? ui("ui.ouder.onboarding.klaar_met_kinderen_toevoegen") : ui("ui.ouder.onboarding.voeg_eerst_een_kind_toe")}</button>
+          {kids.length === 0 && <p><button className="link" onClick={() => setStep(4)}>{ui("ui.ouder.onboarding.later_doen")}</button></p>}
         </div>}
 
         {step === 4 && <div className="card">
-          <h1>Alles staat klaar 🎉</h1>
-          <p>Standaard krijgt elk kind 30 minuten speeltijd per dag. Elke 10 goede antwoorden is een sticker, en een vol
-            stickerboek (8 stickers) geeft 30 minuten extra speeltijd, tot 45 minuten per dag. Filmpjes mogen maximaal 20 minuten per dag. Je kunt dit per kind aanpassen.</p>
-          <p>Volgende stappen: kies YouTube-kanalen voor de kinderen en zet de tablet klaar voor inloggen met de plaatjescode.</p>
-          <button onClick={finish}>Naar mijn gezin</button>
+          <h1>{ui("ui.ouder.onboarding.alles_staat_klaar")}</h1>
+          <p>{ui("ui.ouder.onboarding.standaard_krijgt_elk_kind_30")}</p>
+          <p>{ui("ui.ouder.onboarding.volgende_stappen_kies_youtube_kanalen")}</p>
+          <button onClick={finish}>{ui("ui.ouder.onboarding.naar_mijn_gezin")}</button>
         </div>}
       </div>
     </>

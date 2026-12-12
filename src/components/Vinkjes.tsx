@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { errText, supabase, type Member } from "../lib/supabase";
 import { isOn } from "../lib/sections";
+import { ui } from "../lib/taalpakket";
 
 // Aan/uit-vinkjes die in één kolom van family_members staan (home_sections of learn_subjects).
 // Alles aan wordt opgeslagen als leeg (null), zodat nieuwe onderdelen later vanzelf aan staan.
@@ -16,7 +17,7 @@ export default function Vinkjes({ member, column, items, title, uitleg, onSaved 
     setMsg(""); setErr("");
     const cur = list ?? items.map((x) => x.id);
     const next = on ? [...new Set([...cur, id])] : cur.filter((x) => x !== id);
-    if (next.length === 0) return setErr("Laat minstens één ding aan staan.");
+    if (next.length === 0) return setErr(ui("ui.comp.vinkjes.laat_minstens_een_ding_aan"));
     const value = next.length === items.length ? null : items.map((x) => x.id).filter((x) => next.includes(x));
     const { error } = await supabase.from("family_members").update({ [column]: value }).eq("id", member.id);
     if (error) return setErr(errText(error));

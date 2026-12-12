@@ -15,6 +15,7 @@ import {
 } from "../../lib/verhuisgids";
 import { situatieVanStap } from "../../lib/zinnen";
 import { bedrijfSoortVanStap } from "../../lib/bedrijven";
+import { ui, uiv } from "../../lib/taalpakket";
 
 type Gids = { vertrekdatum: string | null; stappen: Voortgang; van_land?: string | null; naar_land?: string | null };
 
@@ -59,7 +60,7 @@ export function useVerhuisgids() {
     const nieuw = { ...gids, stappen };
     setGids(nieuw); setFout("");
     const { error } = await metLimiet(supabase.rpc("zet_verhuisstap", { p_family_id: family.id, p_stap: id, p_status: status }));
-    if (error) { setGids(oud); setFout(isNetwerkFout(error) ? "Geen internet: vinkje niet bewaard. Probeer het straks opnieuw." : errText(error)); return; }
+    if (error) { setGids(oud); setFout(isNetwerkFout(error) ? ui("ui.ouder.verhuisgids.geen_internet_vinkje_niet_bewaard") : errText(error)); return; }
     bewaarOffline(uid, OFFLINE_NAAM, nieuw);
   }, [family, gids, uid]);
 
@@ -69,7 +70,7 @@ export function useVerhuisgids() {
     const nieuw = { ...gids, vertrekdatum: datum };
     setGids(nieuw); setFout("");
     const { error } = await metLimiet(supabase.rpc("zet_vertrekdatum", { p_family_id: family.id, p_datum: datum }));
-    if (error) { setGids(oud); setFout(isNetwerkFout(error) ? "Geen internet: datum niet bewaard." : errText(error)); return; }
+    if (error) { setGids(oud); setFout(isNetwerkFout(error) ? ui("ui.ouder.verhuisgids.geen_internet_datum_niet_bewaard") : errText(error)); return; }
     bewaarOffline(uid, OFFLINE_NAAM, nieuw);
   }, [family, gids, uid]);
 
@@ -79,7 +80,7 @@ export function useVerhuisgids() {
     const nieuw = { ...gids, van_land: r.van, naar_land: r.naar };
     setGids(nieuw); setFout("");
     const { error } = await metLimiet(supabase.rpc("zet_verhuisroute", { p_family_id: family.id, p_van: r.van, p_naar: r.naar }));
-    if (error) { setGids(oud); setFout(isNetwerkFout(error) ? "Geen internet: landen niet bewaard." : errText(error)); return; }
+    if (error) { setGids(oud); setFout(isNetwerkFout(error) ? ui("ui.ouder.verhuisgids.geen_internet_landen_niet_bewaard") : errText(error)); return; }
     bewaarOffline(uid, OFFLINE_NAAM, nieuw);
   }, [family, gids, uid]);
 
@@ -87,11 +88,11 @@ export function useVerhuisgids() {
 }
 
 function vertrekTekst(vertrek: string | null, r: Route) {
-  if (!vertrek) return `Verhuisgids ${landNaam(r.van)} → ${LANDEN[r.naar].naam}`;
+  if (!vertrek) return uiv("ui.ouder.verhuisgids.verhuisgids_a_naam", { a: landNaam(r.van), naam: LANDEN[r.naar].naam });
   const n = dagenTot(new Date(vertrek + "T12:00:00"));
-  if (n > 1) return `Vertrek over ${n} dagen`;
-  if (n === 1) return "Morgen vertrekken jullie";
-  if (n === 0) return "Vandaag vertrekken jullie!";
+  if (n > 1) return uiv("ui.ouder.verhuisgids.vertrek_over_n_dagen", { n });
+  if (n === 1) return ui("ui.ouder.verhuisgids.morgen_vertrekken_jullie");
+  if (n === 0) return ui("ui.ouder.verhuisgids.vandaag_vertrekken_jullie");
   return `${-n} dagen in ${LANDEN[r.naar].naam}`;
 }
 
@@ -107,13 +108,13 @@ export function VerhuisgidsKaart() {
     <Link to="/verhuisgids" className="card vg-kaart">
       <div className="vg-kop">
         <span className="vg-titel">🧳 {vertrekTekst(gids?.vertrekdatum ?? null, route)}</span>
-        <span className="vg-teller">{t.klaar} van {t.totaal} klaar</span>
+        <span className="vg-teller">{uiv("ui.ouder.verhuisgids.klaar_van_totaal_klaar", { klaar: t.klaar, totaal: t.totaal })}</span>
       </div>
       <div className="vg-balk"><span style={{ width: `${pct}%` }} /></div>
       <p className="muted" style={{ margin: ".5rem 0 0" }}>
-        {bezig.length > 0 ? <>Bezig met: {bezig.map((s) => s.titel).join(", ")}</>
-          : t.klaar === 0 ? "Checklist voor jullie emigratie: papieren, school, zorg en meer."
-          : "Open de checklist om verder te gaan."}
+        {bezig.length > 0 ? <>{uiv("ui.ouder.verhuisgids.bezig_met_a", { a: bezig.map((s) => s.titel).join(", ") })}</>
+          : t.klaar === 0 ? ui("ui.ouder.verhuisgids.checklist_voor_jullie_emigratie_papieren")
+          : ui("ui.ouder.verhuisgids.open_de_checklist_om_verder")}
       </p>
     </Link>
   );
@@ -124,27 +125,27 @@ export function VerhuisgidsTegelTekst() {
   const { gids } = useVerhuisgids();
   if (!gids) return null;
   const t = telling(gids.stappen ?? {}, stappenVoor(routeVan(gids)));
-  return <span className="tile-sub">{t.klaar} van {t.totaal} klaar</span>;
+  return <span className="tile-sub">{uiv("ui.ouder.verhuisgids.klaar_van_totaal_klaar", { klaar: t.klaar, totaal: t.totaal })}</span>;
 }
 
 function RouteKiezen({ route, onKies, onSluit }: { route: Route; onKies: (r: Route) => void; onSluit: () => void }) {
   const [van, setVan] = useState<Vertrekland>(route.van);
   const [naar, setNaar] = useState<Land>(route.naar);
   return <div style={{ marginTop: ".75rem" }}>
-    <label htmlFor="vg-van" style={{ marginTop: 0 }}>Waar wonen jullie nu?</label>
+    <label htmlFor="vg-van" style={{ marginTop: 0 }}>{ui("ui.ouder.verhuisgids.waar_wonen_jullie_nu")}</label>
     <select id="vg-van" value={van} onChange={(e) => setVan(e.target.value as Vertrekland)}>
-      {VERTREKLANDEN.map((l) => <option key={l} value={l}>{landVlag(l)} {l === "anders" ? "Ander land" : LANDEN[l].naam}</option>)}
+      {VERTREKLANDEN.map((l) => <option key={l} value={l}>{landVlag(l)} {l === "anders" ? ui("ui.ouder.verhuisgids.ander_land") : LANDEN[l].naam}</option>)}
     </select>
-    <label htmlFor="vg-naar">Waar gaan jullie heen?</label>
+    <label htmlFor="vg-naar">{ui("ui.ouder.verhuisgids.waar_gaan_jullie_heen")}</label>
     <select id="vg-naar" value={naar} onChange={(e) => setNaar(e.target.value as Land)}>
       {BESTEMMINGEN.map((l) => <option key={l} value={l} disabled={l === van}>{LANDEN[l].vlag} {LANDEN[l].naam}</option>)}
     </select>
-    {van === naar && <p className="error">Kies twee verschillende landen.</p>}
+    {van === naar && <p className="error">{ui("ui.ouder.verhuisgids.kies_twee_verschillende_landen")}</p>}
     <div className="row" style={{ marginTop: ".5rem" }}>
-      <button disabled={van === naar} onClick={() => onKies({ van, naar })}>Bewaren</button>
-      <button className="link" onClick={onSluit}>Annuleren</button>
+      <button disabled={van === naar} onClick={() => onKies({ van, naar })}>{ui("ui.ouder.verhuisgids.bewaren")}</button>
+      <button className="link" onClick={onSluit}>{ui("ui.ouder.verhuisgids.annuleren")}</button>
     </div>
-    <p className="muted">De stappen passen zich aan. Vinkjes die je al zette, blijven bewaard. Staat jullie land er nog niet bij? Laat het ons weten via Hulp en vragen.</p>
+    <p className="muted">{ui("ui.ouder.verhuisgids.de_stappen_passen_zich_aan")}</p>
   </div>;
 }
 
@@ -159,9 +160,9 @@ function StapKaart({ stap, status, vertrek, open, onOpen, onZet, vragen, naar }:
   const n = d ? dagenTot(d) : null;
   let label: { tekst: string; soort: string } | null = null;
   if (status === "klaar") label = null;
-  else if (status === "bezig") label = { tekst: "Bezig", soort: "bezig" };
-  else if (d && n !== null && n < 0 && n > -400) label = { tekst: `Was ${kortTekst(d)}`, soort: "laat" };
-  else if (d && n !== null && n <= 21) label = { tekst: "Binnenkort", soort: "laat" };
+  else if (status === "bezig") label = { tekst: ui("ui.ouder.verhuisgids.bezig"), soort: "bezig" };
+  else if (d && n !== null && n < 0 && n > -400) label = { tekst: uiv("ui.ouder.verhuisgids.was_a", { a: kortTekst(d) }), soort: "laat" };
+  else if (d && n !== null && n <= 21) label = { tekst: ui("ui.ouder.verhuisgids.binnenkort"), soort: "laat" };
   else if (d) label = { tekst: kortTekst(d), soort: "maand" };
 
   return (
@@ -169,7 +170,7 @@ function StapKaart({ stap, status, vertrek, open, onOpen, onZet, vragen, naar }:
       <span className="vg-punt" aria-hidden />
       <div className="card vg-stapkaart">
         <div className="vg-rij">
-          <button className={`vg-vink ${status === "klaar" ? "aan" : ""}`} aria-label={status === "klaar" ? "Niet klaar" : "Klaar"}
+          <button className={`vg-vink ${status === "klaar" ? "aan" : ""}`} aria-label={status === "klaar" ? ui("ui.ouder.verhuisgids.niet_klaar") : ui("ui.ouder.verhuisgids.klaar")}
             onClick={() => onZet(status === "klaar" ? null : "klaar")}>{status === "klaar" ? "✓" : ""}</button>
           <button className="vg-tekst" onClick={onOpen} aria-expanded={open}>
             <strong>{stap.titel}</strong>
@@ -179,19 +180,19 @@ function StapKaart({ stap, status, vertrek, open, onOpen, onZet, vragen, naar }:
         </div>
         {open && <div className="vg-meer">
           <p>{stap.uitleg}</p>
-          {stap.tip && <p className="vg-tip">💡 <strong>Tip:</strong> {stap.tip}
+          {stap.tip && <p className="vg-tip">💡 <strong>{ui("ui.ouder.verhuisgids.tip")}</strong> {stap.tip}
             {stap.hulp && <><br /><a href={stap.hulp.url} target="_blank" rel="noopener noreferrer">{stap.hulp.naam} →</a></>}</p>}
           {stap.app && <p><Link to={stap.app.pad}>{stap.app.label} →</Link></p>}
-          {bedrijven && <p><Link to={`/bedrijven?soort=${bedrijven.id}`}>🤝 {bedrijven.meervoud[0].toUpperCase() + bedrijven.meervoud.slice(1)} die andere gezinnen aanraden →</Link></p>}
-          {zinnen && <p><Link to={`/zinnen?s=${zinnen.id}`}>🇪🇸 Spaanse zinnen hiervoor: {zinnen.titel.toLowerCase()} →</Link></p>}
-          {stap.bron && <p className="muted">ℹ️ Bron: <a href={stap.bron.url} target="_blank" rel="noopener noreferrer">{stap.bron.naam}</a></p>}
+          {bedrijven && <p><Link to={`/bedrijven?soort=${bedrijven.id}`}>{uiv("ui.ouder.verhuisgids.a_die_andere_gezinnen_aanraden", { a: bedrijven.meervoud[0].toUpperCase() + bedrijven.meervoud.slice(1) })}</Link></p>}
+          {zinnen && <p><Link to={`/zinnen?s=${zinnen.id}`}>{uiv("ui.ouder.verhuisgids.spaanse_zinnen_hiervoor_a", { a: zinnen.titel.toLowerCase() })}</Link></p>}
+          {stap.bron && <p className="muted">{ui("ui.ouder.verhuisgids.bron")}{" "}<a href={stap.bron.url} target="_blank" rel="noopener noreferrer">{stap.bron.naam}</a></p>}
           <div className="row">
-            {status !== "bezig" && status !== "klaar" && <button className="secondary" onClick={() => onZet("bezig")}>Hier ben ik mee bezig</button>}
-            {status === "bezig" && <button className="secondary" onClick={() => onZet(null)}>Toch nog niet bezig</button>}
-            {status !== "klaar" && <button onClick={() => onZet("klaar")}>✓ Klaar</button>}
+            {status !== "bezig" && status !== "klaar" && <button className="secondary" onClick={() => onZet("bezig")}>{ui("ui.ouder.verhuisgids.hier_ben_ik_mee_bezig")}</button>}
+            {status === "bezig" && <button className="secondary" onClick={() => onZet(null)}>{ui("ui.ouder.verhuisgids.toch_nog_niet_bezig")}</button>}
+            {status !== "klaar" && <button onClick={() => onZet("klaar")}>{ui("ui.ouder.verhuisgids.klaar_2")}</button>}
           </div>
           <Link className="vg-vraagknop" to={`/community?onderwerp=${ow.id}${communityLand(naar) ? `&land=${communityLand(naar)}` : ""}`}>
-            💬 {vragen > 0 ? `${vragen} ${vragen === 1 ? "vraag" : "vragen"} over ${ow.label.toLowerCase()} in de Community` : `Stel een vraag over ${ow.label.toLowerCase()} in de Community`} →
+            💬 {vragen > 0 ? `${vragen} ${vragen === 1 ? "vraag" : "vragen"} over ${ow.label.toLowerCase()} in de Community` : uiv("ui.ouder.verhuisgids.stel_een_vraag_over_a", { a: ow.label.toLowerCase() })} →
           </Link>
         </div>}
       </div>
@@ -222,46 +223,44 @@ export default function Verhuisgids() {
     <>
       <TopBar />
       <div className="wrap verhuisgids">
-        <p><Link to="/">← Terug</Link></p>
-        <h1>🧳 Verhuisgids {landVlag(route.van)} → {LANDEN[route.naar].vlag}</h1>
+        <p><Link to="/">{ui("ui.ouder.verhuisgids.terug")}</Link></p>
+        <h1>{uiv("ui.ouder.verhuisgids.verhuisgids_a_vlag", { a: landVlag(route.van), vlag: LANDEN[route.naar].vlag })}</h1>
 
         <div className={`card vg-vertrek${vertrek ? "" : " leeg"}`}>
           <div className="vg-vertrek-kop">
             <span className="vg-vertrek-icoon" aria-hidden="true">📅</span>
             <div>
-              <strong className="vg-vertrek-label">{vertrek ? "Jullie vertrekdatum" : "Wanneer vertrekken jullie?"}</strong>
+              <strong className="vg-vertrek-label">{vertrek ? ui("ui.ouder.verhuisgids.jullie_vertrekdatum") : ui("ui.ouder.verhuisgids.wanneer_vertrekken_jullie")}</strong>
               {vertrek && !datumOpen && <div className="vg-vertrek-datum">{new Date(vertrek + "T12:00:00").toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</div>}
             </div>
           </div>
           {(!vertrek || datumOpen) ? <>
-            <label htmlFor="vertrek" className="vg-vertrek-vraag">Vul de dag in, ongeveer is goed genoeg</label>
+            <label htmlFor="vertrek" className="vg-vertrek-vraag">{ui("ui.ouder.verhuisgids.vul_de_dag_in_ongeveer")}</label>
             <input id="vertrek" className="vg-vertrek-invoer" type="date" defaultValue={vertrek ?? ""}
               onChange={(e) => { if (e.target.value) { zetVertrek(e.target.value); setDatumOpen(false); } }} />
             {vertrek && <p style={{ margin: ".5rem 0 0" }}>
-              <button className="link" onClick={() => setDatumOpen(false)}>Annuleren</button> · <button className="link" onClick={() => { zetVertrek(null); setDatumOpen(false); }}>Datum weghalen</button>
+              <button className="link" onClick={() => setDatumOpen(false)}>{ui("ui.ouder.verhuisgids.annuleren")}</button> · <button className="link" onClick={() => { zetVertrek(null); setDatumOpen(false); }}>{ui("ui.ouder.verhuisgids.datum_weghalen")}</button>
             </p>}
-          </> : <button className="secondary vg-vertrek-wijzig" onClick={() => setDatumOpen(true)}>Datum wijzigen</button>}
-          <p className="vg-vertrek-uitleg">De app gebruikt deze datum overal: per stap zie je hieronder wanneer hij aan de beurt is,
-            het verhuisverhaal voor de kinderen gaat naar deze datum open, en de kinderen tellen de nachtjes af. Je kunt hem altijd wijzigen.</p>
+          </> : <button className="secondary vg-vertrek-wijzig" onClick={() => setDatumOpen(true)}>{ui("ui.ouder.verhuisgids.datum_wijzigen")}</button>}
+          <p className="vg-vertrek-uitleg">{ui("ui.ouder.verhuisgids.de_app_gebruikt_deze_datum")}</p>
         </div>
 
         <div className="card">
           <div className="vg-kop">
             <span className="vg-titel">{vertrekTekst(vertrek, route)}</span>
-            <span className="vg-teller">{t.klaar} van {t.totaal} klaar</span>
+            <span className="vg-teller">{uiv("ui.ouder.verhuisgids.klaar_van_totaal_klaar", { klaar: t.klaar, totaal: t.totaal })}</span>
           </div>
           <div className="vg-balk"><span style={{ width: `${pct}%` }} /></div>
           {routeOpen ? <RouteKiezen route={route} onKies={(r) => { zetRoute(r); setRouteOpen(false); setFase(null); setOpen(null); }} onSluit={() => setRouteOpen(false)} />
-            : <p className="muted" style={{ margin: ".5rem 0 0" }}>
-              Van {landVlag(route.van)} {landNaam(route.van)} naar {LANDEN[route.naar].vlag} {LANDEN[route.naar].naam} · <button className="link" onClick={() => setRouteOpen(true)}>Ander land kiezen</button>
+            : <p className="muted" style={{ margin: ".5rem 0 0" }}>{uiv("ui.ouder.verhuisgids.van_a_b_naar_vlag", { a: landVlag(route.van), b: landNaam(route.van), vlag: LANDEN[route.naar].vlag, naam: LANDEN[route.naar].naam })}{" "}<button className="link" onClick={() => setRouteOpen(true)}>{ui("ui.ouder.verhuisgids.ander_land_kiezen")}</button>
             </p>}
         </div>
 
-        {offline && <p className="muted">📴 Geen internet: je ziet de laatst bewaarde stand.</p>}
+        {offline && <p className="muted">{ui("ui.ouder.verhuisgids.geen_internet_je_ziet_de")}</p>}
         {fout && <p className="error">{fout}</p>}
 
         {bezig.length > 0 && <div className="card vg-bezig">
-          <strong>Hier zijn jullie mee bezig</strong>
+          <strong>{ui("ui.ouder.verhuisgids.hier_zijn_jullie_mee_bezig")}</strong>
           <ul>{bezig.map((s) => <li key={s.id}><button className="link" onClick={() => { setFase(s.fase); setOpen(s.id); }}>{s.titel}</button></li>)}</ul>
         </div>}
 
@@ -273,17 +272,14 @@ export default function Verhuisgids() {
               onClick={() => setFase(f.id)}>{f.label}<span>{k}/{n.length}</span></button>;
           })}
         </div>
-        <p className="muted">{fases.find((f) => f.id === actief)?.uitleg} Tik op een stap voor uitleg.</p>
+        <p className="muted">{fases.find((f) => f.id === actief)?.uitleg}{" "}{ui("ui.ouder.verhuisgids.tik_op_een_stap_voor")}</p>
 
         <div className="vg-lijn">
           {lijst.map((s) => <StapKaart key={s.id} stap={s} status={v[s.id]} vertrek={vertrek} open={open === s.id}
             onOpen={() => setOpen(open === s.id ? null : s.id)} onZet={(st) => zetStap(s.id, st)} vragen={aantalVragen[onderwerpVanStap(s.id)] ?? 0} naar={route.naar} />)}
         </div>
 
-        <p className="muted" style={{ marginTop: "1.5rem" }}>
-          Lijst nagekeken in {GECONTROLEERD}. Regels in {LANDEN[route.naar].naam} verschillen per regio en veranderen: check altijd de
-          officiële bron of vraag een expert ter plaatse. Dit is uitleg, geen juridisch of belastingadvies. We bewaren alleen
-          de landen, jullie vertrekdatum en welke stappen klaar zijn, geen documenten of nummers. Vragen stel je in de <Link to="/community">Community</Link>.
+        <p className="muted" style={{ marginTop: "1.5rem" }}>{uiv("ui.ouder.verhuisgids.lijst_nagekeken_in_gecontroleerd_regels", { GECONTROLEERD, naam: LANDEN[route.naar].naam })}{" "}<Link to="/community">{ui("ui.ouder.verhuisgids.community")}</Link>.
         </p>
       </div>
     </>

@@ -1,4 +1,4 @@
-import { vertaald, vertaaldMet } from "../../../../lib/taalpakket";
+import { vertaald, vertaaldMet, ui } from "../../../../lib/taalpakket";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Kader, { tx } from "../puzzels/Kader";
 import { useRonde } from "../puzzels/ronde";
@@ -67,11 +67,11 @@ export default function NestjesStapelen({ lang = "nl", band = "6-7", startLevel 
       uitleg={tx(lang, vertaaldMet("spel.nestjesstapelen.veeg-over-het-bord-alle-eitjes-schuiven", { a: ronde.p.doel }))}
       voorlezen={leest(band)} klaar={eind !== null} result={ronde.result} onNieuw={ronde.nieuw} rustig={eind === "vast"}
       klaarTitel={eind === "win" ? tx(lang, vertaaldMet("spel.nestjesstapelen.je-hebt-gemaakt-in-zetten", { a: ronde.p.doel, b: zetten })) : tx(lang, vertaald("spel.nestjesstapelen.het-bord-zit-vol-nog-een-keer"))}
-      extra={<div className="ns-pijlen" role="group" aria-label="Schuiven">
-        <button onClick={() => doe("op")} aria-label="omhoog">▲</button>
-        <button onClick={() => doe("links")} aria-label="links">◀</button>
-        <button onClick={() => doe("neer")} aria-label="omlaag">▼</button>
-        <button onClick={() => doe("rechts")} aria-label="rechts">▶</button>
+      extra={<div className="ns-pijlen" role="group" aria-label={ui("ui.kind.games.kast.nestjesstapelen.schuiven")}>
+        <button onClick={() => doe("op")} aria-label={ui("ui.kind.games.kast.nestjesstapelen.omhoog")}>▲</button>
+        <button onClick={() => doe("links")} aria-label={ui("ui.kind.games.kast.nestjesstapelen.links")}>◀</button>
+        <button onClick={() => doe("neer")} aria-label={ui("ui.kind.games.kast.nestjesstapelen.omlaag")}>▼</button>
+        <button onClick={() => doe("rechts")} aria-label={ui("ui.kind.games.kast.nestjesstapelen.rechts")}>▶</button>
       </div>}>
       <div className="ns-doel"><span>{tx(lang, vertaald("spel.nestjesstapelen.doel"))}</span><Eitje v={ronde.p.doel} /></div>
       <div className="ks-bord ns-bord"

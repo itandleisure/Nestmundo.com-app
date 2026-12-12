@@ -1,4 +1,4 @@
-import { vertaald } from "../../../lib/taalpakket";
+import { vertaald, tekstenPerTaal } from "../../../lib/taalpakket";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { speak } from "../../../lib/words";
 import type { AgeLevel } from "../../../lib/ageLevel";
@@ -15,14 +15,8 @@ const SKIN = ["#f6d3b3", "#e9b48c", "#c98e62", "#8d5a3b", "#f1c7a0"];
 const HAIR = ["#3b2a1e", "#6b4423", "#d9a441", "#1d1d1d", "#a0522d"];
 const DIRT = ["#c9b458", "#b5a642", "#a3ae4c", "#d4bf6a"];
 
-const TEXT: Record<string, { start: string; done: string; hint: string; again: string; doneTitle: string; harder: string }> = {
-  nl: { start: "Poets alle tanden schoon!", done: "Wauw! Wat een schone tanden!", hint: "Veeg met je vinger over de tanden",
-    again: "Nog een keer", doneTitle: "Schone tanden!", harder: "Volgende keer iets moeilijker!" },
-  en: { start: "Brush all the teeth clean!", done: "Wow! Such clean teeth!", hint: "Rub the teeth with your finger",
-    again: "Play again", doneTitle: "Clean teeth!", harder: "Next time a bit harder!" },
-  es: { start: "¡Cepilla todos los dientes!", done: "¡Guau! ¡Qué dientes tan limpios!", hint: "Frota los dientes con el dedo",
-    again: "Otra vez", doneTitle: "¡Dientes limpios!", harder: "¡La próxima vez, un poco más difícil!" },
-};
+// Teksten in de taalpakketten: spel.poetsen.*
+const TEXT = tekstenPerTaal("spel.poetsen", ["start", "done", "hint", "again", "doneTitle", "harder"] as const);
 
 interface Tooth { id: number; x: number; y: number; w: number; h: number; upper: boolean; clean: boolean }
 interface Spot { tooth: number; x: number; y: number; r: number; dirt: number; max: number; color: string; bug: boolean }

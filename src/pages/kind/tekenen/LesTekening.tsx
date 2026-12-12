@@ -1,5 +1,6 @@
 import type { AgeBand } from "../../../lib/ageBands";
 import { stappenVoor, type Les } from "./lessen";
+import { uiv } from "../../../lib/taalpakket";
 
 // Laat de tekening zien tot en met stap `tot`. De nieuwste stap wordt "voorgetekend": de lijnen
 // verschijnen één voor één, alsof iemand ze tekent. Eerdere stappen staan er al (grijs-blauw).
@@ -10,7 +11,7 @@ export default function LesTekening({ les, band, tot, animeer = false, sleutel =
   const laatste = tot ?? stappen.length - 1;
   let vertraging = 0;
   return (
-    <svg viewBox="0 0 200 200" className={`les-tekening${klein ? " klein" : ""}`} role="img" aria-label={`Voorbeeld: ${les.naam}`}>
+    <svg viewBox="0 0 200 200" className={`les-tekening${klein ? " klein" : ""}`} role="img" aria-label={uiv("ui.kind.tekenen.lestekening.voorbeeld_naam", { naam: les.naam })}>
       <rect x="0" y="0" width="200" height="200" rx="8" fill="#fff" />
       {stappen.slice(0, laatste + 1).map((s, i) => {
         const nieuw = animeer && i === laatste;

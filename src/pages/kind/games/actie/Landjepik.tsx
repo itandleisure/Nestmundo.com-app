@@ -1,4 +1,4 @@
-import { vertaald } from "../../../../lib/taalpakket";
+import { vertaald, ui, uiv } from "../../../../lib/taalpakket";
 import { useRef, useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import { useGameLevel, type RoundResult } from "../../../../lib/gameLevel";
@@ -51,7 +51,7 @@ class Wereld {
       const mens = i === 0;
       const kl = kleuren[i];
       const p: Speler = {
-        id: i, naam: mens ? "Jij" : COMPUTER_SPELERS[i - 1].naam, icoon: mens ? "🙂" : COMPUTER_SPELERS[i - 1].icoon,
+        id: i, naam: mens ? ui("ui.kind.games.actie.landjepik.jij") : COMPUTER_SPELERS[i - 1].naam, icoon: mens ? "🙂" : COMPUTER_SPELERS[i - 1].icoon,
         kleur: stoer ? neon[i] : kl.kleur, land: stoer ? neon[i] + "55" : kl.licht, spoorKleur: stoer ? neon[i] + "aa" : kl.kleur + "99", mens,
         x: 0, y: 0, px: 0, py: 0, dir: null, wil: null, acc: 0, stap: mens ? cfg.mensStap : cfg.aiStap,
         spoor: [], levend: true, wacht: 0, plan: [], thuis: 0, cellen: 0,
@@ -347,14 +347,14 @@ function Spel({ band, niveau, taal, onEinde }: { band: AgeLevel; niveau: number;
   };
   return (
     <>
-      <SpelDoek className={stoer ? "ac-stoer" : ""} label="Landjepik: veeg of gebruik de pijlen om te sturen."
+      <SpelDoek className={stoer ? "ac-stoer" : ""} label={ui("ui.kind.games.actie.landjepik.landjepik_veeg_of_gebruik_de")}
         stap={(ctx, cw, ch, dt) => w.stap(ctx, cw, ch, dt)}
         onDown={(x, y) => { veeg.current = { x, y }; }} onMove={beweeg} onUp={() => { veeg.current = null; }} />
-      <div className="ac-pijlen" role="group" aria-label="Sturen">
-        <button className="op secondary" aria-label="Omhoog" onPointerDown={() => w.stuur([0, -1])}>⬆️</button>
-        <button className="li secondary" aria-label="Links" onPointerDown={() => w.stuur([-1, 0])}>⬅️</button>
-        <button className="ne secondary" aria-label="Omlaag" onPointerDown={() => w.stuur([0, 1])}>⬇️</button>
-        <button className="re secondary" aria-label="Rechts" onPointerDown={() => w.stuur([1, 0])}>➡️</button>
+      <div className="ac-pijlen" role="group" aria-label={ui("ui.kind.games.actie.landjepik.sturen")}>
+        <button className="op secondary" aria-label={ui("ui.kind.games.actie.landjepik.omhoog")} onPointerDown={() => w.stuur([0, -1])}>⬆️</button>
+        <button className="li secondary" aria-label={ui("ui.kind.games.actie.landjepik.links")} onPointerDown={() => w.stuur([-1, 0])}>⬅️</button>
+        <button className="ne secondary" aria-label={ui("ui.kind.games.actie.landjepik.omlaag")} onPointerDown={() => w.stuur([0, 1])}>⬇️</button>
+        <button className="re secondary" aria-label={ui("ui.kind.games.actie.landjepik.rechts")} onPointerDown={() => w.stuur([1, 0])}>➡️</button>
       </div>
     </>
   );
@@ -369,12 +369,12 @@ export default function Landjepik({ memberId, band, lang, onSluit }: { memberId?
   const stoer = isStoer(band);
   const cfg = cfgVoor(band, niveau);
   const regels = [
-    "Veeg over het speelveld of gebruik de pijlen om te sturen.",
-    "Ga uit je eigen land: je trekt een lijn. Kom terug in je land, dan wordt alles binnen je lijn van jou!",
+    ui("ui.kind.games.actie.landjepik.veeg_over_het_speelveld_of"),
+    ui("ui.kind.games.actie.landjepik.ga_uit_je_eigen_land"),
     cfg.dodelijk
-      ? "Pas op: bots niet op je eigen lijn, en laat een vogel je lijn niet raken. Dan ben je af. Raak jij hun lijn, dan zijn zij af!"
-      : "Raakt een vogel je lijn? Dan is je lijn weg en begin je weer in je eigen land.",
-    `Win door ${cfg.doel}% van het veld te pakken${cfg.tijd ? ` binnen ${Math.round(cfg.tijd / 60 * 10) / 10} minuten` : ""}.`,
+      ? ui("ui.kind.games.actie.landjepik.pas_op_bots_niet_op")
+      : ui("ui.kind.games.actie.landjepik.raakt_een_vogel_je_lijn"),
+    uiv("ui.kind.games.actie.landjepik.win_door_doel_van_het", { doel: cfg.doel, b: cfg.tijd ? ` binnen ${Math.round(cfg.tijd / 60 * 10) / 10} minuten` : "" }),
   ];
   function klaar(g: boolean, w: Wereld) {
     const pr = w.procent(w.spelers[0]);
@@ -385,7 +385,7 @@ export default function Landjepik({ memberId, band, lang, onSluit }: { memberId?
     setEinde({ gewonnen: g, tekst: g ? `${T.gewonnen[taal]} ${Math.floor(pr)}%` : `${Math.floor(pr)}% / ${cfg.doel}%` });
   }
   if (!speelt) {
-    return <StartScherm titel="Landjepik" icoon="🟩" vak="landjepik" band={band} taal={taal} niveau={niveau} stoer={stoer} regels={regels}
+    return <StartScherm titel={ui("ui.kind.games.actie.landjepik.landjepik")} icoon="🟩" vak="landjepik" band={band} taal={taal} niveau={niveau} stoer={stoer} regels={regels}
       plaatjes={["👆", "🙂", "➰", "🟩"]} voorlezen={T.uitleg} onStart={() => setSpeelt(true)} />;
   }
   return (

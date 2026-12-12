@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { functionsUrl, publishableKey, supabase } from "./supabase";
 import type { SamenSpelId, Speler } from "../../supabase/functions/_shared/samen/index.ts";
 import { verversInBeeld } from "./verversen";
-import { meertalig, pakket, tekst, vertaald, type Vertaald } from "./taalpakket";
+import { meertalig, pakket, tekst, vertaald, type Vertaald, ui } from "./taalpakket";
 
 export type { SamenSpelId } from "../../supabase/functions/_shared/samen/index.ts";
 
@@ -67,33 +67,33 @@ export const bijnaamIcoon = (b: Bijnaam) => DIEREN[b.bijnaam_b ?? ""]?.icoon ?? 
 // ---------------------------------------------------------------
 export const SAMEN_INFO: Record<SamenSpelId, { naam: string; kort: string; regels: string[] }> = {
   vier: {
-    naam: "Vier in het Nest", kort: "Eitjes op een rij",
+    naam: ui("ui.lib.samen.vier_in_het_nest"), kort: ui("ui.lib.samen.eitjes_op_een_rij"),
     regels: [
-      "Tik op een rijtje: je eitje rolt naar beneden.",
-      "Om de beurt. Wie als eerste genoeg eitjes op een rij heeft (recht, omhoog of schuin), wint!",
+      ui("ui.lib.samen.tik_op_een_rijtje_je"),
+      ui("ui.lib.samen.om_de_beurt_wie_als"),
     ],
   },
   zee: {
-    naam: "Zeezoeker", kort: "Zoek de bootjes",
+    naam: ui("ui.lib.samen.zeezoeker"), kort: ui("ui.lib.samen.zoek_de_bootjes"),
     regels: [
-      "Jullie hebben allebei bootjes verstopt in je eigen zee.",
-      "Tik op een vakje in de zee van de ander. Raak? Dan mag je nog een keer!",
-      "Wie als eerste alle bootjes van de ander vindt, wint.",
+      ui("ui.lib.samen.jullie_hebben_allebei_bootjes_verstopt"),
+      ui("ui.lib.samen.tik_op_een_vakje_in"),
+      ui("ui.lib.samen.wie_als_eerste_alle_bootjes"),
     ],
   },
   hokjes: {
-    naam: "Hokjespik", kort: "Pik de meeste hokjes",
+    naam: ui("ui.lib.samen.hokjespik"), kort: ui("ui.lib.samen.pik_de_meeste_hokjes"),
     regels: [
-      "Om de beurt trek je één streepje tussen twee stippen.",
-      "Maak je een hokje dicht? Dan is het van jou en mag je nog een keer.",
-      "Wie de meeste hokjes heeft, wint.",
+      ui("ui.lib.samen.om_de_beurt_trek_je"),
+      ui("ui.lib.samen.maak_je_een_hokje_dicht"),
+      ui("ui.lib.samen.wie_de_meeste_hokjes_heeft"),
     ],
   },
   drie: {
-    naam: "Drie op een Tak", kort: "Drie vogeltjes op een rij",
+    naam: ui("ui.lib.samen.drie_op_een_tak"), kort: ui("ui.lib.samen.drie_vogeltjes_op_een_rij"),
     regels: [
-      "Om de beurt zet je een vogeltje op een tak.",
-      "Drie op een rij (recht of schuin) wint!",
+      ui("ui.lib.samen.om_de_beurt_zet_je"),
+      ui("ui.lib.samen.drie_op_een_rij_recht"),
     ],
   },
 };
@@ -101,9 +101,9 @@ export const SAMEN_INFO: Record<SamenSpelId, { naam: string; kort: string; regel
 // Na een potje mag je de ander één van deze vaste emoticons sturen. Bewust geen chat of eigen tekst.
 export type Emoticon = "duim" | "feest" | "klap" | "lach" | "hand" | "wauw";
 export const EMOTICONS: { id: Emoticon; teken: string; naam: string }[] = [
-  { id: "duim", teken: "👍", naam: "Duimpje" }, { id: "feest", teken: "🎉", naam: "Feest" },
-  { id: "klap", teken: "👏", naam: "Goed gedaan" }, { id: "lach", teken: "😄", naam: "Leuk!" },
-  { id: "hand", teken: "🤝", naam: "Goed gespeeld" }, { id: "wauw", teken: "😮", naam: "Wauw" },
+  { id: "duim", teken: "👍", naam: ui("ui.lib.samen.duimpje") }, { id: "feest", teken: "🎉", naam: ui("ui.lib.samen.feest") },
+  { id: "klap", teken: "👏", naam: ui("ui.lib.samen.goed_gedaan") }, { id: "lach", teken: "😄", naam: ui("ui.lib.samen.leuk") },
+  { id: "hand", teken: "🤝", naam: ui("ui.lib.samen.goed_gespeeld") }, { id: "wauw", teken: "😮", naam: ui("ui.lib.samen.wauw") },
 ];
 export const emoticonTeken = (e?: string | null) => EMOTICONS.find((x) => x.id === e)?.teken ?? "";
 
@@ -131,7 +131,7 @@ export async function samenActie(body: Record<string, unknown>): Promise<PartijA
     body: JSON.stringify(body),
   });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(j.error ?? "Dat lukte niet. Probeer het nog eens."), { status: r.status });
+  if (!r.ok) throw Object.assign(new Error(j.error ?? ui("ui.lib.samen.dat_lukte_niet_probeer_het")), { status: r.status });
   return j as PartijAntwoord;
 }
 
@@ -239,11 +239,11 @@ export interface KlassementRij extends Bijnaam { ik: boolean; naam?: string | nu
 export interface Klassement { bereik: "vrienden" | "land"; land?: string; groep?: string; doe_mee?: boolean; rijen: KlassementRij[] }
 
 export const LANDEN: { code: string; naam: string; vlag: string }[] = [
-  { code: "NL", naam: "Nederland", vlag: "🇳🇱" }, { code: "BE", naam: "België", vlag: "🇧🇪" },
-  { code: "DE", naam: "Duitsland", vlag: "🇩🇪" }, { code: "ES", naam: "Spanje", vlag: "🇪🇸" },
-  { code: "IT", naam: "Italië", vlag: "🇮🇹" }, { code: "FR", naam: "Frankrijk", vlag: "🇫🇷" },
-  { code: "GB", naam: "Verenigd Koninkrijk", vlag: "🇬🇧" }, { code: "PT", naam: "Portugal", vlag: "🇵🇹" },
-  { code: "AT", naam: "Oostenrijk", vlag: "🇦🇹" }, { code: "CH", naam: "Zwitserland", vlag: "🇨🇭" },
-  { code: "LU", naam: "Luxemburg", vlag: "🇱🇺" }, { code: "IE", naam: "Ierland", vlag: "🇮🇪" },
+  { code: "NL", naam: ui("ui.lib.samen.nederland"), vlag: "🇳🇱" }, { code: "BE", naam: ui("ui.lib.samen.belgie"), vlag: "🇧🇪" },
+  { code: "DE", naam: ui("ui.lib.samen.duitsland"), vlag: "🇩🇪" }, { code: "ES", naam: ui("ui.lib.samen.spanje"), vlag: "🇪🇸" },
+  { code: "IT", naam: ui("ui.lib.samen.italie"), vlag: "🇮🇹" }, { code: "FR", naam: ui("ui.lib.samen.frankrijk"), vlag: "🇫🇷" },
+  { code: "GB", naam: ui("ui.lib.samen.verenigd_koninkrijk"), vlag: "🇬🇧" }, { code: "PT", naam: ui("ui.lib.samen.portugal"), vlag: "🇵🇹" },
+  { code: "AT", naam: ui("ui.lib.samen.oostenrijk"), vlag: "🇦🇹" }, { code: "CH", naam: ui("ui.lib.samen.zwitserland"), vlag: "🇨🇭" },
+  { code: "LU", naam: ui("ui.lib.samen.luxemburg"), vlag: "🇱🇺" }, { code: "IE", naam: ui("ui.lib.samen.ierland"), vlag: "🇮🇪" },
 ];
 export const landInfo = (c?: string | null) => LANDEN.find((l) => l.code === c) ?? LANDEN[0];

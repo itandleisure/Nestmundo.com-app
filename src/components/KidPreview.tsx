@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { SessionCtx, getPreviewId, selfPlayBand, startSelfPlay, stopPreview, useSession } from "../lib/session";
 import { AGE_BANDS, bandInfo } from "../lib/ageBands";
 import { supabase, type Member } from "../lib/supabase";
+import { ui, uiv } from "../lib/taalpakket";
 
 // Laat een ouder het kinderscherm zien alsof hij het kind is. De database slaat dan niets op
 // (geen stickers, speeltijd of niveaus), omdat niet het kind zelf de functies aanroept.
@@ -26,7 +27,7 @@ export default function KidPreview({ children }: { children: ReactNode }) {
       .then(({ data }) => setKid((data as Member) ?? null));
   }, [id, selfBand, ctx.member]);
 
-  if (kid === undefined) return <div className="wrap"><p className="muted">Even laden…</p></div>;
+  if (kid === undefined) return <div className="wrap"><p className="muted">{ui("ui.comp.kidpreview.even_laden")}</p></div>;
   if (!kid) { stopPreview(); nav("/", { replace: true }); return null; }
 
   return (
@@ -34,13 +35,12 @@ export default function KidPreview({ children }: { children: ReactNode }) {
       <div className="preview-bar" style={{ background: "var(--navy)", color: "#fff", display: "flex",
         justifyContent: "space-between", alignItems: "center", gap: ".5rem", flexWrap: "wrap" }}>
         <span>{selfBand !== null
-          ? <>🎮 Je speelt zelf, niveau{" "}
-            <select value={bandInfo(selfBand).key} aria-label="Leeftijdsgroep" style={{ width: "auto", display: "inline-block", padding: ".2rem .4rem" }}
+          ? <>{ui("ui.comp.kidpreview.je_speelt_zelf_niveau")}{" "}<select value={bandInfo(selfBand).key} aria-label={ui("ui.comp.kidpreview.leeftijdsgroep")} style={{ width: "auto", display: "inline-block", padding: ".2rem .4rem" }}
               onChange={(e) => { startSelfPlay(e.target.value); rerender((n) => n + 1); }}>
               {AGE_BANDS.map((b) => <option key={b.key} value={b.key}>{b.emoji} {b.label}</option>)}
-            </select>. Je sterren en stickers worden bewaard.</>
-          : <>👀 Je kijkt mee als {kid.avatar} {kid.display_name}. Er wordt niets opgeslagen.</>}</span>
-        <button className="secondary" onClick={() => { stopPreview(); nav("/"); }}>Terug naar ouderscherm</button>
+            </select>{ui("ui.comp.kidpreview.je_sterren_en_stickers_worden")}</>
+          : <>{uiv("ui.comp.kidpreview.je_kijkt_mee_als_avatar", { avatar: kid.avatar, display_name: kid.display_name })}</>}</span>
+        <button className="secondary" onClick={() => { stopPreview(); nav("/"); }}>{ui("ui.comp.kidpreview.terug_naar_ouderscherm")}</button>
       </div>
       {children}
     </SessionCtx.Provider>
