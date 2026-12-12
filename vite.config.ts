@@ -20,4 +20,17 @@ function versieBestand(): Plugin {
   };
 }
 
-export default defineConfig({ plugins: [react(), versieBestand()] });
+// Een vaste naam per bouw (de commit), zodat de app ziet of zijn eigen versie de nieuwste is (zie src/lib/appUpdate.ts).
+const BUNDEL_ID = process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || `lokaal-${Date.now()}`;
+
+function bundelBestand(): Plugin {
+  return {
+    name: "nestmundo-bundel",
+    generateBundle() { this.emitFile({ type: "asset", fileName: "bundel.json", source: JSON.stringify({ id: BUNDEL_ID }) }); },
+  };
+}
+
+export default defineConfig({
+  plugins: [react(), versieBestand(), bundelBestand()],
+  define: { __BUNDEL_ID__: JSON.stringify(BUNDEL_ID) },
+});

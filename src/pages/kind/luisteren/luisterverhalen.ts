@@ -17,6 +17,7 @@ import deNachtVanHetOnweer from "./verhalen/de-nacht-van-het-onweer.json";
 import eenVerjaardagOpAfstand from "./verhalen/een-verjaardag-op-afstand.json";
 import deVerdwaaldeSchildpad from "./verhalen/de-verdwaalde-schildpad.json";
 import hetFeestOpHetPlein from "./verhalen/het-feest-op-het-plein.json";
+import { webBestand } from "../../../lib/webadres";
 
 export interface Stuk {
   plaatje: string;              // bestandsnaam in de map van het verhaal
@@ -49,6 +50,8 @@ export const LUISTERVERHALEN: Luisterverhaal[] = [
   deVerdwaaldeSchildpad,
   hetFeestOpHetPlein,
 ] as Luisterverhaal[];
+// In de app staan de plaatjes en het geluid niet in het pakket maar op de website (zie webBestand).
+for (const v of LUISTERVERHALEN) v.map = webBestand(v.map);
 
 // Dagnummer (lokale tijd), zodat het verhaal om middernacht wisselt.
 export function dagNummer(datum = new Date()) {
