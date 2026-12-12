@@ -5904,6 +5904,12 @@
     "spel.tegenpolen.paar.vloed-eb": "vloed/eb",
     "ui.comp.plekreacties.woord.reactie": "reactie",
     "ui.comp.plekreacties.woord.bericht": "bericht",
-    "ui.kind.games.pixels.pixels.nummer_n": "nummer {n}"
+    "ui.kind.games.pixels.pixels.nummer_n": "nummer {n}",
+    "ui.comp.gezinopheffen.lijst_prive": "tekeningen, voorleesopnames, notities, tips en prikbordberichten",
+    "ui.comp.gezinopheffen.lijst_voortgang": "sterren, speeltijd, instellingen en de verhuisgids",
+    "ui.comp.gezinopheffen.gedeeld_blijft": "Wat jullie met andere gezinnen deelden, blijft staan zonder jullie naam: foto's en reacties bij uitjes, vragen en antwoorden in de community en aanbevelingen van bedrijven. Zo hebben andere gezinnen er nog steeds iets aan.",
+    "ui.comp.gezinopheffen.ook_gedeeld_wissen": "Wis ook alles wat we met andere gezinnen deelden",
+    "ui.comp.gezinopheffen.klaar_gedeeld_bewaard": "Jullie gezin en alle privégegevens zijn weg. Wat jullie met andere gezinnen deelden, blijft staan zonder naam. Bedankt dat jullie Nestmundo gebruikten.",
+    "ui.comp.gezinopheffen.gedeeld_intern": "Alleen Nestmundo weet nog welk gezin het plaatste, voor als iemand iets meldt. Je kunt ons altijd vragen ook dat te wissen."
   }
 }

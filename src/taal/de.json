@@ -5702,6 +5702,12 @@
     "spel.tegenpolen.paar.vloed-eb": "Flut/Ebbe",
     "ui.comp.plekreacties.woord.reactie": "Kommentar",
     "ui.comp.plekreacties.woord.bericht": "Nachricht",
-    "ui.kind.games.pixels.pixels.nummer_n": "Nummer {n}"
+    "ui.kind.games.pixels.pixels.nummer_n": "Nummer {n}",
+    "ui.comp.gezinopheffen.lijst_prive": "Zeichnungen, Vorleseaufnahmen, Notizen, Tipps und Pinnwand-Beiträge",
+    "ui.comp.gezinopheffen.lijst_voortgang": "Sterne, Spielzeit, Einstellungen und der Umzugsratgeber",
+    "ui.comp.gezinopheffen.gedeeld_blijft": "Was ihr mit anderen Familien geteilt habt, bleibt ohne euren Namen erhalten: Fotos und Kommentare zu Ausflügen, Fragen und Antworten in der Community und Empfehlungen von Firmen. So haben andere Familien weiterhin etwas davon.",
+    "ui.comp.gezinopheffen.ook_gedeeld_wissen": "Auch alles löschen, was wir mit anderen Familien geteilt haben",
+    "ui.comp.gezinopheffen.klaar_gedeeld_bewaard": "Eure Familie und alle privaten Daten sind gelöscht. Was ihr mit anderen Familien geteilt habt, bleibt ohne Namen erhalten. Danke, dass ihr Nestmundo genutzt habt.",
+    "ui.comp.gezinopheffen.gedeeld_intern": "Nur Nestmundo weiß noch, welche Familie es gepostet hat, falls jemand etwas meldet. Ihr könnt uns jederzeit bitten, auch das zu löschen."
   }
 }

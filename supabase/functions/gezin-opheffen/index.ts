@@ -1,5 +1,8 @@
 // Gezin opheffen (alleen de hoofdouder): alle gegevens, bestanden en inlogs van het gezin worden verwijderd.
-// Volgorde: controleren -> bestanden weg -> gezin weg in de database (alles hangt eraan) -> inlogs weg.
+// Zichtbare bijdragen aan de community (foto's bij uitjes, reacties, vragen en antwoorden, aanbevelingen) blijven
+// staan zonder naam of gezin, tenzij de hoofdouder kiest om ook die te wissen (alles_wissen).
+// Volgorde: controleren -> bewaarde foto's kopiëren naar oud-lid/ -> bestanden weg -> gezin weg in de database
+// (alles hangt eraan) -> inlogs weg.
 // Gebruikt alleen fetch (geen extra pakketten), zodat de functie snel opstart.
 import { corsHeaders, json } from "../_shared/cors.ts";
 
@@ -48,20 +51,32 @@ Deno.serve(async (req) => {
   const ik = await fetch(`${URL_}/auth/v1/user`, { headers: { apikey: KEY, Authorization: auth } }).then((r) => r.ok ? r.json() : null).catch(() => null);
   if (!ik?.id) return json(req, { error: "Log opnieuw in en probeer het nog eens." }, 401);
 
-  const body = await req.json().catch(() => null) as { bevestiging?: string } | null;
+  const body = await req.json().catch(() => null) as { bevestiging?: string; alles_wissen?: boolean } | null;
+  const bewaren = body?.alles_wissen !== true;
   const voor = await api("/rest/v1/rpc/gezin_opheffen_voorbereiden", "POST", { p_user_id: ik.id, p_bevestiging: body?.bevestiging ?? "" });
   if (!voor.ok) return json(req, { error: "Er ging iets mis. Probeer het later nog eens." }, 500);
   const v = voor.data as { fout?: string; family_id?: string; users?: string[]; tickets?: string[] };
   if (v.fout || !v.family_id) return json(req, { error: v.fout ?? "Niet toegestaan." }, 400);
 
   try {
+    // Bewaarde foto's eerst kopiëren naar oud-lid/ (zonder gezins-id in het pad). Lukt dat niet, dan stoppen we:
+    // er is dan nog niets weggehaald.
+    if (bewaren) {
+      const r = await api(`/rest/v1/plek_fotos?select=bestand&status=eq.zichtbaar&family_id=eq.${v.family_id}`);
+      if (!r.ok) throw new Error("fotolijst");
+      for (const f of (r.data as { bestand: string }[] | null) ?? []) {
+        const naam = f.bestand.split("/")[1];
+        const c = await api("/storage/v1/object/copy", "POST", { bucketId: "plek-fotos", sourceKey: f.bestand, destinationKey: `oud-lid/${naam}` });
+        if (!c.ok && c.status !== 409) throw new Error("kopie");
+      }
+    }
     for (const b of ["tekeningen", "voorlezen", "plek-fotos"]) await wisMap(b, v.family_id);
     for (const t of v.tickets ?? []) await wisMap("support-fotos", t);
   } catch {
     return json(req, { error: "Niet alle bestanden konden worden verwijderd. Er is nog niets anders weggehaald; probeer het opnieuw." }, 500);
   }
 
-  const weg = await api("/rest/v1/rpc/gezin_opheffen_uitvoeren", "POST", { p_family_id: v.family_id });
+  const weg = await api("/rest/v1/rpc/gezin_opheffen_uitvoeren", "POST", { p_family_id: v.family_id, p_bewaren: bewaren });
   if (!weg.ok) return json(req, { error: "De bestanden zijn weg, maar het gezin verwijderen lukte niet. Probeer het opnieuw." }, 500);
 
   for (const u of v.users ?? []) {

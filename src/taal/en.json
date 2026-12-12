@@ -5700,6 +5700,12 @@
     "spel.tegenpolen.paar.vloed-eb": "high tide/low tide",
     "ui.comp.plekreacties.woord.reactie": "comment",
     "ui.comp.plekreacties.woord.bericht": "message",
-    "ui.kind.games.pixels.pixels.nummer_n": "number {n}"
+    "ui.kind.games.pixels.pixels.nummer_n": "number {n}",
+    "ui.comp.gezinopheffen.lijst_prive": "drawings, read-aloud recordings, notes, tips and notice board posts",
+    "ui.comp.gezinopheffen.lijst_voortgang": "stars, playtime, settings and the moving guide",
+    "ui.comp.gezinopheffen.gedeeld_blijft": "What you shared with other families stays, without your name: photos and comments on outings, questions and answers in the community, and business recommendations. That way other families can still benefit from it.",
+    "ui.comp.gezinopheffen.ook_gedeeld_wissen": "Also delete everything we shared with other families",
+    "ui.comp.gezinopheffen.klaar_gedeeld_bewaard": "Your family and all private data are gone. What you shared with other families stays, without a name. Thank you for using Nestmundo.",
+    "ui.comp.gezinopheffen.gedeeld_intern": "Only Nestmundo still knows which family posted it, in case someone reports something. You can always ask us to delete that too."
   }
 }
