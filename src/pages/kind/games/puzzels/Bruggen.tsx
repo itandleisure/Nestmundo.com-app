@@ -1,3 +1,4 @@
+import { vertaald } from "../../../../lib/taalpakket";
 import { useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import type { RoundResult } from "../../../../lib/gameLevel";
@@ -8,16 +9,8 @@ import { useRonde } from "./ronde";
 // Eilandbruggen: tik op een eiland en dan op een ander eiland om een brug te bouwen.
 // Nog eens tikken: dubbele brug (vanaf 6-7 jaar), en nog eens: weg.
 
-const UITLEG = {
-  nl: "Tik op een eiland en dan op een ander eiland om een brug te bouwen. Het getal zegt hoeveel bruggen er aan het eiland vastzitten. Bruggen gaan recht en kruisen elkaar niet. Alle eilanden moeten met elkaar verbonden zijn.",
-  en: "Tap an island and then another island to build a bridge. The number says how many bridges connect to the island. Bridges go straight and never cross. All islands must be connected.",
-  es: "Toca una isla y luego otra para construir un puente. El número dice cuántos puentes tiene la isla. Los puentes van rectos y no se cruzan. Todas las islas deben quedar unidas.",
-};
-const DUBBEL = {
-  nl: " Tussen twee eilanden mogen ook twee bruggen: tik nog een keer.",
-  en: " Two islands may have two bridges between them: tap again.",
-  es: " Entre dos islas puede haber dos puentes: toca otra vez.",
-};
+const UITLEG = vertaald("spel.bruggen.tik-op-een-eiland-en-dan-op-een-ander-ei");
+const DUBBEL = vertaald("spel.bruggen.tussen-twee-eilanden-mogen-ook-twee-brug");
 
 export default function Bruggen({ lang = "nl", band = "6-7", startLevel = 1, onRound }: {
   lang?: string; band?: AgeLevel; startLevel?: number; onRound?: (r: RoundResult) => void;
@@ -25,7 +18,7 @@ export default function Bruggen({ lang = "nl", band = "6-7", startLevel = 1, onR
   const ronde = useRonde(startLevel, (l) => maakBruggen(brugConfig(band, l)), onRound);
   const p = ronde.p;
   return (
-    <Kader lang={lang} id="bruggen" titel={tx(lang, { nl: "Eilandbruggen", en: "Island bridges", es: "Puentes entre islas" })} lvl={ronde.lvl}
+    <Kader lang={lang} id="bruggen" titel={tx(lang, vertaald("spel.bruggen.eilandbruggen"))} lvl={ronde.lvl}
       uitleg={tx(lang, UITLEG) + (p.dubbel ? tx(lang, DUBBEL) : "")} voorlezen={band === "3-5" || band === "6-7"}
       klaar={ronde.result !== null} result={ronde.result} onNieuw={ronde.nieuw}>
       <Bord key={ronde.id} lang={lang} p={p} stippen={band === "3-5"} onBegin={ronde.begin} onKlaar={ronde.klaar} />

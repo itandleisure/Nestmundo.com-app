@@ -1,3 +1,4 @@
+import { vertaaldMet } from "../../../../lib/taalpakket";
 // Rebus: een plaatje plus letterwijzigingen geeft een nieuw woord (PEER met P=B wordt BEER).
 // De rebussen worden gemaakt uit de gedeelde woordenschat, dus in elke taal en elke keer anders.
 import type { AgeLevel } from "../../../../lib/ageLevel";
@@ -78,11 +79,11 @@ export function uitspraak(r: Rebus, taal: Taal): string {
   }[taal];
   const delen = r.stappen.map((s) => {
     const l = (x: string) => x.toLowerCase();
-    if (s.soort === "vervang") return { nl: `Maak van de ${l(s.oud)} een ${l(s.nieuw)}.`, en: `Change the ${l(s.oud)} into ${l(s.nieuw)}.`, es: `Cambia la ${l(s.oud)} por ${l(s.nieuw)}.` }[taal];
-    if (s.soort === "weg") return { nl: `Haal de ${l(s.oud)} weg.`, en: `Take away the ${l(s.oud)}.`, es: `Quita la ${l(s.oud)}.` }[taal];
+    if (s.soort === "vervang") return vertaaldMet("spel.rebus.maak-van-de-een", { a: l(s.oud), b: l(s.nieuw) })[taal];
+    if (s.soort === "weg") return vertaaldMet("spel.rebus.haal-de-weg", { a: l(s.oud) })[taal];
     return s.voor
-      ? { nl: `Zet er een ${l(s.nieuw)} voor.`, en: `Put ${l(s.nieuw)} in front.`, es: `Pon una ${l(s.nieuw)} delante.` }[taal]
-      : { nl: `Zet er een ${l(s.nieuw)} achter.`, en: `Put ${l(s.nieuw)} at the end.`, es: `Pon una ${l(s.nieuw)} al final.` }[taal];
+      ? vertaaldMet("spel.rebus.zet-er-een-voor", { a: l(s.nieuw) })[taal]
+      : vertaaldMet("spel.rebus.zet-er-een-achter", { a: l(s.nieuw) })[taal];
   });
   return [zin.dit, ...delen, zin.wat].join(" ");
 }

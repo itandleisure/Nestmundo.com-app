@@ -1,3 +1,4 @@
+import { vertaald } from "../../../../lib/taalpakket";
 import { useEffect, useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import type { RoundResult } from "../../../../lib/gameLevel";
@@ -11,16 +12,8 @@ import { TaalKeuze, Toetsen } from "./Toetsen";
 // Rebus: wat is het plaatje, en wat wordt het woord als je de letters verandert?
 // Kleuters en beginnende lezers horen de rebus en kiezen het goede plaatje.
 
-const UITLEG_KIES = {
-  nl: "Luister naar de rebus en kies het goede plaatje. Tik op 🔊 om het nog eens te horen.",
-  en: "Listen to the rebus and pick the right picture. Tap 🔊 to hear it again.",
-  es: "Escucha el jeroglífico y elige el dibujo correcto. Toca 🔊 para oírlo otra vez.",
-};
-const UITLEG_TYP = {
-  nl: "Wat is het plaatje? Verander de letters zoals erbij staat. P=B: maak van de P een B. −T: haal de T weg. Een getal is de plek van de letter.",
-  en: "What is the picture? Change the letters as shown. P=B: change P into B. −T: take away the T. A number is the position of the letter.",
-  es: "¿Qué es el dibujo? Cambia las letras como se indica. P=B: cambia la P por B. −T: quita la T. Un número es el lugar de la letra.",
-};
+const UITLEG_KIES = vertaald("spel.rebus.luister-naar-de-rebus-en-kies-het-goede");
+const UITLEG_TYP = vertaald("spel.rebus.wat-is-het-plaatje-verander-de-letters-z");
 
 export default function Rebus({ lang = "nl", band = "6-7", startLevel = 1, onRound }: {
   lang?: string; band?: AgeLevel; startLevel?: number; onRound?: (r: RoundResult) => void;
@@ -35,7 +28,7 @@ function RebusSpel({ lang, taal, setTaal, band, startLevel, onRound }: {
   const ronde = useRonde(startLevel, (l) => ({ cfg: rebusConfig(band, l), lijst: maakRebussen(rebusConfig(band, l), taal) }), onRound);
   const { cfg, lijst } = ronde.p;
   return (
-    <Kader lang={lang} id="rebus" titel={tx(lang, { nl: "Rebus", en: "Rebus", es: "Jeroglífico" })} lvl={ronde.lvl}
+    <Kader lang={lang} id="rebus" titel={tx(lang, vertaald("spel.rebus.rebus"))} lvl={ronde.lvl}
       uitleg={tx(lang, cfg.kiezen ? UITLEG_KIES : UITLEG_TYP)} voorlezen={cfg.kiezen}
       klaar={ronde.result !== null} result={ronde.result} onNieuw={ronde.nieuw}>
       <TaalKeuze taal={taal} onTaal={setTaal} />

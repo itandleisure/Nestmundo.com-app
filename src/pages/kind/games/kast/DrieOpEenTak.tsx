@@ -1,3 +1,4 @@
+import { vertaald } from "../../../../lib/taalpakket";
 import { useEffect, useState } from "react";
 import Kader, { tx } from "../puzzels/Kader";
 import { useRonde } from "../puzzels/ronde";
@@ -31,11 +32,7 @@ function vogelZet(b: Vak[], slim: number): number {
   return zetten[Math.floor(Math.random() * zetten.length)];
 }
 
-const UITLEG = {
-  nl: "Jij legt blaadjes, de vogel legt bessen. Wie het eerst drie op een rij heeft, wint!",
-  en: "You place leaves, the bird places berries. Three in a row wins!",
-  es: "Tú pones hojas, el pájaro pone bayas. ¡Gana quien haga tres en raya!",
-};
+const UITLEG = vertaald("spel.drieopeentak.jij-legt-blaadjes-de-vogel-legt-bessen-w");
 
 export default function DrieOpEenTak({ lang = "nl", band = "6-7", startLevel = 1, onRound }: SpelProps) {
   // Slimheid van de vogel: kans dat hij de beste zet doet.
@@ -66,11 +63,11 @@ export default function DrieOpEenTak({ lang = "nl", band = "6-7", startLevel = 1
     }, 450);
   }
   const w = winnaar(b);
-  const titel = uitslag === "win" ? tx(lang, { nl: "Jij hebt gewonnen!", en: "You won!", es: "¡Has ganado!" })
-    : uitslag === "gelijk" ? tx(lang, { nl: "Gelijkspel! Allebei knap.", en: "A draw! Well played.", es: "¡Empate! Bien jugado." })
-    : tx(lang, { nl: "De vogel had drie op een rij. Nog een keer?", en: "The bird got three in a row. Again?", es: "El pájaro hizo tres en raya. ¿Otra vez?" });
+  const titel = uitslag === "win" ? tx(lang, vertaald("spel.drieopeentak.jij-hebt-gewonnen"))
+    : uitslag === "gelijk" ? tx(lang, vertaald("spel.drieopeentak.gelijkspel-allebei-knap"))
+    : tx(lang, vertaald("spel.drieopeentak.de-vogel-had-drie-op-een-rij-nog-een-kee"));
   return (
-    <Kader lang={lang} id="drieopeentak" titel={tx(lang, { nl: "Drie op een tak", en: "Three on a branch", es: "Tres en la rama" })} lvl={ronde.lvl}
+    <Kader lang={lang} id="drieopeentak" titel={tx(lang, vertaald("spel.drieopeentak.drie-op-een-tak"))} lvl={ronde.lvl}
       uitleg={tx(lang, UITLEG)} voorlezen={leest(band)} klaar={uitslag !== null} result={ronde.result} onNieuw={ronde.nieuw}
       klaarTitel={titel} rustig={uitslag === "verlies"}>
       <div className="ks-bord ks-ttt">

@@ -266,8 +266,11 @@ een plaatje en optioneel het geboortejaar. Geen locatie.
 
 Alle teksten van één taal staan in één taalpakket: `src/taal/nl.json`, `es.json`, `en.json`. De code kent alleen vaste
 sleutels (`woord.hond`, `kassa.appel`, `woordzoeker.dieren.hond`, `kleur.rood`, `plaatje.vis`), zie `src/lib/taalpakket.ts`.
-Nu op pakketten: de woordjes, het winkeltje, de woordzoeker (ook Raad het woord en de puzzels die die woorden gebruiken)
-en Pixelnest. Nog niet: klokkijken (grammatica per taal in code), de zinnen voor ouders en de knoppen van de spelletjes.
+Op pakketten: de woordjes, het winkeltje, de woordzoeker, Pixelnest, klokkijken (`klok.*`, ook hoe je een tijd zegt:
+per stuk van het uur een zinnetje met invulplekken, zie `src/pages/kind/klok/tijd.ts`), de zinnen voor ouders (`zin.*`;
+uitspraak, tips en uitleg staan in het pakket van wie leest, nu Nederlands) en de knoppen en uitleg van de spelletjes
+(`spel.*`, `app.samen.*`). Een tekst met invulplekken gebruikt `vertaaldMet("sleutel", { a: … })`.
+Nog in code: taalnamen in de Nederlandse ouderschermen, Opa/Oma in zeven talen en het verhuisverhaal per bestemming.
 
 - **Database**: tabel `taalpakketten` (migratie `20261212100000_taalpakketten.sql`). Lezen mag iedereen, wijzigen alleen
   de beheerder. Elke wijziging krijgt vanzelf een nieuwe `versie`; de app haalt bij het opstarten alleen nieuwere pakketten op

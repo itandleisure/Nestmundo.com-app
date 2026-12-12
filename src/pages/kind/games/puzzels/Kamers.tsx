@@ -1,3 +1,4 @@
+import { vertaald } from "../../../../lib/taalpakket";
 import { useMemo, useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import type { RoundResult } from "../../../../lib/gameLevel";
@@ -9,19 +10,11 @@ import { useRonde } from "./ronde";
 
 const KAMERKLEUR = ["#fdf0dc", "#e3f6ef", "#eef4fa", "#fbe6ed", "#efe6f7", "#dcf3f5", "#f7f3ee"];
 
-const UITLEG = {
-  nl: "Een kamer met 3 vakjes krijgt 1, 2 en 3. Een kamer met 4 vakjes krijgt 1 tot en met 4. Dezelfde cijfers mogen elkaar niet raken, ook niet schuin.",
-  en: "A room with 3 squares gets 1, 2 and 3. A room with 4 squares gets 1 to 4. The same numbers may not touch, not even diagonally.",
-  es: "Una habitación de 3 casillas lleva 1, 2 y 3. Una de 4 casillas lleva del 1 al 4. Los números iguales no pueden tocarse, ni en diagonal.",
-};
-const UITLEG_STIP = {
-  nl: "Elke kleur is een kamer. Een kamer met 2 vakjes krijgt 1 stip en 2 stippen. Hetzelfde aantal stippen mag elkaar niet raken.",
-  en: "Each colour is a room. A room with 2 squares gets 1 dot and 2 dots. The same number of dots may not touch.",
-  es: "Cada color es una habitación. Una habitación de 2 casillas lleva 1 punto y 2 puntos. El mismo número de puntos no puede tocarse.",
-};
-const CHECK = { nl: "Controleer", en: "Check", es: "Comprobar" };
-const FOUT = { nl: "vakjes kloppen nog niet", en: "squares are not right yet", es: "casillas aún no están bien" };
-const GOED = { nl: "Alles klopt tot nu toe!", en: "Everything is correct so far!", es: "¡Todo correcto hasta ahora!" };
+const UITLEG = vertaald("spel.kamers.een-kamer-met-3-vakjes-krijgt-1-2-en-3-e");
+const UITLEG_STIP = vertaald("spel.kamers.elke-kleur-is-een-kamer-een-kamer-met-2");
+const CHECK = vertaald("spel.kamers.controleer");
+const FOUT = vertaald("spel.kamers.vakjes-kloppen-nog-niet");
+const GOED = vertaald("spel.kamers.alles-klopt-tot-nu-toe");
 
 export function Stippen({ v }: { v: number }) {
   return <span className="pz-stippen" aria-label={String(v)}>{Array.from({ length: v }, (_, i) => <i key={i} />)}</span>;
@@ -33,7 +26,7 @@ export default function Kamers({ lang = "nl", band = "6-7", startLevel = 1, onRo
   const ronde = useRonde(startLevel, (l) => ({ cfg: kamersConfig(band, l), p: maakKamers(kamersConfig(band, l)) }), onRound);
   const { cfg, p } = ronde.p;
   return (
-    <Kader lang={lang} id="kamers" titel={tx(lang, { nl: "Cijferkamers", en: "Number rooms", es: "Habitaciones de números" })}
+    <Kader lang={lang} id="kamers" titel={tx(lang, vertaald("spel.kamers.cijferkamers"))}
       lvl={ronde.lvl} uitleg={tx(lang, cfg.stippen ? UITLEG_STIP : UITLEG)} voorlezen={band === "3-5" || band === "6-7"}
       klaar={ronde.result !== null} result={ronde.result} onNieuw={ronde.nieuw}>
       <Bord key={ronde.id} lang={lang} p={p} stippen={cfg.stippen} later={band === "10-12"} onBegin={ronde.begin} onKlaar={ronde.klaar} />

@@ -1,3 +1,4 @@
+import { vertaald } from "../../../../lib/taalpakket";
 import { useEffect, useState } from "react";
 import Kader, { TIP, tx } from "../puzzels/Kader";
 import { useRonde } from "../puzzels/ronde";
@@ -64,10 +65,10 @@ export default function Lantaarntjes({ lang = "nl", band = "6-7", startLevel = 1
     setTips((t) => t + 1); setFlits(i); setTimeout(() => setFlits(null), 1200); tik(i, 1);
   }
   return (
-    <Kader lang={lang} id="lantaarntjes" titel={tx(lang, { nl: "Lantaarntjes", en: "Lanterns", es: "Farolillos" })} lvl={ronde.lvl}
-      uitleg={tx(lang, { nl: "Tik op een lantaarn: hij gaat aan of uit, en de lantaarns ernaast ook. Laat ze allemaal branden!", en: "Tap a lantern: it switches, and so do the ones next to it. Light them all!", es: "Toca un farolillo: cambia él y los de al lado. ¡Enciéndelos todos!" })}
+    <Kader lang={lang} id="lantaarntjes" titel={tx(lang, vertaald("spel.lantaarntjes.lantaarntjes"))} lvl={ronde.lvl}
+      uitleg={tx(lang, vertaald("spel.lantaarntjes.tik-op-een-lantaarn-hij-gaat-aan-of-uit"))}
       voorlezen={leest(band)} klaar={af} result={ronde.result} onNieuw={ronde.nieuw}
-      klaarTitel={tx(lang, { nl: "Alle lantaarns branden!", en: "All lanterns are lit!", es: "¡Todos los farolillos brillan!" })}
+      klaarTitel={tx(lang, vertaald("spel.lantaarntjes.alle-lantaarns-branden"))}
       extra={<div className="row pz-tools"><button className="secondary" onClick={tip}>{tx(lang, TIP)}</button></div>}>
       <div className={`ks-bord lt-bord ${af ? "af" : ""}`} style={{ gridTemplateColumns: `repeat(${c.n}, 1fr)` }}>
         {st.b.map((aan, i) => (

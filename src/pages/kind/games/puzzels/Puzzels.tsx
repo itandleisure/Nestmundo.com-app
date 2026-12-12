@@ -1,3 +1,4 @@
+import { vertaald } from "../../../../lib/taalpakket";
 import { useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import { telSpelStart, useGameLevel } from "../../../../lib/gameLevel";
@@ -26,19 +27,19 @@ import "./puzzels.css";
 // bijgehouden in learn_levels met subject "spel-<puzzel>".
 
 const PUZZELS = [
-  { id: "sudoku", emoji: "🔢", naam: { nl: "Sudoku", en: "Sudoku", es: "Sudoku" }, C: Sudoku },
-  { id: "woordzoeker", emoji: "🔎", naam: { nl: "Woordzoeker", en: "Word search", es: "Sopa de letras" }, C: Woordzoeker },
-  { id: "kamers", emoji: "🧱", naam: { nl: "Cijferkamers", en: "Number rooms", es: "Habitaciones" }, C: Kamers },
-  { id: "zonmaan", emoji: "🌗", naam: { nl: "Zon en Maan", en: "Sun and Moon", es: "Sol y Luna" }, C: ZonMaan },
-  { id: "tentjes", emoji: "⛺", naam: { nl: "Tentjes", en: "Tents", es: "Tiendas" }, C: Tentjes },
-  { id: "bruggen", emoji: "🌉", naam: { nl: "Eilandbruggen", en: "Island bridges", es: "Puentes" }, C: Bruggen },
-  { id: "doolhof", emoji: "🌀", naam: { nl: "Doolhof", en: "Maze", es: "Laberinto" }, C: Doolhof },
-  { id: "verbind", emoji: "✏️", naam: { nl: "Verbind de stippen", en: "Connect the dots", es: "Une los puntos" }, C: Verbind },
-  { id: "rebus", emoji: "🧠", naam: { nl: "Rebus", en: "Rebus", es: "Jeroglífico" }, C: Rebus },
-  { id: "kruiswoord", emoji: "📝", naam: { nl: "Kruiswoord", en: "Crossword", es: "Crucigrama" }, C: Kruiswoord },
-  { id: "tegenpolen", emoji: "↔️", naam: { nl: "Tegenpolen", en: "Opposites", es: "Contrarios" }, C: Tegenpolen },
-  { id: "cijferleggen", emoji: "🔟", naam: { nl: "Cijferleggen", en: "Number fit", es: "Encaja números" }, C: Cijferleggen },
-  { id: "verschillen", emoji: "🔍", naam: { nl: "Zoek de verschillen", en: "Spot the difference", es: "Busca las diferencias" }, C: Verschillen },
+  { id: "sudoku", emoji: "🔢", naam: vertaald("spel.puzzels.sudoku"), C: Sudoku },
+  { id: "woordzoeker", emoji: "🔎", naam: vertaald("spel.puzzels.woordzoeker"), C: Woordzoeker },
+  { id: "kamers", emoji: "🧱", naam: vertaald("spel.puzzels.cijferkamers"), C: Kamers },
+  { id: "zonmaan", emoji: "🌗", naam: vertaald("spel.puzzels.zon-en-maan"), C: ZonMaan },
+  { id: "tentjes", emoji: "⛺", naam: vertaald("spel.puzzels.tentjes"), C: Tentjes },
+  { id: "bruggen", emoji: "🌉", naam: vertaald("spel.puzzels.eilandbruggen"), C: Bruggen },
+  { id: "doolhof", emoji: "🌀", naam: vertaald("spel.puzzels.doolhof"), C: Doolhof },
+  { id: "verbind", emoji: "✏️", naam: vertaald("spel.puzzels.verbind-de-stippen"), C: Verbind },
+  { id: "rebus", emoji: "🧠", naam: vertaald("spel.puzzels.rebus"), C: Rebus },
+  { id: "kruiswoord", emoji: "📝", naam: vertaald("spel.puzzels.kruiswoord"), C: Kruiswoord },
+  { id: "tegenpolen", emoji: "↔️", naam: vertaald("spel.puzzels.tegenpolen"), C: Tegenpolen },
+  { id: "cijferleggen", emoji: "🔟", naam: vertaald("spel.puzzels.cijferleggen"), C: Cijferleggen },
+  { id: "verschillen", emoji: "🔍", naam: vertaald("spel.puzzels.zoek-de-verschillen"), C: Verschillen },
 ] as const;
 type PuzzelId = (typeof PUZZELS)[number]["id"];
 
@@ -57,8 +58,8 @@ export default function Puzzels({ memberId, lang = "nl", band, onKeuze }: {
   const kies = (id: PuzzelId | null) => { setKeuze(id); onKeuze?.(id !== null); if (id) telSpelStart(memberId, id); };
   if (!keuze) {
     const zichtbaar = PUZZELS.filter((p) => { const g = PER_GROEP[band] ?? "alles"; return g === "alles" || g.includes(p.id); });
-    const kop = tx(lang, { nl: "Welke puzzel kies je?", en: "Which puzzle do you pick?", es: "¿Qué puzle eliges?" });
-    const sub = tx(lang, { nl: "Elke puzzel wordt een beetje moeilijker als het goed gaat.", en: "Every puzzle gets a little harder when you do well.", es: "Cada puzle se vuelve un poco más difícil si lo haces bien." });
+    const kop = tx(lang, vertaald("spel.puzzels.welke-puzzel-kies-je"));
+    const sub = tx(lang, vertaald("spel.puzzels.elke-puzzel-wordt-een-beetje-moeilijker"));
     return (
       <div className="pz-menu">
         <Welkom tekst={kop} sub={sub} voorlezen={() => speak(kop, lang)} rechts={<VakIcoon naam="puzzels" size={64} />} />
@@ -73,7 +74,7 @@ export default function Puzzels({ memberId, lang = "nl", band, onKeuze }: {
   const p = PUZZELS.find((x) => x.id === keuze)!;
   return (
     <>
-      <button className="nest-terug" onClick={() => kies(null)} style={{ marginBottom: ".6rem", border: 0 }}>← {tx(lang, { nl: "Andere puzzels", en: "Other puzzles", es: "Otros puzles" })}</button>
+      <button className="nest-terug" onClick={() => kies(null)} style={{ marginBottom: ".6rem", border: 0 }}>← {tx(lang, vertaald("spel.puzzels.andere-puzzels"))}</button>
       <PuzzelSluiten.Provider value={() => kies(null)}>
         <Speel key={p.id} id={p.id} C={p.C} memberId={memberId} lang={lang} band={band} />
       </PuzzelSluiten.Provider>

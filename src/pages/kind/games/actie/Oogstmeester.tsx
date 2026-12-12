@@ -1,3 +1,4 @@
+import { vertaald } from "../../../../lib/taalpakket";
 import { useEffect, useRef, useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import { useGameLevel, type RoundResult } from "../../../../lib/gameLevel";
@@ -36,9 +37,9 @@ function cfgVoor(band: AgeLevel, n: number): Cfg {
 export const bedrag = (euro: boolean, n: number) => (euro ? `€ ${(n / 100).toFixed(2).replace(".", ",")}` : `🪙 ${n}`);
 
 const T: Record<string, Tekst> = {
-  uitleg: { nl: "Tik waar de maaier heen moet. Maai alles en breng het naar de schuur!", en: "Tap where the harvester should go. Harvest everything and bring it to the barn!", es: "Toca adónde debe ir la cosechadora. ¡Cosecha todo y llévalo al granero!" },
-  vol: { nl: "Vol! Naar de schuur!", en: "Full! To the barn!", es: "¡Lleno! ¡Al granero!" },
-  gewonnen: { nl: "Hoera! Jij bent de Oogstmeester!", en: "Hooray! You are the Harvest Master!", es: "¡Hurra! ¡Eres el maestro de la cosecha!" },
+  uitleg: vertaald("spel.oogstmeester.tik-waar-de-maaier-heen-moet-maai-alles"),
+  vol: vertaald("spel.oogstmeester.vol-naar-de-schuur"),
+  gewonnen: vertaald("spel.oogstmeester.hoera-jij-bent-de-oogstmeester"),
 };
 
 class Wereld {

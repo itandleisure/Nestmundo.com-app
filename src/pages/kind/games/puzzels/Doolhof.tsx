@@ -1,3 +1,4 @@
+import { vertaald } from "../../../../lib/taalpakket";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import type { RoundResult } from "../../../../lib/gameLevel";
@@ -7,18 +8,10 @@ import { useRonde } from "./ronde";
 
 // Doolhof: veeg met je vinger door de gangen (of gebruik de pijltjestoetsen).
 
-const UITLEG = {
-  nl: "Veeg met je vinger door de gangen en breng het dier naar zijn eten.",
-  en: "Swipe through the paths and bring the animal to its food.",
-  es: "Desliza el dedo por los pasillos y lleva al animal hasta su comida.",
-};
-const SLEUTEL = {
-  nl: " Het eten zit op slot 🔒, dus haal onderweg de sleutel 🔑. Er zijn meerdere wegen: zoek de kortste!",
-  en: " The food is locked 🔒, so pick up the key 🔑 on the way. There are several paths: find the shortest!",
-  es: " La comida está bajo llave 🔒, así que recoge la llave 🔑 por el camino. Hay varios caminos: ¡busca el más corto!",
-};
-const ZOOM_IN = { nl: "🔍 Groter", en: "🔍 Zoom in", es: "🔍 Acercar" };
-const ZOOM_UIT = { nl: "🗺️ Hele doolhof", en: "🗺️ Whole maze", es: "🗺️ Todo el laberinto" };
+const UITLEG = vertaald("spel.doolhof.veeg-met-je-vinger-door-de-gangen-en-bre");
+const SLEUTEL = vertaald("spel.doolhof.het-eten-zit-op-slot-dus-haal-onderweg-d");
+const ZOOM_IN = vertaald("spel.doolhof.groter");
+const ZOOM_UIT = vertaald("spel.doolhof.hele-doolhof");
 const ZOOM_KEY = "nm-doolhof-zoom";
 
 // Groot doolhof op een klein scherm: standaard ingezoomd. De keuze van het kind wordt onthouden (alleen op dit toestel).
@@ -34,7 +27,7 @@ export default function Doolhof({ lang = "nl", band = "6-7", startLevel = 1, onR
   const ronde = useRonde(startLevel, (l) => ({ d: maakDoolhof(doolhofConfig(band, l)), f: FIGUREN[Math.floor(Math.random() * FIGUREN.length)] }), onRound);
   const { d, f } = ronde.p;
   return (
-    <Kader lang={lang} id="doolhof" titel={tx(lang, { nl: "Doolhof", en: "Maze", es: "Laberinto" })} lvl={ronde.lvl}
+    <Kader lang={lang} id="doolhof" titel={tx(lang, vertaald("spel.doolhof.doolhof"))} lvl={ronde.lvl}
       uitleg={tx(lang, UITLEG) + (d.sleutel !== null ? tx(lang, SLEUTEL) : "")} voorlezen={band === "3-5" || band === "6-7"}
       klaar={ronde.result !== null} result={ronde.result} onNieuw={ronde.nieuw}>
       <Bord key={ronde.id} lang={lang} d={d} wie={f.wie} doelEmoji={f.doel} onBegin={ronde.begin} onKlaar={ronde.klaar} />

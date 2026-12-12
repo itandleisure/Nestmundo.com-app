@@ -1,3 +1,4 @@
+import { vertaald, vertaaldMet } from "../../../../lib/taalpakket";
 import { useEffect, useRef, useState } from "react";
 import Kader, { tx } from "../puzzels/Kader";
 import { useRonde } from "../puzzels/ronde";
@@ -77,12 +78,12 @@ export default function Vogelzang({ lang = "nl", band = "6-7", startLevel = 1, o
     timers.current.push(window.setTimeout(() => speelVoor(r), 500));
   }
   return (
-    <Kader lang={lang} id="vogelzang" titel={tx(lang, { nl: "Vogelzang", en: "Birdsong", es: "Canto de pájaros" })} lvl={ronde.lvl}
-      uitleg={tx(lang, { nl: "Luister en kijk welke vogels zingen. Tik ze daarna in dezelfde volgorde na. Elke keer komt er een toon bij!", en: "Listen and watch which birds sing. Then tap them in the same order. Each time a note is added!", es: "Escucha qué pájaros cantan. Luego tócalos en el mismo orden. ¡Cada vez hay una nota más!" })}
+    <Kader lang={lang} id="vogelzang" titel={tx(lang, vertaald("spel.vogelzang.vogelzang"))} lvl={ronde.lvl}
+      uitleg={tx(lang, vertaald("spel.vogelzang.luister-en-kijk-welke-vogels-zingen-tik"))}
       voorlezen={leest(band)} klaar={eind !== null} result={ronde.result} onNieuw={ronde.nieuw} rustig={eind === "op"}
-      klaarTitel={eind === "win" ? tx(lang, { nl: `Prachtig! Je zong ${c.doel} tonen na.`, en: `Beautiful! You sang ${c.doel} notes.`, es: `¡Precioso! Cantaste ${c.doel} notas.` }) : tx(lang, { nl: `Je kwam tot ${reeks.length - 1} tonen. Nog een keer?`, en: `You reached ${reeks.length - 1} notes. Again?`, es: `Llegaste a ${reeks.length - 1} notas. ¿Otra vez?` })}>
+      klaarTitel={eind === "win" ? tx(lang, vertaaldMet("spel.vogelzang.prachtig-je-zong-tonen-na", { a: c.doel })) : tx(lang, vertaaldMet("spel.vogelzang.je-kwam-tot-tonen-nog-een-keer", { a: reeks.length - 1 }))}>
       <div className="vz-status">
-        <span className={`vz-oor ${luisteren ? "aan" : ""}`}>{luisteren ? tx(lang, { nl: "👂 Luister…", en: "👂 Listen…", es: "👂 Escucha…" }) : tx(lang, { nl: "👆 Jouw beurt!", en: "👆 Your turn!", es: "👆 ¡Tu turno!" })}</span>
+        <span className={`vz-oor ${luisteren ? "aan" : ""}`}>{luisteren ? tx(lang, vertaald("spel.vogelzang.luister")) : tx(lang, vertaald("spel.vogelzang.jouw-beurt"))}</span>
         <span className="kw-teller">{Array.from({ length: c.doel }, (_, i) => <i key={i} className={i < reeks.length - (luisteren ? 1 : 0) ? "aan" : ""} />)}</span>
       </div>
       <div className="ks-bord vz-tak">

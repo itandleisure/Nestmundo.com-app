@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { functionsUrl, publishableKey, supabase } from "./supabase";
 import type { SamenSpelId, Speler } from "../../supabase/functions/_shared/samen/index.ts";
 import { verversInBeeld } from "./verversen";
+import { meertalig, pakket, tekst, vertaald, type Vertaald } from "./taalpakket";
 
 export type { SamenSpelId } from "../../supabase/functions/_shared/samen/index.ts";
 
@@ -14,47 +15,49 @@ export type { SamenSpelId } from "../../supabase/functions/_shared/samen/index.t
 // ---------------------------------------------------------------
 type Taal = "nl" | "es" | "en";
 export const BIJVOEGLIJK: Record<string, Record<Taal, string>> = {
-  snel: { nl: "Snelle", en: "Speedy", es: "veloz" },
-  dapper: { nl: "Dappere", en: "Brave", es: "valiente" },
-  vrolijk: { nl: "Vrolijke", en: "Happy", es: "alegre" },
-  sterk: { nl: "Sterke", en: "Strong", es: "fuerte" },
-  slim: { nl: "Slimme", en: "Clever", es: "brillante" },
-  stoer: { nl: "Stoere", en: "Cool", es: "genial" },
-  wild: { nl: "Wilde", en: "Wild", es: "salvaje" },
-  vrij: { nl: "Vrije", en: "Free", es: "libre" },
-  blij: { nl: "Blije", en: "Cheerful", es: "feliz" },
-  groot: { nl: "Grote", en: "Mighty", es: "grande" },
-  lenig: { nl: "Lenige", en: "Nimble", es: "ágil" },
-  kalm: { nl: "Kalme", en: "Calm", es: "paciente" },
-  taai: { nl: "Taaie", en: "Tough", es: "tenaz" },
-  sprankel: { nl: "Sprankelende", en: "Sparkly", es: "chispeante" },
+  snel: vertaald("app.samen.snelle"),
+  dapper: vertaald("app.samen.dappere"),
+  vrolijk: vertaald("app.samen.vrolijke"),
+  sterk: vertaald("app.samen.sterke"),
+  slim: vertaald("app.samen.slimme"),
+  stoer: vertaald("app.samen.stoere"),
+  wild: vertaald("app.samen.wilde"),
+  vrij: vertaald("app.samen.vrije"),
+  blij: vertaald("app.samen.blije"),
+  groot: vertaald("app.samen.grote"),
+  lenig: vertaald("app.samen.lenige"),
+  kalm: vertaald("app.samen.kalme"),
+  taai: vertaald("app.samen.taaie"),
+  sprankel: vertaald("app.samen.sprankelende"),
 };
+const dier = (id: string, icoon: string) => meertalig("app.samen.dier." + id, { icoon }) as { icoon: string } & Vertaald;
 export const DIEREN: Record<string, { icoon: string } & Record<Taal, string>> = {
-  uil: { icoon: "🦉", nl: "Uil", en: "Owl", es: "Búho" },
-  vos: { icoon: "🦊", nl: "Vos", en: "Fox", es: "Zorro" },
-  panda: { icoon: "🐼", nl: "Panda", en: "Panda", es: "Panda" },
-  dolfijn: { icoon: "🐬", nl: "Dolfijn", en: "Dolphin", es: "Delfín" },
-  tijger: { icoon: "🐯", nl: "Tijger", en: "Tiger", es: "Tigre" },
-  leeuw: { icoon: "🦁", nl: "Leeuw", en: "Lion", es: "León" },
-  beer: { icoon: "🐻", nl: "Beer", en: "Bear", es: "Oso" },
-  haas: { icoon: "🐇", nl: "Haas", en: "Hare", es: "Liebre" },
-  egel: { icoon: "🦔", nl: "Egel", en: "Hedgehog", es: "Erizo" },
-  schildpad: { icoon: "🐢", nl: "Schildpad", en: "Turtle", es: "Tortuga" },
-  pinguin: { icoon: "🐧", nl: "Pinguïn", en: "Penguin", es: "Pingüino" },
-  koala: { icoon: "🐨", nl: "Koala", en: "Koala", es: "Koala" },
-  otter: { icoon: "🦦", nl: "Otter", en: "Otter", es: "Nutria" },
-  valk: { icoon: "🦅", nl: "Valk", en: "Falcon", es: "Halcón" },
-  eekhoorn: { icoon: "🐿️", nl: "Eekhoorn", en: "Squirrel", es: "Ardilla" },
-  walvis: { icoon: "🐳", nl: "Walvis", en: "Whale", es: "Ballena" },
+  uil: dier("uil", "🦉"),
+  vos: dier("vos", "🦊"),
+  panda: dier("panda", "🐼"),
+  dolfijn: dier("dolfijn", "🐬"),
+  tijger: dier("tijger", "🐯"),
+  leeuw: dier("leeuw", "🦁"),
+  beer: dier("beer", "🐻"),
+  haas: dier("haas", "🐇"),
+  egel: dier("egel", "🦔"),
+  schildpad: dier("schildpad", "🐢"),
+  pinguin: dier("pinguin", "🐧"),
+  koala: dier("koala", "🐨"),
+  otter: dier("otter", "🦦"),
+  valk: dier("valk", "🦅"),
+  eekhoorn: dier("eekhoorn", "🐿️"),
+  walvis: dier("walvis", "🐳"),
 };
 
 export interface Bijnaam { bijnaam_a: string | null; bijnaam_b: string | null; nummer: number | null }
 
 export function bijnaamTekst(b: Bijnaam, taal = "nl"): string {
-  const t = (["nl", "es", "en"].includes(taal) ? taal : "nl") as Taal;
+  const t = (pakket(taal) ? taal : "nl") as Taal;
   const a = BIJVOEGLIJK[b.bijnaam_a ?? ""]?.[t] ?? "";
   const d = DIEREN[b.bijnaam_b ?? ""]?.[t] ?? "";
-  const woorden = t === "es" ? `${d} ${a}` : `${a} ${d}`;
+  // Volgorde per taal: "Snelle Vos", maar "Zorro veloz" ("app.samen.bijnaam").
+  const woorden = tekst(t, "app.samen.bijnaam").replace("{a}", a).replace("{d}", d);
   return `${woorden.trim()} ${b.nummer ?? ""}`.trim();
 }
 export const bijnaamIcoon = (b: Bijnaam) => DIEREN[b.bijnaam_b ?? ""]?.icoon ?? "🐣";

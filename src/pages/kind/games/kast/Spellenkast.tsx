@@ -1,3 +1,4 @@
+import { vertaald } from "../../../../lib/taalpakket";
 import { useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import { telSpelStart, useGameLevel } from "../../../../lib/gameLevel";
@@ -24,16 +25,16 @@ import "./kast.css";
 // Elk spel heeft een eigen niveau (1-5) binnen de leeftijdsgroep, in learn_levels met subject "spel-<id>".
 
 const SPELLEN = [
-  { id: "drieopeentak", naam: { nl: "Drie op een tak", en: "Three on a branch", es: "Tres en la rama" }, C: DrieOpEenTak, groepen: "alle" },
-  { id: "vierinhetnest", naam: { nl: "Vier in het nest", en: "Four in the nest", es: "Cuatro en el nido" }, C: VierInHetNest, groepen: "alle" },
-  { id: "vogelzang", naam: { nl: "Vogelzang", en: "Birdsong", es: "Canto de pájaros" }, C: Vogelzang, groepen: "alle" },
-  { id: "kiekeboemollen", naam: { nl: "Kiekeboe-mollen", en: "Peekaboo moles", es: "Topos cucú" }, C: KiekeboeMollen, groepen: "alle" },
-  { id: "schuifplaatje", naam: { nl: "Schuifplaatje", en: "Slide picture", es: "Imagen deslizante" }, C: Schuifplaatje, groepen: "alle" },
-  { id: "lantaarntjes", naam: { nl: "Lantaarntjes", en: "Lanterns", es: "Farolillos" }, C: Lantaarntjes, groepen: "6+" },
-  { id: "kronkelworm", naam: { nl: "Kronkelworm", en: "Wiggle worm", es: "Gusano zigzag" }, C: Kronkelworm, groepen: "6+" },
-  { id: "nestjesstapelen", naam: { nl: "Nestjes stapelen", en: "Nest stacker", es: "Apila nidos" }, C: NestjesStapelen, groepen: "6+" },
-  { id: "schelpenstrand", naam: { nl: "Schelpenstrand", en: "Shell beach", es: "Playa de conchas" }, C: Schelpenstrand, groepen: "6+" },
-  { id: "raadhetwoord", naam: { nl: "Raad het woord", en: "Guess the word", es: "Adivina la palabra" }, C: RaadHetWoord, groepen: "6+" },
+  { id: "drieopeentak", naam: vertaald("spel.spellenkast.drie-op-een-tak"), C: DrieOpEenTak, groepen: "alle" },
+  { id: "vierinhetnest", naam: vertaald("spel.spellenkast.vier-in-het-nest"), C: VierInHetNest, groepen: "alle" },
+  { id: "vogelzang", naam: vertaald("spel.spellenkast.vogelzang"), C: Vogelzang, groepen: "alle" },
+  { id: "kiekeboemollen", naam: vertaald("spel.spellenkast.kiekeboe-mollen"), C: KiekeboeMollen, groepen: "alle" },
+  { id: "schuifplaatje", naam: vertaald("spel.spellenkast.schuifplaatje"), C: Schuifplaatje, groepen: "alle" },
+  { id: "lantaarntjes", naam: vertaald("spel.spellenkast.lantaarntjes"), C: Lantaarntjes, groepen: "6+" },
+  { id: "kronkelworm", naam: vertaald("spel.spellenkast.kronkelworm"), C: Kronkelworm, groepen: "6+" },
+  { id: "nestjesstapelen", naam: vertaald("spel.spellenkast.nestjes-stapelen"), C: NestjesStapelen, groepen: "6+" },
+  { id: "schelpenstrand", naam: vertaald("spel.spellenkast.schelpenstrand"), C: Schelpenstrand, groepen: "6+" },
+  { id: "raadhetwoord", naam: vertaald("spel.spellenkast.raad-het-woord"), C: RaadHetWoord, groepen: "6+" },
 ] as const;
 type Id = (typeof SPELLEN)[number]["id"];
 
@@ -44,8 +45,8 @@ export default function Spellenkast({ memberId, lang = "nl", band, onKeuze }: {
   const kies = (id: Id | null) => { setKeuze(id); onKeuze?.(id !== null); if (id) telSpelStart(memberId, id); };
   if (!keuze) {
     const zichtbaar = SPELLEN.filter((s) => s.groepen === "alle" || band !== "3-5");
-    const kop = tx(lang, { nl: "Wat spelen we vandaag?", en: "What shall we play today?", es: "¿A qué jugamos hoy?" });
-    const sub = tx(lang, { nl: "Bekende spellen, op de Nestmundo-manier. Speel tegen de vogels!", en: "Well-known games, the Nestmundo way. Play against the birds!", es: "Juegos conocidos, al estilo Nestmundo. ¡Juega contra los pájaros!" });
+    const kop = tx(lang, vertaald("spel.spellenkast.wat-spelen-we-vandaag"));
+    const sub = tx(lang, vertaald("spel.spellenkast.bekende-spellen-op-de-nestmundo-manier-s"));
     return (
       <div className="pz-menu">
         <Welkom tekst={kop} sub={sub} voorlezen={() => speak(kop, lang)} rechts={<VakIcoon naam="kast" size={64} />} />
@@ -58,7 +59,7 @@ export default function Spellenkast({ memberId, lang = "nl", band, onKeuze }: {
   const s = SPELLEN.find((x) => x.id === keuze)!;
   return (
     <>
-      <button className="nest-terug" onClick={() => kies(null)} style={{ marginBottom: ".6rem", border: 0 }}>← {tx(lang, { nl: "Andere spellen", en: "Other games", es: "Otros juegos" })}</button>
+      <button className="nest-terug" onClick={() => kies(null)} style={{ marginBottom: ".6rem", border: 0 }}>← {tx(lang, vertaald("spel.spellenkast.andere-spellen"))}</button>
       <PuzzelSluiten.Provider value={() => kies(null)}>
         <Speel key={s.id} id={s.id} C={s.C} memberId={memberId} lang={lang} band={band} />
       </PuzzelSluiten.Provider>

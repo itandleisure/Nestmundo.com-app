@@ -1,3 +1,4 @@
+import { vertaald, vertaaldMet } from "../../../../lib/taalpakket";
 import { useEffect, useState } from "react";
 import Kader, { tx } from "../puzzels/Kader";
 import { useRonde } from "../puzzels/ronde";
@@ -72,10 +73,10 @@ export default function Schuifplaatje({ lang = "nl", band = "6-7", startLevel = 
   }
   const z = 300 / c.n;
   return (
-    <Kader lang={lang} id="schuifplaatje" titel={tx(lang, { nl: "Schuifplaatje", en: "Slide picture", es: "Imagen deslizante" })} lvl={ronde.lvl}
-      uitleg={tx(lang, { nl: "Tik op een stukje naast het lege vakje om het te schuiven. Maak het plaatje weer heel!", en: "Tap a piece next to the empty spot to slide it. Fix the picture!", es: "Toca una pieza junto al hueco para moverla. ¡Arregla la imagen!" })}
+    <Kader lang={lang} id="schuifplaatje" titel={tx(lang, vertaald("spel.schuifplaatje.schuifplaatje"))} lvl={ronde.lvl}
+      uitleg={tx(lang, vertaald("spel.schuifplaatje.tik-op-een-stukje-naast-het-lege-vakje-o"))}
       voorlezen={leest(band)} klaar={af} result={ronde.result} onNieuw={ronde.nieuw}
-      klaarTitel={tx(lang, { nl: `Het plaatje is heel! In ${zetten} schuifjes.`, en: `The picture is whole! ${zetten} moves.`, es: `¡Imagen completa! En ${zetten} movimientos.` })}>
+      klaarTitel={tx(lang, vertaaldMet("spel.schuifplaatje.het-plaatje-is-heel-in-schuifjes", { a: zetten }))}>
       <div className="sch-rij">
         <div className="ks-bord sch-bord" style={{ gridTemplateColumns: `repeat(${c.n}, 1fr)` }}>
           {b.map((v, i) => v === 0 && !af ? <span key={i} className="sch-leeg" /> : (

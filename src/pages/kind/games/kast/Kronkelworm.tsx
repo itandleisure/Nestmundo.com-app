@@ -1,3 +1,4 @@
+import { vertaald, vertaaldMet } from "../../../../lib/taalpakket";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Kader, { tx } from "../puzzels/Kader";
 import { useRonde } from "../puzzels/ronde";
@@ -76,10 +77,10 @@ export default function Kronkelworm({ lang = "nl", band = "6-7", startLevel = 1,
   const start = useRef<[number, number] | null>(null);
   const vak = 100 / c.n;
   return (
-    <Kader lang={lang} id="kronkelworm" titel={tx(lang, { nl: "Kronkelworm", en: "Wiggle worm", es: "Gusano zigzag" })} lvl={ronde.lvl}
-      uitleg={tx(lang, { nl: `Veeg of tik op de pijlen om de worm te sturen. Eet ${c.doel} bessen!${c.muren ? " Bots niet tegen de rand of tegen jezelf." : " Bots niet tegen jezelf."}`, en: `Swipe or tap the arrows to steer. Eat ${c.doel} berries!${c.muren ? " Don't hit the edge or yourself." : " Don't bite yourself."}`, es: `Desliza o toca las flechas. ¡Come ${c.doel} bayas!${c.muren ? " No choques con el borde ni contigo." : " No te muerdas."}` })}
+    <Kader lang={lang} id="kronkelworm" titel={tx(lang, vertaald("spel.kronkelworm.kronkelworm"))} lvl={ronde.lvl}
+      uitleg={tx(lang, vertaaldMet("spel.kronkelworm.veeg-of-tik-op-de-pijlen-om-de-worm-te-s", { a: c.doel, b: c.muren ? " Bots niet tegen de rand of tegen jezelf." : " Bots niet tegen jezelf.", c: c.muren ? " Don't hit the edge or yourself." : " Don't bite yourself.", d: c.muren ? " No choques con el borde ni contigo." : " No te muerdas." }))}
       voorlezen={leest(band)} klaar={eind !== null} result={ronde.result} onNieuw={ronde.nieuw} rustig={eind === "bots"}
-      klaarTitel={eind === "win" ? tx(lang, { nl: "De worm is lekker vol!", en: "The worm is nice and full!", es: "¡El gusano está lleno!" }) : tx(lang, { nl: `Botsing! Je at ${gegeten} bessen. Nog een keer?`, en: `Bump! You ate ${gegeten} berries. Again?`, es: `¡Choque! Comiste ${gegeten} bayas. ¿Otra vez?` })}
+      klaarTitel={eind === "win" ? tx(lang, vertaald("spel.kronkelworm.de-worm-is-lekker-vol")) : tx(lang, vertaaldMet("spel.kronkelworm.botsing-je-at-bessen-nog-een-keer", { a: gegeten }))}
       extra={<div className="ns-pijlen" role="group" aria-label="Sturen">
         <button onClick={() => stuur("op")} aria-label="omhoog">▲</button>
         <button onClick={() => stuur("links")} aria-label="links">◀</button>
@@ -104,7 +105,7 @@ export default function Kronkelworm({ lang = "nl", band = "6-7", startLevel = 1,
           <circle cx={(worm[0][0] + .5 + richting.current[0] * .15 - richting.current[1] * .2) * vak} cy={(worm[0][1] + .5 + richting.current[1] * .15 + richting.current[0] * .2) * vak} r={vak * .1} fill="#163a5b" />
           <circle cx={(worm[0][0] + .5 + richting.current[0] * .15 + richting.current[1] * .2) * vak} cy={(worm[0][1] + .5 + richting.current[1] * .15 - richting.current[0] * .2) * vak} r={vak * .1} fill="#163a5b" />
         </svg>
-        {!loopt && !eind && <span className="kw-start">{tx(lang, { nl: "Veeg om te beginnen", en: "Swipe to start", es: "Desliza para empezar" })}</span>}
+        {!loopt && !eind && <span className="kw-start">{tx(lang, vertaald("spel.kronkelworm.veeg-om-te-beginnen"))}</span>}
       </div>
     </Kader>
   );

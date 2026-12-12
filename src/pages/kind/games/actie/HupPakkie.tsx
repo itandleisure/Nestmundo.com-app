@@ -1,3 +1,4 @@
+import { vertaald } from "../../../../lib/taalpakket";
 import { useRef, useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import { useGameLevel, type RoundResult } from "../../../../lib/gameLevel";
@@ -26,11 +27,11 @@ function cfgVoor(band: AgeLevel, n: number): Cfg {
 }
 
 const T: Record<string, Tekst> = {
-  uitleg: { nl: "Tik als de meter in het groen staat. Dan springt Pakkie!", en: "Tap when the meter is in the green. Then Pakkie jumps!", es: "Toca cuando el medidor esté en verde. ¡Pakkie salta!" },
-  perfect: { nl: "Perfect!", en: "Perfect!", es: "¡Perfecto!" },
-  goed: { nl: "Goed zo!", en: "Nice!", es: "¡Bien!" },
-  oei: { nl: "Oei!", en: "Oops!", es: "¡Uy!" },
-  gewonnen: { nl: "Pakkie is er! Knap gesprongen!", en: "Pakkie made it! Great jumping!", es: "¡Pakkie llegó! ¡Muy bien saltado!" },
+  uitleg: vertaald("spel.huppakkie.tik-als-de-meter-in-het-groen-staat-dan"),
+  perfect: vertaald("spel.huppakkie.perfect"),
+  goed: vertaald("spel.huppakkie.goed-zo"),
+  oei: vertaald("spel.huppakkie.oei"),
+  gewonnen: vertaald("spel.huppakkie.pakkie-is-er-knap-gesprongen"),
 };
 const tt = (taal: Taal, k: string) => T[k][taal];
 

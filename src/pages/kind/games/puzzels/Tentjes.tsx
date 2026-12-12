@@ -1,3 +1,4 @@
+import { vertaald } from "../../../../lib/taalpakket";
 import { Fragment, useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import type { RoundResult } from "../../../../lib/gameLevel";
@@ -7,16 +8,8 @@ import { useRonde } from "./ronde";
 
 // Tentjes: zet naast elke boom een tent. Tik: tent, grasje (hier zeker geen tent), leeg.
 
-const UITLEG = {
-  nl: "Zet naast elke boom één tent: erboven, eronder, links of rechts. Tenten raken elkaar niet, ook niet schuin.",
-  en: "Put one tent next to each tree: above, below, left or right. Tents never touch, not even diagonally.",
-  es: "Pon una tienda al lado de cada árbol: arriba, abajo, a la izquierda o a la derecha. Las tiendas no se tocan, ni en diagonal.",
-};
-const GETALLEN = {
-  nl: " De getallen zeggen hoeveel tenten er in die rij of kolom staan. Tik twee keer voor een grasje: daar komt zeker geen tent.",
-  en: " The numbers tell you how many tents are in that row or column. Tap twice for grass: no tent there.",
-  es: " Los números dicen cuántas tiendas hay en esa fila o columna. Toca dos veces para poner hierba: ahí no hay tienda.",
-};
+const UITLEG = vertaald("spel.tentjes.zet-naast-elke-boom-een-tent-erboven-ero");
+const GETALLEN = vertaald("spel.tentjes.de-getallen-zeggen-hoeveel-tenten-er-in");
 
 export default function Tentjes({ lang = "nl", band = "6-7", startLevel = 1, onRound }: {
   lang?: string; band?: AgeLevel; startLevel?: number; onRound?: (r: RoundResult) => void;
@@ -24,7 +17,7 @@ export default function Tentjes({ lang = "nl", band = "6-7", startLevel = 1, onR
   const ronde = useRonde(startLevel, (l) => maakTentjes(tentConfig(band, l)), onRound);
   const p = ronde.p;
   return (
-    <Kader lang={lang} id="tentjes" titel={tx(lang, { nl: "Tentjes", en: "Tents", es: "Tiendas" })} lvl={ronde.lvl}
+    <Kader lang={lang} id="tentjes" titel={tx(lang, vertaald("spel.tentjes.tentjes"))} lvl={ronde.lvl}
       uitleg={tx(lang, UITLEG) + (p.getallen ? tx(lang, GETALLEN) : "")} voorlezen={band === "3-5" || band === "6-7"}
       klaar={ronde.result !== null} result={ronde.result} onNieuw={ronde.nieuw}>
       <Bord key={ronde.id} lang={lang} p={p} onBegin={ronde.begin} onKlaar={ronde.klaar} />

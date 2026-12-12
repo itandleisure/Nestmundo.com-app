@@ -1,3 +1,4 @@
+import { vertaald, vertaaldMet } from "../../../../lib/taalpakket";
 // Van een illustratie (een eigen plaatje met dikke lijnen en schaduw) naar een kleurplaat met vakjes.
 // Werkt op het apparaat zelf, ook offline (de plaatjes zitten in de app).
 //
@@ -107,8 +108,8 @@ export function illustratieNaarKleurplaat(img: CanvasImageSource & { width: numb
     if (i < n * (n - 1)) stapel.push(i + n);
   }
 
-  const kleuren: Kleurplaat["kleuren"] = centra.map((c, k) => ({ hex: hex(c), naam: { nl: `kleur ${k + 1}`, es: `color ${k + 1}`, en: `colour ${k + 1}` } }));
-  kleuren.push({ hex: "#ffffff", naam: { nl: "wit", es: "blanco", en: "white" } });
+  const kleuren: Kleurplaat["kleuren"] = centra.map((c, k) => ({ hex: hex(c), naam: vertaaldMet("spel.illustratie.kleur", { a: k + 1 }) }));
+  kleuren.push({ hex: "#ffffff", naam: vertaald("spel.illustratie.wit") });
   return sorteer({
     n,
     kleuren,

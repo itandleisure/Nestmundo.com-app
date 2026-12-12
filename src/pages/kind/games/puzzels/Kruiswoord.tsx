@@ -1,3 +1,4 @@
+import { vertaald } from "../../../../lib/taalpakket";
 import { useMemo, useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import type { RoundResult } from "../../../../lib/gameLevel";
@@ -11,21 +12,9 @@ import { TaalKeuze, Toetsen } from "./Toetsen";
 
 // Plaatjes-kruiswoord. Kies-uit-drie voor de jongsten, typen voor de ouderen, en voor 10-12 een vertaalpuzzel.
 
-const UITLEG_KIES = {
-  nl: "Tik op een vakje. Kies uit drie letters de goede. Tik op een plaatje om het woord te horen.",
-  en: "Tap a square. Pick the right letter out of three. Tap a picture to hear the word.",
-  es: "Toca una casilla. Elige la letra correcta entre tres. Toca un dibujo para oír la palabra.",
-};
-const UITLEG_TYP = {
-  nl: "Tik op een vakje en typ het woord bij het plaatje. → is van links naar rechts, ↓ van boven naar beneden.",
-  en: "Tap a square and type the word for the picture. → goes left to right, ↓ goes top to bottom.",
-  es: "Toca una casilla y escribe la palabra del dibujo. → va de izquierda a derecha, ↓ de arriba abajo.",
-};
-const VERTAAL = {
-  nl: " Bij elk plaatje staat het woord in een andere taal: vertaal het!",
-  en: " Each picture has the word in another language: translate it!",
-  es: " Cada dibujo tiene la palabra en otro idioma: ¡tradúcela!",
-};
+const UITLEG_KIES = vertaald("spel.kruiswoord.tik-op-een-vakje-kies-uit-drie-letters-d");
+const UITLEG_TYP = vertaald("spel.kruiswoord.tik-op-een-vakje-en-typ-het-woord-bij-he");
+const VERTAAL = vertaald("spel.kruiswoord.bij-elk-plaatje-staat-het-woord-in-een-a");
 
 export default function Kruiswoord({ lang = "nl", band = "6-7", startLevel = 1, onRound }: {
   lang?: string; band?: AgeLevel; startLevel?: number; onRound?: (r: RoundResult) => void;
@@ -40,7 +29,7 @@ function Spel({ lang, taal, setTaal, band, startLevel, onRound }: {
   const ronde = useRonde(startLevel, (l) => ({ cfg: kruiswoordConfig(band, l), k: maakKruiswoord(kruiswoordConfig(band, l), taal) }), onRound);
   const { cfg, k } = ronde.p;
   return (
-    <Kader lang={lang} id="kruiswoord" titel={tx(lang, { nl: "Kruiswoord", en: "Crossword", es: "Crucigrama" })} lvl={ronde.lvl}
+    <Kader lang={lang} id="kruiswoord" titel={tx(lang, vertaald("spel.kruiswoord.kruiswoord"))} lvl={ronde.lvl}
       uitleg={tx(lang, cfg.kiezen ? UITLEG_KIES : UITLEG_TYP) + (cfg.vertaal ? tx(lang, VERTAAL) : "")} voorlezen={cfg.kiezen}
       klaar={ronde.result !== null} result={ronde.result} onNieuw={ronde.nieuw}>
       <TaalKeuze taal={taal} onTaal={setTaal} />

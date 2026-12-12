@@ -1,3 +1,4 @@
+import { vertaaldMet } from "../../../../lib/taalpakket";
 // Eigen foto of tekening omzetten naar een kleurplaat. Alles gebeurt op dit apparaat:
 // de foto wordt nergens heen gestuurd en niet bewaard, alleen het kleine raster met kleuren.
 import { sorteer, type Kleurplaat } from "./plaatjes";
@@ -58,6 +59,6 @@ export async function fotoNaarKleurplaat(bestand: File, n: number, aantalKleuren
   return sorteer({
     n,
     vakjes: glad,
-    kleuren: centra.map((c, i) => ({ hex: hex(c), naam: { nl: `kleur ${i + 1}`, es: `color ${i + 1}`, en: `colour ${i + 1}` } })),
+    kleuren: centra.map((c, i) => ({ hex: hex(c), naam: vertaaldMet("spel.foto.kleur", { a: i + 1 }) })),
   });
 }

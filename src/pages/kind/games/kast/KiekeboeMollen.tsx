@@ -1,3 +1,4 @@
+import { vertaald, vertaaldMet } from "../../../../lib/taalpakket";
 import { useEffect, useRef, useState } from "react";
 import Kader, { tx } from "../puzzels/Kader";
 import { useRonde } from "../puzzels/ronde";
@@ -73,11 +74,11 @@ export default function KiekeboeMollen({ lang = "nl", band = "6-7", startLevel =
   }
   const score = raak - prik;
   return (
-    <Kader lang={lang} id="kiekeboemollen" titel={tx(lang, { nl: "Kiekeboe-mollen", en: "Peekaboo moles", es: "Topos cucú" })} lvl={ronde.lvl}
-      uitleg={c.egel ? tx(lang, { nl: `Tik de mollen voordat ze wegduiken. Niet het egeltje aantikken, dat prikt! Haal ${c.doel} mollen in 30 seconden.`, en: `Tap the moles before they hide. Don't tap the hedgehog, it's prickly! Get ${c.doel} in 30 seconds.`, es: `Toca los topos antes de que se escondan. ¡No toques al erizo! Consigue ${c.doel} en 30 segundos.` })
-        : tx(lang, { nl: `Tik de mollen voordat ze wegduiken! Haal ${c.doel} mollen.`, en: `Tap the moles before they hide! Get ${c.doel}.`, es: `¡Toca los topos antes de que se escondan! Consigue ${c.doel}.` })}
+    <Kader lang={lang} id="kiekeboemollen" titel={tx(lang, vertaald("spel.kiekeboemollen.kiekeboe-mollen"))} lvl={ronde.lvl}
+      uitleg={c.egel ? tx(lang, vertaaldMet("spel.kiekeboemollen.tik-de-mollen-voordat-ze-wegduiken-niet", { a: c.doel }))
+        : tx(lang, vertaaldMet("spel.kiekeboemollen.tik-de-mollen-voordat-ze-wegduiken-haal", { a: c.doel }))}
       voorlezen={leest(band)} klaar={af} result={ronde.result} onNieuw={ronde.nieuw} rustig={af && score < c.doel * 0.6}
-      klaarTitel={score >= c.doel ? tx(lang, { nl: `Wauw, ${score} mollen getikt!`, en: `Wow, ${score} moles!`, es: `¡Guau, ${score} topos!` }) : tx(lang, { nl: `${score} mollen getikt. Nog een keer?`, en: `${score} moles. Again?`, es: `${score} topos. ¿Otra vez?` })}>
+      klaarTitel={score >= c.doel ? tx(lang, vertaaldMet("spel.kiekeboemollen.wauw-mollen-getikt", { a: score })) : tx(lang, vertaaldMet("spel.kiekeboemollen.mollen-getikt-nog-een-keer", { a: score }))}>
       <div className="km-balk">
         <span className="km-tijd"><i style={{ width: `${(tijd / DUUR) * 100}%` }} /></span>
         <b>{score} / {c.doel}</b>
@@ -90,7 +91,7 @@ export default function KiekeboeMollen({ lang = "nl", band = "6-7", startLevel =
             <span className="km-hoop" />
           </button>;
         })}
-        {!loopt && !af && <button className="opnieuw km-start" onClick={() => { ronde.begin(); setLoopt(true); }}>▶ {tx(lang, { nl: "Start", en: "Start", es: "Empezar" })}</button>}
+        {!loopt && !af && <button className="opnieuw km-start" onClick={() => { ronde.begin(); setLoopt(true); }}>▶ {tx(lang, vertaald("spel.kiekeboemollen.start"))}</button>}
       </div>
     </Kader>
   );

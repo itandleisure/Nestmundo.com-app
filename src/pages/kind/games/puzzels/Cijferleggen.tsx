@@ -1,3 +1,4 @@
+import { vertaald } from "../../../../lib/taalpakket";
 import { useMemo, useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import type { RoundResult } from "../../../../lib/gameLevel";
@@ -8,18 +9,14 @@ import { useRonde } from "./ronde";
 
 // Cijferleggen: kies een plek in het rooster en tik dan op het getal dat er past.
 
-const UITLEG = {
-  nl: "Leg alle getallen op de goede plek. Tik op een rij vakjes en dan op een getal. Waar rijen elkaar kruisen, moet het cijfer kloppen.",
-  en: "Put all the numbers in the right place. Tap a row of squares and then a number. Where rows cross, the digit must match.",
-  es: "Coloca todos los números en su sitio. Toca una fila de casillas y luego un número. Donde se cruzan, la cifra debe coincidir.",
-};
+const UITLEG = vertaald("spel.cijferleggen.leg-alle-getallen-op-de-goede-plek-tik-o");
 
 export default function Cijferleggen({ lang = "nl", band = "6-7", startLevel = 1, onRound }: {
   lang?: string; band?: AgeLevel; startLevel?: number; onRound?: (r: RoundResult) => void;
 }) {
   const ronde = useRonde(startLevel, (l) => maakCijfers(cijferConfig(band, l)), onRound);
   return (
-    <Kader lang={lang} id="cijferleggen" titel={tx(lang, { nl: "Cijferleggen", en: "Number fit", es: "Encaja los números" })} lvl={ronde.lvl}
+    <Kader lang={lang} id="cijferleggen" titel={tx(lang, vertaald("spel.cijferleggen.cijferleggen"))} lvl={ronde.lvl}
       uitleg={tx(lang, UITLEG)} voorlezen={band === "3-5" || band === "6-7"}
       klaar={ronde.result !== null} result={ronde.result} onNieuw={ronde.nieuw}>
       <Bord key={ronde.id} lang={lang} p={ronde.p} voorlezen={band === "3-5"} onBegin={ronde.begin} onKlaar={ronde.klaar} />

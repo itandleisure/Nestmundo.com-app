@@ -1,3 +1,4 @@
+import { vertaald } from "../../../../lib/taalpakket";
 import { useEffect, useState } from "react";
 import Kader, { tx } from "../puzzels/Kader";
 import { useRonde } from "../puzzels/ronde";
@@ -102,13 +103,13 @@ export default function VierInHetNest({ lang = "nl", band = "6-7", startLevel = 
   }
   const rij = b.length ? rijVan(b, c) : null;
   const uitleg = c.nodig === 3
-    ? tx(lang, { nl: "Tik op een kolom. Je blaadje valt naar beneden. Maak drie op een rij!", en: "Tap a column. Your leaf drops down. Make three in a row!", es: "Toca una columna. Tu hoja cae. ¡Haz tres en raya!" })
-    : tx(lang, { nl: "Tik op een kolom om je blaadje te laten vallen. Vier op een rij wint: liggend, staand of schuin. Let op de bessen van de vogel!", en: "Tap a column to drop your leaf. Four in a row wins: across, down or diagonal. Watch the bird's berries!", es: "Toca una columna para soltar tu hoja. Gana cuatro en raya: horizontal, vertical o diagonal." });
-  const titel = uitslag === "win" ? tx(lang, { nl: "Jij hebt gewonnen!", en: "You won!", es: "¡Has ganado!" })
-    : uitslag === "gelijk" ? tx(lang, { nl: "Het nest is vol. Gelijkspel!", en: "The nest is full. A draw!", es: "El nido está lleno. ¡Empate!" })
-    : tx(lang, { nl: "De vogel was je net voor. Nog een keer?", en: "The bird was just ahead of you. Again?", es: "El pájaro te ganó por poco. ¿Otra vez?" });
+    ? tx(lang, vertaald("spel.vierinhetnest.tik-op-een-kolom-je-blaadje-valt-naar-be"))
+    : tx(lang, vertaald("spel.vierinhetnest.tik-op-een-kolom-om-je-blaadje-te-laten"));
+  const titel = uitslag === "win" ? tx(lang, vertaald("spel.vierinhetnest.jij-hebt-gewonnen"))
+    : uitslag === "gelijk" ? tx(lang, vertaald("spel.vierinhetnest.het-nest-is-vol-gelijkspel"))
+    : tx(lang, vertaald("spel.vierinhetnest.de-vogel-was-je-net-voor-nog-een-keer"));
   return (
-    <Kader lang={lang} id="vierinhetnest" titel={tx(lang, { nl: "Vier in het nest", en: "Four in the nest", es: "Cuatro en el nido" })} lvl={ronde.lvl}
+    <Kader lang={lang} id="vierinhetnest" titel={tx(lang, vertaald("spel.vierinhetnest.vier-in-het-nest"))} lvl={ronde.lvl}
       uitleg={uitleg} voorlezen={leest(band)} klaar={uitslag !== null} result={ronde.result} onNieuw={ronde.nieuw}
       klaarTitel={titel} rustig={uitslag === "verlies"}>
       <div className="ks-bord ks-vier" style={{ gridTemplateColumns: `repeat(${c.k}, 1fr)` }}>
@@ -120,7 +121,7 @@ export default function VierInHetNest({ lang = "nl", band = "6-7", startLevel = 
           </button>
         ))}
       </div>
-      {denkt && <p className="ks-beurt">{tx(lang, { nl: "De vogel denkt na…", en: "The bird is thinking…", es: "El pájaro está pensando…" })}</p>}
+      {denkt && <p className="ks-beurt">{tx(lang, vertaald("spel.vierinhetnest.de-vogel-denkt-na"))}</p>}
     </Kader>
   );
 }

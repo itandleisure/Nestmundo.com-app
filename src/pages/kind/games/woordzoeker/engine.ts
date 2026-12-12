@@ -1,3 +1,4 @@
+import { vertaald } from "../../../../lib/taalpakket";
 // Woordzoeker: de puzzel wordt op het apparaat gemaakt uit de eigen woordenlijsten (thema.ts).
 // Pure functies zonder React. Bij de oudere groepen vullen de woorden het hele rooster op, op een paar
 // letters na: die letters vormen (van links naar rechts, van boven naar beneden gelezen) het oplossingswoord.
@@ -88,7 +89,7 @@ function occurrences(grid: string[], size: number, letters: string, dirs: Dir[])
   return n;
 }
 
-const LETTERS: Record<Taal, string> = { nl: "AAABDEEEEEGHIIJKLMNNNOOPRRSSTTUVWZ", es: "AAAABCDEEEEILLMNNOOOPRRSSTTUC", en: "AAABCDEEEEFGHIILMNOOPRRSSTTUWY" };
+const LETTERS: Record<Taal, string> = vertaald("spel.engine.aaabdeeeeeghiijklmnnnooprrssttuvwz");
 
 // Jongste groepen: een paar woorden op een rij, de rest losse letters.
 function maakSimpel(cfg: ZoekerCfg, pool: Kandidaat[], taal: Taal): Zoeker | null {
