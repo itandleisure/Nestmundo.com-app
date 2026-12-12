@@ -30,13 +30,13 @@ Leeftijd: K = 3-5, B = 6-7, M = 8-9, G = 10-12
 | 18 | Tangram | Vormenvogel | K-G | ⬜ |
 | 19 | Pijpleiding | Waterbuizen | B-G | ⬜ |
 | 20 | Lijnen verbinden (Flow) | Kleurdraadjes | K-G | ⬜ |
-| 21 | Kleurvlakken vullen (Flood-it) | Verfplas | B-G | ⬜ |
-| 22 | Mastermind | Kleurcode | M-G | 🟡 |
+| 21 | Kleurvlakken vullen (Flood-it) | Verfplas | K-G | 🆕 |
+| 22 | Mastermind | Kleurcode | B-G | 🆕 |
 | 23 | Vlakken verdelen | Vlakverdeler | M-G | 🟡 |
 | 24 | Kronkelpad | Kronkelpad | B-G | 🟡 |
-| 25 | Toren van Hanoi | Nestjestoren | B-G | ⬜ |
+| 25 | Toren van Hanoi | Nestjestoren | K-G | 🆕 |
 | 26 | Lucifer-puzzels | Takjespuzzel | M-G | ⬜ |
-| 27 | Getallenrij afmaken | Wat komt erna? | B-G | ⬜ |
+| 27 | Getallenrij afmaken | Wat komt erna? | K-G | 🆕 |
 | 28 | Logigram | Wie woont waar? | M-G | ⬜ |
 | 29 | Jigsaw (legpuzzel) | Legpuzzel | K-G | 🟡 |
 | 30 | Spiegelpuzzel | Spiegeltje | B-G | ⬜ |
@@ -69,12 +69,12 @@ Leeftijd: K = 3-5, B = 6-7, M = 8-9, G = 10-12
 | 49 | Schaken | Schaken | M-G | 🟡 |
 | 50 | Zeeslag | Zeeslag | B-G | 🟡 |
 | 51 | Ganzenbord | Nestjesbord (dobbelpad) | K-B | ⬜ |
-| 52 | Slangen en ladders | Takken en touwtjes | K-B | ⬜ |
+| 52 | Slangen en ladders | Takken en touwtjes | K-G | 🆕 |
 | 53 | Mens-erger-je-niet | Vogelhuisjes race | B-G | ⬜ |
-| 54 | Reversi / Othello | Dag en Nacht | M-G | ⬜ |
+| 54 | Reversi / Othello | Dag en Nacht | B-G | 🆕 |
 | 55 | Molenspel | Molentje | M-G | ⬜ |
 | 56 | Halma | Sprongetjes | M-G | ⬜ |
-| 57 | Mancala / Kalaha | Zaadjes zaaien | B-G | ⬜ |
+| 57 | Mancala / Kalaha | Zaadjes zaaien | B-G | 🆕 |
 | 58 | Stippen en hokjes | Hokjes | B-G | ⬜ |
 | 59 | Vijf op een rij (Gomoku) | Vijf op een rij | M-G | ⬜ |
 | 60 | Landjepik | Landjepik | K-G | ✅ |
@@ -92,7 +92,7 @@ Leeftijd: K = 3-5, B = 6-7, M = 8-9, G = 10-12
 | 68 | Kwartet | Kwartet | B-G | ⬜ |
 | 69 | Zwarte Piet / Ezelen | Wie heeft de koekoek? | K-G | ⬜ |
 | 70 | Oorlogje | Hoogste kaart | K-B | ⬜ |
-| 71 | Hoger of lager | Hoger of lager | K-G | ⬜ |
+| 71 | Hoger of lager | Hoger of lager | K-G | 🆕 |
 | 72 | Snap / Jungle speed | Snel tikken | B-G | ⬜ |
 | 73 | Eenentwintigen | Maak 21 | M-G | ⬜ |
 | 74 | Spider patience | Spinnetje | G | ⬜ |
@@ -130,8 +130,15 @@ Leeftijd: K = 3-5, B = 6-7, M = 8-9, G = 10-12
 | 98 | Boerderijspel | Oogstmeester | K-G | ✅ |
 | 99 | Escape room | Ontsnap! | B-G | 🟡 |
 | 100 | Muziek maken | Xylofoon | K | 🟡 |
+| 101 | Flipperkast | Bessenflipper | K-G | 🆕 |
 
 ## Volgorde
 1. Pakket 1 (gebouwd): Spellenkast met Drie op een tak, Vier in het nest, Raad het woord, Schelpenstrand, Nestjes stapelen, Kronkelworm, Schuifplaatje, Lantaarntjes, Vogelzang, Kiekeboe-mollen.
-2. Pakket 2: de 🟡 spellen uit het prototype overzetten in de Nestmundo-look (ongeveer 25).
-3. Pakket 3 en verder: bordspellen, kaartspellen en taalspellen, steeds 8 tot 10 tegelijk.
+2. Pakket 3 (gebouwd, 12 december): Bessenflipper, Takken en touwtjes, Nestjestoren, Verfplas, Hoger of lager, Wat komt erna?, Dag en Nacht, Zaadjes zaaien, Kleurcode.
+   Stand: 32 spellen, samen ruim 110 versies over de vier leeftijdsgroepen.
+3. Pakket 2: de 🟡 spellen uit het prototype overzetten in de Nestmundo-look (ongeveer 20). Daarvoor is de code van games.vandokkumburg.com nodig.
+4. Pakket 4: kaartspellen (Kwartet, Wie heeft de koekoek?, Vissen, Kaartjestrap, Maak 21, Snel tikken).
+5. Pakket 5: bordspellen (Nestjesbord, Vogelhuisjes race, Molentje, Hokjes, Vijf op een rij, Domino, Vos en kippen, Pinnetjes springen).
+6. Pakket 6: actie (Muurtjesbreker, Fladdervogel, Bellenschieter, Vruchtenruil, Fruitzwaard, Snelle vogel).
+7. Pakket 7: taal (Letterhussel, Woordslang, Letterbord, Welke letter?, Zinnetjes) en denkpuzzels (Pixelraadsel, Somkruis, Kistjes schuiven, Waterbuizen, Kleurdraadjes).
+8. Daarna: elk spel ook in thema's (dieren, verhuizen, het nieuwe land, zee, ruimte), en het spelmenu in groepen (Puzzels, Rekenen, Taal, Bordspellen, Kaarten, Actie).

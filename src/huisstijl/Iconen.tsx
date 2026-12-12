@@ -538,6 +538,63 @@ const iconen: Record<string, () => React.ReactNode> = {
     <circle cx="48" cy="14" r="3.5" fill={K.honing} />
     <path d="M40 50v14" stroke={K.wit} strokeWidth="3" {...S} opacity=".5" />
   </>,
+  bessenflipper: () => <>
+    <path d="M14 90V26l14-16h40l14 16v64" fill={K.luchtLicht} stroke={K.terraDonker} strokeWidth="5" {...S} />
+    <circle cx="34" cy="36" r="9" fill="#6b4a2f" /><circle cx="62" cy="36" r="9" fill="#6b4a2f" /><circle cx="48" cy="54" r="9" fill="#6b4a2f" />
+    <path d="M24 78l14 6M72 78l-14 6" stroke={K.bladDonker} strokeWidth="7" {...S} />
+    <circle cx="56" cy="68" r="6" fill={K.terra} />
+  </>,
+  takkentouwtjes: () => <>
+    <path d="M48 88V20" stroke={K.terraDonker} strokeWidth="8" {...S} />
+    <path d="M48 50L20 34M48 36l26-14M48 66l24-10" stroke={K.terraDonker} strokeWidth="5" {...S} />
+    <circle cx="20" cy="32" r="9" fill={K.blad} /><circle cx="76" cy="22" r="10" fill={K.blad} /><circle cx="74" cy="56" r="8" fill={K.blad} />
+    <path d="M30 86c6-10-4-20 2-30s-2-20 4-30" stroke={K.honing} strokeWidth="4" strokeDasharray="5 4" fill="none" {...S} />
+    <circle cx="48" cy="14" r="8" fill={K.terra} />
+  </>,
+  nestjestoren: () => <>
+    <path d="M10 84h76" stroke={K.terraDonker} strokeWidth="6" {...S} />
+    {[20, 48, 76].map((x) => <path key={x} d={`M${x} 82V30`} stroke={K.diep} strokeWidth="4" {...S} />)}
+    <rect x="6" y="70" width="28" height="11" rx="5" fill={K.lucht} /><rect x="10" y="59" width="20" height="11" rx="5" fill={K.blad} />
+    <rect x="13" y="48" width="14" height="11" rx="5" fill={K.honing} /><rect x="40" y="70" width="16" height="11" rx="5" fill={K.terra} />
+  </>,
+  verfplas: () => <>
+    {[0, 1, 2, 3].flatMap((r) => [0, 1, 2, 3].map((k) => {
+      const kl = [[K.lucht, K.lucht, K.honing, K.blad], [K.lucht, K.terra, K.honing, K.blad], [K.honing, K.terra, K.lucht, K.lucht], [K.blad, K.blad, K.terra, K.honing]][r][k];
+      return <rect key={`${r}${k}`} x={10 + k * 19} y={10 + r * 19} width="18" height="18" rx="4" fill={kl} />;
+    }))}
+    <path d="M70 88l14-30" stroke={K.diep} strokeWidth="6" {...S} /><path d="M84 58l4-10" stroke={K.lucht} strokeWidth="8" {...S} />
+  </>,
+  hogerlager: () => <>
+    <rect x="10" y="20" width="36" height="52" rx="8" fill={K.wit} stroke={K.diep} strokeWidth="4" />
+    <rect x="50" y="20" width="36" height="52" rx="8" fill={K.terra} />
+    <path d="M60 44c0-10 8-14 16-14 0 8-6 14-16 14z" fill={K.perzikLicht} />
+    <text x="28" y="55" textAnchor="middle" fontSize="26" fontWeight="800" fill={K.diep}>7</text>
+    <path d="M38 12l10-8 10 8M38 82l10 8 10-8" stroke={K.blad} strokeWidth="5" fill="none" {...S} />
+  </>,
+  watkomterna: () => <>
+    <circle cx="16" cy="48" r="10" fill={K.terra} /><rect x="30" y="38" width="20" height="20" rx="4" fill={K.honing} />
+    <circle cx="64" cy="48" r="10" fill={K.terra} />
+    <rect x="72" y="32" width="20" height="32" rx="8" fill={K.wit} stroke={K.lucht} strokeWidth="3" strokeDasharray="4 3" />
+    <text x="82" y="56" textAnchor="middle" fontSize="20" fontWeight="800" fill={K.lucht}>?</text>
+  </>,
+  dagennacht: () => <>
+    <rect x="10" y="10" width="76" height="76" rx="12" fill={K.blad} />
+    {[[30, 30, K.wit], [66, 30, K.diep], [30, 66, K.diep], [66, 66, K.wit], [48, 48, K.honing]].map(([x, y, kl], i) =>
+      <circle key={i} cx={x as number} cy={y as number} r="13" fill={kl as string} />)}
+    <path d="M48 41a7 7 0 1 0 6 10 6 6 0 0 1-6-10z" fill={K.diep} />
+  </>,
+  zaadjeszaaien: () => <>
+    <rect x="6" y="26" width="84" height="44" rx="22" fill="#8a5a3c" />
+    {[24, 42, 60, 78].map((x) => <ellipse key={x} cx={x - 6} cy="48" rx="7" ry="12" fill="#6b4a2f" />)}
+    {[[16, 44], [20, 50], [36, 46], [54, 50], [58, 44], [72, 48]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="3" fill={K.honing} />)}
+    <path d="M30 18c4-8 12-8 16 0" stroke={K.blad} strokeWidth="4" fill="none" {...S} />
+  </>,
+  kleurcode: () => <>
+    {[[K.terra, K.honing, K.blad, K.lucht], [K.honing, K.honing, K.blad, K.terra]].map((rij, r) => rij.map((kl, k) =>
+      <ellipse key={`${r}${k}`} cx={16 + k * 18} cy={30 + r * 30} rx="7" ry="9" fill={kl} />))}
+    {[[84, 24, 1], [84, 36, 0], [84, 54, 1], [84, 66, 1]].map(([x, y, vol], i) =>
+      <circle key={i} cx={x} cy={y} r="4.5" fill={vol ? K.diep : "none"} stroke={K.diep} strokeWidth="2" />)}
+  </>,
   ster: () => <path d="M48 10l11 23 25 3-18 17 5 25-23-12-23 12 5-25-18-17 25-3z" fill={K.honing} />,
 };
 

@@ -11,7 +11,7 @@ import type { Karakter } from "../huisstijl/karakters";
 export type StemKarakter = Exclude<Karakter, "kiko">;
 const MENSELIJK = ["nl", "es", "en", "de"]; // talen met een gekozen stem
 const CACHE = "nestmundo-stemmen";
-const ONTHOUD = "nestmundo.stemmen.v5";
+const ONTHOUD = "nestmundo.stemmen.v6"; // v6: Engels en Duits opnieuw, met de taal erbij (zie functie stem)
 
 // Waar de opname van een zin staat ("x" = persoonlijk, altijd het toestel).
 let onthouden: Record<string, string> = {};
