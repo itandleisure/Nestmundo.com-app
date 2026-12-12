@@ -1,4 +1,4 @@
-import { vertaald, ui, uiv } from "../../../../lib/taalpakket";
+import { heeftTekst, vertaald, ui, uiv } from "../../../../lib/taalpakket";
 // Pixelnest: kleuren op nummer, met eigen plaatjes.
 // - 3-5 jaar: kleur op kleur met eenvoudige plaatjes. In elk vakje een vormpje (●▲■) en een zachte tint.
 // - 6-12 jaar: eigen illustraties (draak, astronaut, haai...) omgezet naar grote rasters met veel tinten en schaduw.
@@ -19,7 +19,7 @@ import { illustratieNaarKleurplaat, laadAfbeelding } from "./illustratie";
 import "./pixels.css";
 
 type Modus = "kleur" | "cijfer" | "reken";
-type Taal = "nl" | "es" | "en";
+type Taal = string; // elke taal met een taalpakket
 
 // Rastergrootte en aantal tinten per groep en niveau (1-5).
 const GROOTTE: Record<AgeLevel, number[]> = {
@@ -94,7 +94,7 @@ async function kunstKleurplaat(src: string, n: number, k: number): Promise<Kleur
 }
 
 export default function Pixels({ memberId, band, lang }: { memberId?: string; band: AgeLevel; lang: string }) {
-  const taal: Taal = lang === "es" || lang === "en" ? lang : "nl";
+  const taal: Taal = heeftTekst(lang, "spel.pixels.het-is") ? lang : "nl";
   const [niveau, bewaarNiveau] = useGameLevel(memberId, "spel-pixels");
   const nv = Math.min(5, Math.max(1, niveau)) - 1;
   const n = GROOTTE[band][nv];
@@ -201,7 +201,7 @@ export default function Pixels({ memberId, band, lang }: { memberId?: string; ba
             <button key={kw.id} className="px-tegel" onClick={() => kiesKunst(kw.id)} disabled={laden !== null}
               aria-label={af ? kw.naam[taal] : ui("ui.kind.games.pixels.pixels.geheim_plaatje")}>
               {duim ? <Plaatjebeeld kp={duim} soort={af ? "kleur" : "geheim"} /> : <div className="px-duim px-duim-leeg" />}
-              <span>{laden === kw.id ? ui("ui.kind.games.pixels.pixels.even_tekenen") : af ? `⭐ ${kw.naam.nl.replace(/^(een|de) /, "")}` : "???"}</span>
+              <span>{laden === kw.id ? ui("ui.kind.games.pixels.pixels.even_tekenen") : af ? `⭐ ${kw.naam[taal]}` : "???"}</span>
             </button>
           );
         })}
@@ -534,7 +534,7 @@ function Speelveld(props: {
       </div>
 
       {af ? (
-        <SpelKlaar titel={props.naam ? uiv("ui.kind.games.pixels.pixels.het_is_nl", { nl: props.naam.nl }) : ui("ui.kind.games.pixels.pixels.je_kunstwerk_is_af")} geluid={s.fouten === 0} knoppen={<>
+        <SpelKlaar titel={props.naam ? uiv("ui.kind.games.pixels.pixels.het_is_nl", { nl: props.naam[taal] }) : ui("ui.kind.games.pixels.pixels.je_kunstwerk_is_af")} geluid={s.fouten === 0} knoppen={<>
           <button className="opnieuw" onClick={props.onTerug}>{ui("ui.kind.games.pixels.pixels.nog_een_plaatje")}</button>
           <button className="secondary" onClick={opnieuw}>{ui("ui.kind.games.pixels.pixels.opnieuw_kleuren")}</button>
         </>}>
@@ -548,7 +548,7 @@ function Speelveld(props: {
               style={{ background: k.hex, color: tekstKleur(k.hex) }}
               onClick={() => kiesPotje(i)}
               aria-pressed={i === gekozen}
-              aria-label={modus === "kleur" ? k.naam[taal] : modus === "reken" ? potjes[i].som : `nummer ${potjes[i].getal}`}
+              aria-label={modus === "kleur" ? k.naam[taal] : modus === "reken" ? potjes[i].som : uiv("ui.kind.games.pixels.pixels.nummer_n", { n: potjes[i].getal })}
             >
               {over[i] === 0 ? "✓" : modus === "kleur" ? SYMBOLEN[i % SYMBOLEN.length] : modus === "reken" ? potjes[i].som : potjes[i].getal}
             </button>

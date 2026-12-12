@@ -303,7 +303,7 @@ export function donkerder(hex: string, f = 0.78): string {
 export interface Kleurplaat {
   n: number;
   vakjes: number[]; // index in kleuren, -1 = rand (zwart, staat er al), -2 = leeg wit vakje
-  kleuren: { hex: string; naam: { nl: string; es: string; en: string } }[];
+  kleuren: { hex: string; naam: { nl: string; es: string; en: string; [taal: string]: string } }[];
 }
 
 export const RAND = -1;

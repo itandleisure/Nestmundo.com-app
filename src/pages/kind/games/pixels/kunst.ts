@@ -1,4 +1,4 @@
-import { vertaald } from "../../../../lib/taalpakket";
+import { vertaald, type Vertaald } from "../../../../lib/taalpakket";
 // Eigen illustraties voor Pixelnest (6-12 jaar), gemaakt voor Nestmundo. Ze zitten als tekst in de app,
 // zodat ze ook zonder internet werken. Bij het spelen worden ze omgezet naar vakjes (zie illustratie.ts).
 import draak from "./kunst/draak.svg?raw";
@@ -13,7 +13,7 @@ import octopus from "./kunst/octopus.svg?raw";
 import raceauto from "./kunst/raceauto.svg?raw";
 import uil from "./kunst/uil.svg?raw";
 
-export interface Kunstwerk { id: string; naam: { nl: string; es: string; en: string }; src: string }
+export interface Kunstwerk { id: string; naam: Vertaald; src: string }
 
 const url = (svg: string) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 

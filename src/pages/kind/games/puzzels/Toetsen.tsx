@@ -1,5 +1,5 @@
-import { ALFABET, type Taal } from "./lexicon";
-import { ui } from "../../../../lib/taalpakket";
+import { ALFABET, isTaal, type Taal } from "./lexicon";
+import { pakket, taalCodes, ui } from "../../../../lib/taalpakket";
 
 // Gedeelde onderdelen voor de woordpuzzels: een letterbord op het scherm (geen echt toetsenbord nodig op een tablet)
 // en de keuze in welke taal je puzzelt.
@@ -13,12 +13,13 @@ export function Toetsen({ taal, onLetter, onWis, uit }: { taal: Taal; onLetter: 
   );
 }
 
-const TALEN: { id: Taal; vlag: string }[] = [{ id: "nl", vlag: "🇳🇱" }, { id: "es", vlag: "🇪🇸" }, { id: "en", vlag: "🇬🇧" }];
+// Elke taal met een alfabet in het taalpakket.
+const talen = () => taalCodes().filter(isTaal).map((id) => ({ id, vlag: pakket(id)?.vlag ?? id }));
 
 export function TaalKeuze({ taal, onTaal }: { taal: Taal; onTaal: (t: Taal) => void }) {
   return (
     <div className="row pz-talen">
-      {TALEN.map((t) => (
+      {talen().map((t) => (
         <button key={t.id} className={`chip ${taal === t.id ? "on" : ""}`} onClick={() => onTaal(t.id)} aria-label={t.id}>{t.vlag}</button>
       ))}
     </div>
