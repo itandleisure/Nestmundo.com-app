@@ -237,7 +237,7 @@ export default function CommunityVragen({ onderwerp, land, alleenOpen, opNieuw }
         </select>}
         <textarea id="gv-nieuw" value={vraag} maxLength={1000} onChange={(e) => setVraag(e.target.value)} style={{ minHeight: 60 }}
           placeholder={ui("ui.comp.communityvragen.bijv_hoe_lang_duurde_dit")} />
-        <p className="muted" style={{ margin: ".2rem 0" }}>{ui("ui.comp.communityvragen.andere_gezinnen_zien_je_naam")}</p>
+        <p className="muted" style={{ margin: ".2rem 0" }}>{ui("ui.comp.communityvragen.andere_gezinnen_zien_je_naam")}{" "}{ui("ui.comp.communityvragen.blijft_staan_na_stoppen")}</p>
         <button disabled={bezig || !vraag.trim()} onClick={() => plaats(null)}>{ui("ui.comp.communityvragen.vraag_plaatsen")}</button>
       </>}
       {err && <div className="error">{err}</div>}

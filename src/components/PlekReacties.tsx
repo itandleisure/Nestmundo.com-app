@@ -164,7 +164,7 @@ export function PlekReacties({ plekRef }: { plekRef: string }) {
       <label htmlFor="reactie-nieuw" style={{ marginTop: ".75rem", display: "block" }}>{ui("ui.comp.plekreacties.tip_voor_andere_gezinnen")}</label>
       <textarea id="reactie-nieuw" value={tekst} maxLength={500} onChange={(e) => setTekst(e.target.value)}
         style={{ minHeight: 70 }} placeholder={ui("ui.comp.plekreacties.bijv_veel_schaduw_ijsjes_bij")} />
-      <p className="muted" style={{ margin: ".2rem 0" }}>{ui("ui.comp.plekreacties.andere_gezinnen_zien_je_naam")}</p>
+      <p className="muted" style={{ margin: ".2rem 0" }}>{ui("ui.comp.plekreacties.andere_gezinnen_zien_je_naam")}{" "}{ui("ui.comp.communityvragen.blijft_staan_na_stoppen")}</p>
       {err && <div className="error">{err}</div>}
       <button disabled={bezig || !tekst.trim()} onClick={plaats}>{ui("ui.comp.plekreacties.plaatsen")}</button>
       </>}

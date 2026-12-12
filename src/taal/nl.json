@@ -7688,6 +7688,10 @@
     "ui.partner.regel_uitbetalen": "Vanaf {min} betalen we uit, op je factuur.",
     "ui.partner.regel_niet": "Niet toegestaan: adverteren op de naam NestMundo, kortingscodesites en ongevraagde berichten.",
     "ui.partner.regel_privacy": "Je ziet nooit welk gezin je code gebruikte; alleen aantallen en bedragen.",
-    "ui.partner.link_geheim": "Deze pagina is alleen voor jou. Deel deze link niet."
+    "ui.partner.link_geheim": "Deze pagina is alleen voor jou. Deel deze link niet.",
+    "ui.comp.gezinopheffen.als_hoofdouder_gedeeld_blijft": "Als hoofdouder kun je jullie gezin opheffen. Dan gaat alles van jullie gezin weg, behalve wat jullie met andere gezinnen deelden.",
+    "ui.comp.gezinopheffen.gedeeld_blijft_altijd": "Wat jullie met andere gezinnen deelden, blijft altijd staan: foto's en reacties bij uitjes, vragen, antwoorden en tips in de community en aanbevelingen van bedrijven. Dat hoort bij het uitje en de community. Er staat dan geen naam meer bij, alleen \"Een gezin\".",
+    "ui.comp.plekfoto.plekfototoevoegen.foto_blijft_bij_uitje": "📌 Een foto die je plaatst, hoort daarna bij het uitje. Hij blijft staan, ook als jullie later stoppen met Nestmundo (dan zonder naam). Staat er toch iemand herkenbaar op? Meld het, dan halen we hem weg.",
+    "ui.comp.communityvragen.blijft_staan_na_stoppen": "Wat je hier plaatst, blijft staan voor andere gezinnen, ook als jullie later stoppen (dan zonder naam)."
   }
 }
