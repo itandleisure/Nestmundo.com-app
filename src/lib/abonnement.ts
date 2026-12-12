@@ -6,7 +6,7 @@ import { Purchases, type CustomerInfo, type PurchasesPackage } from "@revenuecat
 import { supabase } from "./supabase";
 
 // Openbare SDK-sleutel van de Android-app in RevenueCat (begint met goog_). Deze sleutel mag in de app staan.
-const ANDROID_SLEUTEL: string = import.meta.env.VITE_REVENUECAT_ANDROID_KEY ?? "";
+const ANDROID_SLEUTEL: string = import.meta.env.VITE_REVENUECAT_ANDROID_KEY ?? "goog_dHKZqzHVWdpTmTvlZHVqXevTiGH";
 
 /** Kan dit toestel betalen in de app? Alleen in de Android-app, en alleen als de sleutel er is. */
 export const androidApp = () => Capacitor.getPlatform() === "android";
