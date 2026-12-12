@@ -93,7 +93,7 @@ function vertrekTekst(vertrek: string | null, r: Route) {
   if (n > 1) return uiv("ui.ouder.verhuisgids.vertrek_over_n_dagen", { n });
   if (n === 1) return ui("ui.ouder.verhuisgids.morgen_vertrekken_jullie");
   if (n === 0) return ui("ui.ouder.verhuisgids.vandaag_vertrekken_jullie");
-  return `${-n} dagen in ${LANDEN[r.naar].naam}`;
+  return uiv("ui.ouder.verhuisgids.n_dagen_in_naam", { n: -n, naam: LANDEN[r.naar].naam });
 }
 
 // Kaart op het ouderscherm: voortgang in één oogopslag, tik om de gids te openen.
@@ -154,7 +154,7 @@ function StapKaart({ stap, status, vertrek, open, onOpen, onZet, vragen, naar }:
   onOpen: () => void; onZet: (s: StapStatus | null) => void; vragen: number;
 }) {
   const ow = onderwerpVan(onderwerpVanStap(stap.id))!;
-  const zinnen = naar === "ES" ? situatieVanStap(stap.id) : undefined;
+  const zinnen = situatieVanStap(stap.id, naar);
   const bedrijven = bedrijfSoortVanStap(stap.id);
   const d = datumVanStap(vertrek, stap);
   const n = d ? dagenTot(d) : null;
@@ -184,7 +184,7 @@ function StapKaart({ stap, status, vertrek, open, onOpen, onZet, vragen, naar }:
             {stap.hulp && <><br /><a href={stap.hulp.url} target="_blank" rel="noopener noreferrer">{stap.hulp.naam} →</a></>}</p>}
           {stap.app && <p><Link to={stap.app.pad}>{stap.app.label} →</Link></p>}
           {bedrijven && <p><Link to={`/bedrijven?soort=${bedrijven.id}`}>{uiv("ui.ouder.verhuisgids.a_die_andere_gezinnen_aanraden", { a: bedrijven.meervoud[0].toUpperCase() + bedrijven.meervoud.slice(1) })}</Link></p>}
-          {zinnen && <p><Link to={`/zinnen?s=${zinnen.id}`}>{uiv("ui.ouder.verhuisgids.spaanse_zinnen_hiervoor_a", { a: zinnen.titel.toLowerCase() })}</Link></p>}
+          {zinnen && <p><Link to={`/zinnen?s=${zinnen.id}`}>{uiv("ui.ouder.verhuisgids.zinnen_hiervoor_a", { vlag: LANDEN[naar].vlag, a: zinnen.titel.toLowerCase() })}</Link></p>}
           {stap.bron && <p className="muted">{ui("ui.ouder.verhuisgids.bron")}{" "}<a href={stap.bron.url} target="_blank" rel="noopener noreferrer">{stap.bron.naam}</a></p>}
           <div className="row">
             {status !== "bezig" && status !== "klaar" && <button className="secondary" onClick={() => onZet("bezig")}>{ui("ui.ouder.verhuisgids.hier_ben_ik_mee_bezig")}</button>}

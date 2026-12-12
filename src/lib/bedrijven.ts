@@ -25,6 +25,8 @@ export const GIDS_LANDEN = [
   { id: "ES", naam: ui("ui.lib.bedrijven.spanje"), vlag: "🇪🇸" },
   { id: "IT", naam: ui("ui.lib.bedrijven.italie"), vlag: "🇮🇹" },
   { id: "NL", naam: ui("ui.lib.bedrijven.nederland"), vlag: "🇳🇱" },
+  { id: "DE", naam: ui("ui.lib.verhuisgids.duitsland"), vlag: "🇩🇪" },
+  { id: "GB", naam: ui("ui.lib.verhuisgids.engeland"), vlag: "🇬🇧" },
 ] as const;
 export type GidsLand = (typeof GIDS_LANDEN)[number]["id"];
 

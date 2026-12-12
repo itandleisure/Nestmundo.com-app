@@ -1,4 +1,4 @@
-// Spaans voor ouders: gerichte zinnen per situatie (huisarts, school, gemeente ...) in plaats van een algemene cursus.
+// Zinnen voor ouders: gerichte zinnen per situatie (huisarts, school, gemeente ...) in de taal van het land waar je heen gaat.
 // Alles staat in de app: werkt zonder internet, er gaat niets over het gezin naar een server.
 // De stem (Lydia, ElevenLabs) maakt elke zin één keer voor iedereen; zie src/lib/stem.ts.
 //
@@ -22,10 +22,11 @@ import { heeftTekst, huidigeLeesTaal, meertalig, tekst, ui } from "./taalpakket"
 // Betekenis, uitleg, tips en uitspraak staan in de taal van wie leest (de taal van de app).
 export const LEZER = huidigeLeesTaal();
 
-export type Optie = { es: string; nl: string; uit: string; [taal: string]: string };
+export type Optie = { doel: string; nl: string; uit: string; [taal: string]: string };
 export type Zin = {
   id: string;
-  es: string;
+  // De zin in de doeltaal (de taal van het land waar jullie heen gaan).
+  doel: string;
   nl: string;
   uit: string;
   plekken?: Record<string, Optie[]>;
@@ -34,7 +35,7 @@ export type Zin = {
   tip?: string;
   situatie: string;
 };
-export type Hoor = { es: string; nl: string; [taal: string]: string };
+export type Hoor = { doel: string; nl: string; [taal: string]: string };
 export type Situatie = { id: string; titel: string; icoon: string; uitleg: string; zinnen: Zin[]; hoor: Hoor[] };
 
 export const UITSPRAAK_UITLEG = tekst(LEZER, "zin.uitspraak.uitleg");
@@ -47,17 +48,9 @@ const metUitspraak = <T extends object>(sleutel: string, vast: T) =>
 // uitspraak: die van een andere taal zou verkeerd gelezen worden.
 const uitspraak = (sleutel: string) => (heeftTekst(LEZER, sleutel + ".uit") ? tekst(LEZER, sleutel + ".uit") : "");
 
-const optie = (sleutel: string) => metUitspraak(sleutel, {}) as unknown as Optie;
-const lijst = (sleutel: string, n: number) => Array.from({ length: n }, (_, i) => optie(`${sleutel}.${i}`));
 
-// Vaste invulwoorden die vaker terugkomen.
-const LIJSTEN: Record<string, Optie[]> = {
-  kind: lijst("zin.lijst.kind", 2),
-  uur: lijst("zin.lijst.uur", 6),
-  leeftijd: lijst("zin.lijst.leeftijd", 10),
-  allergie_wie: lijst("zin.lijst.allergie_wie", 3),
-  allergie_eten: lijst("zin.lijst.allergie_eten", 5),
-};
+// Vaste invulwoorden die vaker terugkomen (aantal woorden per lijstje).
+const LIJST_LENGTE: Record<string, number> = { kind: 2, uur: 6, leeftijd: 10, allergie_wie: 3, allergie_eten: 5 };
 
 type ZinOpbouw = { id: string; plekken?: Record<string, string | number>; leeftijd?: AgeBand[]; tip?: true };
 type SituatieOpbouw = { id: string; icoon: string; hoor: number; zinnen: ZinOpbouw[] };
@@ -241,41 +234,78 @@ const OPBOUW: SituatieOpbouw[] = [
   },
 ];
 
-function maakZin(z: ZinOpbouw, situatie: string): Zin {
-  const sleutel = "zin." + z.id;
-  const vast: Record<string, unknown> = { id: z.id, situatie };
-  if (z.plekken) vast.plekken = Object.fromEntries(Object.entries(z.plekken).map(([p, v]) =>
-    [p, typeof v === "number" ? lijst(`${sleutel}.${p}`, v) : LIJSTEN[v]]));
-  if (z.leeftijd) vast.leeftijd = z.leeftijd;
-  if (z.tip) Object.defineProperty(vast, "tip", { get: () => tekst(LEZER, sleutel + ".tip"), enumerable: true });
-  return metUitspraak(sleutel, vast) as unknown as Zin;
+// Per doeltaal een eigen set: Spaans staat onder "zin.", de andere talen onder "zin-<taal>." (bijv. zin-de.).
+// Elke set heeft dezelfde opbouw, maar de zinnen zelf passen bij het land (Anmeldung, council tax, BSN ...).
+export const DOELTALEN = ["es", "de", "en", "nl"] as const;
+const PER_LAND: Record<string, string> = { ES: "es", DE: "de", GB: "en", NL: "nl" };
+/** De taal van de zinnen voor een land van bestemming, of null als er (nog) geen set is. */
+export const doelVanLand = (land: string): string | null => PER_LAND[land] ?? null;
+const voorvoegsel = (doel: string) => (doel === "es" ? "zin." : `zin-${doel}.`);
+
+// Een tekst-object met de taalvelden uit de pakketten, plus de zin in de doeltaal en de uitspraak voor de lezer.
+function metDoel<T extends object>(doel: string, sleutel: string, vast: T) {
+  Object.defineProperty(vast, "doel", { get: () => tekst(doel, sleutel), enumerable: true });
+  return metUitspraak(sleutel, vast);
 }
 
-export const SITUATIES: Situatie[] = OPBOUW.map((s) => {
-  const sit = { id: s.id, icoon: s.icoon, zinnen: s.zinnen.map((z) => maakZin(z, s.id)),
-    hoor: Array.from({ length: s.hoor }, (_, i) => meertalig(`zin.${s.id}.hoor.${i}`, {}) as unknown as Hoor) } as Situatie;
-  Object.defineProperty(sit, "titel", { get: () => tekst(LEZER, `zin.sit.${s.id}.titel`), enumerable: true });
-  Object.defineProperty(sit, "uitleg", { get: () => tekst(LEZER, `zin.sit.${s.id}.uitleg`), enumerable: true });
-  return sit;
-});
+export type ZinSet = {
+  doel: string;
+  situaties: Situatie[];
+  alle: Zin[];
+  situatie: (id: string | null | undefined) => Situatie | undefined;
+  metUitspraak: boolean;
+};
 
-export const situatie = (id: string | null | undefined) => SITUATIES.find((s) => s.id === id);
-export const ALLE_ZINNEN = SITUATIES.flatMap((s) => s.zinnen);
-/** Is er uitspraak in de taal van de lezer? Zo niet, dan ook geen uitleg over hoe je die leest. */
+function maakSet(doel: string): ZinSet {
+  const vv = voorvoegsel(doel);
+  const optieVan = (sleutel: string) => metDoel(doel, sleutel, {}) as unknown as Optie;
+  const lijstVan = (sleutel: string, n: number) => Array.from({ length: n }, (_, i) => optieVan(`${sleutel}.${i}`));
+  const lijsten: Record<string, Optie[]> = Object.fromEntries(Object.entries(LIJST_LENGTE).map(([naam, n]) => [naam, lijstVan(`${vv}lijst.${naam}`, n)]));
+  const maakZin = (z: ZinOpbouw, situatie: string): Zin => {
+    const sleutel = vv + z.id;
+    const vast: Record<string, unknown> = { id: z.id, situatie };
+    if (z.plekken) vast.plekken = Object.fromEntries(Object.entries(z.plekken).map(([p, v]) =>
+      [p, typeof v === "number" ? lijstVan(`${sleutel}.${p}`, v) : lijsten[v]]));
+    if (z.leeftijd) vast.leeftijd = z.leeftijd;
+    if (z.tip) Object.defineProperty(vast, "tip", { get: () => tekst(LEZER, sleutel + ".tip"), enumerable: true });
+    return metDoel(doel, sleutel, vast) as unknown as Zin;
+  };
+  const situaties = OPBOUW.map((s) => {
+    const sit = { id: s.id, icoon: s.icoon, zinnen: s.zinnen.map((z) => maakZin(z, s.id)),
+      hoor: Array.from({ length: s.hoor }, (_, i) => metDoel(doel, `${vv}${s.id}.hoor.${i}`, {}) as unknown as Hoor) } as Situatie;
+    Object.defineProperty(sit, "titel", { get: () => tekst(LEZER, `${vv}sit.${s.id}.titel`), enumerable: true });
+    Object.defineProperty(sit, "uitleg", { get: () => tekst(LEZER, `${vv}sit.${s.id}.uitleg`), enumerable: true });
+    return sit;
+  });
+  const alle = situaties.flatMap((s) => s.zinnen);
+  return {
+    doel, situaties, alle,
+    situatie: (id) => situaties.find((s) => s.id === id),
+    // Uitspraak is er alleen als de lezer er een heeft in deze set.
+    metUitspraak: alle.some((z) => heeftTekst(LEZER, `${vv}${z.id}.uit`)),
+  };
+}
+
+const SETS: Record<string, ZinSet> = {};
+/** De zinnen voor één doeltaal (es, de, en, nl). Onbekende taal: de Spaanse set. */
+export function zinnenVoor(doel: string | null | undefined): ZinSet {
+  const d = doel && (DOELTALEN as readonly string[]).includes(doel) ? doel : "es";
+  return (SETS[d] ??= maakSet(d));
+}
+
 /** De zin in de taal van de lezer. */
 export const betekenis = (z: Zin) => (z as unknown as Record<string, string>)[LEZER] ?? z.nl;
-export const MET_UITSPRAAK = ALLE_ZINNEN.some((z) => heeftTekst(LEZER, `zin.${z.id}.uit`));
 
 // De gekozen invulwoorden per plek (index in de lijst). Zonder keuze: het eerste woord.
 export type Keuze = Record<string, number>;
 
-const hoofdletter = (t: string) => t.replace(/^([¿¡«"]*)(\p{L})/u, (_, a: string, b: string) => a + b.toLocaleUpperCase("es"));
+const hoofdletter = (t: string) => t.replace(/^([¿¡«"]*)(\p{L})/u, (_, a: string, b: string) => a + b.toLocaleUpperCase());
 
-// Vul de plekken in voor de Spaanse zin, de betekenis in de taal van de lezer en de uitspraak.
+// Vul de plekken in voor de zin in de doeltaal, de betekenis in de taal van de lezer en de uitspraak.
 export function vulZin(z: Zin, k: Keuze = {}) {
   const vul = (t: string, veld: keyof Optie) =>
     t.replace(/\{(\w+)\}/g, (_, p: string) => z.plekken?.[p]?.[k[p] ?? 0]?.[veld] ?? "");
-  return { es: hoofdletter(vul(z.es, "es")), betekenis: hoofdletter(vul(betekenis(z), LEZER)), uit: vul(z.uit, "uit") };
+  return { doel: hoofdletter(vul(z.doel, "doel")), betekenis: hoofdletter(vul(betekenis(z), LEZER)), uit: vul(z.uit, "uit") };
 }
 
 // Welke situaties passen nu bij het gezin, op basis van de fase in de Verhuisgids.
@@ -285,7 +315,7 @@ export const VOOR_FASE: Record<"voor" | "aankomst" | "later", { ids: string[]; w
   later: { ids: ["school", "buren", "huisarts", "telefoon"], waarom: ui("ui.lib.zinnen.jullie_wonen_er_nu_voor") },
 };
 
-// Welke situatie past bij een stap van de Verhuisgids (alleen als jullie naar Spanje gaan).
+// Welke situatie past bij een stap van de Verhuisgids (als er zinnen zijn voor het land van bestemming).
 const PER_STAP: Record<string, string> = {
   "school-kiezen": "school", "school-start": "school", "school-evaluatie": "school",
   nie: "gemeente", empadronamiento: "gemeente", "registro-ue": "gemeente", gestoria: "gemeente",
@@ -294,5 +324,11 @@ const PER_STAP: Record<string, string> = {
   buurt: "buren", verzekeringen: "telefoon",
   "auto-es": "auto", rijbewijs: "auto",
   "spaans-kinderen": "basis",
+  "nl-taal-kinderen": "basis", "nl-school": "school", "nl-inschrijven": "gemeente", "nl-zorgverzekering": "huisarts",
+  "nl-bank": "bank", "nl-huisarts": "huisarts", "nl-auto": "auto",
+  "de-anmeldung": "gemeente", "de-bank": "bank", "de-arzt": "huisarts", "de-rundfunkbeitrag": "huis", "de-haftpflicht": "huis", "de-auto": "auto", "de-deutsch": "basis", "gb-kinderopvang": "school", "gb-huis": "huis", "gb-school": "school", "gb-gp": "huisarts", "gb-bank": "bank", "gb-ni-nummer": "gemeente", "gb-council-tax": "gemeente", "gb-auto": "auto", "gb-engels": "basis", "gb-child-benefit": "gemeente",
 };
-export const situatieVanStap = (stapId: string) => situatie(PER_STAP[stapId]);
+export const situatieVanStap = (stapId: string, naar: string) => {
+  const doel = doelVanLand(naar);
+  return doel ? zinnenVoor(doel).situatie(PER_STAP[stapId]) : undefined;
+};

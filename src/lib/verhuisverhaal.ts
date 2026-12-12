@@ -181,11 +181,12 @@ export const HOOFDSTUKKEN: Hoofdstuk[] = [
 // ---------------- Per land ----------------
 
 // Het buurkind heet in elk land Lina (vaste karakters, zie src/huisstijl/karakters.ts).
-const BUUR: Record<Land, string> = { ES: "Lina", IT: "Lina", NL: "Lina" };
-const STEM: Record<Land, string> = { ES: "es-ES", IT: "it-IT", NL: "nl-NL" };
+const BUUR: Record<Land, string> = { ES: "Lina", IT: "Lina", NL: "Lina", DE: "Lina", GB: "Lina" };
+const STEM: Record<Land, string> = { ES: "es-ES", IT: "it-IT", NL: "nl-NL", DE: "de-DE", GB: "en-GB" };
 const WOORDJE_EMOJI = ["👋", "🙏", "🙋", "🤝"];
 const WEETJE_EMOJI: Record<Land, string[]> = {
   ES: ["🌙", "😘", "👑", "☀️"], IT: ["🍝", "🧹", "🏖️", "👋"], NL: ["🚲", "🎁", "🥪", "🏊"],
+  DE: ["🎒", "🕯️", "🥨", "👞"], GB: ["👔", "🫖", "🚗", "🎄"],
 };
 type Woordje = { emoji: string; nl: string; vreemd: string };
 export const woordjesVoor = (l: Land): { stem: string; woorden: Woordje[] } => ({

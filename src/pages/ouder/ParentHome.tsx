@@ -62,7 +62,7 @@ export default function ParentHome() {
     ...(aan("kaart") ? [{ id: "kaart", icoon: "🎡", label: ui("ui.ouder.parenthome.uitjes"), to: "/uitjes" }] : []),
     { id: "gids", icoon: "🧳", label: ui("ui.ouder.parenthome.verhuisgids"), to: "/verhuisgids", offline: true, extra: <VerhuisgidsTegelTekst /> },
     { id: "verhaal", icoon: "📖", label: ui("ui.ouder.parenthome.verhuisverhaal"), to: "/verhuisverhaal", offline: true, extra: <VerhaalTegelTekst /> },
-    { id: "zinnen", icoon: "🇪🇸", label: ui("ui.ouder.parenthome.spaans_voor_jou"), to: "/zinnen", offline: true },
+    { id: "zinnen", icoon: "🔊", label: ui("ui.ouder.parenthome.zinnen_voor_jou"), to: "/zinnen", offline: true },
     { id: "coach", icoon: "🗣️", label: ui("ui.ouder.parenthome.taalcoaches"), to: "/taalcoaches", extra: <TaalcoachesTegelTekst /> },
     { id: "community", icoon: "💬", label: ui("ui.ouder.parenthome.community"), to: "/community",
       extra: aantalNieuw > 0 ? <span className="tile-bolletje" aria-label={`${aantalNieuw} nieuw`}>{aantalNieuw}</span> : null },
