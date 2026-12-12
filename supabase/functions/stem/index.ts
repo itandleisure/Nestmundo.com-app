@@ -15,11 +15,12 @@ const MODEL = "eleven_v4";
 const INSTELLINGEN = { stability: 0.5, similarity_boost: 0.75 };
 
 // Stem per karakter en taal (voice_id uit ElevenLabs). Nesto is de gids en spreekt alles zonder eigen karakter.
-// Nesto: Daantje (NL) en Lydia (ES). Model: Eleven v4. Casting gekozen door Frans op 10-12-2026.
+// Nesto: Daantje (NL en EN) en Lydia (ES). Model: Eleven v4. Casting gekozen door Frans op 10-12-2026,
+// Engels op 12-12-2026: elk figuur houdt ook in het Engels zijn eigen stem (Nesto spreekt Engels met Daantje).
 // Elk ander figuur houdt in beide talen dezelfde stem, zodat je het figuur blijft herkennen: Mila en Teo
 // spreken Spaans met een Nederlandse klank (ze leren het nog), Lina spreekt Nederlands met een Spaanse klank.
-const NESTO = { nl: "5pgkLSuItdAOUCjok3EW", es: "SDVJaMLoJa7wc3s2sn7d" };
-const beide = (id: string) => ({ nl: id, es: id });
+const NESTO = { nl: "5pgkLSuItdAOUCjok3EW", es: "SDVJaMLoJa7wc3s2sn7d", en: "5pgkLSuItdAOUCjok3EW" };
+const beide = (id: string) => ({ nl: id, es: id, en: id });
 const STEMMEN: Record<string, Record<string, string>> = {
   nesto: NESTO,
   mila: beide("L8qZJEV989Y3D0xnaVCa"), // Mette
