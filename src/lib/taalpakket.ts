@@ -76,6 +76,17 @@ export function meertalig<T extends object>(sleutel: string, vast: T): T & Recor
   }) as T & Record<string, string>;
 }
 
+/**
+ * De naam van een taal, in de taal van de lezer: taalnaam("de") = "Duits", met lidwoord "het Duits".
+ * Ook voor talen die (nog) geen eigen pakket hebben. Onbekende taalcode: undefined.
+ */
+export function taalnaam(code: string | null | undefined, lezer = "nl", lidwoord = false): string | undefined {
+  const s = "taal." + code;
+  if (!code || ![lezer, ...RESERVE].some((t) => heeftTekst(t, s))) return undefined;
+  const naam = tekst(lezer, s);
+  return lidwoord ? tekst(lezer, "taal.lidwoord").replace("{t}", naam) : naam;
+}
+
 /** Een opzoeklijst per taal, bijvoorbeeld de naam van de taal of de taalcode van de stem. */
 export function perTaal(veld: (p: Taalpakket) => string): Record<string, string> {
   return new Proxy({} as Record<string, string>, {

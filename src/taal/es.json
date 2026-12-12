@@ -874,6 +874,17 @@
     "app.samen.dier.valk": "Halcón",
     "app.samen.dier.eekhoorn": "Ardilla",
     "app.samen.dier.walvis": "Ballena",
-    "app.samen.bijnaam": "{d} {a}"
+    "app.samen.bijnaam": "{d} {a}",
+    "taal.nl": "neerlandés",
+    "taal.es": "español",
+    "taal.en": "inglés",
+    "taal.de": "alemán",
+    "taal.fr": "francés",
+    "taal.pt": "portugués",
+    "taal.it": "italiano",
+    "taal.lidwoord": "el {t}",
+    "karakter.oma": "Abuela",
+    "karakter.opa": "Abuelo",
+    "kleur.donker": "{k} oscuro"
   }
 }

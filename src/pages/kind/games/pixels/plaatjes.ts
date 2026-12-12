@@ -1,4 +1,4 @@
-import { meertalig } from "../../../../lib/taalpakket";
+import { meertalig, perTaal, tekst } from "../../../../lib/taalpakket";
 // Pixelnest: eigen plaatjes, getekend met eenvoudige vormen in een vierkant van 0 tot 1.
 // Omdat het vormen zijn en geen vaste pixels, kan elk plaatje op elke grootte worden gemaakt:
 // 8x8 voor kleuters, 32x32 of groter voor de oudste kinderen. De rand en schaduw maakt de code zelf.
@@ -7,6 +7,7 @@ import { meertalig } from "../../../../lib/taalpakket";
 export type Kleur = { hex: string; nl: string; es: string; en: string; [taal: string]: string };
 type Namen = { nl: string; es: string; en: string; [taal: string]: string };
 const kleur = (id: string, hex: string) => meertalig("kleur." + id, { hex }) as Kleur;
+const donkerNaam = (k: Kleur) => perTaal((p) => tekst(p.taal, "kleur.donker").replace("{k}", k[p.taal] as string)) as Kleur;
 const naam = (id: string) => meertalig("plaatje." + id, {}) as Namen;
 
 export const KLEUREN = {
@@ -367,7 +368,7 @@ export function maakKleurplaat(pl: Plaatje, n: number, opties: { rand: boolean; 
       const x = i % n, y = Math.floor(i / n);
       const sx = (x + 0.5) / n + stap, sy = (y + 0.5) / n + stap;
       if (!binnen(v, sx, sy)) {
-        return kleurIndex(donkerder(k.hex), { nl: "donker" + k.nl, es: k.es + " oscuro", en: "dark " + k.en });
+        return kleurIndex(donkerder(k.hex), donkerNaam(k));
       }
     }
     return kleurIndex(k.hex, k);

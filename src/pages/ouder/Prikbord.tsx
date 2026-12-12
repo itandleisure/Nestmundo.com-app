@@ -3,10 +3,11 @@ import { Link, useSearchParams } from "react-router-dom";
 import TopBar from "../../components/TopBar";
 import { MeldReactie } from "../../components/PlekReacties";
 import { useSession } from "../../lib/session";
+import { taalnaam } from "../../lib/taalpakket";
 import { errText, supabase } from "../../lib/supabase";
 import { bewaarUitje, isNetwerkFout, leesUitje, metLimiet } from "../../lib/offline";
 import {
-  REGIOS, SOORTEN, STANDAARD_REGIO, TAALNAAM, VOORBEELD, hoeLang, regioVan, soortVan, type Soort,
+  REGIOS, SOORTEN, STANDAARD_REGIO, VOORBEELD, hoeLang, regioVan, soortVan, type Soort,
 } from "../../lib/prikbord";
 
 // Prikbord (alleen voor ouders, mobile first), voor nu één per land (Spanje, Nederland, Duitsland, Engeland): hulpvragen, tips, samen iets doen, spullen en lenen.
@@ -226,7 +227,7 @@ function Kaart({ b, reacties, open, online, wissel, melden, klaar, fout }: {
         </span>
         <strong className="pb-titel">{vertaald && b.vertaling_titel ? b.vertaling_titel : b.titel}</strong>
         <span className="pb-tekst">{vertaald ? b.vertaling_tekst : b.tekst}</span>
-        {b.vertaling_tekst && <span className="pb-vertaald">{origineel ? "Origineel" : `Vertaald uit ${TAALNAAM[b.taal ?? ""] ?? "een andere taal"}`}</span>}
+        {b.vertaling_tekst && <span className="pb-vertaald">{origineel ? "Origineel" : `Vertaald uit ${taalnaam(b.taal, "nl", true) ?? "een andere taal"}`}</span>}
         <span className="pb-onder">
           <span><Naam x={b} /></span>
           <span>{b.geregeld ? "✓ Geregeld" : b.verlopen ? "Verlopen"
