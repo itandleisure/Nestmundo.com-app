@@ -18,6 +18,15 @@ import Schuifplaatje from "./Schuifplaatje";
 import Lantaarntjes from "./Lantaarntjes";
 import Vogelzang from "./Vogelzang";
 import KiekeboeMollen from "./KiekeboeMollen";
+import DagEnNacht from "./DagEnNacht";
+import ZaadjesZaaien from "./ZaadjesZaaien";
+import TakkenEnTouwtjes from "./TakkenEnTouwtjes";
+import Nestjestoren from "./Nestjestoren";
+import Verfplas from "./Verfplas";
+import Kleurcode from "./Kleurcode";
+import HogerOfLager from "./HogerOfLager";
+import WatKomtErna from "./WatKomtErna";
+import Bessenflipper from "./Bessenflipper";
 import "../puzzels/puzzels.css";
 import "./kast.css";
 
@@ -35,6 +44,16 @@ const SPELLEN = [
   { id: "nestjesstapelen", naam: vertaald("spel.spellenkast.nestjes-stapelen"), C: NestjesStapelen, groepen: "6+" },
   { id: "schelpenstrand", naam: vertaald("spel.spellenkast.schelpenstrand"), C: Schelpenstrand, groepen: "6+" },
   { id: "raadhetwoord", naam: vertaald("spel.spellenkast.raad-het-woord"), C: RaadHetWoord, groepen: "6+" },
+  // Pakket 3
+  { id: "bessenflipper", naam: vertaald("spel.spellenkast.bessenflipper"), C: Bessenflipper, groepen: "alle" },
+  { id: "takkentouwtjes", naam: vertaald("spel.spellenkast.takken-en-touwtjes"), C: TakkenEnTouwtjes, groepen: "alle" },
+  { id: "nestjestoren", naam: vertaald("spel.spellenkast.nestjestoren"), C: Nestjestoren, groepen: "alle" },
+  { id: "verfplas", naam: vertaald("spel.spellenkast.verfplas"), C: Verfplas, groepen: "alle" },
+  { id: "hogerlager", naam: vertaald("spel.spellenkast.hoger-of-lager"), C: HogerOfLager, groepen: "alle" },
+  { id: "watkomterna", naam: vertaald("spel.spellenkast.wat-komt-erna"), C: WatKomtErna, groepen: "alle" },
+  { id: "dagennacht", naam: vertaald("spel.spellenkast.dag-en-nacht"), C: DagEnNacht, groepen: "6+" },
+  { id: "zaadjeszaaien", naam: vertaald("spel.spellenkast.zaadjes-zaaien"), C: ZaadjesZaaien, groepen: "6+" },
+  { id: "kleurcode", naam: vertaald("spel.spellenkast.kleurcode"), C: Kleurcode, groepen: "6+" },
 ] as const;
 type Id = (typeof SPELLEN)[number]["id"];
 
