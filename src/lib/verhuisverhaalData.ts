@@ -34,6 +34,9 @@ async function stuurWachtende(memberId: string) {
   }
 }
 
+/** De laatst bekende route van het gezin op dit toestel (zonder internet), of null. */
+export const routeOpToestel = (memberId: string | undefined) => (memberId ? lees<{ gids: Gids }>(CACHE(memberId))?.gids.route ?? null : null);
+
 // Voor het kind (of een ouder die meekijkt: dan wordt niets bewaard).
 export function useVerhaalKind(memberId: string | undefined, preview?: boolean) {
   const [gids, setGids] = useState<Gids | null>(null);
