@@ -1,5 +1,5 @@
-// Pushbericht naar beheerders bij een nieuw testgezin (nestmundo.com/testgezin/).
-// De website roept deze functie aan na een aanmelding. Wie hem ook aanroept: hij meldt alleen aanmeldingen
+// Pushbericht naar beheerders bij een nieuw testgezin (nestmundo.com/testgezin/) of een nieuwe
+// offerteaanvraag van een werkgever (nestmundo.com/werkgevers/). De website roept deze functie aan na een aanmelding. Wie hem ook aanroept: hij meldt alleen aanmeldingen
 // die nog niet gemeld zijn (public.testgezinnen_te_melden), dus misbruik levert hooguit niets op.
 // Ook: { actie: "sleutel" } geeft de publieke pushsleutel voor admin, { actie: "test" } stuurt een
 // testbericht naar de ingelogde beheerder. Pushsleutels (VAPID) worden één keer aangemaakt en bewaard in
@@ -15,6 +15,8 @@ const ORIGINS = ["https://www.nestmundo.com", "https://nestmundo.com", "https://
 const FASE: Record<string, string> = {
   "nog-in-nl": "nog in Nederland", "korter-dan-1-jaar": "< 1 jaar in Spanje", "langer-dan-1-jaar": "> 1 jaar in Spanje", anders: "",
 };
+
+const STAFFEL: Record<string, string> = { "tot-25": "tot 25 gezinnen", "tot-100": "tot 100 gezinnen", "meer-100": "meer dan 100 gezinnen" };
 
 function cors(req: Request): Record<string, string> {
   const o = req.headers.get("origin") ?? "";
@@ -90,19 +92,33 @@ Deno.serve(async (req) => {
       return antw(req, { verstuurd: n });
     }
 
-    // Standaard: nieuwe testgezinnen melden.
+    // Standaard: nieuwe testgezinnen en nieuwe offerteaanvragen van werkgevers melden.
     const nieuw = await rest<{ id: number; voornaam: string | null; fase: string | null; regio: string | null; leeftijden: string[] }[]>(
       "rpc/testgezinnen_te_melden", { method: "POST", body: "{}" });
-    if (!nieuw.length) return antw(req, { gemeld: 0 });
+    // Bestaat de tabel voor werkgevers nog niet, dan gewoon doorgaan met alleen de testgezinnen.
+    const offertes = await rest<{ id: number; bedrijf: string; staffel: string; aantal_gezinnen: number | null }[]>(
+      "rpc/werkgever_offertes_te_melden", { method: "POST", body: "{}" }).catch(() => []);
+    if (!nieuw.length && !offertes.length) return antw(req, { gemeld: 0 });
     const abos = await rest<Abo[]>("admin_push_abonnementen?select=endpoint,p256dh,auth,user_id");
-    if (!abos.length) return antw(req, { gemeld: nieuw.length, verstuurd: 0 });
-    const g = nieuw[0];
-    const titel = nieuw.length === 1 ? `Nieuw testgezin${g.voornaam ? `: ${g.voornaam}` : ""}` : `${nieuw.length} nieuwe testgezinnen`;
-    const details = nieuw.length === 1
-      ? [g.fase ? FASE[g.fase] : "", g.regio ?? "", g.leeftijden?.length ? `kinderen ${g.leeftijden.join(", ")} jaar` : ""].filter(Boolean).join(" · ")
-      : "Bekijk ze in beheer";
-    const n = await stuur(abos, { title: titel, body: details || "Bekijk de aanmelding in beheer", url: "/?tab=testgezinnen", tag: "testgezin" });
-    return antw(req, { gemeld: nieuw.length, verstuurd: n });
+    if (!abos.length) return antw(req, { gemeld: nieuw.length + offertes.length, verstuurd: 0 });
+    let n = 0;
+    if (nieuw.length) {
+      const g = nieuw[0];
+      const titel = nieuw.length === 1 ? `Nieuw testgezin${g.voornaam ? `: ${g.voornaam}` : ""}` : `${nieuw.length} nieuwe testgezinnen`;
+      const details = nieuw.length === 1
+        ? [g.fase ? FASE[g.fase] : "", g.regio ?? "", g.leeftijden?.length ? `kinderen ${g.leeftijden.join(", ")} jaar` : ""].filter(Boolean).join(" · ")
+        : "Bekijk ze in beheer";
+      n += await stuur(abos, { title: titel, body: details || "Bekijk de aanmelding in beheer", url: "/?tab=testgezinnen", tag: "testgezin" });
+    }
+    if (offertes.length) {
+      const o = offertes[0];
+      const titel = offertes.length === 1 ? `Offerteaanvraag: ${o.bedrijf}` : `${offertes.length} nieuwe offerteaanvragen`;
+      const details = offertes.length === 1
+        ? (o.aantal_gezinnen ? `${o.aantal_gezinnen} gezinnen` : STAFFEL[o.staffel] ?? o.staffel)
+        : "Bekijk ze in beheer";
+      n += await stuur(abos, { title: titel, body: details, url: "/?tab=werkgevers", tag: "werkgever" });
+    }
+    return antw(req, { gemeld: nieuw.length + offertes.length, verstuurd: n });
   } catch (e) {
     console.error(e);
     return antw(req, { fout: "mislukt" }, 500);
