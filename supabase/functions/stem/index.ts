@@ -13,6 +13,7 @@ const SLEUTEL = Deno.env.get("ELEVENLABS_API_KEY");
 const DAGLIMIET = Number(Deno.env.get("STEM_DAGLIMIET") ?? "100000");
 const MODEL = "eleven_v4";
 const INSTELLINGEN = { stability: 0.5, similarity_boost: 0.75 };
+const TAAL_ERBIJ = ["en", "de"]; // talen waarvoor we ElevenLabs de taal meegeven (zie hieronder)
 
 // Stem per karakter en taal (voice_id uit ElevenLabs). Nesto is de gids en spreekt alles zonder eigen karakter.
 // Nesto: Daantje (NL en EN) en Lydia (ES). Model: Eleven v4. Casting gekozen door Frans op 10-12-2026,
@@ -76,7 +77,11 @@ Deno.serve(async (req) => {
   const uid = await gebruikerId(req);
   if (!uid) return json(req, { error: "geen_toegang" }, 401);
 
-  const sleutel = await sha1(`${taal}|${tekst}|${stem}|${MODEL}`);
+  // Engels en Duits spreekt Daantje (een Nederlandse stem). Zonder taal erbij las ElevenLabs losse woorden die ook
+  // Nederlands zijn ("tree", "bed", "school") als Nederlands. Daarom geven we de taal mee, en hebben die opnames een
+  // nieuwe sleutel: zo worden de oude, verkeerd uitgesproken opnames vanzelf opnieuw gemaakt.
+  const metTaal = TAAL_ERBIJ.includes(taal);
+  const sleutel = await sha1(`${taal}|${tekst}|${stem}|${MODEL}${metTaal ? "|taal" : ""}`);
   const pad = `${taal}/${sleutel}.mp3`;
 
   // Al eens gemaakt? Dan direct terug.
@@ -89,11 +94,14 @@ Deno.serve(async (req) => {
   const totaal = await rpcService<number>("stem_tel", { p_tekens: tekst.length }).catch(() => Infinity);
   if (totaal > DAGLIMIET) return json(req, { limiet: true });
 
-  const e = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${stem}?output_format=mp3_44100_128`, {
+  const maak = (taalCode?: string) => fetch(`https://api.elevenlabs.io/v1/text-to-speech/${stem}?output_format=mp3_44100_128`, {
     method: "POST",
     headers: { "xi-api-key": SLEUTEL, "Content-Type": "application/json", Accept: "audio/mpeg" },
-    body: JSON.stringify({ text: tekst, model_id: MODEL, voice_settings: INSTELLINGEN, seed: 7 }),
+    body: JSON.stringify({ text: tekst, model_id: MODEL, voice_settings: INSTELLINGEN, seed: 7, ...(taalCode ? { language_code: taalCode } : {}) }),
   }).catch(() => null);
+  // Kent het model language_code niet, dan zonder (liever een opname dan geen).
+  let e = await maak(metTaal ? taal : undefined);
+  if (metTaal && e && !e.ok && e.status < 500) e = await maak();
   if (!e?.ok) return json(req, { error: "stem_mislukt" }, 502);
   const mp3 = new Uint8Array(await e.arrayBuffer());
 
