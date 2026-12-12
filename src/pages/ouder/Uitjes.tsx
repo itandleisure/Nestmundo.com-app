@@ -7,7 +7,7 @@ import UitgelichteFoto from "../../components/plekfoto/UitgelichteFoto";
 import { useSession } from "../../lib/session";
 import { errText, supabase } from "../../lib/supabase";
 import { bewaarOffline, isNetwerkFout, leesOffline, metLimiet } from "../../lib/offline";
-import {
+import { soortNaam,
   afstandKm, bewaarGevonden, KENMERKEN, kenmerkVan, LEEFTIJDSGROEPEN, ookSoorten, OUDE_SOORT, pastBijLeeftijd, gevondenPlekken, leeftijdTekst, osmPlekken, plekRef, plekUrl, prijsTekst, prijsVan, routeLink,
   SOORTEN, soortKort, soortVan, standaardPrijs, START, START_ZOOM, TEGELS, TEGELS_BRON, uitKaartLink, veiligeLink,
   zoekOpNaam, type KaartPlek, type OsmPlek, type Prijs,
@@ -155,7 +155,7 @@ export default function Uitjes() {
 
   const zichtbaar = useMemo(() => metPlek.filter((p) =>
     (!alleen.size || alleen.has(p.soort) || ookSoorten(p).some((s) => alleen.has(s))) && pastExtra(p)), [metPlek, alleen, pastExtra]);
-  const OSM_SOORTEN = [ui("ui.ouder.uitjes.speeltuin"), ui("ui.ouder.uitjes.minigolf"), ui("ui.ouder.uitjes.bowling")];
+  const OSM_SOORTEN = ["Speeltuin", "Minigolf", "Bowling"]; // soort-id's (database), niet vertalen
   const osmSoorten = metOsm && !kenmerken.size
     ? OSM_SOORTEN.filter((id) => (!alleen.size || alleen.has(id)) && (!prijs || standaardPrijs(id) === prijs))
     : [];
@@ -346,19 +346,19 @@ export default function Uitjes() {
       <div className="uitjes-balk">
         <button className={`uitjes-filterknop ${aantalFilters ? "aan" : ""}`} onClick={() => setFilterOpen(true)}>{uiv("ui.ouder.uitjes.filtera", { a: aantalFilters ? ` · ${aantalFilters}` : "" })}</button>
         <div className="uitjes-gekozen">
-          {prijs && <button className="chip on" onClick={() => zetPrijs("")} aria-label={`${prijsTekst(prijs)} weghalen`}>
+          {prijs && <button className="chip on" onClick={() => zetPrijs("")} aria-label={uiv("ui.ouder.uitjes.x_weghalen", { x: prijsTekst(prijs) })}>
             {prijs === "gratis" ? "🆓" : "💶"} {prijsTekst(prijs)} ✕</button>}
           {leeftijd && <button className="chip on" onClick={() => zetLeeftijd("")} aria-label={ui("ui.ouder.uitjes.leeftijd_weghalen")}>
             {LEEFTIJDSGROEPEN.find((x) => x.id === leeftijd)?.tekst} ✕</button>}
           {[...kenmerken].map((k) => (
-            <button key={k} className="chip on" onClick={() => wisselKenmerk(k)} aria-label={`${kenmerkVan(k)?.tekst} weghalen`}>
+            <button key={k} className="chip on" onClick={() => wisselKenmerk(k)} aria-label={uiv("ui.ouder.uitjes.x_weghalen", { x: kenmerkVan(k)?.tekst ?? k })}>
               {kenmerkVan(k)?.icoon} {kenmerkVan(k)?.tekst} ✕</button>
           ))}
           {gekozenSoorten.length === 0
             ? !prijs && !leeftijd && !kenmerken.size && <span className="muted">{ui("ui.ouder.uitjes.alle_uitjes")}</span>
             : <>
               {gekozenSoorten.slice(0, 2).map((s) => (
-                <button key={s.id} className="chip on" onClick={() => wissel(s.id)} aria-label={`${s.id} weghalen`}>{s.icoon} {soortKort(s)} ✕</button>
+                <button key={s.id} className="chip on" onClick={() => wissel(s.id)} aria-label={uiv("ui.ouder.uitjes.x_weghalen", { x: soortNaam(s.id) })}>{s.icoon} {soortKort(s)} ✕</button>
               ))}
               {gekozenSoorten.length > 2 && <button className="chip" onClick={() => setFilterOpen(true)}>+{gekozenSoorten.length - 2}</button>}
             </>}
@@ -509,7 +509,7 @@ export function PlekKop({ p, afstand }: { p: KaartPlek; afstand?: number | null 
     <div>
       <h3 style={{ margin: 0 }}>{s.icoon} {p.naam}</h3>
       <p className="muted" style={{ margin: ".2rem 0" }}>
-        {s.id}{prijsVan(p) ? ` · ${prijsTekst(prijsVan(p))}` : ""}{p.plaats ? ` · ${p.plaats}` : ""} · {leeftijdTekst(p.leeftijd_min, p.leeftijd_max)}
+        {soortNaam(s.id)}{prijsVan(p) ? ` · ${prijsTekst(prijsVan(p))}` : ""}{p.plaats ? ` · ${p.plaats}` : ""} · {leeftijdTekst(p.leeftijd_min, p.leeftijd_max)}
         {afstand != null ? ` · ${afstand.toFixed(1)} km` : ""}
         {p.duimpjes ? ` · 👍 ${p.duimpjes}` : ""}{p.fotos ? ` · 📷 ${p.fotos}` : ""}{p.reacties ? ` · 💬 ${p.reacties}` : ""}
         {p.van_ons ? " · door ons gezet" : ""}
@@ -593,7 +593,7 @@ function PlekForm({ bewerk, pin, setPin, waarBenIk, klaar, annuleer }: {
       <input type="text" id="pk-naam" value={naam} maxLength={120} onChange={(e) => setNaam(e.target.value)} placeholder={ui("ui.ouder.uitjes.bijv_speeltuin_parque_sur")} />
       <label htmlFor="pk-soort">{ui("ui.ouder.uitjes.soort")}</label>
       <select id="pk-soort" value={soort} onChange={(e) => setSoort(e.target.value)}>
-        {SOORTEN.map((s) => <option key={s.id} value={s.id}>{s.icoon} {s.id}</option>)}
+        {SOORTEN.map((s) => <option key={s.id} value={s.id}>{s.icoon} {soortNaam(s.id)}</option>)}
       </select>
       <label htmlFor="pk-prijs">{ui("ui.ouder.uitjes.kost_het_geld")}</label>
       <select id="pk-prijs" value={prijsKeus} onChange={(e) => setPrijsKeus(e.target.value)}>

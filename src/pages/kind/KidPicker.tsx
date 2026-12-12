@@ -8,6 +8,7 @@ import { getDevice } from "../../lib/device";
 import { useSession } from "../../lib/session";
 import Welkom from "../../huisstijl/Welkom";
 import Nesto from "../../huisstijl/Nesto";
+import { ui, uiv } from "../../lib/taalpakket";
 
 interface Kid { id: string; display_name: string; avatar: string; family_name: string }
 
@@ -47,16 +48,16 @@ export default function KidPicker() {
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
         setCode([]);
-        if (body.error === "locked") return setErr("Te vaak geprobeerd. Vraag papa of mama om hulp, of probeer het over een kwartier opnieuw.");
-        if (body.error === "code") return setErr("Oeps, die code klopt niet. Probeer het nog eens!");
-        return setErr("Inloggen lukt nu niet. Vraag papa of mama om hulp.");
+        if (body.error === "locked") return setErr(ui("ui.kind.kidpicker.te_vaak_geprobeerd"));
+        if (body.error === "code") return setErr(ui("ui.kind.kidpicker.code_klopt_niet"));
+        return setErr(ui("ui.kind.kidpicker.inloggen_lukt_nu_niet"));
       }
       if (session) await supabase.auth.signOut();
       const { error } = await supabase.auth.verifyOtp({ token_hash: body.token_hash, type: "magiclink" });
       if (error) throw error;
       nav("/kind", { replace: true });
     } catch {
-      setErr("Inloggen lukt nu niet. Vraag papa of mama om hulp.");
+      setErr(ui("ui.kind.kidpicker.inloggen_lukt_nu_niet"));
     } finally {
       setBusy(false);
     }
@@ -66,9 +67,9 @@ export default function KidPicker() {
     <div className="wrap" style={{ maxWidth: 520, textAlign: "center" }}>
       <div className="card" style={{ marginTop: "2rem" }}>
         <div className="big-emoji">📱</div>
-        <h2>Dit apparaat is nog niet klaargezet</h2>
-        <p>Vraag papa of mama om in te loggen en het apparaat klaar te zetten bij "Tablet voor de kinderen".</p>
-        <Link className="btn" to="/inloggen">Inloggen als ouder</Link>
+        <h2>{ui("ui.kind.kidpicker.apparaat_nog_niet_klaargezet")}</h2>
+        <p>{uiv("ui.kind.kidpicker.vraag_papa_of_mama_klaarzetten", { menu: ui("ui.ouder.device.tablet_voor_de_kinderen") })}</p>
+        <Link className="btn" to="/inloggen">{ui("ui.kind.kidpicker.inloggen_als_ouder")}</Link>
       </div>
     </div>
   );
@@ -82,10 +83,10 @@ export default function KidPicker() {
   if (vastzetten) return (
     <div className="wrap" style={{ maxWidth: 620 }}>
       <div className="card" style={{ marginTop: "1rem" }}>
-        <h2>🔒 Nu de tablet vastzetten</h2>
-        <p>De tablet is klaar voor de kinderen. Je hebt gekozen om hem vast te zetten op Nestmundo; zo doe je dat.</p>
+        <h2>{ui("ui.kind.kidpicker.nu_de_tablet_vastzetten")}</h2>
+        <p>{ui("ui.kind.kidpicker.tablet_is_klaar")}</p>
         <VastzetStappen />
-        <button style={{ marginTop: ".5rem" }} onClick={() => setParams({}, { replace: true })}>Klaar, naar de kinderen</button>
+        <button style={{ marginTop: ".5rem" }} onClick={() => setParams({}, { replace: true })}>{ui("ui.kind.kidpicker.klaar_naar_de_kinderen")}</button>
       </div>
     </div>
   );
@@ -93,7 +94,7 @@ export default function KidPicker() {
   return (
     <div className="wrap" style={{ textAlign: "center" }}>
       {!kid ? <>
-        <div style={{ textAlign: "left", marginTop: "1rem" }}><Welkom tekst="Wie ben jij?" sub="Tik op je naam." /></div>
+        <div style={{ textAlign: "left", marginTop: "1rem" }}><Welkom tekst={ui("ui.kind.kidpicker.wie_ben_jij")} sub={ui("ui.kind.kidpicker.tik_op_je_naam")} /></div>
         <div className="tiles" style={{ marginTop: "1rem" }}>
           {kids.map((k) => (
             <button key={k.id} className="tile" onClick={() => { setKid(k); setCode([]); setErr(""); }}>
@@ -101,18 +102,18 @@ export default function KidPicker() {
             </button>
           ))}
         </div>
-        <p style={{ marginTop: "2rem" }}><Link to="/inloggen">Ouder? Hier inloggen</Link></p>
+        <p style={{ marginTop: "2rem" }}><Link to="/inloggen">{ui("ui.kind.kidpicker.ouder_hier_inloggen")}</Link></p>
         <OudersKnop />
       </> : <>
         <div style={{ marginTop: "1rem" }}><Nesto size={110} /><span className="big-emoji" style={{ fontSize: "4rem" }}>{kid.avatar}</span></div>
-        <h1>Hoi {kid.display_name}! Wat is jouw code?</h1>
+        <h1>{uiv("ui.kind.kidpicker.hoi_naam_wat_is_jouw_code", { naam: kid.display_name })}</h1>
         <div style={{ display: "flex", justifyContent: "center" }}>
           <PictureCodeInput value={code} onChange={setCode} />
         </div>
         {err && <div className="error" style={{ maxWidth: 420, margin: ".75rem auto" }}>{err}</div>}
         <div className="row" style={{ justifyContent: "center", marginTop: "1rem" }}>
-          <button className="secondary" onClick={() => setKid(null)}>Terug</button>
-          <button className="terra" onClick={login} disabled={busy || code.length < 3}>Klaar! ✅</button>
+          <button className="secondary" onClick={() => setKid(null)}>{ui("ui.kind.kidpicker.terug")}</button>
+          <button className="terra" onClick={login} disabled={busy || code.length < 3}>{ui("ui.kind.kidpicker.klaar")}</button>
         </div>
       </>}
     </div>

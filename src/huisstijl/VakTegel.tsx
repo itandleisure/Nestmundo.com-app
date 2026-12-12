@@ -15,7 +15,7 @@ export default function VakTegel({ to, onClick, icoon, kleur, titel, sterren, ma
 }) {
   const inhoud = <>
     {nieuw && !alleenOnline && <span className="vt-nieuw">{ui("ui.huisstijl.vaktegel.nieuw")}</span>}
-    {!!bolletje && <span className="tile-bolletje vt-bolletje" aria-label={`${bolletje} wacht op jou`}>{bolletje}</span>}
+    {!!bolletje && <span className="tile-bolletje vt-bolletje" aria-label={uiv("ui.huisstijl.vaktegel.n_wacht_op_jou", { n: bolletje })}>{bolletje}</span>}
     {alleenOnline && <span className="online-label vt-online">{ui("ui.huisstijl.vaktegel.alleen_online")}</span>}
     {slot && <span className="vt-slot" aria-label={ui("ui.huisstijl.vaktegel.op_slot")}>🔒</span>}
     <span className="vt-vlak"><span className="vt-stip" /><VakIcoon naam={icoon} /></span>

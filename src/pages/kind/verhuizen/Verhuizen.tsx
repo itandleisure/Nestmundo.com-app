@@ -16,11 +16,11 @@ import Figuurtje from "../../../huisstijl/Figuurtje";
 import { karakterNaam } from "../../../huisstijl/karakters";
 import { Confetti } from "../../../huisstijl/Feest";
 import "./verhuizen.css";
-import { ui, uiv } from "../../../lib/taalpakket";
+import { huidigeLeesTaal, ui, uiv } from "../../../lib/taalpakket";
 
 // Alles wordt voorgelezen met de stem van Nestmundo (Daantje). Het verhaal zelf spreekt de verteller;
 // zodra de figuren een eigen stem hebben, klinkt die vanzelf (karakter wordt meegegeven).
-const lees = (t: string, karakter?: StemKarakter) => { void spreek(t, "nl", { karakter }); };
+const lees = (t: string, karakter?: StemKarakter) => { void spreek(t, huidigeLeesTaal(), { karakter }); };
 const KLAAR_ZIN = ui("ui.kind.verhuizen.verhuizen.goed_gedaan_je_krijgt_een");
 const REACTIE_ZWAAR = ui("ui.kind.verhuizen.verhuizen.dat_mag_alle_gevoelens_zijn");
 const REACTIE_FIJN = ui("ui.kind.verhuizen.verhuizen.fijn_dat_je_het_vertelt");
@@ -36,7 +36,7 @@ async function stemVooraf(hs: Hoofdstuk[], c: Context) {
   const jong = isJong(c.band);
   for (const h of hs) {
     const wie = vertellerVan(h, c.band);
-    await haalVooraf((jong ? h.jong : h.oud).map((r) => vulStem(r, c)), "nl", wie === "kiko" ? "nesto" : wie);
+    await haalVooraf((jong ? h.jong : h.oud).map((r) => vulStem(r, c)), huidigeLeesTaal(), wie === "kiko" ? "nesto" : wie);
     const los: string[] = [vul(h.titel, c)];
     for (const o of h.opdrachten) {
       const v = opdrachtVraag(o, c.band);
@@ -48,7 +48,7 @@ async function stemVooraf(hs: Hoofdstuk[], c: Context) {
       if (o.soort === "route") los.push(routeZin(c));
       if (o.soort === "dag") los.push(...DAGEN.map((d) => d.lang));
     }
-    await haalVooraf([...los, KLAAR_ZIN], "nl");
+    await haalVooraf([...los, KLAAR_ZIN], huidigeLeesTaal());
   }
 }
 
@@ -80,7 +80,7 @@ export function VerhuisPad() {
   if (!ctx) return <div className={nestThema(member?.age_band)}><div className="wrap">
     <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind">{ui("ui.kind.verhuizen.verhuizen.terug")}</Link></p>
     <Welkom tekst={ui("ui.kind.verhuizen.verhuizen.ons_verhuisavontuur")} sub={ui("ui.kind.verhuizen.verhuizen.vraag_papa_of_mama_om")}
-      voorlezen={() => lees("Vraag papa of mama om de verhuisdatum in te vullen. Dan begint het verhaal!")} stemming="rustig" />
+      voorlezen={() => lees(ui("ui.kind.verhuizen.verhuizen.vraag_papa_of_mama_om"))} stemming="rustig" />
   </div></div>;
 
   const nachtjes = dagenTussen(vandaag(), ctx.vertrek!);
@@ -95,9 +95,9 @@ export function VerhuisPad() {
       <div className="wrap vh">
         <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind">{ui("ui.kind.verhuizen.verhuizen.terug")}</Link></p>
         <Welkom tekst={ui("ui.kind.verhuizen.verhuizen.ons_verhuisavontuur")} sub={ballon} voorlezen={() => lees(ballon)} stemming={nieuw ? "zwaai" : "blij"}
-          rechts={<span className="vh-nachtjes">{nachtjes > 0 ? <>{ui("ui.kind.verhuizen.verhuizen.nog")}{" "}<b>{nachtjes}</b> {nachtjes === 1 ? "nachtje" : "nachtjes"}</> : <>{uiv("ui.kind.verhuizen.verhuizen.a_we_wonen_in_naam", { a: landVlag(ctx.route.naar), naam: LANDEN[ctx.route.naar].naam })}</>}</span>} />
+          rechts={<span className="vh-nachtjes">{nachtjes > 0 ? <>{ui("ui.kind.verhuizen.verhuizen.nog")}{" "}<b>{nachtjes}</b> {ui(nachtjes === 1 ? "ui.kind.verhuizen.verhuizen.nachtje" : "ui.kind.verhuizen.verhuizen.nachtjes")}</> : <>{uiv("ui.kind.verhuizen.verhuizen.a_we_wonen_in_naam", { a: landVlag(ctx.route.naar), naam: LANDEN[ctx.route.naar].naam })}</>}</span>} />
         <div className="vh-figuren">{(["mila", "teo", "kiko", "oma", "opa", "lina"] as const).map((f) =>
-          <figure key={f}><Figuurtje naam={f} size={f === "kiko" ? 80 : 100} /><figcaption>{karakterNaam(f, "nl")}</figcaption></figure>)}</div>
+          <figure key={f}><Figuurtje naam={f} size={f === "kiko" ? 80 : 100} /><figcaption>{karakterNaam(f, huidigeLeesTaal())}</figcaption></figure>)}</div>
         <div className="vh-pad">
           {plan.map((p, i) => {
             const klaar = !!antwoorden[p.hoofdstuk.id];
@@ -107,10 +107,10 @@ export function VerhuisPad() {
               <button key={p.hoofdstuk.id} type="button" className={`vh-steen ${status} ${i % 2 ? "rechts" : "links"}`}
                 disabled={!p.isOpen && !preview}
                 onClick={() => nav(`/kind/verhuizen/${p.hoofdstuk.id}`)}
-                aria-label={`${vul(p.hoofdstuk.titel, ctx)}${klaar ? ", klaar" : p.isOpen ? ", open" : ui("ui.kind.verhuizen.verhuizen.nog_dicht")}`}>
+                aria-label={`${vul(p.hoofdstuk.titel, ctx)}${klaar ? ui("ui.kind.verhuizen.verhuizen.klaar_aria") : p.isOpen ? ui("ui.kind.verhuizen.verhuizen.open_aria") : ui("ui.kind.verhuizen.verhuizen.nog_dicht")}`}>
                 <span className="vh-rondje">{p.isOpen ? p.hoofdstuk.icoon : "🔒"}{klaar && <span className="vh-stempel">✓</span>}</span>
                 <span className="vh-titel">{p.isOpen || !jong ? vul(p.hoofdstuk.titel, ctx) : ""}
-                  {!p.isOpen && <small>{jong ? uiv("ui.kind.verhuizen.verhuizen.nog_over_nachtjes", { over }) : `over ${over} ${over === 1 ? "dag" : "dagen"}`}</small>}
+                  {!p.isOpen && <small>{jong ? uiv("ui.kind.verhuizen.verhuizen.nog_over_nachtjes", { over }) : uiv(over === 1 ? "ui.kind.verhuizen.verhuizen.over_n_dag" : "ui.kind.verhuizen.verhuizen.over_n_dagen", { n: over })}</small>}
                 </span>
               </button>
             );
@@ -176,7 +176,7 @@ export function VerhuisHoofdstuk() {
             <button type="button" className="vh-spk" aria-label={ui("ui.kind.verhuizen.verhuizen.voorlezen")} onClick={(e) => { e.stopPropagation(); zegRegel(); }}>🔊</button>
           </div>
           <div className="vh-erbij">{erbijVan(h, band).map((f) =>
-            <figure key={f}><Figuurtje naam={f} size={jong ? 96 : 84} /><figcaption>{karakterNaam(f, "nl")}</figcaption></figure>)}</div>
+            <figure key={f}><Figuurtje naam={f} size={jong ? 96 : 84} /><figcaption>{karakterNaam(f, huidigeLeesTaal())}</figcaption></figure>)}</div>
           <div className="vh-verder">
             {regel > 0 && <button type="button" className="secondary" onClick={() => setRegel(regel - 1)}>←</button>}
             <button type="button" className="vh-groot" onClick={() => regel < regels.length - 1 ? setRegel(regel + 1) : setStap(1)}>
@@ -298,7 +298,7 @@ function OpdrachtScherm({ o, ctx, band, antwoord, zet, verder, laatste, tekenen 
   }
   if (o.soort === "aftellen") {
     const n = Math.max(0, dagenTussen(vandaag(), ctx.vertrek!));
-    const t = n === 0 ? ui("ui.kind.verhuizen.verhuizen.vandaag_gaan_we") : uiv("ui.kind.verhuizen.verhuizen.nog_n_b_slapen", { n, b: n === 1 ? "nachtje" : "nachtjes" });
+    const t = n === 0 ? ui("ui.kind.verhuizen.verhuizen.vandaag_gaan_we") : uiv("ui.kind.verhuizen.verhuizen.nog_n_b_slapen", { n, b: ui(n === 1 ? "ui.kind.verhuizen.verhuizen.nachtje" : "ui.kind.verhuizen.verhuizen.nachtjes") });
     return <>
       <h2 className="vh-vraag" onClick={() => lees(t)}>{t} <span className="vh-spk klein">🔊</span></h2>
       <div className="vh-maantjes">{Array.from({ length: Math.min(n, 14) }, (_, i) => <span key={i}>🌙</span>)}{n > 14 && <b>+{n - 14}</b>}<span>✈️</span></div>

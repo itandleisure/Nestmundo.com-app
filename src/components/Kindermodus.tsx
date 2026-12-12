@@ -9,6 +9,7 @@ import {
   Kindermodus, KindermodusStatus, allesKlaar, controleerOuderpincode, heeftOuderpincode, kindermodusMogelijk,
   pinGeldig, zetOuderpincode,
 } from "../lib/kindermodus";
+import { ui, uiv } from "../lib/taalpakket";
 
 function PinVeld({ id, label, waarde, zet }: { id: string; label: string; waarde: string; zet: (v: string) => void }) {
   return (
@@ -21,15 +22,15 @@ function PinVeld({ id, label, waarde, zet }: { id: string; label: string; waarde
 }
 
 /** Ouderpincode kiezen of wijzigen. Geeft true terug via onKlaar als de pincode is opgeslagen. */
-export function OuderpincodeKiezen({ familyId, onKlaar, knop = "Pincode opslaan" }: { familyId: string; onKlaar?: () => void; knop?: string }) {
+export function OuderpincodeKiezen({ familyId, onKlaar, knop = ui("ui.comp.kindermodus.pincode_opslaan") }: { familyId: string; onKlaar?: () => void; knop?: string }) {
   const [a, setA] = useState("");
   const [b, setB] = useState("");
   const [err, setErr] = useState("");
   const [bezig, setBezig] = useState(false);
   async function opslaan() {
     setErr("");
-    if (!pinGeldig(a)) return setErr("Kies 4 tot 6 cijfers.");
-    if (a !== b) return setErr("De twee pincodes zijn niet hetzelfde.");
+    if (!pinGeldig(a)) return setErr(ui("ui.comp.kindermodus.kies_4_tot_6_cijfers"));
+    if (a !== b) return setErr(ui("ui.comp.kindermodus.pincodes_niet_hetzelfde"));
     setBezig(true);
     const fout = await zetOuderpincode(familyId, a);
     setBezig(false);
@@ -39,8 +40,8 @@ export function OuderpincodeKiezen({ familyId, onKlaar, knop = "Pincode opslaan"
   }
   return (
     <div>
-      <PinVeld id="pin1" label="Ouderpincode (4 tot 6 cijfers)" waarde={a} zet={setA} />
-      <PinVeld id="pin2" label="Nog een keer" waarde={b} zet={setB} />
+      <PinVeld id="pin1" label={ui("ui.comp.kindermodus.ouderpincode_4_tot_6_cijfers")} waarde={a} zet={setA} />
+      <PinVeld id="pin2" label={ui("ui.comp.kindermodus.nog_een_keer")} waarde={b} zet={setB} />
       {err && <div className="error">{err}</div>}
       <button style={{ marginTop: ".8rem" }} disabled={bezig} onClick={opslaan}>{knop}</button>
     </div>
@@ -58,13 +59,12 @@ export function OuderpincodeKaart() {
   if (!family || !mag) return null;
   return (
     <div className="card">
-      <h2>🔑 Ouderpincode</h2>
-      <p>Met de ouderpincode zet je de kindermodus op een tablet uit of weer aan. Eén pincode voor het hele gezin: hij
-        werkt op alle tablets. Vertel hem niet aan de kinderen.</p>
-      {klaar && <p className="ok">Opgeslagen. De tablets gebruiken de nieuwe pincode zodra ze internet hebben.</p>}
+      <h2>{ui("ui.comp.kindermodus.ouderpincode_kop")}</h2>
+      <p>{ui("ui.comp.kindermodus.ouderpincode_uitleg")}</p>
+      {klaar && <p className="ok">{ui("ui.comp.kindermodus.opgeslagen_nieuwe_pincode")}</p>}
       {heeft === false || wijzigen
         ? <OuderpincodeKiezen familyId={family.id} onKlaar={() => { setHeeft(true); setWijzigen(false); setKlaar(true); }} />
-        : heeft && <button className="link" onClick={() => { setWijzigen(true); setKlaar(false); }}>Ouderpincode wijzigen</button>}
+        : heeft && <button className="link" onClick={() => { setWijzigen(true); setKlaar(false); }}>{ui("ui.comp.kindermodus.ouderpincode_wijzigen")}</button>}
     </div>
   );
 }
@@ -84,35 +84,35 @@ export function KindermodusInstellen({ onKlaar, onLater }: { onKlaar: () => void
 
   async function aanzetten() {
     setErr("");
-    try { await Kindermodus.zetAan(); onKlaar(); } catch { setErr("Aanzetten lukte niet. Probeer het nog eens."); }
+    try { await Kindermodus.zetAan(); onKlaar(); } catch { setErr(ui("ui.comp.kindermodus.aanzetten_lukte_niet")); }
   }
 
   const stap = (klaar: boolean | undefined, titel: string, uitleg: string, actie: () => Promise<void>) => (
     <li style={{ marginBottom: ".9rem" }}>
       <b>{titel}</b>{" "}
       {klaar
-        ? <span className="ok" style={{ display: "inline-block", padding: ".1rem .5rem", margin: 0 }}>✓ Klaar</span>
-        : <><br /><span className="muted">{uitleg}</span><br /><button style={{ marginTop: ".4rem" }} onClick={() => actie()}>Toestaan</button></>}
+        ? <span className="ok" style={{ display: "inline-block", padding: ".1rem .5rem", margin: 0 }}>{ui("ui.comp.kindermodus.stap_klaar")}</span>
+        : <><br /><span className="muted">{uitleg}</span><br /><button style={{ marginTop: ".4rem" }} onClick={() => actie()}>{ui("ui.comp.kindermodus.toestaan")}</button></>}
     </li>
   );
 
   return (
     <div>
       <ol style={{ paddingLeft: "1.3rem", lineHeight: 1.45 }}>
-        {stap(s?.startscherm, "Nestmundo als startscherm",
-          "Android vraagt welke app het startscherm wordt. Kies Nestmundo, en daarna \"Altijd\" als dat gevraagd wordt.",
+        {stap(s?.startscherm, ui("ui.comp.kindermodus.stap_startscherm"),
+          ui("ui.comp.kindermodus.stap_startscherm_uitleg"),
           () => Kindermodus.kiesStartscherm())}
-        {stap(s?.gebruikstoegang, "Gebruikstoegang",
-          "Zet in het lijstje Nestmundo aan. Zo ziet Nestmundo of er een andere app wordt geopend. Er wordt niets bewaard of verstuurd.",
+        {stap(s?.gebruikstoegang, ui("ui.comp.kindermodus.stap_gebruikstoegang"),
+          ui("ui.comp.kindermodus.stap_gebruikstoegang_uitleg"),
           () => Kindermodus.vraagGebruikstoegang())}
-        {stap(s?.overAndereApps, "Weergeven over andere apps",
-          "Zet Nestmundo aan. Zo kan Nestmundo zichzelf terughalen als je kind toch een andere app opent.",
+        {stap(s?.overAndereApps, ui("ui.comp.kindermodus.stap_over_andere_apps"),
+          ui("ui.comp.kindermodus.stap_over_andere_apps_uitleg"),
           () => Kindermodus.vraagOverAndereApps())}
       </ol>
       {err && <div className="error">{err}</div>}
       <div className="row" style={{ gap: ".6rem", flexWrap: "wrap" }}>
-        <button disabled={!allesKlaar(s)} onClick={aanzetten}>Kindermodus aanzetten</button>
-        <button className="link" onClick={onLater}>Later</button>
+        <button disabled={!allesKlaar(s)} onClick={aanzetten}>{ui("ui.comp.kindermodus.kindermodus_aanzetten")}</button>
+        <button className="link" onClick={onLater}>{ui("ui.comp.kindermodus.later")}</button>
       </div>
     </div>
   );
@@ -123,15 +123,13 @@ export function KindermodusVraag({ onKlaar }: { onKlaar: () => void }) {
   const [instellen, setInstellen] = useState(false);
   return (
     <div className="card" style={{ marginTop: "1rem" }}>
-      <h2>🔒 Nestmundo als startscherm van deze tablet?</h2>
+      <h2>{ui("ui.comp.kindermodus.vraag_kop")}</h2>
       {!instellen ? <>
-        <p>Dan blijven je kinderen in Nestmundo, ook na een herstart of als de batterij leeg was. Andere apps, de Play Store
-          en de instellingen kunnen ze niet openen.</p>
-        <p>Alleen jij komt eruit, met je ouderpincode. Je kunt het altijd weer uitzetten, en later alsnog aanzetten via
-          "Voor ouders" onderaan het kinderscherm.</p>
+        <p>{ui("ui.comp.kindermodus.vraag_uitleg")}</p>
+        <p>{uiv("ui.comp.kindermodus.vraag_alleen_jij", { knop: ui("ui.comp.kindermodus.voor_ouders") })}</p>
         <div className="row" style={{ gap: ".6rem", flexWrap: "wrap" }}>
-          <button onClick={() => setInstellen(true)}>Ja, instellen</button>
-          <button className="link" onClick={onKlaar}>Nu niet</button>
+          <button onClick={() => setInstellen(true)}>{ui("ui.comp.kindermodus.ja_instellen")}</button>
+          <button className="link" onClick={onKlaar}>{ui("ui.comp.kindermodus.nu_niet")}</button>
         </div>
       </> : <KindermodusInstellen onKlaar={onKlaar} onLater={onKlaar} />}
     </div>
@@ -164,38 +162,37 @@ export function OudersKnop() {
 
   async function uitzetten() {
     await Kindermodus.zetUit();
-    setMelding("De kindermodus staat uit op deze tablet. Je kunt hem hier altijd weer aanzetten.");
+    setMelding(ui("ui.comp.kindermodus.staat_uit_melding"));
     lees();
   }
 
   if (!open) return (
     <p style={{ textAlign: "center", marginTop: "2rem" }}>
-      <button className="link" onClick={() => setOpen(true)}>🔒 Voor ouders</button>
+      <button className="link" onClick={() => setOpen(true)}>🔒 {ui("ui.comp.kindermodus.voor_ouders")}</button>
     </p>
   );
 
   return (
     <div className="card" style={{ marginTop: "1.5rem" }}>
-      <h2>🔒 Voor ouders</h2>
+      <h2>🔒 {ui("ui.comp.kindermodus.voor_ouders")}</h2>
       {!ok ? <>
-        <PinVeld id="opin" label="Ouderpincode" waarde={pin} zet={setPin} />
+        <PinVeld id="opin" label={ui("ui.comp.kindermodus.ouderpincode")} waarde={pin} zet={setPin} />
         {err && <div className="error">{err}</div>}
         <div className="row" style={{ gap: ".6rem", marginTop: ".8rem", flexWrap: "wrap" }}>
-          <button disabled={!pinGeldig(pin)} onClick={controleer}>Verder</button>
-          <button className="link" onClick={sluit}>Terug</button>
+          <button disabled={!pinGeldig(pin)} onClick={controleer}>{ui("ui.comp.kindermodus.verder")}</button>
+          <button className="link" onClick={sluit}>{ui("ui.comp.kindermodus.terug")}</button>
         </div>
-        <p className="muted" style={{ marginTop: ".8rem" }}>Pincode vergeten? Log op je telefoon in bij Nestmundo (lukt dat niet: kies
-          "Wachtwoord vergeten") en kies een nieuwe pincode bij Beheer, Tablet. Deze tablet gebruikt hem zodra hij internet heeft.</p>
+        <p className="muted" style={{ marginTop: ".8rem" }}>{ui("ui.comp.kindermodus.pincode_vergeten")}</p>
       </> : instellen ? (
-        <KindermodusInstellen onKlaar={() => { setInstellen(false); setMelding("De kindermodus staat aan."); lees(); }}
+        <KindermodusInstellen onKlaar={() => { setInstellen(false); setMelding(ui("ui.comp.kindermodus.staat_aan_melding")); lees(); }}
           onLater={() => setInstellen(false)} />
       ) : <>
         {melding && <p className="ok">{melding}</p>}
-        <p>Kindermodus op deze tablet: <b>{s?.aan ? "aan" : "uit"}</b></p>
+        <p>{ui("ui.comp.kindermodus.op_deze_tablet")} <b>{s?.aan ? ui("ui.comp.kindermodus.aan") : ui("ui.comp.kindermodus.uit")}</b></p>
         {s?.aan
-          ? <button onClick={uitzetten}>Kindermodus uitzetten</button>
-          : <button onClick={() => setInstellen(true)}>Kindermodus aanzetten</button>}
-        <p style={{ marginTop: ".8rem" }}><button className="link" onClick={sluit}>Klaar</button></p>
+          ? <button onClick={uitzetten}>{ui("ui.comp.kindermodus.kindermodus_uitzetten")}</button>
+          : <button onClick={() => setInstellen(true)}>{ui("ui.comp.kindermodus.kindermodus_aanzetten")}</button>}
+        <p style={{ marginTop: ".8rem" }}><button className="link" onClick={sluit}>{ui("ui.comp.kindermodus.klaar")}</button></p>
       </>}
     </div>
   );

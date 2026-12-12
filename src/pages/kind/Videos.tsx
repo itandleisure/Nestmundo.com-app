@@ -6,6 +6,7 @@ import { fmtMin, usePlaytimeMeter } from "../../lib/playtime";
 import TimeUp from "../../components/TimeUp";
 import Welkom from "../../huisstijl/Welkom";
 import { VakIcoon } from "../../huisstijl/Iconen";
+import { huidigeLeesTaal, ui } from "../../lib/taalpakket";
 
 interface Channel { id: string; channel_id: string; title: string; thumbnail_url: string | null; member_ids: string[] }
 interface Video { id: string; title: string; thumbnail: string }
@@ -13,12 +14,12 @@ interface Lijst { videos: Video[]; shorts: Video[] }
 
 // Eén filmpje in de officiële YouTube-speler (youtube-nocookie.com). Logo en advertenties blijven zichtbaar.
 function videoUrl(id: string) {
-  const p = new URLSearchParams({ rel: "0", playsinline: "1", autoplay: "1", hl: "nl" });
+  const p = new URLSearchParams({ rel: "0", playsinline: "1", autoplay: "1", hl: huidigeLeesTaal() });
   return `https://www.youtube-nocookie.com/embed/${id}?${p}`;
 }
 // Reserve als de lijst niet geladen kan worden: de gewone filmpjes van het kanaal (zonder Shorts) achter elkaar.
 function reserveUrl(channelId: string) {
-  const p = new URLSearchParams({ list: "UULF" + channelId.slice(2), rel: "0", playsinline: "1", hl: "nl" });
+  const p = new URLSearchParams({ list: "UULF" + channelId.slice(2), rel: "0", playsinline: "1", hl: huidigeLeesTaal() });
   return `https://www.youtube-nocookie.com/embed/videoseries?${p}`;
 }
 
@@ -53,13 +54,13 @@ export default function Videos() {
   return (
     <div className="wrap">
       <div className="row" style={{ justifyContent: "space-between", margin: ".5rem 0 1rem" }}>
-        {terug ? <button className="link" onClick={terug}>← {video ? "Andere filmpjes" : "Andere kanalen"}</button> : <Link className="nest-terug" to="/kind">← Terug</Link>}
+        {terug ? <button className="link" onClick={terug}>← {video ? ui("ui.kind.videos.andere_filmpjes") : ui("ui.kind.videos.andere_kanalen")}</button> : <Link className="nest-terug" to="/kind">{ui("ui.kind.videos.terug")}</Link>}
         {video && remaining != null && <span className="clock">⏰ {fmtMin(remaining)}</span>}
       </div>
 
       {!channel && <>
-        <Welkom tekst="Welk filmpje kijken we?" sub="Alleen de kanalen die papa of mama heeft gekozen." rechts={<VakIcoon naam="filmpjes" size={64} />} />
-        {channels.length === 0 ? <p>Er staan nog geen kanalen aan. Vraag papa of mama om kanalen aan te zetten.</p> :
+        <Welkom tekst={ui("ui.kind.videos.welk_filmpje_kijken_we")} sub={ui("ui.kind.videos.alleen_kanalen_van_papa_mama")} rechts={<VakIcoon naam="filmpjes" size={64} />} />
+        {channels.length === 0 ? <p>{ui("ui.kind.videos.nog_geen_kanalen")}</p> :
           <div className="tiles">
             {channels.map((c) => (
               <button key={c.id} className="tile" onClick={() => open(c)}>
@@ -72,14 +73,14 @@ export default function Videos() {
 
       {channel && !video && <>
         <h1>{channel.title}</h1>
-        {lijst === "laden" && <p className="muted">Filmpjes laden…</p>}
+        {lijst === "laden" && <p className="muted">{ui("ui.kind.videos.filmpjes_laden")}</p>}
         {lijst === "fout" && <>
-          <p className="muted">De lijst met filmpjes lukt nu even niet. Je kunt de filmpjes wel achter elkaar kijken.</p>
-          <button onClick={() => setVideo("reserve")}>▶️ Kijken</button>
+          <p className="muted">{ui("ui.kind.videos.lijst_lukt_niet")}</p>
+          <button onClick={() => setVideo("reserve")}>{ui("ui.kind.videos.kijken")}</button>
         </>}
         {lijst && typeof lijst === "object" && <>
           {lijst.videos.length > 0 && lijst.shorts.length > 0 && <div className="row" style={{ marginBottom: ".75rem" }}>
-            <button className={`chip ${soort === "videos" ? "on" : ""}`} onClick={() => setSoort("videos")}>🎬 Filmpjes</button>
+            <button className={`chip ${soort === "videos" ? "on" : ""}`} onClick={() => setSoort("videos")}>{ui("ui.kind.videos.filmpjes")}</button>
             <button className={`chip ${soort === "shorts" ? "on" : ""}`} onClick={() => setSoort("shorts")}>📱 Shorts</button>
           </div>}
           <div className={`vidlist ${soort}`}>
