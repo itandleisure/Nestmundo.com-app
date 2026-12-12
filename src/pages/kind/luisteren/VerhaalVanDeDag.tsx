@@ -7,6 +7,7 @@ import Speler from "./Speler";
 import Welkom from "../../../huisstijl/Welkom";
 import { VakIcoon } from "../../../huisstijl/Iconen";
 import { Confetti } from "../../../huisstijl/Feest";
+import { ui, uiv } from "../../../lib/taalpakket";
 
 // Het luisterverhaal van de dag (standaard in Nestmundo, geen reclame, telt niet van de speeltijd af).
 // Elke dag één nieuw verhaal van 3 tot 5 minuten, voor alle kinderen hetzelfde. Verhalen die het kind al hoorde,
@@ -47,13 +48,13 @@ export default function VerhaalVanDeDag() {
   if (open && einde) return (
     <div className="wrap nest-feest" style={{ textAlign: "center" }}>
       <Confetti aantal={30} />
-      <h1>Einde!</h1>
+      <h1>{ui("ui.kind.luisteren.verhaalvandedag.einde")}</h1>
       <img className="ls-omslag" src={open.map + open.stukken[open.stukken.length - 1].plaatje} alt="" />
       <p className="ls-titel-licht">{open.titel}</p>
-      {open.id === vandaag.id && <p>Morgen is er weer een nieuw verhaal. 🌙</p>}
+      {open.id === vandaag.id && <p>{ui("ui.kind.luisteren.verhaalvandedag.morgen_is_er_weer_een")}</p>}
       <div className="row" style={{ justifyContent: "center", marginTop: "1rem" }}>
-        <button className="opnieuw" onClick={() => setEinde(false)}>🔁 Nog een keer</button>
-        <button className="secondary" onClick={() => setOpen(null)}>🎧 Terug</button>
+        <button className="opnieuw" onClick={() => setEinde(false)}>{ui("ui.kind.luisteren.verhaalvandedag.nog_een_keer")}</button>
+        <button className="secondary" onClick={() => setOpen(null)}>{ui("ui.kind.luisteren.verhaalvandedag.terug")}</button>
       </div>
     </div>
   );
@@ -66,17 +67,17 @@ export default function VerhaalVanDeDag() {
 
   return (
     <div className="wrap">
-      <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind">← Terug</Link></p>
-      <Welkom tekst="Het verhaal van vandaag" sub="Elke dag een nieuw verhaal. Ga lekker zitten en luister maar!"
+      <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind">{ui("ui.kind.luisteren.verhaalvandedag.terug_2")}</Link></p>
+      <Welkom tekst={ui("ui.kind.luisteren.verhaalvandedag.het_verhaal_van_vandaag")} sub={ui("ui.kind.luisteren.verhaalvandedag.elke_dag_een_nieuw_verhaal")}
         rechts={<VakIcoon naam="luisteren" size={64} />} />
       <button className="luister-vandaag" onClick={() => { setEinde(false); setOpen(vandaag); }}>
         <img className="ls-omslag" src={vandaag.map + vandaag.stukken[0].plaatje} alt="" />
-        <span className="luister-titel">{!alGehoord && <span className="luister-nieuw">Nieuw</span>} {vandaag.titel}</span>
-        <span className="luister-info">Voorgelezen door {vandaag.stem} · ongeveer {minuten} minuten</span>
-        <span className="luister-knop">▶ Luisteren</span>
+        <span className="luister-titel">{!alGehoord && <span className="luister-nieuw">{ui("ui.kind.luisteren.verhaalvandedag.nieuw")}</span>} {vandaag.titel}</span>
+        <span className="luister-info">{uiv("ui.kind.luisteren.verhaalvandedag.voorgelezen_door_stem_ongeveer_minuten", { stem: vandaag.stem, minuten })}</span>
+        <span className="luister-knop">{ui("ui.kind.luisteren.verhaalvandedag.luisteren")}</span>
       </button>
       {plank.length > 0 && <>
-        <h2 style={{ marginTop: "1.5rem" }}>Nog eens luisteren</h2>
+        <h2 style={{ marginTop: "1.5rem" }}>{ui("ui.kind.luisteren.verhaalvandedag.nog_eens_luisteren")}</h2>
         <div className="tiles ls-plank">
           {plank.map((vh) => (
             <button key={vh.id} className="tile" onClick={() => { setEinde(false); setOpen(vh); }}>

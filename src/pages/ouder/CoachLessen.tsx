@@ -6,6 +6,7 @@ import { errText, supabase } from "../../lib/supabase";
 import { LEARN_SUBJECTS } from "../../lib/sections";
 import { euro, REDENEN, serverFunctie, tijdTekst, verwerkGeld } from "../../lib/coaches";
 import { BedenktijdVinkje, Herroepen } from "./Bedenktijd";
+import { ui, uiv } from "../../lib/taalpakket";
 
 type Les = {
   id: string; coach_id: string; coach_voornaam: string; coach_avatar: string; leerling_id: string; leerling_naam: string;
@@ -40,16 +41,16 @@ export default function CoachLessen() {
     <>
       <TopBar />
       <div className="wrap">
-        <p><Link to="/taalcoaches">← Taalcoaches</Link></p>
-        <h1>📅 Onze lessen</h1>
-        {params.get("betaald") && <div className="ok">Betaald, dank je wel! De les staat gepland.</div>}
+        <p><Link to="/taalcoaches">{ui("ui.ouder.coachlessen.taalcoaches")}</Link></p>
+        <h1>{ui("ui.ouder.coachlessen.onze_lessen")}</h1>
+        {params.get("betaald") && <div className="ok">{ui("ui.ouder.coachlessen.betaald_dank_je_wel_de")}</div>}
         {fout && <div className="error">{fout}</div>}
-        {lessen === null && <p className="muted">Even laden…</p>}
+        {lessen === null && <p className="muted">{ui("ui.ouder.coachlessen.even_laden")}</p>}
         {lessen && lessen.length > 0 && <Herroepen opnieuw={laad} />}
-        {lessen?.length === 0 && <p>Nog geen lessen. <Link to="/taalcoaches">Kies een coach</Link></p>}
-        {komend.length > 0 && <h2>Gepland</h2>}
+        {lessen?.length === 0 && <p>{ui("ui.ouder.coachlessen.nog_geen_lessen")}{" "}<Link to="/taalcoaches">{ui("ui.ouder.coachlessen.kies_een_coach")}</Link></p>}
+        {komend.length > 0 && <h2>{ui("ui.ouder.coachlessen.gepland")}</h2>}
         {komend.map((l) => <LesKaart key={l.id} les={l} nu={nu} herlaad={laad} />)}
-        {rest.length > 0 && <h2>Eerder</h2>}
+        {rest.length > 0 && <h2>{ui("ui.ouder.coachlessen.eerder")}</h2>}
         {rest.map((l) => <LesKaart key={l.id} les={l} nu={nu} herlaad={laad} />)}
       </div>
     </>
@@ -75,12 +76,12 @@ function LesKaart({ les: l, nu, herlaad }: { les: Les; nu: number; herlaad: () =
     <div className="card">
       <div className="row" style={{ justifyContent: "space-between" }}>
         <b>{l.coach_avatar} {l.coach_voornaam} · {l.leerling_naam}</b>
-        <span className="muted">{tijdTekst(l.start_at)} · {l.duur_min} min</span>
+        <span className="muted">{uiv("ui.ouder.coachlessen.a_duur_min_min", { a: tijdTekst(l.start_at), duur_min: l.duur_min })}</span>
       </div>
       <p className="muted" style={{ margin: ".25rem 0" }}>
-        {l.soort === "kennismaking" ? "Kennismaking (gratis)" : l.betaalwijze === "pakket" ? "Les van het tegoed" : `Les · ${euro(l.prijs_cent)}`}
+        {l.soort === "kennismaking" ? ui("ui.ouder.coachlessen.kennismaking_gratis") : l.betaalwijze === "pakket" ? ui("ui.ouder.coachlessen.les_van_het_tegoed") : uiv("ui.ouder.coachlessen.les_a", { a: euro(l.prijs_cent) })}
         {l.status === "wacht_op_betaling" && " · nog niet betaald"}
-        {l.status === "geannuleerd" && ` · geannuleerd${l.geannuleerd_door === "coach" ? " door de coach" : ""}${l.terugbetaald ? ", geld teruggestort" : ""}`}
+        {l.status === "geannuleerd" && ` · geannuleerd${l.geannuleerd_door === "coach" ? " door de coach" : ""}${l.terugbetaald ? ui("ui.ouder.coachlessen.geld_teruggestort") : ""}`}
         {l.doel && ` · ${l.doel}`}
       </p>
 
@@ -89,32 +90,31 @@ function LesKaart({ les: l, nu, herlaad }: { les: Les; nu: number; herlaad: () =
         <button className="terra" disabled={bezig || !akkoord} onClick={() => doe(async () => {
           const { url } = await serverFunctie<{ url: string }>("coach-stripe", { actie: "betaal_les", les_id: l.id, akkoord: true });
           location.href = url;
-        })}>Nu betalen</button>
+        })}>{ui("ui.ouder.coachlessen.nu_betalen")}</button>
       </>}
 
       {lokaalOpen && <div className="row" style={{ marginTop: ".5rem" }}>
-        {zelf ? <Link className="btn terra" to={`/les/${l.id}`}>Naar de les</Link>
-          : <Link className="btn terra" to={`/les/${l.id}?kijken=1`}>👀 Meekijken</Link>}
+        {zelf ? <Link className="btn terra" to={`/les/${l.id}`}>{ui("ui.ouder.coachlessen.naar_de_les")}</Link>
+          : <Link className="btn terra" to={`/les/${l.id}?kijken=1`}>{ui("ui.ouder.coachlessen.meekijken")}</Link>}
       </div>}
-      {lokaalOpen && !zelf && <p className="muted">Je kunt meekijken als je wilt. Je ziet en hoort alles,
-        maar je microfoon en camera staan uit. De coach ziet dat er een ouder meekijkt.</p>}
-      {l.status === "geboekt" && !lokaalOpen && !zelf && start > nu && <p className="muted">Wil je meekijken? Dat kan zodra de les begint (het leslokaal gaat 10 minuten van tevoren open).</p>}
+      {lokaalOpen && !zelf && <p className="muted">{ui("ui.ouder.coachlessen.je_kunt_meekijken_als_je")}</p>}
+      {l.status === "geboekt" && !lokaalOpen && !zelf && start > nu && <p className="muted">{ui("ui.ouder.coachlessen.wil_je_meekijken_dat_kan")}</p>}
 
       {l.verslag && <div style={{ marginTop: ".5rem" }}>
-        <b>Verslag van {l.coach_voornaam}</b>
+        <b>{uiv("ui.ouder.coachlessen.verslag_van_coach_voornaam", { coach_voornaam: l.coach_voornaam })}</b>
         <p style={{ whiteSpace: "pre-wrap", margin: ".25rem 0" }}>{l.verslag}</p>
-        {l.huiswerk.length > 0 && <p className="muted">Huiswerk in de app: {l.huiswerk.map(vak).join(", ")}</p>}
+        {l.huiswerk.length > 0 && <p className="muted">{uiv("ui.ouder.coachlessen.huiswerk_in_de_app_a", { a: l.huiswerk.map(vak).join(", ") })}</p>}
       </div>}
 
       <div className="row" style={{ marginTop: ".5rem" }}>
         {l.mag_annuleren && <button className="link" disabled={bezig} onClick={() => doe(async () => {
-          if (!confirm("Deze les annuleren?")) return;
+          if (!confirm(ui("ui.ouder.coachlessen.deze_les_annuleren"))) return;
           const { data, error } = await supabase.rpc("annuleer_coachles", { p_les_id: l.id });
           if (error) throw error;
           if (data) await verwerkGeld();
-        })}>Annuleren</button>}
-        {["geboekt", "gegeven"].includes(l.status) && !l.gemeld && <button className="link" onClick={() => setMelden(!melden)}>🚩 Melden</button>}
-        {l.gemeld && <span className="muted">🚩 Gemeld, we kijken ernaar.</span>}
+        })}>{ui("ui.ouder.coachlessen.annuleren")}</button>}
+        {["geboekt", "gegeven"].includes(l.status) && !l.gemeld && <button className="link" onClick={() => setMelden(!melden)}>{ui("ui.ouder.coachlessen.melden")}</button>}
+        {l.gemeld && <span className="muted">{ui("ui.ouder.coachlessen.gemeld_we_kijken_ernaar")}</span>}
       </div>
       {melden && <Melden lesId={l.id} klaar={() => { setMelden(false); herlaad(); }} />}
       {fout && <div className="error">{fout}</div>}
@@ -129,11 +129,11 @@ export function Melden({ lesId, klaar }: { lesId: string; klaar: () => void }) {
   const [bezig, setBezig] = useState(false);
   return (
     <div className="card" style={{ background: "var(--sand)" }}>
-      <p>Wat is er gebeurd? De coach wordt meteen gepauzeerd en wij nemen contact met je op.</p>
+      <p>{ui("ui.ouder.coachlessen.wat_is_er_gebeurd_de")}</p>
       <div className="row">{REDENEN.map((r) => (
         <button key={r.id} className={`chip ${reden === r.id ? "on" : ""}`} onClick={() => setReden(r.id)}>{r.label}</button>
       ))}</div>
-      <label htmlFor={`m-${lesId}`}>Toelichting (optioneel)</label>
+      <label htmlFor={`m-${lesId}`}>{ui("ui.ouder.coachlessen.toelichting_optioneel")}</label>
       <textarea id={`m-${lesId}`} maxLength={1000} value={tekst} onChange={(e) => setTekst(e.target.value)} />
       {fout && <div className="error">{fout}</div>}
       <button className="terra" disabled={!reden || bezig} onClick={async () => {
@@ -141,7 +141,7 @@ export function Melden({ lesId, klaar }: { lesId: string; klaar: () => void }) {
         const { error } = await supabase.rpc("meld_coach", { p_les_id: lesId, p_reden: reden, p_toelichting: tekst });
         setBezig(false);
         if (error) setFout(errText(error)); else klaar();
-      }}>Melding versturen</button>
+      }}>{ui("ui.ouder.coachlessen.melding_versturen")}</button>
     </div>
   );
 }

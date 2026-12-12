@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ui } from "../lib/taalpakket";
 
 // Gedeelde onderdelen voor leer- en spelschermen: een kopregel met stopknop en voortgang,
 // en een kaartje dat zegt of het antwoord goed was. Werkt ook voor kinderen die nog niet lezen.
@@ -6,7 +7,7 @@ import type { ReactNode } from "react";
 export function GameHeader({ onStop, step, total, right }: { onStop: () => void; step: number; total: number; right?: ReactNode }) {
   return (
     <div className="game-kop">
-      <button className="game-stop" onClick={onStop} aria-label="Stoppen" title="Stoppen">✕</button>
+      <button className="game-stop" onClick={onStop} aria-label={ui("ui.comp.gameui.stoppen")} title={ui("ui.comp.gameui.stoppen")}>✕</button>
       <div className="game-voortgang" aria-label={`${Math.min(step + 1, total)} van ${total}`}>
         {Array.from({ length: total }, (_, j) => <span key={j} className={j < step ? "on" : j === step ? "nu" : ""} />)}
       </div>

@@ -5,6 +5,7 @@ import type { DamStaat, PaarStaat, SchaakStaat, Speler, TekenStaat } from "../..
 import { damZetten, schaakZetten } from "../../supabase/functions/_shared/samen/index.ts";
 import { SPELER_KLEUR } from "../lib/samen";
 import { Eitje } from "../pages/kind/games/samen/Borden";
+import { ui, uiv } from "../lib/taalpakket";
 
 type Zet = Record<string, unknown>;
 
@@ -20,7 +21,7 @@ export function PaarBord({ s, magZetten, onZet }: { s: PaarStaat; magZetten: boo
       return <button key={i} className={`bb-kaart ${open ? "open" : ""} ${gevonden >= 0 ? "gevonden" : ""}`}
         style={gevonden >= 0 ? { borderColor: SPELER_KLEUR[gevonden] } : undefined}
         disabled={!magZetten || gevonden >= 0 || (open && !s.mis && s.open.length < 2)}
-        onClick={() => onZet({ kaart: i })} aria-label={open ? p : `Kaartje ${i + 1}`}>
+        onClick={() => onZet({ kaart: i })} aria-label={open ? p : uiv("ui.comp.belborden.kaartje_a", { a: i + 1 })}>
         {open ? p : <span className="bb-kaart-rug">🪺</span>}
       </button>;
     })}
@@ -70,7 +71,7 @@ export function SchaakBord({ s, ik, magZetten, onZet }: { s: SchaakStaat; ik: Sp
     {volgorde.map((i) => {
       const r = Math.floor(i / 8), c = i % 8, donker = (r + c) % 2 === 1;
       const v = s.bord[i];
-      return <button key={i} className={`bb-vak ${donker ? "donker" : ""} ${gekozen === i ? "gekozen" : ""} ${doelen.has(i) ? (v ? "doel slaan" : "doel") : ""} ${s.laatste?.includes(i) ? "laatste" : ""}`}
+      return <button key={i} className={`bb-vak ${donker ? "donker" : ""} ${gekozen === i ? "gekozen" : ""} ${doelen.has(i) ? (v ? ui("ui.comp.belborden.doel_slaan") : "doel") : ""} ${s.laatste?.includes(i) ? "laatste" : ""}`}
         disabled={!magZetten || !(doelen.has(i) || kanKiezen.has(i))}
         aria-label={v ? STUK_NAAM[v[1]] : undefined}
         onClick={() => {
@@ -107,10 +108,10 @@ export function TekenBord({ s, ik, naamAnder, kleuter, bezig, onZet }: {
 
   return <div className="bb-teken">
     <div className="bb-teken-kop">
-      {ikTeken && !s.onthuld && s.woord && <span>Teken: <b className="bb-woord">{s.woord.teken} {s.woord.naam}</b></span>}
-      {!ikTeken && !s.onthuld && <span>{naamAnder} tekent… Wat is het?</span>}
+      {ikTeken && !s.onthuld && s.woord && <span>{ui("ui.comp.belborden.teken")}{" "}<b className="bb-woord">{s.woord.teken} {s.woord.naam}</b></span>}
+      {!ikTeken && !s.onthuld && <span>{uiv("ui.comp.belborden.naamander_tekent_wat_is_het", { naamAnder })}</span>}
       {s.onthuld && s.woord && <span>{s.goed ? "Goed geraden! " : "Het was: "}<b className="bb-woord">{s.woord.teken} {s.woord.naam}</b></span>}
-      <span className="bb-sterren">⭐ {s.sterren} · rondje {s.ronde + 1}/{s.rondes}</span>
+      <span className="bb-sterren">{uiv("ui.comp.belborden.sterren_rondje_b_rondes", { sterren: s.sterren, b: s.ronde + 1, rondes: s.rondes })}</span>
     </div>
     <svg ref={svg} className={`bb-blad ${kanTekenen ? "tekent" : ""}`} viewBox="0 0 100 100" preserveAspectRatio="none"
       onPointerDown={(e) => { if (!kanTekenen) return; (e.target as Element).setPointerCapture?.(e.pointerId); setLijn(punt(e)); }}
@@ -129,7 +130,7 @@ export function TekenBord({ s, ik, naamAnder, kleuter, bezig, onZet }: {
       {lijnen.map((l, i) => <path key={i} d={pad(l)} className="bb-lijn" />)}
       {lijn && <path d={pad(lijn)} className="bb-lijn" />}
     </svg>
-    {kanTekenen && <div className="bel-knoppen"><button className="secondary" onClick={() => { setWacht([]); onZet({ wis: true }); }}>🧽 Alles wissen</button></div>}
+    {kanTekenen && <div className="bel-knoppen"><button className="secondary" onClick={() => { setWacht([]); onZet({ wis: true }); }}>{ui("ui.comp.belborden.alles_wissen")}</button></div>}
     {!ikTeken && !s.onthuld && <div className="bb-opties">
       {s.opties.map((o, i) => <button key={o.naam} disabled={bezig || s.fout.includes(i)} className={s.fout.includes(i) ? "fout" : ""}
         onClick={() => onZet({ raad: i })} aria-label={o.naam}>
@@ -137,6 +138,6 @@ export function TekenBord({ s, ik, naamAnder, kleuter, bezig, onZet }: {
       </button>)}
     </div>}
     {s.onthuld && !s.klaar && <div className="bel-knoppen"><button onClick={() => { setWacht([]); onZet({ volgende: true }); }}>
-      {s.ronde + 1 < s.rondes ? `Volgende: ${s.tekenaar === ik ? "jij raadt" : "jij tekent"}` : "Klaar!"}</button></div>}
+      {s.ronde + 1 < s.rondes ? uiv("ui.comp.belborden.volgende_a", { a: s.tekenaar === ik ? ui("ui.comp.belborden.jij_raadt") : ui("ui.comp.belborden.jij_tekent") }) : ui("ui.comp.belborden.klaar")}</button></div>}
   </div>;
 }

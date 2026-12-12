@@ -1,4 +1,4 @@
-import { vertaald } from "../../../../lib/taalpakket";
+import { vertaald, ui, uiv } from "../../../../lib/taalpakket";
 import { useRef, useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import { useGameLevel, type RoundResult } from "../../../../lib/gameLevel";
@@ -394,7 +394,7 @@ function Spel({ band, niveau, taal, onEinde }: { band: AgeLevel; niveau: number;
   if (import.meta.env.DEV) (window as unknown as { nmSpel: Wereld }).nmSpel = w; // voor tests
   useToetsen((k) => { if (k === " " || k === "ArrowUp" || k === "Enter") w.neer(); }, (k) => { if (k === " " || k === "ArrowUp" || k === "Enter") w.los(); });
   return (
-    <SpelDoek className={stoer ? "ac-stoer" : ""} label="Hup Pakkie! Tik om te springen."
+    <SpelDoek className={stoer ? "ac-stoer" : ""} label={ui("ui.kind.games.actie.huppakkie.hup_pakkie_tik_om_te")}
       stap={(ctx, cw, ch, dt) => w.stap(ctx, cw, ch, dt)} onDown={() => w.neer()} onUp={() => w.los()} />
   );
 }
@@ -408,11 +408,11 @@ export default function HupPakkie({ memberId, band, lang, onSluit }: { memberId?
   const stoer = isStoer(band);
   const cfg = cfgVoor(band, niveau);
   const regels = [
-    cfg.auto ? "De meter gaat vanzelf op en neer. Tik als hij in het groen staat: dan springt Pakkie precies goed."
-      : "Houd je vinger op het scherm (of de spatiebalk) om kracht op te bouwen. Laat los om te springen.",
-    "Pakkie maakt een salto. Land in het midden van het meubel, anders kiept hij om.",
-    `Haal ${cfg.doel} meubels.${cfg.levens ? ` Je hebt ${cfg.levens} levens.` : ""} Precies in het midden = ⭐.`,
-    ...(cfg.beweeg ? ["Sommige meubels bewegen op en neer: kies het goede moment!"] : []),
+    cfg.auto ? ui("ui.kind.games.actie.huppakkie.de_meter_gaat_vanzelf_op")
+      : ui("ui.kind.games.actie.huppakkie.houd_je_vinger_op_het"),
+    ui("ui.kind.games.actie.huppakkie.pakkie_maakt_een_salto_land"),
+    uiv("ui.kind.games.actie.huppakkie.haal_doel_meubels_b_precies", { doel: cfg.doel, b: cfg.levens ? ` Je hebt ${cfg.levens} levens.` : "" }),
+    ...(cfg.beweeg ? [ui("ui.kind.games.actie.huppakkie.sommige_meubels_bewegen_op_en")] : []),
   ];
   function klaar(g: boolean, w: Wereld) {
     let r: RoundResult;
@@ -422,7 +422,7 @@ export default function HupPakkie({ memberId, band, lang, onSluit }: { memberId?
     setEinde({ gewonnen: g, tekst: g ? `${tt(taal, "gewonnen")} ⭐ ${w.perfect}` : `${w.gehaald} / ${cfg.doel} 🏁` });
   }
   if (!speelt) {
-    return <StartScherm titel="Hup Pakkie!" icoon="🧃" vak="salto" band={band} taal={taal} niveau={niveau} stoer={stoer} regels={regels}
+    return <StartScherm titel={ui("ui.kind.games.actie.huppakkie.hup_pakkie")} icoon="🧃" vak="salto" band={band} taal={taal} niveau={niveau} stoer={stoer} regels={regels}
       plaatjes={["👆", "🧃", "🤸", "🪑", "⭐"]} voorlezen={T.uitleg} onStart={() => setSpeelt(true)} />;
   }
   return (

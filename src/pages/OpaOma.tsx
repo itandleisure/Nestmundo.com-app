@@ -8,6 +8,7 @@ import {
   GROETEN, groetTeken, opaOma, useBelgeluid, useOverzicht, vakNaam, type Gesprek, type Kleinkind, type Wie,
 } from "../lib/opaOma";
 import "../components/belscherm.css";
+import { ui, uiv } from "../lib/taalpakket";
 
 export function OpaOmaPaneel({ wie, mijnNaam }: { wie: Wie; mijnNaam: string }) {
   const { data } = useOverzicht(wie, 6000);
@@ -60,22 +61,21 @@ export function OpaOmaPaneel({ wie, mijnNaam }: { wie: Wie; mijnNaam: string }) 
     {toon && <div className="bel-inkomend" role="dialog" aria-label={`${toon.ander.naam} belt`}>
       <div>
         <div className="bel-groot-avatar bel-trilt">{toon.ander.avatar}</div>
-        <h2>{toon.ander.naam} belt!</h2>
+        <h2>{uiv("ui.opaoma.naam_belt", { naam: toon.ander.naam })}</h2>
         <div className="row">
           <button className="bel-opnemen" onClick={async () => {
             setWeg(toon.id);
             try { await opaOma(wie, { actie: "antwoord", gesprek: toon.id, ja: true }); setGesprek(toon.id); } catch { /* al voorbij */ }
-          }}>📞 Opnemen</button>
-          <button className="bel-ophang" onClick={() => { setWeg(toon.id); opaOma(wie, { actie: "antwoord", gesprek: toon.id, ja: false }).catch(() => {}); }}>Nu niet</button>
+          }}>{ui("ui.opaoma.opnemen")}</button>
+          <button className="bel-ophang" onClick={() => { setWeg(toon.id); opaOma(wie, { actie: "antwoord", gesprek: toon.id, ja: false }).catch(() => {}); }}>{ui("ui.opaoma.nu_niet")}</button>
         </div>
       </div>
     </div>}
 
     {fout && <div className="error">{fout}</div>}
-    {!kinderen && !fout && <p className="muted">Even laden…</p>}
+    {!kinderen && !fout && <p className="muted">{ui("ui.opaoma.even_laden")}</p>}
     {kinderen && !kinderen.length && <div className="card">
-      <p style={{ margin: 0 }}>Hier kun je straks bellen met de kinderen, samen een spelletje doen en zien wat ze leren.
-        Papa of mama zet in de app aan wat er kan.</p>
+      <p style={{ margin: 0 }}>{ui("ui.opaoma.hier_kun_je_straks_bellen")}</p>
     </div>}
 
     {kinderen?.map((k) => {
@@ -85,37 +85,37 @@ export function OpaOmaPaneel({ wie, mijnNaam }: { wie: Wie; mijnNaam: string }) 
         <div className="oo-kind-kop">
           <span className="big-emoji">{k.avatar}</span>
           <div><h2 style={{ margin: 0 }}>{k.naam}</h2>
-            {k.leren && <span className="muted">{k.vandaag ? `Vandaag ${k.vandaag} keer geoefend` : "Vandaag nog niet geoefend"}</span>}</div>
+            {k.leren && <span className="muted">{k.vandaag ? uiv("ui.opaoma.vandaag_vandaag_keer_geoefend", { vandaag: k.vandaag }) : ui("ui.opaoma.vandaag_nog_niet_geoefend")}</span>}</div>
         </div>
-        {k.bellen && <button className="oo-bel" disabled={!!bezig} onClick={() => bel(k)}>📞 Bel {k.naam} (met een spelletje erbij)</button>}
+        {k.bellen && <button className="oo-bel" disabled={!!bezig} onClick={() => bel(k)}>{uiv("ui.opaoma.bel_naam_met_een_spelletje", { naam: k.naam })}</button>}
 
         {k.leren && <>
-          <h3 style={{ marginTop: ".6rem" }}>Deze week geleerd</h3>
+          <h3 style={{ marginTop: ".6rem" }}>{ui("ui.opaoma.deze_week_geleerd")}</h3>
           {vakken.length ? <ul className="oo-vakken">
             {vakken.map((v) => <li key={v.vak}><span>{vakNaam(v.vak)}</span>
-              <span>{v.rondjes}× {v.goed > 0 && <span title="rondjes met een ster">· ⭐ {v.goed}</span>}</span></li>)}
-          </ul> : <p className="muted">Deze week nog niets geoefend.</p>}
-          {!!k.stickers && <p className="muted">🏅 {k.stickers} {k.stickers === 1 ? "sticker" : "stickers"} verdiend deze week</p>}
+              <span>{v.rondjes}× {v.goed > 0 && <span title={ui("ui.opaoma.rondjes_met_een_ster")}>· ⭐ {v.goed}</span>}</span></li>)}
+          </ul> : <p className="muted">{ui("ui.opaoma.deze_week_nog_niets_geoefend")}</p>}
+          {!!k.stickers && <p className="muted">{uiv("ui.opaoma.stickers_b_verdiend_deze_week", { stickers: k.stickers, b: k.stickers === 1 ? "sticker" : "stickers" })}</p>}
 
-          <h3 style={{ marginTop: ".8rem" }}>Stuur {k.naam} iets</h3>
+          <h3 style={{ marginTop: ".8rem" }}>{uiv("ui.opaoma.stuur_naam_iets", { naam: k.naam })}</h3>
           <div className="oo-geef">
-            {GROETEN.map((x) => <button key={x.id} disabled={!!bezig} onClick={() => geef(k, x.id)} aria-label={`Stuur een ${x.naam}`}>
+            {GROETEN.map((x) => <button key={x.id} disabled={!!bezig} onClick={() => geef(k, x.id)} aria-label={uiv("ui.opaoma.stuur_een_naam", { naam: x.naam })}>
               {x.teken}<small>{x.naam}</small></button>)}
           </div>
           <button className="secondary" style={{ marginTop: ".5rem" }} disabled={!!bezig || !!k.mijn_groeten?.some((x) => x.soort === "sticker")}
-            onClick={() => geef(k, "sticker")}>🏅 Sticker voor het stickerboek</button>
-          <p className="muted" style={{ marginTop: ".3rem" }}>Eén sticker per dag. Is het stickerboek daarmee vol, dan krijgt {k.naam} extra speeltijd.</p>
+            onClick={() => geef(k, "sticker")}>{ui("ui.opaoma.sticker_voor_het_stickerboek")}</button>
+          <p className="muted" style={{ marginTop: ".3rem" }}>{uiv("ui.opaoma.een_sticker_per_dag_is", { naam: k.naam })}</p>
           {(k.speeltijd_max ?? 0) > 0 && <>
             <div className="oo-speeltijd">
-              {[5, 10, 15].map((m) => <button key={m} className="secondary" disabled={!!bezig || m > over} onClick={() => geef(k, "speeltijd", m)}>⏰ +{m} min</button>)}
+              {[5, 10, 15].map((m) => <button key={m} className="secondary" disabled={!!bezig || m > over} onClick={() => geef(k, "speeltijd", m)}>{uiv("ui.opaoma.m_min", { m })}</button>)}
             </div>
             <p className="muted" style={{ marginTop: ".3rem" }}>{over > 0
-              ? `Extra speeltijd geven: vandaag kan er nog ${over} minuten bij (papa en mama bepalen hoeveel).`
-              : "De extra speeltijd voor vandaag is al gegeven. Morgen kan het weer."}</p>
+              ? uiv("ui.opaoma.extra_speeltijd_geven_vandaag_kan", { over })
+              : ui("ui.opaoma.de_extra_speeltijd_voor_vandaag")}</p>
           </>}
-          {bedankt === k.id && <div className="ok">Verstuurd! {k.naam} ziet het op de tablet.</div>}
-          {!!k.mijn_groeten?.length && <p className="muted">Vandaag gestuurd: {k.mijn_groeten.map((x, i) =>
-            <span key={i} title={x.gezien ? "gezien" : "nog niet gezien"}>{groetTeken(x.soort)}{x.soort === "speeltijd" ? ` ${x.minuten} min` : ""}{x.gezien ? "✓" : ""} </span>)}</p>}
+          {bedankt === k.id && <div className="ok">{uiv("ui.opaoma.verstuurd_naam_ziet_het_op", { naam: k.naam })}</div>}
+          {!!k.mijn_groeten?.length && <p className="muted">{ui("ui.opaoma.vandaag_gestuurd")}{" "}{k.mijn_groeten.map((x, i) =>
+            <span key={i} title={x.gezien ? "gezien" : ui("ui.opaoma.nog_niet_gezien")}>{groetTeken(x.soort)}{x.soort === "speeltijd" ? ` ${x.minuten} min` : ""}{x.gezien ? "✓" : ""} </span>)}</p>}
         </>}
       </div>;
     })}
@@ -132,17 +132,16 @@ export default function GastOpaOma() {
   return <>
     <header className="top"><span className="brand"><img src="/logo-donker.svg" alt="Nestmundo" className="brand-logo" /></span></header>
     <div className="wrap">
-      {kapot ? <div className="card"><p style={{ margin: 0 }}>Deze link werkt niet (meer). Vraag papa of mama om een nieuwe link.</p></div>
-        : !data ? <p className="muted">{fout ? "Het laden lukte niet. Is er internet?" : "Even laden…"}</p>
+      {kapot ? <div className="card"><p style={{ margin: 0 }}>{ui("ui.opaoma.deze_link_werkt_niet_meer")}</p></div>
+        : !data ? <p className="muted">{fout ? ui("ui.opaoma.het_laden_lukte_niet_is") : ui("ui.opaoma.even_laden")}</p>
         : <>
-          <h1>{data.ik.avatar} Hoi {data.ik.naam}!</h1>
+          <h1>{uiv("ui.opaoma.avatar_hoi_naam", { avatar: data.ik.avatar, naam: data.ik.naam })}</h1>
           <OpaOmaPaneel wie={wie} mijnNaam={data.ik.naam} />
           <Link className="card" to={`/opname/${token}`} style={{ display: "block", textDecoration: "none", color: "inherit" }}>
-            <strong>🎙️ Een verhaaltje voorlezen</strong>
-            <p className="muted" style={{ margin: ".2rem 0 0" }}>Spreek een boekje in. De kinderen horen jouw stem op hun tablet.</p>
+            <strong>{ui("ui.opaoma.een_verhaaltje_voorlezen")}</strong>
+            <p className="muted" style={{ margin: ".2rem 0 0" }}>{ui("ui.opaoma.spreek_een_boekje_in_de")}</p>
           </Link>
-          <p className="muted">Deze link is alleen voor jou. Bewaar hem (bijvoorbeeld op je beginscherm) en stuur hem niet door.
-            De eerste keer bellen vraagt je telefoon of de camera en microfoon aan mogen: kies <strong>Toestaan</strong>.</p>
+          <p className="muted">{ui("ui.opaoma.deze_link_is_alleen_voor")}{" "}<strong>{ui("ui.opaoma.toestaan")}</strong>.</p>
         </>}
     </div>
   </>;

@@ -1,4 +1,4 @@
-import { vertaald } from "../../../../lib/taalpakket";
+import { vertaald, ui, uiv } from "../../../../lib/taalpakket";
 // Pixelnest: kleuren op nummer, met eigen plaatjes.
 // - 3-5 jaar: kleur op kleur met eenvoudige plaatjes. In elk vakje een vormpje (●▲■) en een zachte tint.
 // - 6-12 jaar: eigen illustraties (draak, astronaut, haai...) omgezet naar grote rasters met veel tinten en schaduw.
@@ -149,7 +149,7 @@ export default function Pixels({ memberId, band, lang }: { memberId?: string; ba
       setEigen(nieuw); bewaar(sleutel(memberId, "eigen"), nieuw);
       setBezig({ id: nieuw[0].id, kp });
     } catch {
-      setFotoFout("Deze foto lukt niet. Probeer een andere.");
+      setFotoFout(ui("ui.kind.games.pixels.pixels.deze_foto_lukt_niet_probeer"));
     } finally { setFotoBezig(false); }
   }
   function wisFoto(id: string) {
@@ -178,15 +178,15 @@ export default function Pixels({ memberId, band, lang }: { memberId?: string; ba
 
   return (
     <div className={`px-kies ${nacht ? "px-nacht" : ""}`}>
-      <SpelKop id="pixels" titel="Pixelnest" />
-      <SpelUitleg>{kleuter ? "Kies een plaatje en maak het mooi!" : "Kies een plaatje. Wat wordt het? Dat zie je pas als het af is!"}</SpelUitleg>
+      <SpelKop id="pixels" titel={ui("ui.kind.games.pixels.pixels.pixelnest")} />
+      <SpelUitleg>{kleuter ? ui("ui.kind.games.pixels.pixels.kies_een_plaatje_en_maak") : ui("ui.kind.games.pixels.pixels.kies_een_plaatje_wat_wordt")}</SpelUitleg>
       {!kleuter && (
-        <div className="row px-modus" role="group" aria-label="Soort kleurplaat">
-          <button className={`chip ${!rekenen ? "on" : ""}`} aria-pressed={!rekenen} onClick={() => zetRekenen(false)}>🔢 Cijfers</button>
-          <button className={`chip ${rekenen ? "on" : ""}`} aria-pressed={rekenen} onClick={() => zetRekenen(true)}>➕ Rekenkleuren</button>
+        <div className="row px-modus" role="group" aria-label={ui("ui.kind.games.pixels.pixels.soort_kleurplaat")}>
+          <button className={`chip ${!rekenen ? "on" : ""}`} aria-pressed={!rekenen} onClick={() => zetRekenen(false)}>{ui("ui.kind.games.pixels.pixels.cijfers")}</button>
+          <button className={`chip ${rekenen ? "on" : ""}`} aria-pressed={rekenen} onClick={() => zetRekenen(true)}>{ui("ui.kind.games.pixels.pixels.rekenkleuren")}</button>
         </div>
       )}
-      {rekenen && !kleuter && <p className="px-uitleg">Op de verfpotjes staan sommen. Reken uit welk potje bij welk getal hoort!</p>}
+      {rekenen && !kleuter && <p className="px-uitleg">{ui("ui.kind.games.pixels.pixels.op_de_verfpotjes_staan_sommen")}</p>}
       <div className="px-tegels">
         {kleuter && simpel.map(({ pl, kp }) => (
           <button key={pl.id} className="px-tegel" onClick={() => setBezig({ id: pl.id, naam: pl.naam, kp })} aria-label={pl.naam[taal]}>
@@ -199,31 +199,31 @@ export default function Pixels({ memberId, band, lang }: { memberId?: string; ba
           const duim = duimen[kw.id];
           return (
             <button key={kw.id} className="px-tegel" onClick={() => kiesKunst(kw.id)} disabled={laden !== null}
-              aria-label={af ? kw.naam[taal] : "Geheim plaatje"}>
+              aria-label={af ? kw.naam[taal] : ui("ui.kind.games.pixels.pixels.geheim_plaatje")}>
               {duim ? <Plaatjebeeld kp={duim} soort={af ? "kleur" : "geheim"} /> : <div className="px-duim px-duim-leeg" />}
-              <span>{laden === kw.id ? "⏳ Even tekenen..." : af ? `⭐ ${kw.naam.nl.replace(/^(een|de) /, "")}` : "???"}</span>
+              <span>{laden === kw.id ? ui("ui.kind.games.pixels.pixels.even_tekenen") : af ? `⭐ ${kw.naam.nl.replace(/^(een|de) /, "")}` : "???"}</span>
             </button>
           );
         })}
         {eigen.map((e) => (
           <div key={e.id} className="px-tegel px-eigen">
-            <button className="px-tegel-knop" onClick={() => setBezig({ id: e.id, kp: e.kp })} aria-label="Eigen foto">
+            <button className="px-tegel-knop" onClick={() => setBezig({ id: e.id, kp: e.kp })} aria-label={ui("ui.kind.games.pixels.pixels.eigen_foto")}>
               <Plaatjebeeld kp={e.kp} soort={klaar.includes(e.id) ? "kleur" : "geheim"} />
-              <span>{klaar.includes(e.id) ? "⭐ " : ""}Mijn foto</span>
+              <span>{uiv("ui.kind.games.pixels.pixels.amijn_foto", { a: klaar.includes(e.id) ? "⭐ " : "" })}</span>
             </button>
-            <button className="px-wis" onClick={() => wisFoto(e.id)} aria-label="Foto weghalen">✕</button>
+            <button className="px-wis" onClick={() => wisFoto(e.id)} aria-label={ui("ui.kind.games.pixels.pixels.foto_weghalen")}>✕</button>
           </div>
         ))}
         {!kleuter && (
           <label className="px-tegel px-foto">
             <span className="big-emoji">{fotoBezig ? "⏳" : "📷"}</span>
-            <span>Eigen foto of tekening</span>
+            <span>{ui("ui.kind.games.pixels.pixels.eigen_foto_of_tekening")}</span>
             <input type="file" accept="image/*" onChange={(ev) => { kiesFoto(ev.target.files?.[0]); ev.target.value = ""; }} hidden />
           </label>
         )}
       </div>
       {fotoFout && <p className="error">{fotoFout}</p>}
-      {!kleuter && <p className="px-uitleg">📷 Je foto blijft op deze tablet. Hij wordt nergens heen gestuurd.</p>}
+      {!kleuter && <p className="px-uitleg">{ui("ui.kind.games.pixels.pixels.je_foto_blijft_op_deze")}</p>}
     </div>
   );
 }
@@ -499,7 +499,7 @@ function Speelveld(props: {
   return (
     <div className="px-spel">
       <div className="row px-boven">
-        <button className="link" onClick={props.onTerug}>← Andere plaatjes</button>
+        <button className="link" onClick={props.onTerug}>{ui("ui.kind.games.pixels.pixels.andere_plaatjes")}</button>
         <div className="px-voortgang" aria-label={`${gedaan} van ${kleurbaar} vakjes`}>
           <span style={{ width: `${(100 * gedaan) / kleurbaar}%` }} />
         </div>
@@ -507,18 +507,18 @@ function Speelveld(props: {
 
       {!af && (
         <div className="row px-gereedschap">
-          <button className="chip" onClick={() => zoomNaar(zoom / 1.5)} disabled={zoom <= 1} aria-label="Kleiner">➖</button>
-          <button className="chip" onClick={() => zoomNaar(zoom * 1.5)} disabled={zoom >= maxZoom} aria-label="Groter">➕</button>
-          {zoom > 1 && <button className={`chip ${schuiven ? "on" : ""}`} aria-pressed={schuiven} onClick={() => setSchuiven(!schuiven)}>✋ Schuiven</button>}
-          <button className="chip" onClick={zoekKleur} aria-label="Waar moet deze kleur nog?">🔍</button>
+          <button className="chip" onClick={() => zoomNaar(zoom / 1.5)} disabled={zoom <= 1} aria-label={ui("ui.kind.games.pixels.pixels.kleiner")}>➖</button>
+          <button className="chip" onClick={() => zoomNaar(zoom * 1.5)} disabled={zoom >= maxZoom} aria-label={ui("ui.kind.games.pixels.pixels.groter")}>➕</button>
+          {zoom > 1 && <button className={`chip ${schuiven ? "on" : ""}`} aria-pressed={schuiven} onClick={() => setSchuiven(!schuiven)}>{ui("ui.kind.games.pixels.pixels.schuiven")}</button>}
+          <button className="chip" onClick={zoekKleur} aria-label={ui("ui.kind.games.pixels.pixels.waar_moet_deze_kleur_nog")}>🔍</button>
           <button className={`chip ${emmerAan ? "on" : ""}`} disabled={s.emmers <= 0} aria-pressed={emmerAan}
-            onClick={() => setEmmerAan(!emmerAan)} title="Verfemmer: tik een vlak en het hele vlak is in één keer gekleurd">
+            onClick={() => setEmmerAan(!emmerAan)} title={ui("ui.kind.games.pixels.pixels.verfemmer_tik_een_vlak_en")}>
             🪣 {s.emmers}
           </button>
         </div>
       )}
-      {!af && cel < KLEIN && !emmerAan && <p className="px-hint">🔍 Tik op het plaatje om in te zoomen. Met twee vingers knijp en schuif je.</p>}
-      {emmerAan && <p className="px-hint">Tik op een vlak met {modus === "kleur" ? "deze kleur" : `nummer ${potjes[gekozen].getal}`}: het hele vlak wordt in één keer gekleurd!</p>}
+      {!af && cel < KLEIN && !emmerAan && <p className="px-hint">{ui("ui.kind.games.pixels.pixels.tik_op_het_plaatje_om")}</p>}
+      {emmerAan && <p className="px-hint">{uiv("ui.kind.games.pixels.pixels.tik_op_een_vlak_met", { a: modus === "kleur" ? ui("ui.kind.games.pixels.pixels.deze_kleur") : `nummer ${potjes[gekozen].getal}` })}</p>}
 
       <div ref={houder} className={`px-houder ${zoom > 1 ? "px-zoom" : ""} ${schuiven ? "px-schuif" : ""}`}>
         <div className={af ? "px-leeft" : ""}>
@@ -534,14 +534,14 @@ function Speelveld(props: {
       </div>
 
       {af ? (
-        <SpelKlaar titel={props.naam ? `Het is ${props.naam.nl}!` : "Je kunstwerk is af!"} geluid={s.fouten === 0} knoppen={<>
-          <button className="opnieuw" onClick={props.onTerug}>Nog een plaatje</button>
-          <button className="secondary" onClick={opnieuw}>Opnieuw kleuren</button>
+        <SpelKlaar titel={props.naam ? uiv("ui.kind.games.pixels.pixels.het_is_nl", { nl: props.naam.nl }) : ui("ui.kind.games.pixels.pixels.je_kunstwerk_is_af")} geluid={s.fouten === 0} knoppen={<>
+          <button className="opnieuw" onClick={props.onTerug}>{ui("ui.kind.games.pixels.pixels.nog_een_plaatje")}</button>
+          <button className="secondary" onClick={opnieuw}>{ui("ui.kind.games.pixels.pixels.opnieuw_kleuren")}</button>
         </>}>
-          <span>{s.fouten === 0 ? "Helemaal zonder foutjes. Knap!" : `${s.fouten} ${s.fouten === 1 ? "foutje" : "foutjes"} verbeterd. Goed gedaan!`}</span>
+          <span>{s.fouten === 0 ? ui("ui.kind.games.pixels.pixels.helemaal_zonder_foutjes_knap") : `${s.fouten} ${s.fouten === 1 ? "foutje" : "foutjes"} verbeterd. Goed gedaan!`}</span>
         </SpelKlaar>
       ) : (
-        <div className="px-potjes" role="group" aria-label="Verfpotjes">
+        <div className="px-potjes" role="group" aria-label={ui("ui.kind.games.pixels.pixels.verfpotjes")}>
           {kleuren.map((k, i) => (
             <button key={i}
               className={`px-potje ${i === gekozen ? "px-aan" : ""} ${over[i] === 0 ? "px-op" : ""} ${modus === "reken" ? "px-som" : ""}`}

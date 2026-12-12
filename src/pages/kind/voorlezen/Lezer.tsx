@@ -4,6 +4,7 @@ import { opnameUrl, type Opname, type Stem } from "../../../lib/voorlezen";
 import type { AgeBand } from "../../../lib/ageBands";
 import type { Boekje } from "./boekjes";
 import Plaatje from "./Plaatje";
+import { ui, uiv } from "../../../lib/taalpakket";
 
 // Het voorleesboekje zelf, als een rustige "luisterspeler": bovenaan wie er voorleest, dan een groot plaatje,
 // een balk die laat zien hoe ver het verhaal is, de knoppen (15 seconden terug, pauze, volgende) en de tekst
@@ -117,7 +118,7 @@ export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor }: {
             // Opname kan op dit toestel niet spelen (bijv. een formaat dat de browser niet kent): zeg het, en lees zelf voor.
             if (mijn !== beurt.current) return;
             a.onerror = null; a.ontimeupdate = null;
-            setMelding(`De opname van ${stem?.naam ?? "deze stem"} kan op dit toestel niet worden afgespeeld. De voorleesstem leest nu voor.`);
+            setMelding(uiv("ui.kind.voorlezen.lezer.de_opname_van_a_kan", { a: stem?.naam ?? ui("ui.kind.voorlezen.lezer.deze_stem") }));
             leesZelf();
           };
           a.play().catch((e: Error) => {
@@ -127,7 +128,7 @@ export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor }: {
           });
           return;
         }
-        setMelding(`De opname van ${stem?.naam ?? "deze stem"} kon niet worden opgehaald. Is er internet? De voorleesstem leest nu voor.`);
+        setMelding(uiv("ui.kind.voorlezen.lezer.de_opname_van_a_kon", { a: stem?.naam ?? ui("ui.kind.voorlezen.lezer.deze_stem") }));
       }
       leesZelf();
     }, 600));
@@ -209,10 +210,10 @@ export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor }: {
   return (
     <div className="luister">
       <div className="luister-kop">
-        <button className="luister-sluit" onClick={() => { stil(); onStop(); }} aria-label="Stoppen" title="Stoppen">{Icoon.sluit}</button>
+        <button className="luister-sluit" onClick={() => { stil(); onStop(); }} aria-label={ui("ui.kind.voorlezen.lezer.stoppen")} title={ui("ui.kind.voorlezen.lezer.stoppen")}>{Icoon.sluit}</button>
         <div className="luister-titel">
           <strong>{boek.titel}</strong>
-          <span>{stem ? <>Voorgelezen door {stem.naam} {stem.avatar}</> : "Voorgelezen door de voorleesstem"}</span>
+          <span>{stem ? <>{uiv("ui.kind.voorlezen.lezer.voorgelezen_door_naam_avatar", { naam: stem.naam, avatar: stem.avatar })}</> : ui("ui.kind.voorlezen.lezer.voorgelezen_door_de_voorleesstem")}</span>
         </div>
       </div>
 
@@ -225,18 +226,18 @@ export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor }: {
           <div className="luister-balk">
             <input type="range" min={0} max={1000} value={Math.round(voortgang * 1000)}
               style={{ "--vol": `${voortgang * 100}%` } as React.CSSProperties}
-              aria-label={`Bladzijde ${pagina + 1} van ${totaal}`}
+              aria-label={uiv("ui.kind.voorlezen.lezer.bladzijde_a_van_totaal", { a: pagina + 1, totaal })}
               onChange={(e) => naar(Math.min(totaal - 1, Math.floor((Number(e.target.value) / 1000) * totaal)))} />
             <span className="luister-blz">{pagina + 1} / {totaal}</span>
           </div>
 
           <div className="luister-knoppen">
             <button className="luister-klein" onClick={terug} disabled={zelf ? pagina === 0 : false}
-              aria-label={zelf ? "Vorige bladzijde" : "15 seconden terug"}>{Icoon.terug}</button>
+              aria-label={zelf ? ui("ui.kind.voorlezen.lezer.vorige_bladzijde") : ui("ui.kind.voorlezen.lezer.15_seconden_terug")}>{Icoon.terug}</button>
             {!zelf && <button className="luister-groot" onClick={() => (speelt ? pauzeer() : hervat())}
-              aria-label={speelt ? "Pauze" : "Voorlezen"}>{speelt ? Icoon.pauze : Icoon.speel}</button>}
+              aria-label={speelt ? ui("ui.kind.voorlezen.lezer.pauze") : ui("ui.kind.voorlezen.lezer.voorlezen")}>{speelt ? Icoon.pauze : Icoon.speel}</button>}
             <button className={`luister-klein ${uit ? "luister-verder" : ""}`} onClick={() => naar(pagina + 1)}
-              aria-label="Volgende bladzijde">{Icoon.volgende}</button>
+              aria-label={ui("ui.kind.voorlezen.lezer.volgende_bladzijde")}>{Icoon.volgende}</button>
           </div>
           {melding && <p className="luister-melding" role="status">{melding}</p>}
         </div>
@@ -254,7 +255,7 @@ export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor }: {
           {volgendeTekst && <p className="luister-ander" onClick={() => naar(pagina + 1)}>{volgendeTekst}</p>}
           {lezer && <p style={{ textAlign: "center", margin: ".6rem 0 0" }}>
             <button className={`luister-chip ${zelf ? "on" : ""}`} onClick={() => setZelf((z) => !z)}>
-              {zelf ? "📖 Zelf lezen: aan (tik op een woord)" : "📖 Zelf lezen"}</button>
+              {zelf ? ui("ui.kind.voorlezen.lezer.zelf_lezen_aan_tik_op") : ui("ui.kind.voorlezen.lezer.zelf_lezen")}</button>
           </p>}
         </div>
       </div>

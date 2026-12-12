@@ -16,14 +16,15 @@ import { spreek, stilte } from "../../lib/stem";
 import { karakterNaam } from "../../huisstijl/karakters";
 import type { AgeBand } from "../../lib/ageBands";
 import "../kind/verhuizen/verhuizen.css";
+import { ui, uiv } from "../../lib/taalpakket";
 
 const fmt = (d: Date) => d.toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" });
 const wanneer = (d: Date) => {
   const n = dagenTussen(vandaag(), d);
-  return n <= 0 ? "vandaag" : n === 1 ? "morgen" : n < 7 ? `over ${n} dagen (${fmt(d)})` : fmt(d);
+  return n <= 0 ? "vandaag" : n === 1 ? "morgen" : n < 7 ? uiv("ui.ouder.verhuisverhaal.over_n_dagen_b", { n, b: fmt(d) }) : fmt(d);
 };
 
-function ctxVoor(gids: Gids, naam = "je kind"): Context {
+function ctxVoor(gids: Gids, naam = ui("ui.ouder.verhuisverhaal.je_kind")): Context {
   return { naam, band: "6-7", route: gids.route, vertrek: gids.vertrek ? datum(gids.vertrek) : null };
 }
 
@@ -45,19 +46,19 @@ export function VerhaalMelding() {
   if (!p) return null;
   const c = ctxVoor(gids);
   return <Link to="/verhuisverhaal" className="card vv-melding">
-    <strong>📖 {morgen ? "Morgen" : "Vandaag"} nieuw in het verhuisverhaal: {vul(p.hoofdstuk.titel, c)}</strong>
-    <p style={{ margin: ".25rem 0 0" }}>{vul(p.hoofdstuk.ouder.vooraf, c).slice(0, 140)}… Lees hoe je je kind kunt begeleiden →</p>
+    <strong>{uiv("ui.ouder.verhuisverhaal.a_nieuw_in_het_verhuisverhaal", { a: morgen ? ui("ui.ouder.verhuisverhaal.morgen") : ui("ui.ouder.verhuisverhaal.vandaag"), b: vul(p.hoofdstuk.titel, c) })}</strong>
+    <p style={{ margin: ".25rem 0 0" }}>{uiv("ui.ouder.verhuisverhaal.a_lees_hoe_je_je", { a: vul(p.hoofdstuk.ouder.vooraf, c).slice(0, 140) })}</p>
   </Link>;
 }
 
 export function VerhaalTegelTekst() {
   const { family } = useSession();
   const { gids } = useVerhaalGezin(family?.id);
-  if (!gids?.vertrek) return <span className="muted" style={{ fontSize: ".8rem" }}>voor de kinderen</span>;
+  if (!gids?.vertrek) return <span className="muted" style={{ fontSize: ".8rem" }}>{ui("ui.ouder.verhuisverhaal.voor_de_kinderen")}</span>;
   const v = volgendHoofdstuk(gids);
   if (!v) return null;
   const n = dagenTussen(vandaag(), v.open);
-  return <span className="muted" style={{ fontSize: ".8rem" }}>{n <= 1 ? "morgen nieuw" : `nieuw over ${n} dagen`}</span>;
+  return <span className="muted" style={{ fontSize: ".8rem" }}>{n <= 1 ? ui("ui.ouder.verhuisverhaal.morgen_nieuw") : uiv("ui.ouder.verhuisverhaal.nieuw_over_n_dagen", { n })}</span>;
 }
 
 // Voor ouders: het verhuisverhaal van de kinderen. Wat komt eraan, wat deed je kind, en waar praat je samen over.
@@ -82,17 +83,16 @@ export default function Verhuisverhaal() {
 
   const plan = useMemo(() => gids?.vertrek ? planning(datum(gids.vertrek), gids.start ? datum(gids.start) : null, gids.open) : [], [gids]);
 
-  if (!gids) return <><TopBar /><div className="wrap"><p className="muted">{fout ?? "Even laden…"}</p></div></>;
+  if (!gids) return <><TopBar /><div className="wrap"><p className="muted">{fout ?? ui("ui.ouder.verhuisverhaal.even_laden")}</p></div></>;
   const c = ctxVoor(gids);
 
   if (!gids.vertrek) return <><TopBar /><div className="wrap">
-    <p><Link to="/">← Terug</Link></p>
-    <h1>📖 Verhuisverhaal voor de kinderen</h1>
+    <p><Link to="/">{ui("ui.ouder.verhuisverhaal.terug")}</Link></p>
+    <h1>{ui("ui.ouder.verhuisverhaal.verhuisverhaal_voor_de_kinderen")}</h1>
     <div className="vv-kaart">
-      <p>In {HOOFDSTUKKEN.length} korte hoofdstukken bereiden Nesto, Teo en Mila je kinderen voor op de verhuizing: wat er gaat gebeuren,
-        wie ze gaan missen, gevoelens, afscheid nemen en contact houden. De hoofdstukken gaan vanzelf open in de maanden voor jullie vertrek.</p>
-      <p><strong>Vul eerst jullie vertrekdatum in de verhuisgids in.</strong> Dan begint het verhaal.</p>
-      <Link className="btn" to="/verhuisgids">Naar de verhuisgids</Link>
+      <p>{uiv("ui.ouder.verhuisverhaal.in_length_korte_hoofdstukken_bereiden", { length: HOOFDSTUKKEN.length })}</p>
+      <p><strong>{ui("ui.ouder.verhuisverhaal.vul_eerst_jullie_vertrekdatum_in")}</strong>{" "}{ui("ui.ouder.verhuisverhaal.dan_begint_het_verhaal")}</p>
+      <Link className="btn" to="/verhuisgids">{ui("ui.ouder.verhuisverhaal.naar_de_verhuisgids")}</Link>
     </div>
   </div></>;
 
@@ -104,10 +104,9 @@ export default function Verhuisverhaal() {
   const nachtjes = dagenTussen(vandaag(), datum(gids.vertrek));
 
   return <><TopBar /><div className="wrap">
-    <p><Link to="/">← Terug</Link></p>
-    <h1>📖 Verhuisverhaal</h1>
-    <p className="muted">Naar {LANDEN[gids.route.naar].naam} · vertrek {fmt(datum(gids.vertrek))}
-      {nachtjes > 0 ? ` · nog ${nachtjes} dagen` : ""} · {plan.filter((p) => p.isOpen).length} van {plan.length} hoofdstukken open</p>
+    <p><Link to="/">{ui("ui.ouder.verhuisverhaal.terug")}</Link></p>
+    <h1>{ui("ui.ouder.verhuisverhaal.verhuisverhaal")}</h1>
+    <p className="muted">{uiv("ui.ouder.verhuisverhaal.naar_naam_vertrek_bc_length", { naam: LANDEN[gids.route.naar].naam, b: fmt(datum(gids.vertrek)), c: nachtjes > 0 ? ` · nog ${nachtjes} dagen` : "", length: plan.filter((p) => p.isOpen).length, length2: plan.length })}</p>
     {fout && <p className="error">{fout}</p>}
 
     {volgend && <div className="vv-kaart vv-binnenkort">
@@ -116,50 +115,49 @@ export default function Verhuisverhaal() {
       <Praat h={volgend.hoofdstuk} c={c} />
       <Voorproefje h={volgend.hoofdstuk} gids={gids} kids={kids} open />
       <p style={{ margin: ".6rem 0 0", display: "flex", gap: ".5rem", flexWrap: "wrap" }}>
-        <button className="secondary" onClick={() => zetOpen(volgend.hoofdstuk.id, true)}>Nu al openzetten</button>
+        <button className="secondary" onClick={() => zetOpen(volgend.hoofdstuk.id, true)}>{ui("ui.ouder.verhuisverhaal.nu_al_openzetten")}</button>
         {volgend.hoofdstuk.ouder.link && <Link className="btn secondary" to={volgend.hoofdstuk.ouder.link.pad}>{volgend.hoofdstuk.ouder.link.label}</Link>}
       </p>
     </div>}
 
-    {kids.length === 0 && <div className="vv-kaart">Voeg eerst een kind toe. <Link to="/kind-toevoegen">Kind toevoegen</Link></div>}
+    {kids.length === 0 && <div className="vv-kaart">{ui("ui.ouder.verhuisverhaal.voeg_eerst_een_kind_toe")}{" "}<Link to="/kind-toevoegen">{ui("ui.ouder.verhuisverhaal.kind_toevoegen")}</Link></div>}
 
-    <h2>Wat de kinderen deden</h2>
-    {open.length === 0 && <p className="muted">Het eerste hoofdstuk gaat {wanneer(plan[0].open)} open.</p>}
+    <h2>{ui("ui.ouder.verhuisverhaal.wat_de_kinderen_deden")}</h2>
+    {open.length === 0 && <p className="muted">{uiv("ui.ouder.verhuisverhaal.het_eerste_hoofdstuk_gaat_a", { a: wanneer(plan[0].open) })}</p>}
     {gedaan.map((p) => {
       const nog = kids.filter((k) => !kinderen[k.id]?.[p.hoofdstuk.id]);
       return <div key={p.hoofdstuk.id} className="vv-kaart">
         <strong>{p.hoofdstuk.icoon} {vul(p.hoofdstuk.titel, c)}</strong>
         {kids.filter((k) => kinderen[k.id]?.[p.hoofdstuk.id]).map((k) =>
           <KindAntwoord key={k.id} kind={k} h={p.hoofdstuk} a={kinderen[k.id][p.hoofdstuk.id]} gids={gids} />)}
-        {nog.length > 0 && <p className="muted" style={{ margin: ".5rem 0 0", fontSize: ".9rem" }}>Nog niet gedaan: {nog.map((k) => k.display_name).join(", ")}</p>}
-        <details style={{ marginTop: ".5rem" }}><summary>💬 Praatkaartje voor aan tafel</summary><Praat h={p.hoofdstuk} c={c} /></details>
+        {nog.length > 0 && <p className="muted" style={{ margin: ".5rem 0 0", fontSize: ".9rem" }}>{uiv("ui.ouder.verhuisverhaal.nog_niet_gedaan_a", { a: nog.map((k) => k.display_name).join(", ") })}</p>}
+        <details style={{ marginTop: ".5rem" }}><summary>{ui("ui.ouder.verhuisverhaal.praatkaartje_voor_aan_tafel")}</summary><Praat h={p.hoofdstuk} c={c} /></details>
       </div>;
     })}
     {nietGedaan.length > 0 && <div className="vv-kaart">
-      <strong>Open, maar nog door niemand gedaan</strong>
+      <strong>{ui("ui.ouder.verhuisverhaal.open_maar_nog_door_niemand")}</strong>
       <p style={{ margin: ".3rem 0 0" }}>{nietGedaan.map((p) => <span key={p.hoofdstuk.id} className="vv-pill">{p.hoofdstuk.icoon} {vul(p.hoofdstuk.titel, c)}</span>)}</p>
-      <p className="muted" style={{ margin: ".4rem 0 0", fontSize: ".9rem" }}>Geen haast: één hoofdstuk per keer is genoeg. Samen doen werkt het best.</p>
+      <p className="muted" style={{ margin: ".4rem 0 0", fontSize: ".9rem" }}>{ui("ui.ouder.verhuisverhaal.geen_haast_een_hoofdstuk_per")}</p>
     </div>}
 
-    <h2>Alle hoofdstukken</h2>
-    <p className="muted">Gaat het te snel of te langzaam? Zet een hoofdstuk eerder open, of weer dicht.</p>
+    <h2>{ui("ui.ouder.verhuisverhaal.alle_hoofdstukken")}</h2>
+    <p className="muted">{ui("ui.ouder.verhuisverhaal.gaat_het_te_snel_of")}</p>
     <ul className="vv-lijst">
       {(alles ? plan : plan.slice(0, 6)).map((p) => <li key={p.hoofdstuk.id}>
         <span style={{ fontSize: "1.4rem" }}>{p.hoofdstuk.icoon}</span>
         <span><strong>{vul(p.hoofdstuk.titel, c)}</strong><br />
-          {p.eerderOpen ? <button className="link" onClick={() => zetOpen(p.hoofdstuk.id, false)}>weer dichtzetten</button>
-            : !p.isOpen ? <button className="link" onClick={() => zetOpen(p.hoofdstuk.id, true)}>nu openzetten</button> : null}</span>
-        <span className="vv-datum">{p.isOpen ? (p.eerderOpen ? "eerder open" : "open") : wanneer(p.open)}</span>
+          {p.eerderOpen ? <button className="link" onClick={() => zetOpen(p.hoofdstuk.id, false)}>{ui("ui.ouder.verhuisverhaal.weer_dichtzetten")}</button>
+            : !p.isOpen ? <button className="link" onClick={() => zetOpen(p.hoofdstuk.id, true)}>{ui("ui.ouder.verhuisverhaal.nu_openzetten")}</button> : null}</span>
+        <span className="vv-datum">{p.isOpen ? (p.eerderOpen ? ui("ui.ouder.verhuisverhaal.eerder_open") : "open") : wanneer(p.open)}</span>
         <div className="vv-lijst-voorproef"><Voorproefje h={p.hoofdstuk} gids={gids} kids={kids} /></div>
       </li>)}
     </ul>
-    {!alles && plan.length > 6 && <p><button className="secondary" onClick={() => setAlles(true)}>Toon alle {plan.length}</button></p>}
+    {!alles && plan.length > 6 && <p><button className="secondary" onClick={() => setAlles(true)}>{uiv("ui.ouder.verhuisverhaal.toon_alle_length", { length: plan.length })}</button></p>}
 
     {kids.length > 0 && <p style={{ marginTop: "1.5rem" }}>{kids.map((k) =>
       <button key={k.id} className="secondary" style={{ marginRight: ".5rem" }}
-        onClick={() => { startPreview(k.id); nav("/kind/verhuizen"); }}>👀 Bekijk als {k.display_name}</button>)}</p>}
-    <p className="muted" style={{ fontSize: ".9rem" }}>🔒 Wat je kinderen kiezen en schrijven, zien alleen jullie als ouders. Het verhaal geeft geen speeltijd:
-      gevoelens zijn geen klusje. Je kind krijgt wel een stempel op zijn verhaalpad.</p>
+        onClick={() => { startPreview(k.id); nav("/kind/verhuizen"); }}>{uiv("ui.ouder.verhuisverhaal.bekijk_als_display_name", { display_name: k.display_name })}</button>)}</p>}
+    <p className="muted" style={{ fontSize: ".9rem" }}>{ui("ui.ouder.verhuisverhaal.wat_je_kinderen_kiezen_en")}</p>
   </div></>;
 }
 
@@ -175,7 +173,7 @@ function Voorproefje({ h, gids, kids, open }: { h: Hoofdstuk; gids: Gids; kids: 
   useEffect(() => () => stilte(), []);
   const band: AgeBand = niveau === "jong" ? "6-7" : "8-9";
   const kind = kids.find((k) => (isJong(memberAgeLevel(k)) ? "jong" : "oud") === niveau);
-  const c: Context = { naam: kind?.display_name ?? "je kind", band, geboortejaar: kind?.birth_year, route: gids.route, vertrek: gids.vertrek ? datum(gids.vertrek) : null };
+  const c: Context = { naam: kind?.display_name ?? ui("ui.ouder.verhuisverhaal.je_kind"), band, geboortejaar: kind?.birth_year, route: gids.route, vertrek: gids.vertrek ? datum(gids.vertrek) : null };
   const regels = h[niveau];
   const wie = vertellerVan(h, band);
   const stem = wie === "kiko" ? "nesto" : wie;
@@ -188,19 +186,18 @@ function Voorproefje({ h, gids, kids, open }: { h: Hoofdstuk; gids: Gids; kids: 
     setSpeelt(false);
   };
   return <details className="vv-voorproef" open={open}>
-    <summary>📖 Bekijk, lees of luister het hele hoofdstuk</summary>
+    <summary>{ui("ui.ouder.verhuisverhaal.bekijk_lees_of_luister_het")}</summary>
     {banden.length > 1 && <p className="vv-niveaus">
       {(["jong", "oud"] as const).map((n) => <button key={n} className={niveau === n ? "" : "secondary"} onClick={() => { stilte(); setSpeelt(false); setNiveau(n); }}>
-        {n === "jong" ? "3 tot 7 jaar" : "8 tot 12 jaar"}</button>)}
+        {n === "jong" ? ui("ui.ouder.verhuisverhaal.3_tot_7_jaar") : ui("ui.ouder.verhuisverhaal.8_tot_12_jaar")}</button>)}
     </p>}
     <p style={{ margin: ".5rem 0", display: "flex", gap: ".5rem", flexWrap: "wrap" }}>
-      {kids.map((k) => <button key={k.id} onClick={() => { stilte(); startPreview(k.id); nav(`/kind/verhuizen/${h.id}`); }}>
-        👀 Bekijk zoals {k.display_name} het ziet</button>)}
-      <button className={kids.length ? "secondary" : ""} onClick={luister}>{speelt ? "⏹ Stoppen" : "🔊 Alleen luisteren"}</button>
+      {kids.map((k) => <button key={k.id} onClick={() => { stilte(); startPreview(k.id); nav(`/kind/verhuizen/${h.id}`); }}>{uiv("ui.ouder.verhuisverhaal.bekijk_zoals_display_name_het", { display_name: k.display_name })}</button>)}
+      <button className={kids.length ? "secondary" : ""} onClick={luister}>{speelt ? "⏹ Stoppen" : ui("ui.ouder.verhuisverhaal.alleen_luisteren")}</button>
     </p>
-    <p className="muted" style={{ margin: "0 0 .3rem", fontSize: ".9rem" }}>{karakterNaam(wie, "nl")} vertelt:</p>
+    <p className="muted" style={{ margin: "0 0 .3rem", fontSize: ".9rem" }}>{uiv("ui.ouder.verhuisverhaal.a_vertelt", { a: karakterNaam(wie, "nl") })}</p>
     {regels.map((r, i) => <p key={i} className="vv-regel">{vul(r, c)}</p>)}
-    <p className="muted" style={{ margin: ".6rem 0 .2rem", fontSize: ".9rem" }}>Daarna doet je kind:</p>
+    <p className="muted" style={{ margin: ".6rem 0 .2rem", fontSize: ".9rem" }}>{ui("ui.ouder.verhuisverhaal.daarna_doet_je_kind")}</p>
     <ul className="vv-praat">{h.opdrachten.map((o, i) => <li key={i}>{opdrachtTekst(o, band, c)}</li>)}</ul>
   </details>;
 }
@@ -209,16 +206,16 @@ function opdrachtTekst(o: Hoofdstuk["opdrachten"][number], band: AgeBand, c: Con
   const v = vul(opdrachtVraag(o, band), c);
   switch (o.soort) {
     case "kies": return <>{v}<br />{o.opties.map((x) => <span key={x.id} className="vv-pill">{x.emoji} {vul(x.label, c)}</span>)}
-      {o.max ? <span className="muted"> (hooguit {o.max})</span> : null}</>;
+      {o.max ? <span className="muted">{" "}{uiv("ui.ouder.verhuisverhaal.hooguit_max", { max: o.max })}</span> : null}</>;
     case "gevoel": return <>{v}<br />{GEVOELENS.map((g) => <span key={g.id} className="vv-pill">{g.emoji} {g.label}</span>)}</>;
-    case "dagboek": return isJong(band) ? <>Tekenen: {v}</> : <>Dagboek (schrijven, mag overslaan): {v}</>;
-    case "teken": return <>Tekenen (of later): {v}</>;
-    case "dag": return <>{v} Je kind kiest een dag van de week.</>;
-    case "route": return <>Een kaartje met de reis van {c.route.van === "anders" ? "jullie oude land" : LANDEN[c.route.van].naam} naar {LANDEN[c.route.naar].naam}.</>;
-    case "weetjes": return <>Weetjes over {LANDEN[c.route.naar].naam}: {weetjesVoor(c.route.naar).map((w) => w.tekst).join(" ")}</>;
-    case "woordjes": return <>Eerste woordjes: {woordjesVoor(c.route.naar).woorden.map((w) => `${w.vreemd} (${w.nl})`).join(", ")}.</>;
-    case "aftellen": return <>Aftellen: hoeveel nachtjes nog tot de reis.</>;
-    case "reisdag": return <>Zo gaat de reisdag: dozen, koffer, zwaaien, reizen, aankomen, eerste nacht.</>;
+    case "dagboek": return isJong(band) ? <>{uiv("ui.ouder.verhuisverhaal.tekenen_v", { v })}</> : <>{uiv("ui.ouder.verhuisverhaal.dagboek_schrijven_mag_overslaan_v", { v })}</>;
+    case "teken": return <>{uiv("ui.ouder.verhuisverhaal.tekenen_of_later_v", { v })}</>;
+    case "dag": return <>{uiv("ui.ouder.verhuisverhaal.v_je_kind_kiest_een", { v })}</>;
+    case "route": return <>{uiv("ui.ouder.verhuisverhaal.een_kaartje_met_de_reis", { a: c.route.van === "anders" ? ui("ui.ouder.verhuisverhaal.jullie_oude_land") : LANDEN[c.route.van].naam, naam: LANDEN[c.route.naar].naam })}</>;
+    case "weetjes": return <>{uiv("ui.ouder.verhuisverhaal.weetjes_over_naam_b", { naam: LANDEN[c.route.naar].naam, b: weetjesVoor(c.route.naar).map((w) => w.tekst).join(" ") })}</>;
+    case "woordjes": return <>{uiv("ui.ouder.verhuisverhaal.eerste_woordjes_a", { a: woordjesVoor(c.route.naar).woorden.map((w) => `${w.vreemd} (${w.nl})`).join(", ") })}</>;
+    case "aftellen": return <>{ui("ui.ouder.verhuisverhaal.aftellen_hoeveel_nachtjes_nog_tot")}</>;
+    case "reisdag": return <>{ui("ui.ouder.verhuisverhaal.zo_gaat_de_reisdag_dozen")}</>;
   }
 }
 
@@ -228,7 +225,7 @@ function Praat({ h, c }: { h: Hoofdstuk; c: Context }) {
 
 function KindAntwoord({ kind, h, a, gids }: { kind: Member; h: Hoofdstuk; a?: Antwoord; gids: Gids }) {
   const c: Context = { naam: kind.display_name, band: memberAgeLevel(kind), geboortejaar: kind.birth_year, route: gids.route, vertrek: gids.vertrek ? datum(gids.vertrek) : null };
-  if (!a) return <div className="vv-kind">{kind.avatar} <strong>{kind.display_name}</strong> <span className="muted">heeft dit nog niet gedaan</span></div>;
+  if (!a) return <div className="vv-kind">{kind.avatar} <strong>{kind.display_name}</strong> <span className="muted">{ui("ui.ouder.verhuisverhaal.heeft_dit_nog_niet_gedaan")}</span></div>;
   const pills: React.ReactNode[] = [];
   for (const o of h.opdrachten) {
     if (o.soort === "kies") for (const id of (a[o.key] as string[] | undefined) ?? []) {
@@ -243,11 +240,11 @@ function KindAntwoord({ kind, h, a, gids }: { kind: Member; h: Hoofdstuk; a?: An
     <div>
       {pills}
       {gevoel.map((g) => <span key={g!.id} className={`vv-pill ${["verdrietig", "boos", "spannend"].includes(g!.id) ? "zwaar" : ""}`}>{g!.emoji} {g!.label}</span>)}
-      {dag && <span className="vv-pill">📞 bellen op {dag.lang}</span>}
-      {a.teken === "ja" && <span className="vv-pill">🎨 maakte een tekening (<Link to="/tekeningen">bekijk</Link>)</span>}
+      {dag && <span className="vv-pill">{uiv("ui.ouder.verhuisverhaal.bellen_op_lang", { lang: dag.lang })}</span>}
+      {a.teken === "ja" && <span className="vv-pill">{ui("ui.ouder.verhuisverhaal.maakte_een_tekening")}<Link to="/tekeningen">{ui("ui.ouder.verhuisverhaal.bekijk")}</Link>)</span>}
     </div>
     {typeof a.dagboek === "string" && a.dagboek.trim() && <p className="vv-dagboek">“{a.dagboek.trim()}”</p>}
     {gevoel.some((g) => ["verdrietig", "boos", "spannend"].includes(g!.id)) &&
-      <p className="muted" style={{ margin: ".3rem 0 0", fontSize: ".9rem" }}>Tip: vraag rustig hoe het gaat en vertel wat jij zelf voelt. Oplossen hoeft niet.</p>}
+      <p className="muted" style={{ margin: ".3rem 0 0", fontSize: ".9rem" }}>{ui("ui.ouder.verhuisverhaal.tip_vraag_rustig_hoe_het")}</p>}
   </div>;
 }

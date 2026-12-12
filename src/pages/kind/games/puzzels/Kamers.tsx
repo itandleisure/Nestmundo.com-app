@@ -1,4 +1,4 @@
-import { vertaald } from "../../../../lib/taalpakket";
+import { vertaald, ui } from "../../../../lib/taalpakket";
 import { useMemo, useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import type { RoundResult } from "../../../../lib/gameLevel";
@@ -94,7 +94,7 @@ function Bord({ lang, p, stippen, later, onBegin, onKlaar }: {
           {Array.from({ length: max }, (_, k) => (
             <button key={k} onClick={() => sel !== null && zet(sel, k + 1)}>{stippen ? <Stippen v={k + 1} /> : k + 1}</button>
           ))}
-          <button onClick={() => sel !== null && zet(sel, 0)} aria-label="Wissen">⌫</button>
+          <button onClick={() => sel !== null && zet(sel, 0)} aria-label={ui("ui.kind.games.puzzels.kamers.wissen")}>⌫</button>
         </div>
         <div className="row pz-tools">
           <button className="secondary" onClick={tip}>{tx(lang, TIP)}</button>

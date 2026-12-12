@@ -1,5 +1,5 @@
 import { supabase } from "./supabase";
-import { pakket } from "./taalpakket";
+import { pakket, ui } from "./taalpakket";
 import type { Karakter } from "../huisstijl/karakters";
 
 // Voorlezen met een menselijke stem (ElevenLabs, Eleven v4: Daantje in het Nederlands, Lydia in het Spaans),
@@ -173,7 +173,7 @@ export async function haalVooraf(teksten: string[], taal: string, karakter: Stem
 // daarna roept Nesto iets leuks. Komt achter wat er nog gezegd wordt, zodat niets wordt afgebroken.
 // Versie in de link: bij een ander geluid ophogen, anders blijft het oude op het toestel bewaard.
 const FEEST = "/geluid/feest.mp3?v=3";
-const JUICH = ["Woehoe! Alles goed!", "Joepie! Alles goed, wat knap!", "Hoera! Jij bent een kanjer!", "Wauw, alles goed! Super gedaan!"];
+const JUICH = [ui("ui.lib.stem.woehoe_alles_goed"), ui("ui.lib.stem.joepie_alles_goed_wat_knap"), ui("ui.lib.stem.hoera_jij_bent_een_kanjer"), ui("ui.lib.stem.wauw_alles_goed_super_gedaan")];
 export function juich() {
   const mijn = beurt;
   rij = rij.then(() => (mijn === beurt ? speel(FEEST, mijn).then(() => undefined) : undefined));

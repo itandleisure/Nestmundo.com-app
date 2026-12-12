@@ -9,12 +9,13 @@ import { errText, supabase } from "../lib/supabase";
 import { routeLink, veiligeLink, zoekLink, type KaartPlek } from "../lib/kaart";
 import { isNetwerkFout, leesOffline, metLimiet } from "../lib/offline";
 import { PlekKop } from "./ouder/Uitjes";
+import { ui, uiv } from "../lib/taalpakket";
 
 const REDENEN = [
-  { id: "prive", tekst: "Het is een woonhuis of privéadres" },
-  { id: "klopt_niet", tekst: "De plek bestaat niet (meer) of staat op de verkeerde plek" },
-  { id: "ongepast", tekst: "Niet geschikt voor kinderen of ongepaste tekst" },
-  { id: "anders", tekst: "Iets anders" },
+  { id: "prive", tekst: ui("ui.plek.het_is_een_woonhuis_of") },
+  { id: "klopt_niet", tekst: ui("ui.plek.de_plek_bestaat_niet_meer") },
+  { id: "ongepast", tekst: ui("ui.plek.niet_geschikt_voor_kinderen_of") },
+  { id: "anders", tekst: ui("ui.plek.iets_anders") },
 ];
 
 // Eén plek bij Uitjes: gegevens, duimpje, route en foto's.
@@ -42,7 +43,7 @@ export default function Plek() {
       setOffline(true);
       const oud = uid ? leesOffline<KaartPlek[]>(uid, "uitjes")?.data.find((p) => p.id === eigenId) : undefined;
       if (oud) setPlek(oud);
-      else setErr("Geen internet. Open Uitjes een keer met internet, dan staat dit uitje daarna ook op je telefoon.");
+      else setErr(ui("ui.plek.geen_internet_open_uitjes_een"));
       return;
     }
     setOffline(false);
@@ -56,7 +57,7 @@ export default function Plek() {
     return () => window.removeEventListener("online", opnieuw);
   }, [laad]);
 
-  const naam = plek?.naam || q.get("naam") || "Plek op de kaart";
+  const naam = plek?.naam || q.get("naam") || ui("ui.plek.plek_op_de_kaart");
 
   async function duim() {
     if (!plek) return;
@@ -66,7 +67,7 @@ export default function Plek() {
   }
 
   async function verwijder() {
-    if (!plek || !confirm("Deze plek van de kaart halen? De foto's erbij verdwijnen ook.")) return;
+    if (!plek || !confirm(ui("ui.plek.deze_plek_van_de_kaart"))) return;
     const { data, error } = await supabase.rpc("plek_verwijderen", { p_id: plek.id });
     if (error) return setErr(errText(error));
     const bestanden = (data as string[]) ?? [];
@@ -80,36 +81,36 @@ export default function Plek() {
     <>
       <TopBar />
       <div className="wrap">
-        <p><Link to={volwassen ? "/uitjes" : "/"}>← Uitjes</Link></p>
+        <p><Link to={volwassen ? "/uitjes" : "/"}>{ui("ui.plek.uitjes")}</Link></p>
         {!offline && <UitgelichteFoto key={fotoVersie} plekRef={ref} />}
         {plek ? <PlekKop p={plek} /> : <h1>{naam}</h1>}
-        {!eigenId && <p className="muted">Uit OpenStreetMap.</p>}
-        {!eigenId && info && <p><a className="btn secondary" href={info} target="_blank" rel="noreferrer">🌐 Website</a></p>}
+        {!eigenId && <p className="muted">{ui("ui.plek.uit_openstreetmap")}</p>}
+        {!eigenId && info && <p><a className="btn secondary" href={info} target="_blank" rel="noreferrer">{ui("ui.plek.website")}</a></p>}
         {err && <div className="error">{err}</div>}
         {melding && <div className="ok">{melding}</div>}
         {plek && volwassen && (
           <div className="row" style={{ gap: ".5rem", flexWrap: "wrap", margin: ".75rem 0" }}>
-            {plek.status === "zichtbaar" && !offline && <button className={plek.mijn_duim ? "terra" : "secondary"} onClick={duim}>👍 {plek.mijn_duim ? "Leuk gevonden" : "Leuk!"}{plek.duimpjes ? ` (${plek.duimpjes})` : ""}</button>}
-            {plek.lat != null && <a className="btn secondary" href={routeLink(plek.lat, plek.lng!)} target="_blank" rel="noreferrer">🧭 Route</a>}
+            {plek.status === "zichtbaar" && !offline && <button className={plek.mijn_duim ? "terra" : "secondary"} onClick={duim}>👍 {plek.mijn_duim ? ui("ui.plek.leuk_gevonden") : ui("ui.plek.leuk")}{plek.duimpjes ? ` (${plek.duimpjes})` : ""}</button>}
+            {plek.lat != null && <a className="btn secondary" href={routeLink(plek.lat, plek.lng!)} target="_blank" rel="noreferrer">{ui("ui.plek.route")}</a>}
             {info
-              ? <a className="btn secondary" href={info} target="_blank" rel="noreferrer">🌐 Website</a>
-              : <a className="btn secondary" href={zoekLink(plek.naam, plek.plaats)} target="_blank" rel="noreferrer">🔎 Info zoeken</a>}
-            {plek.van_ons && !offline && <Link className="btn secondary" to={`/uitjes?bewerk=${plek.id}`}>✏️ Aanpassen</Link>}
-            {plek.van_ons && !offline && <button className="secondary" onClick={verwijder}>Verwijderen</button>}
-            {!plek.van_ons && !offline && <button className="link" onClick={() => { setMelding(""); setMelden(true); }}>🚩 Plek melden</button>}
+              ? <a className="btn secondary" href={info} target="_blank" rel="noreferrer">{ui("ui.plek.website")}</a>
+              : <a className="btn secondary" href={zoekLink(plek.naam, plek.plaats)} target="_blank" rel="noreferrer">{ui("ui.plek.info_zoeken")}</a>}
+            {plek.van_ons && !offline && <Link className="btn secondary" to={`/uitjes?bewerk=${plek.id}`}>{ui("ui.plek.aanpassen")}</Link>}
+            {plek.van_ons && !offline && <button className="secondary" onClick={verwijder}>{ui("ui.plek.verwijderen")}</button>}
+            {!plek.van_ons && !offline && <button className="link" onClick={() => { setMelding(""); setMelden(true); }}>{ui("ui.plek.plek_melden")}</button>}
           </div>
         )}
-        {eigenId && !plek && !err && <p className="muted">Even laden…</p>}
+        {eigenId && !plek && !err && <p className="muted">{ui("ui.plek.even_laden")}</p>}
         {volwassen && <PlekNotitie plekRef={ref} />}
         {volwassen && <PlekReacties plekRef={ref} />}
-        <h2>Foto's</h2>
-        {offline ? <p className="muted">📴 Foto's zie je weer als je internet hebt.</p> : <PlekFotos plekRef={ref} onUitgelicht={() => setFotoVersie((v) => v + 1)} />}
+        <h2>{ui("ui.plek.foto_s")}</h2>
+        {offline ? <p className="muted">{ui("ui.plek.foto_s_zie_je_weer")}</p> : <PlekFotos plekRef={ref} onUitgelicht={() => setFotoVersie((v) => v + 1)} />}
         {melden && plek && (
           <MeldPlek plek={plek} sluit={() => setMelden(false)} gemeld={() => {
             setMelden(false);
             setMelding(plek.van_nestmundo
-              ? "Bedankt voor je melding. Iemand van Nestmundo bekijkt deze plek."
-              : "Bedankt voor je melding. De plek is meteen van de kaart gehaald en wordt bekeken.");
+              ? ui("ui.plek.bedankt_voor_je_melding_iemand")
+              : ui("ui.plek.bedankt_voor_je_melding_de"));
             laad();
           }} />
         )}
@@ -125,7 +126,7 @@ function MeldPlek({ plek, sluit, gemeld }: { plek: KaartPlek; sluit: () => void;
   const [bezig, setBezig] = useState(false);
 
   async function verstuur() {
-    if (!reden) return setErr("Kies waarom je deze plek meldt.");
+    if (!reden) return setErr(ui("ui.plek.kies_waarom_je_deze_plek"));
     setBezig(true);
     const { error } = await supabase.rpc("meld_plek", { p_id: plek.id, p_reden: reden, p_toelichting: toelichting || null });
     setBezig(false);
@@ -136,22 +137,22 @@ function MeldPlek({ plek, sluit, gemeld }: { plek: KaartPlek; sluit: () => void;
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="meldplek-titel">
       <div className="card">
-        <h2 id="meldplek-titel">Plek melden</h2>
-        <p className="muted">{plek.van_nestmundo
-          ? "Iemand van Nestmundo bekijkt je melding."
-          : "De plek verdwijnt meteen van de kaart. Het gezin dat hem plaatste of iemand van Nestmundo bekijkt hem daarna."} Niemand ziet wie meldde.</p>
+        <h2 id="meldplek-titel">{ui("ui.plek.plek_melden_2")}</h2>
+        <p className="muted">{uiv("ui.plek.a_niemand_ziet_wie_meldde", { a: plek.van_nestmundo
+          ? ui("ui.plek.iemand_van_nestmundo_bekijkt_je")
+          : ui("ui.plek.de_plek_verdwijnt_meteen_van") })}</p>
         {REDENEN.map((r) => (
           <label key={r.id} className="plekfoto-vinkje">
             <input type="radio" name="reden" value={r.id} checked={reden === r.id} onChange={() => setReden(r.id)} />
             <span>{r.tekst}</span>
           </label>
         ))}
-        <label htmlFor="mp-toel">Toelichting (niet verplicht)</label>
+        <label htmlFor="mp-toel">{ui("ui.plek.toelichting_niet_verplicht")}</label>
         <textarea id="mp-toel" maxLength={300} value={toelichting} onChange={(e) => setToelichting(e.target.value)} style={{ minHeight: 70 }} />
         {err && <div className="error">{err}</div>}
         <div className="row" style={{ marginTop: ".75rem" }}>
-          <button className="terra" disabled={bezig} onClick={verstuur}>Plek melden</button>
-          <button className="secondary" onClick={sluit}>Annuleren</button>
+          <button className="terra" disabled={bezig} onClick={verstuur}>{ui("ui.plek.plek_melden_2")}</button>
+          <button className="secondary" onClick={sluit}>{ui("ui.plek.annuleren")}</button>
         </div>
       </div>
     </div>

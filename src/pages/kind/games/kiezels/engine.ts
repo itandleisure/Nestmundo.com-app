@@ -2,6 +2,7 @@
 // Leg rijtjes en groepjes met genummerde stenen en herschik wat op tafel ligt.
 // Pure spelregels: de spelstand is gewone data, zodat hij later ook gedeeld kan worden.
 import { KLEUREN, LEEFTIJD_NIVEAU, schud, type Kleur, type Leeftijd, type Niveau } from "../spelbasis/shared";
+import { ui, uiv } from "../../../../lib/taalpakket";
 
 export interface Steen {
   id: number;
@@ -127,22 +128,22 @@ export function controleer(s: Staat, tafel: Rij[], rek: Steen[]): string | null 
   const rijen = tafel.filter((t) => t.length > 0);
   const opTafel = new Set(rijen.flat().map((x) => x.id));
   const oudRek = new Set(speler.rek.map((x) => x.id));
-  for (const oud of s.tafel.flat()) if (!opTafel.has(oud.id)) return "Stenen die op tafel lagen, moeten op tafel blijven.";
-  for (const x of rek) if (!oudRek.has(x.id)) return "Je mag geen stenen van tafel in je rekje stoppen.";
+  for (const oud of s.tafel.flat()) if (!opTafel.has(oud.id)) return ui("ui.kind.games.kiezels.engine.stenen_die_op_tafel_lagen");
+  for (const x of rek) if (!oudRek.has(x.id)) return ui("ui.kind.games.kiezels.engine.je_mag_geen_stenen_van");
   const gelegd = speler.rek.filter((x) => !rek.some((y) => y.id === x.id));
-  if (gelegd.length === 0) return "Leg minstens één steen, of pak een steen.";
+  if (gelegd.length === 0) return ui("ui.kind.games.kiezels.engine.leg_minstens_een_steen_of");
   for (const rij of rijen) {
     if (!orden(rij, r.hoogsteGetal)) return rij.length < 3
-      ? "Een rijtje of groepje heeft minstens 3 stenen."
-      : "Er ligt een rijtje of groepje dat niet klopt (rood omlijnd).";
+      ? ui("ui.kind.games.kiezels.engine.een_rijtje_of_groepje_heeft")
+      : ui("ui.kind.games.kiezels.engine.er_ligt_een_rijtje_of");
   }
   if (!speler.uitgekomen) {
     const oud = new Set(s.tafel.map(sleutel));
     const nieuw = rijen.filter((rij) => !oud.has(sleutel(rij)));
     if (nieuw.length + s.tafel.length !== rijen.length || nieuw.some((rij) => rij.some((x) => !oudRek.has(x.id))))
-      return "De eerste keer leg je alleen nieuwe rijtjes en groepjes met je eigen stenen.";
+      return ui("ui.kind.games.kiezels.engine.de_eerste_keer_leg_je");
     const punten = nieuw.reduce((som, rij) => som + waarde(rij, r.hoogsteGetal), 0);
-    if (punten < r.minimumEerste) return `De eerste keer moet je samen minstens ${r.minimumEerste} punten leggen. Nu: ${punten}.`;
+    if (punten < r.minimumEerste) return uiv("ui.kind.games.kiezels.engine.de_eerste_keer_moet_je", { minimumEerste: r.minimumEerste, punten });
   }
   return null;
 }
@@ -174,7 +175,7 @@ export function pakSteen(s: Staat): Staat {
       // Niemand kan nog iets: wie de minste punten overhoudt, wint.
       const punten = s.spelers.map((p) => p.rek.reduce((a, x) => a + (x.kleur ? x.getal : 15), 0));
       const winnaar = punten.indexOf(Math.min(...punten));
-      return { ...s, winnaar, melding: `De pot is leeg. ${s.spelers[winnaar].naam} heeft de minste punten over en wint!` };
+      return { ...s, winnaar, melding: uiv("ui.kind.games.kiezels.engine.de_pot_is_leeg_naam", { naam: s.spelers[winnaar].naam }) };
     }
     return { ...s, beurt: volgende(s), pakkenZonderPot: n, melding: `${speler.naam} past (de pot is leeg).` };
   }

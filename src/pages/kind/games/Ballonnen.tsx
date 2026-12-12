@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useGameLevel } from "../../../lib/gameLevel";
 import { SpelKlaar, SpelKop } from "../../../huisstijl/Spel";
+import { ui } from "../../../lib/taalpakket";
 
 // Ballonnen prikken, ook voor kleuters (geen tekst nodig):
 // elk level heeft een doel (10, 15 of 20 ballonnen), te zien als rij ballonnetjes bovenin.
@@ -93,7 +94,7 @@ export default function Ballonnen({ memberId, startOffset = 0 }: { memberId?: st
 
   return (
     <div>
-      <SpelKop id="ballonnen" titel="Ballonnen prikken" niveau={Math.min(lvl, 5)} rechts={
+      <SpelKop id="ballonnen" titel={ui("ui.kind.games.ballonnen.ballonnen_prikken")} niveau={Math.min(lvl, 5)} rechts={
         <span className="bl-teller" aria-label={`${popped} van ${goal}`}>
           {Array.from({ length: goal }, (_, i) => <span key={i} style={{ opacity: i < popped ? 1 : 0.25, width: 18 }}><BallonTekening kleur={i} klein /></span>)}
         </span>} />
@@ -105,15 +106,15 @@ export default function Ballonnen({ memberId, startOffset = 0 }: { memberId?: st
           <path d="M0 50C100 30 200 44 300 40S380 34 400 44V60H0z" className="h2" />
         </svg>
         {balloons.map((b) => (
-          <button key={b.id} className="bl-ballon" onPointerDown={() => prik(b)} aria-label="Ballon"
+          <button key={b.id} className="bl-ballon" onPointerDown={() => prik(b)} aria-label={ui("ui.kind.games.ballonnen.ballon")}
             style={{ left: `${b.x}%`, animation: `bl-op ${riseMs(lvl)}ms linear forwards`, animationPlayState: b.popped ? "paused" : "running" }}>
             {b.popped ? <Plop kleur={b.hue} /> : <BallonTekening kleur={b.hue} />}
           </button>
         ))}
         {done && (
           <div className="bl-feest">
-            <SpelKlaar titel="Alle ballonnen geprikt!" compact sterren={{ aantal: Math.min(lvl, 5), van: 5 }}
-              knoppen={<button className="opnieuw" onClick={volgende} aria-label="Volgend level">Volgende ▶</button>} />
+            <SpelKlaar titel={ui("ui.kind.games.ballonnen.alle_ballonnen_geprikt")} compact sterren={{ aantal: Math.min(lvl, 5), van: 5 }}
+              knoppen={<button className="opnieuw" onClick={volgende} aria-label={ui("ui.kind.games.ballonnen.volgend_level")}>{ui("ui.kind.games.ballonnen.volgende")}</button>} />
           </div>
         )}
       </div>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { bestandUrl, type Luisterverhaal } from "./luisterverhalen";
+import { ui, uiv } from "../../../lib/taalpakket";
 
 // De luisterspeler: groot plaatje bij elk stuk van het verhaal, een balk om door te spoelen, grote knoppen,
 // en de tekst eronder waarin het woord oplicht dat wordt voorgelezen. Tik op een stuk tekst om daarheen te gaan.
@@ -75,24 +76,24 @@ export default function Speler({ verhaal, onStop, onEinde }: { verhaal: Luisterv
   return (
     <div className="ls-speler">
       <div className="ls-kop">
-        <button className="ls-rond" onClick={onStop} aria-label="Stoppen">✕</button>
-        <div><div className="ls-titel">{verhaal.titel}</div><div className="ls-stem">Voorgelezen door {verhaal.stem}</div></div>
+        <button className="ls-rond" onClick={onStop} aria-label={ui("ui.kind.luisteren.speler.stoppen")}>✕</button>
+        <div><div className="ls-titel">{verhaal.titel}</div><div className="ls-stem">{uiv("ui.kind.luisteren.speler.voorgelezen_door_stem", { stem: verhaal.stem })}</div></div>
       </div>
 
       <div className="ls-beeld">
         {plaatjes.map((p, i) => <img key={i} src={p} alt="" className={i === stukNr ? "aan" : ""} draggable={false} />)}
-        {!klaar && <div className="ls-laden">Even laden…</div>}
+        {!klaar && <div className="ls-laden">{ui("ui.kind.luisteren.speler.even_laden")}</div>}
       </div>
 
       <input className="ls-balk" type="range" min={0} max={verhaal.duur} step={0.1} value={nu}
         style={{ "--deel": `${(nu / verhaal.duur) * 100}%` } as React.CSSProperties}
-        onChange={(e) => naar(Number(e.target.value))} aria-label="Waar in het verhaal" />
+        onChange={(e) => naar(Number(e.target.value))} aria-label={ui("ui.kind.luisteren.speler.waar_in_het_verhaal")} />
       <div className="ls-tijden"><span>{tijd(nu)}</span><span>{tijd(verhaal.duur)}</span></div>
 
       <div className="ls-knoppen">
-        <button className="ls-klein" onClick={() => naar(nu - 15)} aria-label="15 seconden terug">↺<small>15</small></button>
-        <button className="ls-groot" onClick={speelPauze} disabled={!klaar} aria-label={speelt ? "Pauze" : "Afspelen"}>{speelt ? "❚❚" : "▶"}</button>
-        <button className="ls-klein" onClick={volgende} aria-label="Volgend stuk">⏭</button>
+        <button className="ls-klein" onClick={() => naar(nu - 15)} aria-label={ui("ui.kind.luisteren.speler.15_seconden_terug")}>↺<small>15</small></button>
+        <button className="ls-groot" onClick={speelPauze} disabled={!klaar} aria-label={speelt ? ui("ui.kind.luisteren.speler.pauze") : ui("ui.kind.luisteren.speler.afspelen")}>{speelt ? "❚❚" : "▶"}</button>
+        <button className="ls-klein" onClick={volgende} aria-label={ui("ui.kind.luisteren.speler.volgend_stuk")}>⏭</button>
       </div>
 
       <div className="ls-tekst" ref={tekstRef}>

@@ -1,7 +1,7 @@
 // Vragen per leeftijdsgroep en niveau (1 t/m 5). Zie ageBands.ts voor de groepen.
 import type { AgeBand } from "./ageBands";
 import { WORDS } from "./words";
-import { heeftTekst } from "./taalpakket";
+import { heeftTekst, ui } from "./taalpakket";
 
 export interface Q { prompt: string; say?: string; big?: boolean; answers: string[]; correct: string }
 
@@ -25,10 +25,10 @@ function sumQ(band: AgeBand, level: number): Q {
       const it = ITEMS[rnd(0, ITEMS.length - 1)];
       if (level <= 3) {
         const k = rnd(1, 2 + level);
-        return { prompt: it.repeat(k), big: true, say: "Hoeveel zijn het er?", answers: options(k, 3, 2, 1), correct: String(k) };
+        return { prompt: it.repeat(k), big: true, say: ui("ui.lib.questions.hoeveel_zijn_het_er"), answers: options(k, 3, 2, 1), correct: String(k) };
       }
       const a = rnd(1, 3), b = rnd(1, level === 4 ? 2 : 3);
-      return { prompt: `${it.repeat(a)} + ${it.repeat(b)}`, big: true, say: "Hoeveel samen?", answers: options(a + b, 3, 2, 1), correct: String(a + b) };
+      return { prompt: `${it.repeat(a)} + ${it.repeat(b)}`, big: true, say: ui("ui.lib.questions.hoeveel_samen"), answers: options(a + b, 3, 2, 1), correct: String(a + b) };
     }
     case "6-7": {
       const max = level <= 2 ? 10 : 20;

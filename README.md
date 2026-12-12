@@ -272,7 +272,10 @@ uitspraak, tips en uitleg staan in het pakket van wie leest, nu Nederlands) en d
 (`spel.*`, `app.samen.*`). Een tekst met invulplekken gebruikt `vertaaldMet("sleutel", { a: … })`.
 Ook op pakketten: het verhuisverhaal (`verhaal.*`, de opbouw staat in `src/lib/verhuisverhaal.ts`), taalnamen
 (`taal.<code>`, ook voor talen zonder eigen pakket, via `taalnaam()`), Oma/Opa (`karakter.*`) en de voorleesstem
-(veld `stem` van het pakket). In de code staan nu alleen nog de knoppen en uitleg van de ouderschermen zelf.
+(veld `stem` van het pakket). Ook alle schermteksten (knoppen, uitleg, meldingen, leerstof) staan in de pakketten, onder `ui.<scherm>.*`, en komen
+via `ui("sleutel")` of `uiv("sleutel", { n })` (met invulplekken) uit het pakket van wie leest (nu Nederlands; om te zetten
+met `zetLeesTaal`). Spelletjes die al drie talen hadden gebruiken `tekstenPerTaal("spel.<naam>", [...])`.
+Regel voor nieuw werk: geen zichtbare tekst vast in de code, altijd een sleutel in `src/taal/nl.json` (en de andere talen).
 
 - **Database**: tabel `taalpakketten` (migratie `20261212100000_taalpakketten.sql`). Lezen mag iedereen, wijzigen alleen
   de beheerder. Elke wijziging krijgt vanzelf een nieuwe `versie`; de app haalt bij het opstarten alleen nieuwere pakketten op

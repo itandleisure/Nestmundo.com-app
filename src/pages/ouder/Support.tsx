@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import TopBar from "../../components/TopBar";
 import { errText, supabase } from "../../lib/supabase";
 import { maakSupportFoto, supportFotoLinks, uploadSupportFoto } from "../../lib/supportFoto";
+import { ui } from "../../lib/taalpakket";
 
 // Foto kiezen of maken (bijvoorbeeld van een foutmelding). Wordt op het toestel verkleind, zonder locatiegegevens.
 function FotoKiezer({ foto, onChange }: { foto: Blob | null; onChange: (b: Blob | null) => void }) {
@@ -15,11 +16,9 @@ function FotoKiezer({ foto, onChange }: { foto: Blob | null; onChange: (b: Blob 
   return (
     <div style={{ marginTop: ".75rem" }}>
       {url ? <div className="row" style={{ alignItems: "flex-start" }}>
-        <img src={url} alt="Gekozen foto" style={{ maxWidth: 160, maxHeight: 160, borderRadius: 10 }} />
-        <button type="button" className="link" onClick={() => onChange(null)}>Foto weghalen</button>
-      </div> : <label className="btn secondary" style={{ display: "inline-block", cursor: "pointer" }}>
-        📷 Foto of schermafbeelding toevoegen
-        <input type="file" accept="image/*" hidden onChange={async (e) => {
+        <img src={url} alt={ui("ui.ouder.support.gekozen_foto")} style={{ maxWidth: 160, maxHeight: 160, borderRadius: 10 }} />
+        <button type="button" className="link" onClick={() => onChange(null)}>{ui("ui.ouder.support.foto_weghalen")}</button>
+      </div> : <label className="btn secondary" style={{ display: "inline-block", cursor: "pointer" }}>{ui("ui.ouder.support.foto_of_schermafbeelding_toevoegen")}<input type="file" accept="image/*" hidden onChange={async (e) => {
           const f = e.target.files?.[0]; e.target.value = "";
           if (!f) return;
           setFout("");
@@ -27,14 +26,14 @@ function FotoKiezer({ foto, onChange }: { foto: Blob | null; onChange: (b: Blob 
         }} />
       </label>}
       {fout && <div className="error">{fout}</div>}
-      <p className="muted" style={{ fontSize: ".85rem" }}>Alleen jij en Nestmundo-support zien de foto. Locatiegegevens halen we eraf.</p>
+      <p className="muted" style={{ fontSize: ".85rem" }}>{ui("ui.ouder.support.alleen_jij_en_nestmundo_support")}</p>
     </div>
   );
 }
 
 interface Ticket { id: string; subject: string; status: string; updated_at: string }
 interface Msg { id: string; body: string; from_staff: boolean; created_at: string }
-const STATUS: Record<string, string> = { open: "Wacht op antwoord", answered: "Beantwoord", closed: "Gesloten" };
+const STATUS: Record<string, string> = { open: ui("ui.ouder.support.wacht_op_antwoord"), answered: ui("ui.ouder.support.beantwoord"), closed: ui("ui.ouder.support.gesloten") };
 
 export default function Support({ embedded = false }: { embedded?: boolean }) {
   const [tickets, setTickets] = useState<Ticket[]>([]);
@@ -63,7 +62,7 @@ export default function Support({ embedded = false }: { embedded?: boolean }) {
   async function create(e: React.FormEvent) {
     e.preventDefault();
     setErr("");
-    if (!subject.trim() || !body.trim()) return setErr("Vul een onderwerp en je vraag in.");
+    if (!subject.trim() || !body.trim()) return setErr(ui("ui.ouder.support.vul_een_onderwerp_en_je"));
     setBezig(true);
     const { data: id, error } = await supabase.rpc("create_ticket", { p_subject: subject.trim(), p_body: body.trim() });
     if (error) { setBezig(false); return setErr(errText(error)); }
@@ -85,33 +84,33 @@ export default function Support({ embedded = false }: { embedded?: boolean }) {
     <>
       {!embedded && <TopBar />}
       <div className={embedded ? "" : "wrap"} style={{ maxWidth: 700 }}>
-        <h1>Hulp en vragen</h1>
+        <h1>{ui("ui.ouder.support.hulp_en_vragen")}</h1>
         {open ? <div className="card">
-          <button className="link" onClick={() => { setOpen(null); setFoto(null); }}>← Alle vragen</button>
+          <button className="link" onClick={() => { setOpen(null); setFoto(null); }}>{ui("ui.ouder.support.alle_vragen")}</button>
           <h2 style={{ marginTop: ".5rem" }}>{open.subject}</h2>
           {msgs.map((m) => (
             <div key={m.id} className="card" style={{ background: m.from_staff ? "var(--groenbg)" : "#fff" }}>
-              <div className="muted">{m.from_staff ? "Nestmundo" : "Jij"} · {new Date(m.created_at).toLocaleString("nl-NL")}</div>
+              <div className="muted">{m.from_staff ? "Nestmundo" : ui("ui.ouder.support.jij")} · {new Date(m.created_at).toLocaleString("nl-NL")}</div>
               <p style={{ whiteSpace: "pre-wrap" }}>{m.body}</p>
             </div>
           ))}
           {fotos.length > 0 && <div className="row" style={{ flexWrap: "wrap", margin: ".5rem 0" }}>
-            {fotos.map((u) => <a key={u} href={u} target="_blank" rel="noreferrer"><img src={u} alt="Bijgevoegde foto" style={{ maxWidth: 140, maxHeight: 140, borderRadius: 10 }} /></a>)}
+            {fotos.map((u) => <a key={u} href={u} target="_blank" rel="noreferrer"><img src={u} alt={ui("ui.ouder.support.bijgevoegde_foto")} style={{ maxWidth: 140, maxHeight: 140, borderRadius: 10 }} /></a>)}
           </div>}
-          <textarea value={reply} onChange={(e) => setReply(e.target.value)} placeholder="Je reactie" />
+          <textarea value={reply} onChange={(e) => setReply(e.target.value)} placeholder={ui("ui.ouder.support.je_reactie")} />
           <FotoKiezer foto={foto} onChange={setFoto} />
           {err && <div className="error">{err}</div>}
-          <button style={{ marginTop: ".5rem" }} onClick={send} disabled={bezig}>{bezig ? "Bezig…" : "Versturen"}</button>
+          <button style={{ marginTop: ".5rem" }} onClick={send} disabled={bezig}>{bezig ? ui("ui.ouder.support.bezig") : ui("ui.ouder.support.versturen")}</button>
         </div> : <>
           <form className="card" onSubmit={create}>
-            <h2>Nieuwe vraag</h2>
-            <label htmlFor="s">Onderwerp</label>
+            <h2>{ui("ui.ouder.support.nieuwe_vraag")}</h2>
+            <label htmlFor="s">{ui("ui.ouder.support.onderwerp")}</label>
             <input id="s" type="text" maxLength={140} value={subject} onChange={(e) => setSubject(e.target.value)} />
-            <label htmlFor="b">Je vraag</label>
+            <label htmlFor="b">{ui("ui.ouder.support.je_vraag")}</label>
             <textarea id="b" value={body} onChange={(e) => setBody(e.target.value)} />
             <FotoKiezer foto={foto} onChange={setFoto} />
             {err && <div className="error">{err}</div>}
-            <button style={{ marginTop: ".75rem" }} disabled={bezig}>{bezig ? "Bezig…" : "Versturen"}</button>
+            <button style={{ marginTop: ".75rem" }} disabled={bezig}>{bezig ? ui("ui.ouder.support.bezig") : ui("ui.ouder.support.versturen")}</button>
           </form>
           {tickets.map((t) => (
             <div key={t.id} className="card" style={{ cursor: "pointer" }} onClick={() => openTicket(t)}>

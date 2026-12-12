@@ -1,30 +1,30 @@
-import { taalnaam } from "./taalpakket";
+import { taalnaam, ui } from "./taalpakket";
 // Aanbevolen bedrijven: gestorías, artsen, makelaars en meer, aanbevolen door gezinnen. Nooit te koop.
 // De soorten moeten gelijk blijven aan de controle in supabase/migrations/20261211100000_aanbevolen_bedrijven.sql.
 
 export const BEDRIJF_SOORTEN = [
-  { id: "gestoria", label: "Gestoría", meervoud: "gestorías", icoon: "📋", uitleg: "papieren, NIE, auto, inschrijvingen" },
-  { id: "belasting", label: "Belastingadviseur", meervoud: "belastingadviseurs", icoon: "💶", uitleg: "aangifte in twee landen" },
-  { id: "juridisch", label: "Advocaat of notaris", meervoud: "advocaten en notarissen", icoon: "⚖️", uitleg: "huis kopen, contracten" },
-  { id: "vertaler", label: "Beëdigd vertaler", meervoud: "beëdigd vertalers", icoon: "🌐", uitleg: "akten en diploma's vertalen" },
-  { id: "huisarts", label: "Huisarts", meervoud: "huisartsen", icoon: "🩺", uitleg: "médico de cabecera" },
-  { id: "kinderarts", label: "Kinderarts", meervoud: "kinderartsen", icoon: "🧸", uitleg: "pediatra" },
-  { id: "tandarts", label: "Tandarts", meervoud: "tandartsen", icoon: "🦷", uitleg: "ook orthodontist" },
-  { id: "zorg", label: "Andere zorg", meervoud: "zorgverleners", icoon: "💊", uitleg: "fysio, psycholoog, logopedist" },
-  { id: "makelaar", label: "Makelaar", meervoud: "makelaars", icoon: "🏠", uitleg: "huren of kopen" },
-  { id: "verhuizer", label: "Verhuizer", meervoud: "verhuizers", icoon: "📦", uitleg: "internationaal verhuizen" },
-  { id: "verzekering", label: "Verzekeringen", meervoud: "verzekeringsadviseurs", icoon: "🛡️", uitleg: "zorg, huis, auto" },
-  { id: "garage", label: "Garage", meervoud: "garages", icoon: "🚗", uitleg: "onderhoud, ITV-keuring" },
-  { id: "vakman", label: "Vakman", meervoud: "vaklui", icoon: "🔧", uitleg: "loodgieter, elektricien, klusjes" },
-  { id: "overig", label: "Overig", meervoud: "bedrijven", icoon: "✨", uitleg: "iets anders" },
+  { id: "gestoria", label: ui("ui.lib.bedrijven.gestoria"), meervoud: "gestorías", icoon: "📋", uitleg: ui("ui.lib.bedrijven.papieren_nie_auto_inschrijvingen") },
+  { id: "belasting", label: ui("ui.lib.bedrijven.belastingadviseur"), meervoud: "belastingadviseurs", icoon: "💶", uitleg: ui("ui.lib.bedrijven.aangifte_in_twee_landen") },
+  { id: "juridisch", label: ui("ui.lib.bedrijven.advocaat_of_notaris"), meervoud: ui("ui.lib.bedrijven.advocaten_en_notarissen"), icoon: "⚖️", uitleg: ui("ui.lib.bedrijven.huis_kopen_contracten") },
+  { id: "vertaler", label: ui("ui.lib.bedrijven.beedigd_vertaler"), meervoud: ui("ui.lib.bedrijven.beedigd_vertalers"), icoon: "🌐", uitleg: ui("ui.lib.bedrijven.akten_en_diploma_s_vertalen") },
+  { id: "huisarts", label: ui("ui.lib.bedrijven.huisarts"), meervoud: "huisartsen", icoon: "🩺", uitleg: ui("ui.lib.bedrijven.medico_de_cabecera") },
+  { id: "kinderarts", label: ui("ui.lib.bedrijven.kinderarts"), meervoud: "kinderartsen", icoon: "🧸", uitleg: "pediatra" },
+  { id: "tandarts", label: ui("ui.lib.bedrijven.tandarts"), meervoud: "tandartsen", icoon: "🦷", uitleg: ui("ui.lib.bedrijven.ook_orthodontist") },
+  { id: "zorg", label: ui("ui.lib.bedrijven.andere_zorg"), meervoud: "zorgverleners", icoon: "💊", uitleg: "fysio, psycholoog, logopedist" },
+  { id: "makelaar", label: ui("ui.lib.bedrijven.makelaar"), meervoud: "makelaars", icoon: "🏠", uitleg: ui("ui.lib.bedrijven.huren_of_kopen") },
+  { id: "verhuizer", label: ui("ui.lib.bedrijven.verhuizer"), meervoud: "verhuizers", icoon: "📦", uitleg: ui("ui.lib.bedrijven.internationaal_verhuizen") },
+  { id: "verzekering", label: ui("ui.lib.bedrijven.verzekeringen"), meervoud: "verzekeringsadviseurs", icoon: "🛡️", uitleg: "zorg, huis, auto" },
+  { id: "garage", label: ui("ui.lib.bedrijven.garage"), meervoud: "garages", icoon: "🚗", uitleg: ui("ui.lib.bedrijven.onderhoud_itv_keuring") },
+  { id: "vakman", label: ui("ui.lib.bedrijven.vakman"), meervoud: "vaklui", icoon: "🔧", uitleg: "loodgieter, elektricien, klusjes" },
+  { id: "overig", label: ui("ui.lib.bedrijven.overig"), meervoud: "bedrijven", icoon: "✨", uitleg: ui("ui.lib.bedrijven.iets_anders") },
 ] as const;
 export type BedrijfSoort = (typeof BEDRIJF_SOORTEN)[number]["id"];
 export const bedrijfSoortVan = (id: string | null | undefined) => BEDRIJF_SOORTEN.find((s) => s.id === id);
 
 export const GIDS_LANDEN = [
-  { id: "ES", naam: "Spanje", vlag: "🇪🇸" },
-  { id: "IT", naam: "Italië", vlag: "🇮🇹" },
-  { id: "NL", naam: "Nederland", vlag: "🇳🇱" },
+  { id: "ES", naam: ui("ui.lib.bedrijven.spanje"), vlag: "🇪🇸" },
+  { id: "IT", naam: ui("ui.lib.bedrijven.italie"), vlag: "🇮🇹" },
+  { id: "NL", naam: ui("ui.lib.bedrijven.nederland"), vlag: "🇳🇱" },
 ] as const;
 export type GidsLand = (typeof GIDS_LANDEN)[number]["id"];
 

@@ -3,6 +3,7 @@
 import type { DrieStaat, HokjesStaat, HokjesZet, Speler, VierStaat, ZeeStaat } from "../../../../../supabase/functions/_shared/samen/index.ts";
 import { gezonken, vrijeRij } from "../../../../../supabase/functions/_shared/samen/index.ts";
 import { SPELER_KLEUR } from "../../../../lib/samen";
+import { ui, uiv } from "../../../../lib/taalpakket";
 
 export function Eitje({ wie, size = 40 }: { wie: Speler; size?: number }) {
   return <svg viewBox="0 0 40 48" width={size} height={size * 1.2} aria-hidden="true">
@@ -33,7 +34,7 @@ export function VierBord({ s, magZetten, onZet }: { s: VierStaat; magZetten: boo
   return <div className="sm-vier" style={{ "--kol": s.kol } as React.CSSProperties}>
     {Array.from({ length: s.kol }, (_, c) => {
       const kan = magZetten && vrijeRij(s, c) >= 0;
-      return <button key={c} className="sm-kolom" disabled={!kan} onClick={() => onZet({ kolom: c })} aria-label={`Rijtje ${c + 1}`}>
+      return <button key={c} className="sm-kolom" disabled={!kan} onClick={() => onZet({ kolom: c })} aria-label={uiv("ui.kind.games.samen.borden.rijtje_a", { a: c + 1 })}>
         {Array.from({ length: s.rij }, (_, r) => {
           const i = r * s.kol + c, v = s.bord[i];
           return <span key={r} className={`sm-gat ${s.lijn.includes(i) ? "sm-lijn" : ""} ${i === s.laatste ? "sm-nieuw" : ""}`}
@@ -53,7 +54,7 @@ export function DrieBord({ s, magZetten, onZet }: { s: DrieStaat; magZetten: boo
   return <div className="sm-drie">
     {s.bord.map((v, i) => (
       <button key={i} className={`sm-tak ${s.lijn.includes(i) ? "sm-lijn" : ""} ${i === s.laatste ? "sm-nieuw" : ""}`}
-        disabled={!magZetten || v !== -1} onClick={() => onZet({ vak: i })} aria-label={`Vak ${i + 1}`}>
+        disabled={!magZetten || v !== -1} onClick={() => onZet({ vak: i })} aria-label={uiv("ui.kind.games.samen.borden.vak_a", { a: i + 1 })}>
         <svg className="sm-takje" viewBox="0 0 100 20" aria-hidden="true"><path d="M4 12c30-6 60 4 92-4" stroke="#8a5a3b" strokeWidth="6" strokeLinecap="round" fill="none" /><path d="M60 9c6-8 14-8 18-6-4 4-10 6-18 6z" fill="#3aa66a" /></svg>
         {v !== -1 && <span className="sm-vogel"><Vogeltje wie={v as Speler} /></span>}
       </button>
@@ -75,7 +76,7 @@ export function HokjesBord({ s, magZetten, onZet }: { s: HokjesStaat; magZetten:
         className={isLaatste(soort, i) ? "sm-nieuw-lijn" : undefined} />}
       {v === -1 && <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#1f4e7922" strokeWidth="3" strokeDasharray="2 8" strokeLinecap="round" />}
       {v === -1 && magZetten && <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="transparent" strokeWidth="26" className="sm-tik"
-        role="button" aria-label="Trek streepje" onClick={() => onZet({ soort, i })} />}
+        role="button" aria-label={ui("ui.kind.games.samen.borden.trek_streepje")} onClick={() => onZet({ soort, i })} />}
     </g>
   );
   return <svg className="sm-hokjes" viewBox={`0 0 ${w} ${h}`}>
@@ -111,7 +112,7 @@ function Zee({ n, boten, schoten, raak, tikbaar, onTik, klein, laatste }: {
       const zonk = !!boot && gezonken(boot, raak);
       const cls = ["sm-vak", boot ? "sm-boot" : "", zonk ? "sm-gezonken" : "", geschoten ? (isRaak ? "sm-raak" : "sm-mis") : "", v === laatste ? "sm-nieuw" : ""].join(" ");
       const kan = tikbaar && !geschoten;
-      return <button key={v} className={cls} disabled={!kan} onClick={() => onTik?.(v)} aria-label={geschoten ? (isRaak ? "Raak" : "Mis") : "Water"}>
+      return <button key={v} className={cls} disabled={!kan} onClick={() => onTik?.(v)} aria-label={geschoten ? (isRaak ? ui("ui.kind.games.samen.borden.raak") : ui("ui.kind.games.samen.borden.mis")) : ui("ui.kind.games.samen.borden.water")}>
         {geschoten && (isRaak ? <span className="sm-vlam">✸</span> : <span className="sm-plons">•</span>)}
       </button>;
     })}
@@ -123,15 +124,15 @@ export function ZeeBord({ s, ik, magZetten, onZet }: { s: ZeeStaat; ik: Speler; 
   const nogNietGeschoten = s.schoten[ik].length === 0 && !s.klaar;
   return <div className="sm-zeeen">
     <div className="sm-zee-blok">
-      <div className="sm-zee-kop">🔭 Zee van de ander</div>
+      <div className="sm-zee-kop">{ui("ui.kind.games.samen.borden.zee_van_de_ander")}</div>
       <Zee n={s.n} boten={s.boten[tegen]} schoten={s.schoten[ik]} raak={s.raak[ik]} tikbaar={magZetten}
         onTik={(v) => onZet({ vak: v })} laatste={s.laatste?.wie === ik ? s.laatste.vak : undefined} />
     </div>
     <div className="sm-zee-blok sm-eigen">
-      <div className="sm-zee-kop">⛵ Jouw zee</div>
+      <div className="sm-zee-kop">{ui("ui.kind.games.samen.borden.jouw_zee")}</div>
       <Zee n={s.n} boten={s.boten[ik]} schoten={s.schoten[tegen]} raak={s.raak[tegen]} tikbaar={false} klein
         laatste={s.laatste?.wie === tegen ? s.laatste.vak : undefined} />
-      {nogNietGeschoten && <button className="secondary sm-schud" onClick={() => onZet({ schud: true })}>🔀 Bootjes schudden</button>}
+      {nogNietGeschoten && <button className="secondary sm-schud" onClick={() => onZet({ schud: true })}>{ui("ui.kind.games.samen.borden.bootjes_schudden")}</button>}
     </div>
   </div>;
 }

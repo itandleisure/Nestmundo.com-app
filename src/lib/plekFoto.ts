@@ -8,6 +8,7 @@
 // De originele foto verlaat het toestel nooit.
 
 import type { FaceDetector } from "@mediapipe/tasks-vision";
+import { ui } from "./taalpakket";
 
 export const MAX_ZIJDE = 1600;
 
@@ -60,12 +61,12 @@ export function schaalLaatste(b: Bewerking, factor: number): Bewerking {
 
 // Foto inlezen en verkleinen. Draaiing volgens EXIF wordt door de browser toegepast.
 export async function laadFoto(file: File): Promise<HTMLCanvasElement> {
-  if (!file.type.startsWith("image/")) throw new Error("Kies een foto.");
+  if (!file.type.startsWith("image/")) throw new Error(ui("ui.lib.plekfoto.kies_een_foto"));
   let bmp: ImageBitmap;
   try {
     bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
   } catch {
-    throw new Error("Deze foto kan niet worden geopend. Probeer een JPG- of PNG-foto.");
+    throw new Error(ui("ui.lib.plekfoto.deze_foto_kan_niet_worden"));
   }
   const schaal = Math.min(1, MAX_ZIJDE / Math.max(bmp.width, bmp.height));
   const c = document.createElement("canvas");
@@ -231,7 +232,7 @@ export async function naarJpeg(b: Bewerking): Promise<Blob> {
   const c = document.createElement("canvas");
   tekenBewerkt(b, c);
   const blob = await new Promise<Blob | null>((res) => c.toBlob(res, "image/jpeg", 0.85));
-  if (!blob) throw new Error("De foto kon niet worden opgeslagen.");
+  if (!blob) throw new Error(ui("ui.lib.plekfoto.de_foto_kon_niet_worden"));
   return blob;
 }
 

@@ -115,6 +115,37 @@ export async function laadTaalpakketten() {
   } catch { /* offline */ }
 }
 
+// Schermteksten (knoppen, uitleg, meldingen): sleutels "ui.<scherm>.<tekst>". Ze staan in het pakket van wie leest;
+// nu is dat Nederlands. Als een gezin later de app in een andere taal wil, zet zetLeesTaal("en") alles om.
+let leesTaal = "nl";
+export const zetLeesTaal = (taal: string) => { leesTaal = taal; };
+export const huidigeLeesTaal = () => leesTaal;
+/** Een schermtekst: ui("ui.ouder.bedrijven.opslaan"). */
+export const ui = (sleutel: string) => tekst(leesTaal, sleutel);
+/** Een schermtekst met invulplekken: uiv("ui.x.nog_dagen", { n: 3 }) bij "Nog {n} dagen". */
+export function uiv(sleutel: string, waarden: Record<string, unknown>): string {
+  return ui(sleutel).replace(/\{(\w+)\}/g, (m, k: string) => (k in waarden ? String(waarden[k]) : m));
+}
+
+/**
+ * Een setje teksten per taal, zoals de knoppen van een spelletje: tekstenPerTaal("spel.sudoku", ["titel", "klaar"])[taal].klaar.
+ * Alleen talen met een pakket; de waarden komen live uit de pakketten.
+ */
+export function tekstenPerTaal<K extends string>(voorvoegsel: string, sleutels: readonly K[]): Record<string, Record<K, string>> {
+  const setje = (taal: string) => Object.defineProperties({} as Record<K, string>,
+    Object.fromEntries(sleutels.map((k) => [k, { get: () => tekst(taal, `${voorvoegsel}.${k}`), enumerable: true }])));
+  return perTaalObject(setje);
+}
+function perTaalObject<T>(maak: (taal: string) => T): Record<string, T> {
+  return new Proxy({} as Record<string, T>, {
+    get: (_, p) => (typeof p === "string" && pakketten[p] ? maak(p) : undefined),
+    has: (_, p) => typeof p === "string" && p in pakketten,
+    ownKeys: () => taalCodes(),
+    getOwnPropertyDescriptor: (_, p) =>
+      typeof p === "string" && pakketten[p] ? { value: maak(p), enumerable: true, configurable: true, writable: false } : undefined,
+  });
+}
+
 /** Een vaste tekst in alle talen, zoals een knop in een spelletje: `vertaald("spel.kader.start")[taal]`. */
 export type Vertaald = { nl: string; es: string; en: string; [taal: string]: string };
 export const vertaald = (sleutel: string) => meertalig(sleutel, {}) as Vertaald;

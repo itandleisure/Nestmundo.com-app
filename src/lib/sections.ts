@@ -1,3 +1,4 @@
+import { ui } from "./taalpakket";
 // Onderdelen die een ouder voor zichzelf aan of uit zet, en vakken in Leren.
 export const HOME_SECTIONS = [
   { id: "games", label: "🎮 Spelletjes" },
@@ -9,15 +10,15 @@ export const HOME_SECTIONS = [
 
 export const LEARN_SUBJECTS = [
   { id: "sommen", label: "🧮 Rekenen" },
-  { id: "woordjes", label: "🗣️ Taal (woordjes)" },
+  { id: "woordjes", label: ui("ui.lib.sections.taal_woordjes") },
   { id: "klok", label: "🕐 Klokkijken" },
-  { id: "kassa", label: "🛒 Winkeltje spelen (geld)" },
+  { id: "kassa", label: ui("ui.lib.sections.winkeltje_spelen_geld") },
   { id: "tekenen", label: "🎨 Tekenen" },
   { id: "voorlezen", label: "📖 Voorlezen" },
   { id: "aardrijkskunde", label: "🌍 Aardrijkskunde" },
   { id: "topografie", label: "🗺️ Topografie" },
   { id: "geschiedenis", label: "🏰 Geschiedenis" },
-  { id: "natuur", label: "🔬 Natuur en techniek" },
+  { id: "natuur", label: ui("ui.lib.sections.natuur_en_techniek") },
 ] as const;
 
 // Leeg (null) betekent: alles aan.

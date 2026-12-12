@@ -4,6 +4,7 @@ import { errText, supabase } from "../lib/supabase";
 import PictureCodeInput from "./PictureCodeInput";
 import AgeBandPicker from "./AgeBandPicker";
 import { DEFAULT_BAND, type AgeBand } from "../lib/ageBands";
+import { ui } from "../lib/taalpakket";
 
 // Formulier om een kind toe te voegen (gebruikt in de keuzehulp en later).
 export default function ChildForm({ familyId, onDone }: { familyId: string; onDone: () => void }) {
@@ -17,8 +18,8 @@ export default function ChildForm({ familyId, onDone }: { familyId: string; onDo
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setErr("");
-    if (!name.trim()) return setErr("Vul een naam in.");
-    if (code.length < 3) return setErr("Kies minstens 3 plaatjes als code.");
+    if (!name.trim()) return setErr(ui("ui.comp.childform.vul_een_naam_in"));
+    if (code.length < 3) return setErr(ui("ui.comp.childform.kies_minstens_3_plaatjes_als"));
     setBusy(true);
     const { error } = await supabase.rpc("add_child", {
       p_family_id: familyId, p_name: name.trim(), p_avatar: avatar,
@@ -32,23 +33,23 @@ export default function ChildForm({ familyId, onDone }: { familyId: string; onDo
 
   return (
     <form onSubmit={save}>
-      <label htmlFor="cname">Naam of bijnaam</label>
+      <label htmlFor="cname">{ui("ui.comp.childform.naam_of_bijnaam")}</label>
       <input id="cname" type="text" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />
-      <label>Plaatje</label>
+      <label>{ui("ui.comp.childform.plaatje")}</label>
       <div className="row">
         {AVATARS.map((a) => (
           <button type="button" key={a} className={`chip ${a === avatar ? "on" : ""}`} onClick={() => setAvatar(a)}
             style={{ fontSize: "1.5rem" }}>{a}</button>
         ))}
       </div>
-      <label>Leeftijdsgroep</label>
-      <p className="muted">Hiermee kiezen we de oefeningen en spelletjes. Binnen de groep past het niveau zich vanzelf aan.</p>
+      <label>{ui("ui.comp.childform.leeftijdsgroep")}</label>
+      <p className="muted">{ui("ui.comp.childform.hiermee_kiezen_we_de_oefeningen")}</p>
       <AgeBandPicker value={band} onChange={setBand} />
-      <label>Plaatjescode om in te loggen (3 tot 6 plaatjes)</label>
-      <p className="muted">Spreek de code samen met je kind af. Je kind hoeft niet te kunnen lezen.</p>
+      <label>{ui("ui.comp.childform.plaatjescode_om_in_te_loggen")}</label>
+      <p className="muted">{ui("ui.comp.childform.spreek_de_code_samen_met")}</p>
       <PictureCodeInput value={code} onChange={setCode} />
       {err && <div className="error">{err}</div>}
-      <button style={{ marginTop: "1rem" }} disabled={busy}>Kind toevoegen</button>
+      <button style={{ marginTop: "1rem" }} disabled={busy}>{ui("ui.comp.childform.kind_toevoegen")}</button>
     </form>
   );
 }

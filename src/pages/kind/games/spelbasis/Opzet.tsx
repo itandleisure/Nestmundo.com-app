@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Leeftijd } from "./shared";
 import { SpelKop } from "../../../../huisstijl/Spel";
+import { ui } from "../../../../lib/taalpakket";
 
 export interface Instellingen {
   leeftijd: Leeftijd;
@@ -22,7 +23,7 @@ export default function Opzet(props: {
   return (
     <div className="nm-opzet">
       <SpelKop id={props.vak} titel={props.titel} />
-      <h2>Tegen hoeveel vogels speel je?</h2>
+      <h2>{ui("ui.kind.games.spelbasis.opzet.tegen_hoeveel_vogels_speel_je")}</h2>
       <div className="row">
         {[1, 2, 3].map((n) => (
           <button key={n} className={`chip nm-groot ${n === tegenstanders ? "on" : ""}`} onClick={() => setTegenstanders(n)}>
@@ -31,10 +32,10 @@ export default function Opzet(props: {
         ))}
       </div>
       <div className="card" style={{ marginTop: "1.2rem" }}>
-        <strong>Zo speel je</strong>
+        <strong>{ui("ui.kind.games.spelbasis.opzet.zo_speel_je")}</strong>
         <ul className="nm-regels">{props.regels(leeftijd).map((r) => <li key={r}>{r}</li>)}</ul>
       </div>
-      <button className="terra nm-groot" onClick={() => props.onStart({ leeftijd, tegenstanders })}>▶ Start</button>
+      <button className="terra nm-groot" onClick={() => props.onStart({ leeftijd, tegenstanders })}>{ui("ui.kind.games.spelbasis.opzet.start")}</button>
     </div>
   );
 }

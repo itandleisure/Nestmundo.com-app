@@ -7,36 +7,15 @@ import { MAX_LEVEL } from "../../../../lib/ageBands";
 import type { RoundResult } from "../../../../lib/gameLevel";
 import { conflicts, makePuzzle, roundResult, sudokuConfig, type Puzzle, type SudokuCfg } from "./engine";
 import "./sudoku.css";
+import { tekstenPerTaal, uiv } from "../../../../lib/taalpakket";
 
 // Sudoku in eigen Nestmundo-stijl. Kleuters spelen met plaatjes op 4x4, 10-12 jaar met cijfers op 9x9.
 // De puzzels worden op het apparaat gemaakt: werkt zonder internet en zonder reclame.
 
 const PICS = ["🍓", "🐟", "⭐", "🌼"];
 
-const TEXT: Record<string, Record<string, string>> = {
-  nl: {
-    title: "Sudoku", rulePics: "Elk plaatje maar één keer in elke rij, elke kolom en elk vak.",
-    ruleNums: "Elk cijfer maar één keer in elke rij, elke kolom en elk vak.", pick: "Tik op een leeg vakje en kies.",
-    mistakes: "Foutjes", hint: "💡 Tip", erase: "Wissen", notes: "✏️ Potlood", check: "Controleer",
-    allGood: "Alles klopt tot nu toe!", wrong: "vakjes kloppen nog niet", done: "Knap gedaan! De puzzel is af!",
-    again: "Nog een keer", close: "Sluiten", up: "Volgende keer een beetje moeilijker!", down: "Volgende keer iets makkelijker.",
-    level: "Niveau",
-  },
-  en: {
-    title: "Sudoku", rulePics: "Each picture only once in every row, every column and every box.",
-    ruleNums: "Each number only once in every row, every column and every box.", pick: "Tap an empty square and choose.",
-    mistakes: "Mistakes", hint: "💡 Hint", erase: "Erase", notes: "✏️ Pencil", check: "Check",
-    allGood: "Everything is correct so far!", wrong: "squares are not right yet", done: "Well done! The puzzle is finished!",
-    again: "Play again", close: "Close", up: "Next time a bit harder!", down: "Next time a bit easier.", level: "Level",
-  },
-  es: {
-    title: "Sudoku", rulePics: "Cada dibujo solo una vez en cada fila, cada columna y cada caja.",
-    ruleNums: "Cada número solo una vez en cada fila, cada columna y cada caja.", pick: "Toca una casilla vacía y elige.",
-    mistakes: "Errores", hint: "💡 Pista", erase: "Borrar", notes: "✏️ Lápiz", check: "Comprobar",
-    allGood: "¡Todo correcto hasta ahora!", wrong: "casillas aún no están bien", done: "¡Muy bien! ¡El puzle está terminado!",
-    again: "Otra vez", close: "Cerrar", up: "¡La próxima vez un poco más difícil!", down: "La próxima vez un poco más fácil.", level: "Nivel",
-  },
-};
+// Teksten in de taalpakketten: spel.sudoku.*
+const TEXT = tekstenPerTaal("spel.sudoku", ["title", "rulePics", "ruleNums", "pick", "mistakes", "hint", "erase", "notes", "check", "allGood", "wrong", "done", "again", "close", "up", "down", "level"] as const);
 
 export default function Sudoku({ lang = "nl", band = "6-7", startLevel = 1, onRound }: {
   lang?: string; band?: AgeLevel; startLevel?: number; onRound?: (r: RoundResult) => void;
@@ -188,7 +167,7 @@ export default function Sudoku({ lang = "nl", band = "6-7", startLevel = 1, onRo
             r % puzzle.boxH === puzzle.boxH - 1 && r < n - 1 ? "edge-b" : "",
           ].filter(Boolean).join(" ");
           return (
-            <button key={i} className={cls} onClick={() => setSel(i)} aria-label={`rij ${r + 1} kolom ${c + 1}`}>
+            <button key={i} className={cls} onClick={() => setSel(i)} aria-label={uiv("ui.kind.games.sudoku.sudoku.rij_a_kolom_b", { a: r + 1, b: c + 1 })}>
               {v ? label(v) : notes[i].size > 0 && (
                 <span className="sd-notes" style={{ gridTemplateColumns: `repeat(${puzzle.boxW}, 1fr)` }}>
                   {Array.from({ length: n }, (_, k) => <i key={k}>{notes[i].has(k + 1) ? k + 1 : ""}</i>)}

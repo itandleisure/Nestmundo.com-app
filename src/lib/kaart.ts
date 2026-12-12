@@ -1,3 +1,4 @@
+import { ui, uiv } from "./taalpakket";
 // Uitjes (kaart met leuke plekken): soorten, hulpjes en de koppelingen met OpenStreetMap.
 // Privacy: de app stuurt nooit gegevens van het gezin naar een kaartdienst. Alleen de kaarttegels,
 // de zoekvraag "naam + plaats" van een plek en (voor speeltuinen) het kaartvak dat je bekijkt.
@@ -19,17 +20,17 @@ export interface OsmPlek { ref: string; naam: string; soort: "Speeltuin" | "Mini
 // Eén legenda voor de hele kaart. Nieuwe soort? Ook toevoegen in de check van public.plekken.soort.
 export const SOORTEN = [
   { id: "Speeltuin", icoon: "🛝", kleur: "#2e7d32" },
-  { id: "Indoor speelparadijs", kort: "Speelparadijs", icoon: "🤸", kleur: "#00897b" },
-  { id: "Trampolinepark", kort: "Trampoline", icoon: "🦘", kleur: "#d81b60" },
+  { id: "Indoor speelparadijs", kort: ui("ui.lib.kaart.speelparadijs"), icoon: "🤸", kleur: "#00897b" },
+  { id: "Trampolinepark", kort: ui("ui.lib.kaart.trampoline"), icoon: "🦘", kleur: "#d81b60" },
   { id: "Pretpark", icoon: "🎢", kleur: "#8e24aa" },
   { id: "Waterpark", icoon: "💦", kleur: "#039be5" },
   { id: "Minigolf", icoon: "⛳", kleur: "#43a047" },
   { id: "Bowling", icoon: "🎳", kleur: "#5e35b1" },
-  { id: "Klimbos", kort: "Klimbos", icoon: "🧗", kleur: "#6d4c41" },
+  { id: "Klimbos", kort: ui("ui.lib.kaart.klimbos"), icoon: "🧗", kleur: "#6d4c41" },
   { id: "Klimhal", icoon: "🪨", kleur: "#795548" },
   { id: "Skatepark", icoon: "🛹", kleur: "#455a64" },
   { id: "IJsbaan", icoon: "⛸️", kleur: "#4fc3f7" },
-  { id: "Dieren", kort: "Dierentuin", icoon: "🦒", kleur: "#ef6c00" },
+  { id: "Dieren", kort: ui("ui.lib.kaart.dierentuin"), icoon: "🦒", kleur: "#ef6c00" },
   { id: "Kinderboerderij", icoon: "🐐", kleur: "#9e9d24" },
   { id: "Zwembad", icoon: "🏊", kleur: "#0277bd" },
   { id: "Strand", icoon: "🏖️", kleur: "#e0a100" },
@@ -37,7 +38,7 @@ export const SOORTEN = [
   { id: "Wandelen", icoon: "🥾", kleur: "#8d6e63" },
   { id: "Museum", icoon: "🏛️", kleur: "#3949ab" },
   { id: "Cultuur", icoon: "🏰", kleur: "#c2185b" },
-  { id: "Kindvriendelijk restaurant", kort: "Kindvr. eten", icoon: "🧸", kleur: "#f06292" },
+  { id: "Kindvriendelijk restaurant", kort: ui("ui.lib.kaart.kindvr_eten"), icoon: "🧸", kleur: "#f06292" },
   { id: "Restaurant", icoon: "🍽️", kleur: "#c4502b" },
   { id: "Overig", icoon: "📍", kleur: "#546e7a" },
 ] as const;
@@ -48,26 +49,26 @@ export const soortKort = (s: Soort) => ("kort" in s ? s.kort : s.id);
 // Gratis of betaald. Een plek kan het zelf zeggen (prijs); anders kiezen we op soort.
 // Cultuur en Overig: weten we niet, die tonen we alleen bij "Alles".
 export type Prijs = "gratis" | "betaald";
-const GRATIS_SOORTEN = ["Speeltuin", "Skatepark", "Strand", "Natuur", "Wandelen"];
-const BETAALD_SOORTEN = ["Pretpark", "Waterpark", "Dieren", "Zwembad", "Minigolf", "Bowling", "Klimbos", "Klimhal", "IJsbaan", "Indoor speelparadijs",
-  "Trampolinepark", "Museum", "Kindvriendelijk restaurant", "Restaurant"];
+const GRATIS_SOORTEN = [ui("ui.lib.kaart.speeltuin"), ui("ui.lib.kaart.skatepark"), ui("ui.lib.kaart.strand"), ui("ui.lib.kaart.natuur"), ui("ui.lib.kaart.wandelen")];
+const BETAALD_SOORTEN = [ui("ui.lib.kaart.pretpark"), ui("ui.lib.kaart.waterpark"), ui("ui.lib.kaart.dieren"), ui("ui.lib.kaart.zwembad"), ui("ui.lib.kaart.minigolf"), ui("ui.lib.kaart.bowling"), ui("ui.lib.kaart.klimbos"), ui("ui.lib.kaart.klimhal"), "IJsbaan", ui("ui.lib.kaart.indoor_speelparadijs"),
+  ui("ui.lib.kaart.trampolinepark"), ui("ui.lib.kaart.museum"), ui("ui.lib.kaart.kindvriendelijk_restaurant"), ui("ui.lib.kaart.restaurant")];
 // Oude namen van soorten (bewaarde filters).
 export const OUDE_SOORT: Record<string, string> = {
-  Midgetgolf: "Minigolf", "Binnen spelen": "Indoor speelparadijs", "Restaurant met speelhoek": "Kindvriendelijk restaurant",
+  Midgetgolf: ui("ui.lib.kaart.minigolf"), "Binnen spelen": ui("ui.lib.kaart.indoor_speelparadijs"), "Restaurant met speelhoek": ui("ui.lib.kaart.kindvriendelijk_restaurant"),
 };
 
 // Kenmerken (badges) naast de soort; hiermee deel je bv. stranden verder op. Zelfde lijst als in public.schone_kenmerken.
 export const KENMERKEN = [
-  { id: "kinderen", icoon: "🧒", tekst: "Speciaal voor kinderen" },
-  { id: "kinderfeestjes", icoon: "🎉", tekst: "Kinderfeestjes" },
-  { id: "regen", icoon: "🌧️", tekst: "Ook bij regen" },
-  { id: "speelplek", icoon: "🛝", tekst: "Speelplek erbij" },
-  { id: "ondiep", icoon: "🌊", tekst: "Rustig, ondiep water" },
-  { id: "schaduw", icoon: "🌳", tekst: "Veel schaduw" },
-  { id: "skatepark", icoon: "🛹", tekst: "Skatepark erbij" },
+  { id: "kinderen", icoon: "🧒", tekst: ui("ui.lib.kaart.speciaal_voor_kinderen") },
+  { id: "kinderfeestjes", icoon: "🎉", tekst: ui("ui.lib.kaart.kinderfeestjes") },
+  { id: "regen", icoon: "🌧️", tekst: ui("ui.lib.kaart.ook_bij_regen") },
+  { id: "speelplek", icoon: "🛝", tekst: ui("ui.lib.kaart.speelplek_erbij") },
+  { id: "ondiep", icoon: "🌊", tekst: ui("ui.lib.kaart.rustig_ondiep_water") },
+  { id: "schaduw", icoon: "🌳", tekst: ui("ui.lib.kaart.veel_schaduw") },
+  { id: "skatepark", icoon: "🛹", tekst: ui("ui.lib.kaart.skatepark_erbij") },
 ] as const;
 // Een kenmerk dat ook als soort telt: een speeltuin met "Skatepark erbij" komt ook bij het filter Skatepark.
-const KENMERK_ALS_SOORT: Record<string, string> = { skatepark: "Skatepark" };
+const KENMERK_ALS_SOORT: Record<string, string> = { skatepark: ui("ui.lib.kaart.skatepark") };
 export const ookSoorten = (p: { kenmerken?: string[] }) =>
   (p.kenmerken ?? []).map((k) => KENMERK_ALS_SOORT[k]).filter(Boolean);
 export const kenmerkVan = (id: string) => KENMERKEN.find((k) => k.id === id);
@@ -90,7 +91,7 @@ export function standaardPrijs(soort: string): Prijs | null {
   return null;
 }
 export const prijsVan = (p: { soort: string; prijs?: Prijs | null }): Prijs | null => p.prijs ?? standaardPrijs(p.soort);
-export const prijsTekst = (x: Prijs | null) => (x === "gratis" ? "Gratis" : x === "betaald" ? "Betaald" : "");
+export const prijsTekst = (x: Prijs | null) => (x === "gratis" ? ui("ui.lib.kaart.gratis") : x === "betaald" ? ui("ui.lib.kaart.betaald") : "");
 
 // Startpunt als we nog niets weten: de proefregio rond Málaga.
 export const START: [number, number] = [36.72, -4.42];
@@ -108,9 +109,9 @@ export const TEGELS_BRON = import.meta.env.VITE_KAART_BRON
   || (MAPTILER ? `<a href="https://www.maptiler.com/copyright/" target="_blank" rel="noreferrer">© MapTiler</a> ${OSM_BRON}` : OSM_BRON);
 
 export function leeftijdTekst(min: number | null, max: number | null) {
-  if (min == null && max == null) return "alle leeftijden";
-  if (min == null || min === 0) return max == null ? "alle leeftijden" : `tot ${max} jaar`;
-  if (max == null) return `vanaf ${min} jaar`;
+  if (min == null && max == null) return ui("ui.lib.kaart.alle_leeftijden");
+  if (min == null || min === 0) return max == null ? ui("ui.lib.kaart.alle_leeftijden") : uiv("ui.lib.kaart.tot_max_jaar", { max });
+  if (max == null) return uiv("ui.lib.kaart.vanaf_min_jaar", { min });
   return `${min}–${max} jaar`;
 }
 
@@ -188,12 +189,12 @@ export async function osmPlekken(s: number, w: number, n: number, e: number): Pr
   const res = await fetch("https://overpass-api.de/api/interpreter", {
     method: "POST", body: new URLSearchParams({ data: q }),
   });
-  if (!res.ok) throw new Error("OpenStreetMap gaf geen antwoord");
+  if (!res.ok) throw new Error(ui("ui.lib.kaart.openstreetmap_gaf_geen_antwoord"));
   const d = await res.json();
   const lijst: OsmPlek[] = (d.elements ?? []).map((el: {
     type: string; id: number; lat?: number; lon?: number; center?: { lat: number; lon: number }; tags?: Record<string, string>;
   }) => {
-    const soort = el.tags?.leisure === "miniature_golf" ? "Minigolf" : el.tags?.leisure === "bowling_alley" ? "Bowling" : "Speeltuin";
+    const soort = el.tags?.leisure === "miniature_golf" ? ui("ui.lib.kaart.minigolf") : el.tags?.leisure === "bowling_alley" ? ui("ui.lib.kaart.bowling") : ui("ui.lib.kaart.speeltuin");
     return {
       ref: `osm:${el.type}/${el.id}`,
       naam: el.tags?.name || soort,

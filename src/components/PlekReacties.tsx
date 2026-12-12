@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSession } from "../lib/session";
-import { taalnaam } from "../lib/taalpakket";
+import { taalnaam, ui, uiv } from "../lib/taalpakket";
 import { errText, supabase } from "../lib/supabase";
 import { bewaarUitje, isNetwerkFout, leesUitje, metLimiet } from "../lib/offline";
 
@@ -11,10 +11,10 @@ interface Reactie {
 
 
 const REDENEN = [
-  { id: "persoonsgegevens", tekst: "Er staan namen, telefoonnummers of andere persoonsgegevens in" },
-  { id: "ongepast", tekst: "Ongepast of niet geschikt voor gezinnen" },
-  { id: "reclame", tekst: "Reclame of spam" },
-  { id: "anders", tekst: "Iets anders" },
+  { id: "persoonsgegevens", tekst: ui("ui.comp.plekreacties.er_staan_namen_telefoonnummers_of") },
+  { id: "ongepast", tekst: ui("ui.comp.plekreacties.ongepast_of_niet_geschikt_voor") },
+  { id: "reclame", tekst: ui("ui.comp.plekreacties.reclame_of_spam") },
+  { id: "anders", tekst: ui("ui.comp.plekreacties.iets_anders") },
 ];
 
 const datum = (s: string) => new Date(s).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" });
@@ -51,19 +51,19 @@ export function PlekNotitie({ plekRef }: { plekRef: string }) {
     if (error) return setErr(errText(error));
     setBewaard(tekst.trim());
     if (uid) bewaarUitje(uid, "notities", plekRef, tekst.trim());
-    setStatus(tekst.trim() ? "Notitie bewaard." : "Notitie weggehaald.");
+    setStatus(tekst.trim() ? ui("ui.comp.plekreacties.notitie_bewaard") : ui("ui.comp.plekreacties.notitie_weggehaald"));
   }
 
   return (
     <div className="card">
-      <h2 style={{ marginTop: 0 }}>📝 Onze notitie</h2>
-      <p className="muted" style={{ marginTop: 0 }}>Alleen jullie gezin ziet dit. Handig voor "hier parkeren" of "neem waterschoenen mee".</p>
+      <h2 style={{ marginTop: 0 }}>{ui("ui.comp.plekreacties.onze_notitie")}</h2>
+      <p className="muted" style={{ marginTop: 0 }}>{ui("ui.comp.plekreacties.alleen_jullie_gezin_ziet_dit")}</p>
       <textarea value={tekst} maxLength={2000} onChange={(e) => { setTekst(e.target.value); setStatus(""); }} readOnly={offline}
-        style={{ minHeight: 80 }} aria-label="Notitie voor ons gezin" />
-      {offline && <p className="muted" style={{ margin: ".2rem 0 0" }}>Zonder internet kun je de notitie lezen, maar niet aanpassen.</p>}
+        style={{ minHeight: 80 }} aria-label={ui("ui.comp.plekreacties.notitie_voor_ons_gezin")} />
+      {offline && <p className="muted" style={{ margin: ".2rem 0 0" }}>{ui("ui.comp.plekreacties.zonder_internet_kun_je_de")}</p>}
       {err && <div className="error">{err}</div>}
       {status && <div className="ok">{status}</div>}
-      {tekst.trim() !== bewaard && <button style={{ marginTop: ".5rem" }} onClick={bewaar}>Bewaren</button>}
+      {tekst.trim() !== bewaard && <button style={{ marginTop: ".5rem" }} onClick={bewaar}>{ui("ui.comp.plekreacties.bewaren")}</button>}
     </div>
   );
 }
@@ -118,7 +118,7 @@ export function PlekReacties({ plekRef }: { plekRef: string }) {
     laad();
   }
   async function weg(r: Reactie) {
-    if (!confirm("Deze reactie verwijderen?")) return;
+    if (!confirm(ui("ui.comp.plekreacties.deze_reactie_verwijderen"))) return;
     const { error } = await supabase.rpc("verwijder_plek_reactie", { p_id: r.id });
     if (error) return setErr(errText(error));
     laad();
@@ -131,49 +131,47 @@ export function PlekReacties({ plekRef }: { plekRef: string }) {
 
   return (
     <div className="card">
-      <h2 style={{ marginTop: 0 }}>💬 Tips van gezinnen</h2>
+      <h2 style={{ marginTop: 0 }}>{ui("ui.comp.plekreacties.tips_van_gezinnen")}</h2>
       {melding && <div className="ok">{melding}</div>}
-      {offlineSinds !== null && <p className="muted">📴 Geen internet. {offlineSinds
-        ? "Je ziet de tips van de laatste keer dat je dit uitje opende."
-        : "Open dit uitje een keer met internet, dan zie je de tips daarna ook zonder internet."}</p>}
-      {lijst.length === 0 && offlineSinds === null && <p className="muted">Nog geen tips. Wat moeten andere gezinnen weten?</p>}
+      {offlineSinds !== null && <p className="muted">{uiv("ui.comp.plekreacties.geen_internet_a", { a: offlineSinds
+        ? ui("ui.comp.plekreacties.je_ziet_de_tips_van")
+        : ui("ui.comp.plekreacties.open_dit_uitje_een_keer") })}</p>}
+      {lijst.length === 0 && offlineSinds === null && <p className="muted">{ui("ui.comp.plekreacties.nog_geen_tips_wat_moeten")}</p>}
       {lijst.map((r) => (
         <div key={r.id} className="reactie">
           <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{r.vertaling && !origineel.has(r.id) ? r.vertaling : r.tekst}</p>
           {r.vertaling && (
             <p className="muted" style={{ margin: ".15rem 0 0", fontSize: ".85rem" }}>
-              {origineel.has(r.id) ? "Origineel" : `Vertaald uit ${taalnaam(r.taal, "nl", true) ?? "een andere taal"}`}
+              {origineel.has(r.id) ? ui("ui.comp.plekreacties.origineel") : uiv("ui.comp.plekreacties.vertaald_uit_a", { a: taalnaam(r.taal, "nl", true) ?? ui("ui.comp.plekreacties.een_andere_taal") })}
               {" · "}
               <button className="link" onClick={() => setOrigineel((s) => { const n = new Set(s); if (n.has(r.id)) n.delete(r.id); else n.add(r.id); return n; })}>
-                {origineel.has(r.id) ? "Toon vertaling" : "Toon origineel"}
+                {origineel.has(r.id) ? ui("ui.comp.plekreacties.toon_vertaling") : ui("ui.comp.plekreacties.toon_origineel")}
               </button>
             </p>
           )}
           <p className="muted" style={{ margin: ".2rem 0 0" }}>
-            {r.van_ons ? "Jullie" : "Een gezin"} · {datum(r.created_at)}
+            {r.van_ons ? ui("ui.comp.plekreacties.jullie") : ui("ui.comp.plekreacties.een_gezin")} · {datum(r.created_at)}
             {offlineSinds === null && <>{" · "}
             {r.van_ons
-              ? <button className="link" onClick={() => weg(r)}>Verwijderen</button>
-              : <button className="link" onClick={() => { setMelding(""); setMelden(r); }}>🚩 Melden</button>}</>}
+              ? <button className="link" onClick={() => weg(r)}>{ui("ui.comp.plekreacties.verwijderen")}</button>
+              : <button className="link" onClick={() => { setMelding(""); setMelden(r); }}>{ui("ui.comp.plekreacties.melden")}</button>}</>}
           </p>
-          {r.status === "verborgen" && <p className="error" style={{ margin: ".3rem 0" }}>
-            Verborgen na een melding. Alleen jullie zien hem nu.
-            {r.mag_terugzetten && <> <button className="link" onClick={() => terug(r)}>Terugzetten</button></>}
+          {r.status === "verborgen" && <p className="error" style={{ margin: ".3rem 0" }}>{ui("ui.comp.plekreacties.verborgen_na_een_melding_alleen")}{r.mag_terugzetten && <> <button className="link" onClick={() => terug(r)}>{ui("ui.comp.plekreacties.terugzetten")}</button></>}
           </p>}
         </div>
       ))}
       {offlineSinds === null && <>
-      <label htmlFor="reactie-nieuw" style={{ marginTop: ".75rem", display: "block" }}>Tip voor andere gezinnen</label>
+      <label htmlFor="reactie-nieuw" style={{ marginTop: ".75rem", display: "block" }}>{ui("ui.comp.plekreacties.tip_voor_andere_gezinnen")}</label>
       <textarea id="reactie-nieuw" value={tekst} maxLength={500} onChange={(e) => setTekst(e.target.value)}
-        style={{ minHeight: 70 }} placeholder="Bijv. veel schaduw, ijsjes bij de ingang, in augustus erg druk" />
-      <p className="muted" style={{ margin: ".2rem 0" }}>Andere gezinnen zien je naam niet. Zet er geen namen of telefoonnummers in. Gezinnen met een andere taal zien je tip automatisch vertaald.</p>
+        style={{ minHeight: 70 }} placeholder={ui("ui.comp.plekreacties.bijv_veel_schaduw_ijsjes_bij")} />
+      <p className="muted" style={{ margin: ".2rem 0" }}>{ui("ui.comp.plekreacties.andere_gezinnen_zien_je_naam")}</p>
       {err && <div className="error">{err}</div>}
-      <button disabled={bezig || !tekst.trim()} onClick={plaats}>Plaatsen</button>
+      <button disabled={bezig || !tekst.trim()} onClick={plaats}>{ui("ui.comp.plekreacties.plaatsen")}</button>
       </>}
 
       {melden && <MeldReactie reactie={melden} sluit={() => setMelden(null)} gemeld={() => {
         setMelden(null);
-        setMelding("Bedankt voor je melding. De reactie is meteen verborgen en wordt bekeken.");
+        setMelding(ui("ui.comp.plekreacties.bedankt_voor_je_melding_de"));
         laad();
       }} />}
     </div>
@@ -190,7 +188,7 @@ export function MeldReactie({ reactie, sluit, gemeld, rpc = "meld_plek_reactie",
   const [bezig, setBezig] = useState(false);
 
   async function verstuur() {
-    if (!reden) return setErr(`Kies waarom je deze ${wat} meldt.`);
+    if (!reden) return setErr(uiv("ui.comp.plekreacties.kies_waarom_je_deze_wat", { wat }));
     setBezig(true);
     const { error } = await supabase.rpc(rpc, { p_id: reactie.id, p_reden: reden, p_toelichting: toelichting || null });
     setBezig(false);
@@ -201,23 +199,23 @@ export function MeldReactie({ reactie, sluit, gemeld, rpc = "meld_plek_reactie",
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="meldreactie-titel">
       <div className="card">
-        <h2 id="meldreactie-titel">{wat[0].toUpperCase() + wat.slice(1)} melden</h2>
+        <h2 id="meldreactie-titel">{uiv("ui.comp.plekreacties.a_melden", { a: wat[0].toUpperCase() + wat.slice(1) })}</h2>
         <blockquote className="muted" style={{ margin: "0 0 .5rem" }}>{reactie.tekst}</blockquote>
-        <p className="muted">{wat === "bericht"
-          ? "Het bericht verdwijnt meteen. Het gezin dat het schreef of iemand van Nestmundo bekijkt het daarna."
-          : `De ${wat} verdwijnt meteen. Het gezin dat hem schreef of iemand van Nestmundo bekijkt hem daarna.`} Niemand ziet wie meldde.</p>
+        <p className="muted">{uiv("ui.comp.plekreacties.a_niemand_ziet_wie_meldde", { a: wat === "bericht"
+          ? ui("ui.comp.plekreacties.het_bericht_verdwijnt_meteen_het")
+          : uiv("ui.comp.plekreacties.de_wat_verdwijnt_meteen_het", { wat }) })}</p>
         {REDENEN.map((r) => (
           <label key={r.id} className="plekfoto-vinkje">
             <input type="radio" name="reden" value={r.id} checked={reden === r.id} onChange={() => setReden(r.id)} />
             <span>{r.tekst}</span>
           </label>
         ))}
-        <label htmlFor="mr-toel">Toelichting (niet verplicht)</label>
+        <label htmlFor="mr-toel">{ui("ui.comp.plekreacties.toelichting_niet_verplicht")}</label>
         <textarea id="mr-toel" maxLength={300} value={toelichting} onChange={(e) => setToelichting(e.target.value)} style={{ minHeight: 70 }} />
         {err && <div className="error">{err}</div>}
         <div className="row" style={{ marginTop: ".75rem" }}>
-          <button className="terra" disabled={bezig} onClick={verstuur}>Melden</button>
-          <button className="secondary" onClick={sluit}>Annuleren</button>
+          <button className="terra" disabled={bezig} onClick={verstuur}>{ui("ui.comp.plekreacties.melden_2")}</button>
+          <button className="secondary" onClick={sluit}>{ui("ui.comp.plekreacties.annuleren")}</button>
         </div>
       </div>
     </div>

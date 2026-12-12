@@ -1,4 +1,5 @@
 import { K } from "./kleuren";
+import { ui } from "../lib/taalpakket";
 
 // Pictogrammen voor klusjes en spaardoelen, in de huisstijl (docs/huisstijl.md): vlak getekend op een raster van 96,
 // alleen logokleuren, ronde lijnuiteinden, één lichte glimlijn, geen zwarte omlijning.
@@ -213,39 +214,39 @@ export interface KlusSoort { id: string; titel: string }
 
 // Klusjes met een eigen plaatje. De titel is de standaardnaam; ouders kunnen hem aanpassen.
 export const KLUS_PICTOS: KlusSoort[] = [
-  { id: "bed", titel: "Bed opmaken" },
-  { id: "tafel", titel: "Tafel dekken" },
-  { id: "afruimen", titel: "Tafel afruimen" },
-  { id: "afwas", titel: "Afwassen" },
-  { id: "speelgoed", titel: "Speelgoed opruimen" },
-  { id: "planten", titel: "Planten water geven" },
-  { id: "huisdier", titel: "Huisdier eten geven" },
-  { id: "tanden", titel: "Tanden poetsen" },
-  { id: "aankleden", titel: "Zelf aankleden" },
-  { id: "was", titel: "Vuile was in de wasmand" },
-  { id: "vuilnis", titel: "Vuilnis buiten zetten" },
-  { id: "stofzuigen", titel: "Stofzuigen" },
-  { id: "schoenen", titel: "Schoenen opruimen" },
-  { id: "schooltas", titel: "Schooltas inpakken" },
-  { id: "huiswerk", titel: "Huiswerk maken" },
-  { id: "koken", titel: "Helpen met koken" },
-  { id: "boodschappen", titel: "Helpen met boodschappen" },
-  { id: "schoonmaken", titel: "Helpen schoonmaken" },
-  { id: "auto", titel: "Auto wassen" },
-  { id: "ster", titel: "Iets anders" },
+  { id: "bed", titel: ui("ui.huisstijl.kluspicto.bed_opmaken") },
+  { id: "tafel", titel: ui("ui.huisstijl.kluspicto.tafel_dekken") },
+  { id: "afruimen", titel: ui("ui.huisstijl.kluspicto.tafel_afruimen") },
+  { id: "afwas", titel: ui("ui.huisstijl.kluspicto.afwassen") },
+  { id: "speelgoed", titel: ui("ui.huisstijl.kluspicto.speelgoed_opruimen") },
+  { id: "planten", titel: ui("ui.huisstijl.kluspicto.planten_water_geven") },
+  { id: "huisdier", titel: ui("ui.huisstijl.kluspicto.huisdier_eten_geven") },
+  { id: "tanden", titel: ui("ui.huisstijl.kluspicto.tanden_poetsen") },
+  { id: "aankleden", titel: ui("ui.huisstijl.kluspicto.zelf_aankleden") },
+  { id: "was", titel: ui("ui.huisstijl.kluspicto.vuile_was_in_de_wasmand") },
+  { id: "vuilnis", titel: ui("ui.huisstijl.kluspicto.vuilnis_buiten_zetten") },
+  { id: "stofzuigen", titel: ui("ui.huisstijl.kluspicto.stofzuigen") },
+  { id: "schoenen", titel: ui("ui.huisstijl.kluspicto.schoenen_opruimen") },
+  { id: "schooltas", titel: ui("ui.huisstijl.kluspicto.schooltas_inpakken") },
+  { id: "huiswerk", titel: ui("ui.huisstijl.kluspicto.huiswerk_maken") },
+  { id: "koken", titel: ui("ui.huisstijl.kluspicto.helpen_met_koken") },
+  { id: "boodschappen", titel: ui("ui.huisstijl.kluspicto.helpen_met_boodschappen") },
+  { id: "schoonmaken", titel: ui("ui.huisstijl.kluspicto.helpen_schoonmaken") },
+  { id: "auto", titel: ui("ui.huisstijl.kluspicto.auto_wassen") },
+  { id: "ster", titel: ui("ui.huisstijl.kluspicto.iets_anders") },
 ];
 
 // Plaatjes voor een spaardoel.
 export const DOEL_PICTOS: KlusSoort[] = [
-  { id: "speelgoed", titel: "Speelgoed" },
-  { id: "fiets", titel: "Fiets" },
-  { id: "bal", titel: "Bal" },
-  { id: "knuffel", titel: "Knuffel" },
-  { id: "spel", titel: "Spelletje" },
-  { id: "boek", titel: "Boek" },
-  { id: "uitje", titel: "Uitje" },
-  { id: "cadeau", titel: "Cadeautje" },
-  { id: "ster", titel: "Iets anders" },
+  { id: "speelgoed", titel: ui("ui.huisstijl.kluspicto.speelgoed") },
+  { id: "fiets", titel: ui("ui.huisstijl.kluspicto.fiets") },
+  { id: "bal", titel: ui("ui.huisstijl.kluspicto.bal") },
+  { id: "knuffel", titel: ui("ui.huisstijl.kluspicto.knuffel") },
+  { id: "spel", titel: ui("ui.huisstijl.kluspicto.spelletje") },
+  { id: "boek", titel: ui("ui.huisstijl.kluspicto.boek") },
+  { id: "uitje", titel: ui("ui.huisstijl.kluspicto.uitje") },
+  { id: "cadeau", titel: ui("ui.huisstijl.kluspicto.cadeautje") },
+  { id: "ster", titel: ui("ui.huisstijl.kluspicto.iets_anders") },
 ];
 
 export function KlusPicto({ naam, size = 96 }: { naam: string; size?: number }) {

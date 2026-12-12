@@ -16,14 +16,15 @@ import Invite from "./Invite";
 import Device from "./Device";
 import Support from "./Support";
 import GezinOpheffen from "../../components/GezinOpheffen";
+import { ui } from "../../lib/taalpakket";
 
 const TABS = [
-  { id: "speeltijd", icoon: "🎮", label: "Speeltijd", kleur: "#dde6f2" },
-  { id: "leerstof", icoon: "📚", label: "Leerstof", kleur: "#f7ebc8" },
-  { id: "filmpjes", icoon: "📺", label: "Filmpjes", kleur: "#e8e0f0" },
-  { id: "gezin", icoon: "👨‍👩‍👧", label: "Gezin", kleur: "#e3ebdc" },
-  { id: "tablet", icoon: "📱", label: "Tablet", kleur: "#dcefe6" },
-  { id: "hulp", icoon: "💬", label: "Hulp", kleur: "#fde2cf" },
+  { id: "speeltijd", icoon: "🎮", label: ui("ui.ouder.beheer.speeltijd"), kleur: "#dde6f2" },
+  { id: "leerstof", icoon: "📚", label: ui("ui.ouder.beheer.leerstof"), kleur: "#f7ebc8" },
+  { id: "filmpjes", icoon: "📺", label: ui("ui.ouder.beheer.filmpjes"), kleur: "#e8e0f0" },
+  { id: "gezin", icoon: "👨‍👩‍👧", label: ui("ui.ouder.beheer.gezin"), kleur: "#e3ebdc" },
+  { id: "tablet", icoon: "📱", label: ui("ui.ouder.beheer.tablet"), kleur: "#dcefe6" },
+  { id: "hulp", icoon: "💬", label: ui("ui.ouder.beheer.hulp"), kleur: "#fde2cf" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 const TAB_KEY = "nestmundo.beheer.tab";
@@ -72,21 +73,21 @@ export default function Beheer() {
     </div>
   );
   const mijnProfiel = meRow && <>
-    <ProfielEdit key={`p-${meRow.id}`} member={meRow} title="🙂 Mijn profiel" onSaved={saved} />
+    <ProfielEdit key={`p-${meRow.id}`} member={meRow} title={ui("ui.ouder.beheer.mijn_profiel")} onSaved={saved} />
     <Vinkjes key={`h-${meRow.id}`} member={meRow} column="home_sections" items={HOME_SECTIONS} onSaved={saved}
-      title="Mijn startscherm" uitleg="Welke tegels wil je zelf op je startscherm zien?" />
+      title={ui("ui.ouder.beheer.mijn_startscherm")} uitleg={ui("ui.ouder.beheer.welke_tegels_wil_je_zelf")} />
     <Vinkjes key={`l-${meRow.id}`} member={meRow} column="learn_subjects" items={LEARN_SUBJECTS} onSaved={saved}
-      title="Mijn vakken in Leren" uitleg="Welke vakken wil je zelf zien als je gaat leren?" />
-    <PersoonTalen key={`t-${meRow.id}`} member={meRow} family={family} title="🌍 Mijn talen" onSaved={saved} />
+      title={ui("ui.ouder.beheer.mijn_vakken_in_leren")} uitleg={ui("ui.ouder.beheer.welke_vakken_wil_je_zelf")} />
+    <PersoonTalen key={`t-${meRow.id}`} member={meRow} family={family} title={ui("ui.ouder.beheer.mijn_talen")} onSaved={saved} />
   </>;
-  const noKids = <div className="card"><p>Je hebt nog geen kinderen toegevoegd.</p><Link className="btn" to="/kind-toevoegen">➕ Kind toevoegen</Link></div>;
+  const noKids = <div className="card"><p>{ui("ui.ouder.beheer.je_hebt_nog_geen_kinderen")}</p><Link className="btn" to="/kind-toevoegen">{ui("ui.ouder.beheer.kind_toevoegen")}</Link></div>;
 
   return (
     <>
       <TopBar />
       <div className="wrap">
-        <p><Link to="/">← Terug</Link></p>
-        <h1>⚙️ Beheer</h1>
+        <p><Link to="/">{ui("ui.ouder.beheer.terug")}</Link></p>
+        <h1>{ui("ui.ouder.beheer.beheer")}</h1>
         <nav className="beheer-tegels" role="tablist">
           {TABS.map((t) => (
             <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => choose(t.id)} style={{ background: t.kleur }}>
@@ -105,11 +106,11 @@ export default function Beheer() {
           {family && <GezinTalen key={family.id} family={family} onSaved={saved} />}
           {mijnProfiel}
           <div className="card">
-            <h2>Gezinsleden</h2>
+            <h2>{ui("ui.ouder.beheer.gezinsleden")}</h2>
             {members.map((m) => (
               <p key={m.id}>{m.avatar} {m.display_name} <span className="muted">({ROLE[m.role] ?? m.role})</span></p>
             ))}
-            <Link className="btn secondary" to="/kind-toevoegen">➕ Kind toevoegen</Link>
+            <Link className="btn secondary" to="/kind-toevoegen">{ui("ui.ouder.beheer.kind_toevoegen")}</Link>
           </div>
           <Invite embedded />
           {me?.role === "owner" && family && <GezinOpheffen gezinsnaam={family.name} />}
