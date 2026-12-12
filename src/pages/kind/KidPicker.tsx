@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { VastzetStappen } from "../../components/Vastzetten";
+import { KindermodusVraag, OudersKnop } from "../../components/Kindermodus";
 import PictureCodeInput from "../../components/PictureCodeInput";
 import { functionsUrl, publishableKey, supabase } from "../../lib/supabase";
 import { getDevice } from "../../lib/device";
@@ -22,6 +23,8 @@ export default function KidPicker() {
   // Net klaargezet door een ouder die de tablet wil vastzetten: eerst het stappenplan tonen.
   const [params, setParams] = useSearchParams();
   const vastzetten = params.get("vastzetten") === "1";
+  // Net klaargezet in de Android-app: eerst de vraag of Nestmundo het startscherm (kindermodus) wordt.
+  const kindermodus = params.get("kindermodus") === "1";
 
   useEffect(() => {
     if (session && member?.role === "child") nav("/kind", { replace: true });
@@ -70,6 +73,12 @@ export default function KidPicker() {
     </div>
   );
 
+  if (kindermodus) return (
+    <div className="wrap" style={{ maxWidth: 620 }}>
+      <KindermodusVraag onKlaar={() => setParams({}, { replace: true })} />
+    </div>
+  );
+
   if (vastzetten) return (
     <div className="wrap" style={{ maxWidth: 620 }}>
       <div className="card" style={{ marginTop: "1rem" }}>
@@ -93,6 +102,7 @@ export default function KidPicker() {
           ))}
         </div>
         <p style={{ marginTop: "2rem" }}><Link to="/inloggen">Ouder? Hier inloggen</Link></p>
+        <OudersKnop />
       </> : <>
         <div style={{ marginTop: "1rem" }}><Nesto size={110} /><span className="big-emoji" style={{ fontSize: "4rem" }}>{kid.avatar}</span></div>
         <h1>Hoi {kid.display_name}! Wat is jouw code?</h1>

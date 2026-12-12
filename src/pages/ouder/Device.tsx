@@ -5,6 +5,8 @@ import { useSession } from "../../lib/session";
 import { errText, supabase } from "../../lib/supabase";
 import { clearDevice, getDevice, setDevice } from "../../lib/device";
 import TabletVastzetten from "../../components/Vastzetten";
+import { OuderpincodeKaart, OuderpincodeKiezen } from "../../components/Kindermodus";
+import { heeftOuderpincode, kindermodusMogelijk } from "../../lib/kindermodus";
 
 interface Dev { id: string; name: string; last_used_at: string | null; revoked_at: string | null; created_at: string }
 
@@ -15,6 +17,10 @@ export default function Device({ embedded = false }: { embedded?: boolean }) {
   const [list, setList] = useState<Dev[]>([]);
   const [err, setErr] = useState("");
   const current = getDevice();
+  // In de Android-app kan de tablet in kindermodus; daarvoor eerst een ouderpincode (één keer per gezin).
+  const app = kindermodusMogelijk();
+  const [pinNodig, setPinNodig] = useState(false);
+  useEffect(() => { if (app && family) heeftOuderpincode(family.id).then((h) => setPinNodig(!h)); }, [app, family?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function load() {
     if (!family) return;
@@ -30,7 +36,7 @@ export default function Device({ embedded = false }: { embedded?: boolean }) {
     if (error) return setErr(errText(error));
     setDevice({ token: data as string, familyId: family!.id, name });
     // Wil het gezin de tablet vastzetten? Dan toont het kinderscherm eerst het stappenplan voor de ouder.
-    nav(family!.tablet_vastzetten ? "/kinderen?vastzetten=1" : "/kinderen", { replace: true });
+    nav(app ? "/kinderen?kindermodus=1" : family!.tablet_vastzetten ? "/kinderen?vastzetten=1" : "/kinderen", { replace: true });
     await supabase.auth.signOut();
   }
 
@@ -51,11 +57,16 @@ export default function Device({ embedded = false }: { embedded?: boolean }) {
             <label htmlFor="dn">Naam van dit apparaat</label>
             <input id="dn" type="text" value={name} onChange={(e) => setName(e.target.value)} />
             {err && <div className="error">{err}</div>}
-            <button style={{ marginTop: "1rem" }} onClick={register}>Dit apparaat instellen voor de kinderen</button>
+            {pinNodig ? <>
+              <p style={{ marginTop: "1rem" }}>Kies eerst een <b>ouderpincode</b>. Daarmee zet je straks de kindermodus van deze tablet
+                aan of uit. Eén pincode voor het hele gezin; vertel hem niet aan de kinderen.</p>
+              <OuderpincodeKiezen familyId={family!.id} knop="Pincode opslaan en verder" onKlaar={() => setPinNodig(false)} />
+            </> : <button style={{ marginTop: "1rem" }} onClick={register}>Dit apparaat instellen voor de kinderen</button>}
           </>}
           {current && <p><button className="link" onClick={() => { clearDevice(); nav(0); }}>Instelling op dit apparaat weghalen</button></p>}
         </div>
-        <TabletVastzetten />
+        <OuderpincodeKaart />
+        {!app && <TabletVastzetten />}
         {list.length > 0 && <div className="card">
           <h2>Toegestane apparaten</h2>
           {list.map((d) => (

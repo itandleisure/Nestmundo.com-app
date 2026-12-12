@@ -1,3 +1,4 @@
+import { webOrigin } from "../../lib/webadres";
 import { useState } from "react";
 import TopBar from "../../components/TopBar";
 import { useSession } from "../../lib/session";
@@ -16,7 +17,7 @@ export default function Invite({ embedded = false }: { embedded?: boolean }) {
     if (!name.trim()) return setErr("Vul een naam in.");
     const { data, error } = await supabase.rpc("create_invite", { p_family_id: family!.id, p_role: role, p_name: name.trim() });
     if (error) return setErr(errText(error));
-    setLink(`${location.origin}/uitnodiging/${data}`);
+    setLink(`${webOrigin}/uitnodiging/${data}`);
   }
 
   return (

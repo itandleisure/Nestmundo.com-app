@@ -1,5 +1,6 @@
 // Ouders: bepalen wat opa en oma per kleinkind mogen (bellen, zien wat het kind leert en iets sturen),
 // hoeveel extra speeltijd opa en oma per dag mogen geven, en zien wie wanneer heeft gebeld. Mobile first.
+import { webOrigin } from "../../lib/webadres";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import TopBar from "../../components/TopBar";
@@ -62,7 +63,7 @@ export default function OpaOmaOuder() {
     const { data, error } = await supabase.rpc("maak_voorlees_gastlink", { p_naam: wie, p_avatar: avatar, p_member_id: memberId });
     setBezig(false);
     if (error) { setFout(error.message.includes("naam") ? "Vul een naam in." : error.message.includes("genoeg") ? "Je hebt vandaag al genoeg links gemaakt." : "De link maken lukte niet."); return; }
-    setLink({ naam: wie, url: `${location.origin}/opa/${(data as { token: string }).token}` });
+    setLink({ naam: wie, url: `${webOrigin}/opa/${(data as { token: string }).token}` });
     setNieuw(false); setNaam("");
     laad();
   }

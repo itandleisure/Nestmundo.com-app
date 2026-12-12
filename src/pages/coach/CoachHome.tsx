@@ -1,3 +1,4 @@
+import { webOrigin } from "../../lib/webadres";
 import { ROBOT_WACHT, useRobotcheck } from "../../components/Robotcheck";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -80,7 +81,7 @@ function Account() {
           const captchaToken = rc.token;
           if (nieuw) {
             { const f = wachtwoordFout(pw); if (f) throw new Error(f); }
-            const { data, error } = await supabase.auth.signUp({ email, password: pw, options: { emailRedirectTo: `${location.origin}/coach`, captchaToken } });
+            const { data, error } = await supabase.auth.signUp({ email, password: pw, options: { emailRedirectTo: `${webOrigin}/coach`, captchaToken } });
             if (error) throw error;
             if (!data.session) setMsg("Kijk in je mail en klik op de bevestigingslink. Daarna vul je je profiel in.");
           } else {
