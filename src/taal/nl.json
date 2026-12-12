@@ -7232,6 +7232,10 @@
     "ui.kind.vakken.kaartdata.oxford": "Oxford",
     "ui.kind.vakken.kaartdata.brighton": "Brighton",
     "ui.kind.vakken.kaartdata.aberdeen": "Aberdeen",
-    "ui.kind.vakken.kaartdata.plymouth": "Plymouth"
+    "ui.kind.vakken.kaartdata.plymouth": "Plymouth",
+    "ui.comp.taalherstart.uitleg": "De app staat nu op {taal}. Start de app opnieuw, dan staat alles in die taal.",
+    "ui.comp.taalherstart.knop": "App opnieuw starten",
+    "ui.comp.taalherstart.later": "Later",
+    "ui.comp.talen.eigen_taal_ingesteld": "Voor jou zelf staat bij 🌍 Mijn talen een eigen taal: {a}. Kies daar \"Zoals het gezin\" om ook deze taal te krijgen."
   }
 }

@@ -7032,6 +7032,10 @@
     "ui.kind.vakken.kaartdata.oxford": "Oxford",
     "ui.kind.vakken.kaartdata.brighton": "Brighton",
     "ui.kind.vakken.kaartdata.aberdeen": "Aberdeen",
-    "ui.kind.vakken.kaartdata.plymouth": "Plymouth"
+    "ui.kind.vakken.kaartdata.plymouth": "Plymouth",
+    "ui.comp.taalherstart.uitleg": "La app está ahora en {taal}. Reinicia la app para verlo todo en este idioma.",
+    "ui.comp.taalherstart.knop": "Reiniciar la app",
+    "ui.comp.taalherstart.later": "Más tarde",
+    "ui.comp.talen.eigen_taal_ingesteld": "En 🌍 Mis idiomas tienes tu propio idioma: {a}. Elige allí «Igual que la familia» para usar también este idioma."
   }
 }

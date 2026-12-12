@@ -602,3 +602,10 @@ img { -webkit-touch-callout: none; }
 .cm-kennis-land { display: inline-block; background: var(--sand); border-radius: 999px; padding: .2rem .65rem; margin: 0 .35rem .35rem 0; font-size: .9rem; }
 .cm-kennis-keuze label { margin-top: .6rem; }
 .gv-kenner { color: var(--groen); font-weight: 600; }
+
+/* Melding na het kiezen van een andere taal: onderaan, boven alles, met knop om opnieuw te starten. */
+.taal-herstart { position: fixed; left: .75rem; right: .75rem; bottom: calc(.75rem + env(safe-area-inset-bottom)); z-index: 1100;
+  max-width: 32rem; margin: 0 auto; background: #fff; border-radius: 16px; padding: 1rem 1.1rem;
+  box-shadow: 0 10px 30px rgba(0,0,0,.22); border: 2px solid var(--groen, #2f855a); }
+.taal-herstart p { margin: 0 0 .75rem; font-weight: 600; line-height: 1.4; }
+.taal-herstart .row { gap: .5rem; flex-wrap: wrap; }

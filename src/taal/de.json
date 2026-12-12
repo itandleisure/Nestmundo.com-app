@@ -7030,6 +7030,10 @@
     "ui.kind.vakken.kaartdata.oxford": "Oxford",
     "ui.kind.vakken.kaartdata.brighton": "Brighton",
     "ui.kind.vakken.kaartdata.aberdeen": "Aberdeen",
-    "ui.kind.vakken.kaartdata.plymouth": "Plymouth"
+    "ui.kind.vakken.kaartdata.plymouth": "Plymouth",
+    "ui.comp.taalherstart.uitleg": "Die App ist jetzt auf {taal} eingestellt. Starte die App neu, dann ist alles in dieser Sprache.",
+    "ui.comp.taalherstart.knop": "App neu starten",
+    "ui.comp.taalherstart.later": "Später",
+    "ui.comp.talen.eigen_taal_ingesteld": "Unter 🌍 Meine Sprachen hast du eine eigene Sprache: {a}. Wähle dort „Wie die Familie“, um auch diese Sprache zu bekommen."
   }
 }

@@ -1,8 +1,8 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase, type Family, type Member } from "./supabase";
 import { bewaardeSessie, isNetwerkFout, metLimiet, wisOffline } from "./offline";
-import { ui, zetLeesTaal } from "./taalpakket";
+import { andereLeesTaal, ui } from "./taalpakket";
 import { homeLang } from "./lang";
 
 // Wie er op dit toestel ingelogd is (lid en gezin), zodat de app ook zonder internet opent.
@@ -23,6 +23,8 @@ interface Ctx {
   // Ingelogd als taalcoach (account zonder gezin).
   coach?: boolean;
   reload: () => Promise<void>;
+  // Andere taal gekozen (hier of op een ander toestel): de taal waarin de app na opnieuw starten verschijnt.
+  nieuweTaal?: string | null;
   // true als een ouder meekijkt als kind ("Bekijk als kind"); er wordt dan niets opgeslagen.
   preview?: boolean;
 }
@@ -98,19 +100,39 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return () => { clearTimeout(reserve); sub.subscription.unsubscribe(); };
   }, [load]);
 
-  // De schermen in de taal van deze persoon (of van het gezin). Andere taal gekozen: de app start opnieuw op,
-  // omdat veel schermen hun teksten al bij het opstarten klaarzetten (zie zetLeesTaal in src/lib/taalpakket.ts).
-  useEffect(() => {
-    if (loading || (!member && !family)) return;
-    if (zetLeesTaal(homeLang(member, family))) window.location.reload();
-  }, [loading, member?.language, family?.language]); // eslint-disable-line react-hooks/exhaustive-deps
+  // De schermen in de taal van deze persoon (of van het gezin). Is er een andere taal gekozen, dan toont TaalHerstart
+  // een melding met een knop om de app opnieuw te starten. Opnieuw starten is nodig omdat veel schermen hun teksten
+  // al bij het opstarten klaarzetten (zie zetLeesTaal in src/lib/taalpakket.ts).
+  const nieuweTaal = loading || (!member && !family) ? null : andereLeesTaal(homeLang(member, family));
 
   const reload = useCallback(async () => {
     const { data } = await supabase.auth.getSession();
     await load(data.session);
   }, [load]);
 
-  return <SessionCtx.Provider value={{ loading, session, member, family, coach, reload }}>{children}</SessionCtx.Provider>;
+  // Terug naar de app (bijv. na het wisselen van de taal op een ander toestel): kijken of de taal veranderd is.
+  // Alleen de taal ophalen; is die anders, dan lid en gezin opnieuw laden.
+  const huidigeTaal = useRef("");
+  huidigeTaal.current = `${member?.id ?? ""}|${member?.language ?? ""}|${family?.language ?? ""}`;
+  useEffect(() => {
+    let laatst = Date.now();
+    const terug = async () => {
+      if (document.visibilityState !== "visible" || Date.now() - laatst < 30_000) return;
+      laatst = Date.now();
+      const [id] = huidigeTaal.current.split("|");
+      if (!id) return;
+      const { data: m } = await supabase.from("family_members").select("id, family_id, language").eq("id", id).maybeSingle();
+      if (!m) return;
+      const { data: f } = await supabase.from("families").select("language").eq("id", m.family_id).maybeSingle();
+      if (`${m.id}|${m.language ?? ""}|${f?.language ?? ""}` === huidigeTaal.current) return;
+      const { data } = await supabase.auth.getSession();
+      if (data.session) load(data.session);
+    };
+    document.addEventListener("visibilitychange", terug);
+    return () => document.removeEventListener("visibilitychange", terug);
+  }, [load]);
+
+  return <SessionCtx.Provider value={{ loading, session, member, family, coach, reload, nieuweTaal }}>{children}</SessionCtx.Provider>;
 }
 
 export const useSession = () => useContext(SessionCtx);

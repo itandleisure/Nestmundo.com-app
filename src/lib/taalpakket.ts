@@ -156,6 +156,11 @@ export function zetLeesTaal(voorkeur?: string | null): boolean {
   leesTaal = taal;
   return true;
 }
+/** De schermtaal die bij deze voorkeur hoort, als die anders is dan de taal waarin de app nu draait. Anders null. */
+export function andereLeesTaal(voorkeur?: string | null): string | null {
+  const taal = schermtaal(voorkeur);
+  return taal === leesTaal ? null : taal;
+}
 /** Een schermtekst: ui("ui.ouder.bedrijven.opslaan"). */
 export const ui = (sleutel: string) => tekst(leesTaal, sleutel);
 /** Een schermtekst met invulplekken: uiv("ui.x.nog_dagen", { n: 3 }) bij "Nog {n} dagen". */

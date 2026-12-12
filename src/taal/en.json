@@ -7028,6 +7028,10 @@
     "ui.kind.vakken.kaartdata.oxford": "Oxford",
     "ui.kind.vakken.kaartdata.brighton": "Brighton",
     "ui.kind.vakken.kaartdata.aberdeen": "Aberdeen",
-    "ui.kind.vakken.kaartdata.plymouth": "Plymouth"
+    "ui.kind.vakken.kaartdata.plymouth": "Plymouth",
+    "ui.comp.taalherstart.uitleg": "The app is now set to {taal}. Restart the app to see everything in this language.",
+    "ui.comp.taalherstart.knop": "Restart the app",
+    "ui.comp.taalherstart.later": "Later",
+    "ui.comp.talen.eigen_taal_ingesteld": "Under 🌍 My languages you have your own language: {a}. Choose \"Same as the family\" there to use this language too."
   }
 }
