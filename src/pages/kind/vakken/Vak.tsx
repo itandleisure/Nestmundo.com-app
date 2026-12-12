@@ -21,7 +21,8 @@ import { kiesUitBank, vanBank, type Bank } from "./bank";
 import { AARDRIJKSKUNDE } from "./aardrijkskunde";
 import { GESCHIEDENIS } from "./geschiedenis";
 import { NATUUR } from "./natuur";
-import { topografieRonde } from "./topografie";
+import { topoLanden, topografieRonde, type TopoLand } from "./topografie";
+import { routeOpToestel } from "../../../lib/verhuisverhaalData";
 import { KaartBeeld, type Kleur } from "./kaart";
 import { vakInfo, vakSubject, VRAGEN_PER_RONDE, type Vak, type VakId, type VakVraag } from "./vakken";
 import Leerpad, { PadAfloop, RondeTitel, Tijdbalk } from "../../../huisstijl/Leerpad";
@@ -31,9 +32,9 @@ import { ui, uiv, huidigeLeesTaal } from "../../../lib/taalpakket";
 
 const BANKEN: Record<Exclude<VakId, "topografie">, Bank> = { aardrijkskunde: AARDRIJKSKUNDE, geschiedenis: GESCHIEDENIS, natuur: NATUUR };
 
-export function maakRonde(vak: VakId, groep: AgeLevel, niveau: number): VakVraag[] {
+export function maakRonde(vak: VakId, groep: AgeLevel, niveau: number, landen?: TopoLand[]): VakVraag[] {
   const n = VRAGEN_PER_RONDE(groep);
-  if (vak === "topografie") return topografieRonde(groep, niveau, n);
+  if (vak === "topografie") return topografieRonde(groep, niveau, n, landen);
   return kiesUitBank(BANKEN[vak][groep], niveau, n, `nm-vak-${vak}-${groep}`).map(vanBank);
 }
 
@@ -113,7 +114,7 @@ function VakSpel({ vak }: { vak: Vak }) {
   function start(st: Stop) {
     window.clearTimeout(timer.current);
     setStop(st); setAfloop(null); setRonde((r) => r + 1);
-    setVragen(maakRonde(vak.id, groep, niveauVan(st, pad.moeiteBij === st.nr))); setI(0); setScore(0); setResult(null);
+    setVragen(maakRonde(vak.id, groep, niveauVan(st, pad.moeiteBij === st.nr), topoLanden(routeOpToestel(member?.id)))); setI(0); setScore(0); setResult(null);
     if (st.soort !== "les") zeg(SOORT_UITLEG[st.soort]);
   }
   function terugNaarPad() {

@@ -1,15 +1,17 @@
 // Topografie: vragen op de landkaart (tikken of kiezen), per leeftijdsgroep en niveau.
-// Kleuters: land en water, vlaggen en de vorm van een land. Daarna werelddelen, provincies,
-// Spanje en Europa. Alle kaarten zitten in de app (werkt zonder internet).
+// Kleuters: land en water, vlaggen en de vorm van een land. Daarna werelddelen, de gebieden van de landen
+// van het gezin (het land waar jullie wonen en waar jullie heen gaan) en Europa.
+// Alle kaarten zitten in de app (werkt zonder internet). Alle teksten komen uit de taalpakketten.
 import type { AgeBand } from "../../../lib/ageBands";
 import { type BankVraag, kiesUitBank, maakOpties, schud, vanBank } from "./bank";
 import type { Gebied, Kaart } from "./kaart";
 import { KAART_ES, KAART_EUROPA, KAART_NL, KAART_WERELD } from "./kaartdata";
+import { KAART_DE, KAART_GB } from "./kaartdata_de_gb";
 import type { VakVraag } from "./vakken";
 import { ui, uiv } from "../../../lib/taalpakket";
 
 const pak = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
-const gebied = (k: Kaart, naam: string) => k.gebieden.find((g) => g.naam === naam)!;
+const gebied = (k: Kaart, id: string) => k.gebieden.find((g) => g.id === id)!;
 const punt = (k: Kaart, naam: string) => k.punten.find((p) => p.naam === naam)!;
 const vraagbaar = (k: Kaart) => k.gebieden.filter((g) => g.vraag !== false);
 
@@ -18,60 +20,112 @@ function opties(goed: string, groep: string[], n: number) {
   return maakOpties([goed, ...schud(groep.filter((x) => x !== goed)).slice(0, n - 1)]);
 }
 
+// Soort gebied of plek in een vraag. Per soort een eigen zin, zodat lidwoorden in elke taal kloppen.
+type Soort = "gebied" | "werelddeel" | "land" | "provincie" | "regio" | "deelstaat" | "stad" | "hoofdstad" | "oceaan";
+const T = (s: string) => `ui.kind.vakken.topografie.${s}`;
+
 function tik(k: Kaart, g: Gebied, extra = ""): VakVraag {
-  return { vraag: uiv("ui.kind.vakken.topografie.tik_op_naam", { naam: g.naam }), kaart: k, tik: [g.id], opties: [], goed: -1,
-    uitleg: `${extra || uiv("ui.kind.vakken.topografie.hier_ligt_naam", { naam: g.naam })}` };
+  return { vraag: uiv(T("tik_op_naam"), { naam: g.naam }), kaart: k, tik: [g.id], opties: [], goed: -1,
+    uitleg: extra || uiv(T("hier_ligt_naam"), { naam: g.naam }) };
 }
-function wijs(k: Kaart, g: Gebied, groep: Gebied[], n: number, soort = "gebied"): VakVraag {
-  return { vraag: uiv("ui.kind.vakken.topografie.welk_soort_is_geel", { soort }), kaart: k, kleuren: { [g.id]: "doel" },
-    ...opties(g.naam, groep.map((x) => x.naam), n), uitleg: uiv("ui.kind.vakken.topografie.het_gele_soort_is_naam", { soort, naam: g.naam }) };
+function wijs(k: Kaart, g: Gebied, groep: Gebied[], n: number, soort: Soort = "gebied"): VakVraag {
+  return { vraag: ui(T(`geel.${soort}`)), kaart: k, kleuren: { [g.id]: "doel" },
+    ...opties(g.naam, groep.map((x) => x.naam), n), uitleg: uiv(T(`geel_is.${soort}`), { naam: g.naam }) };
 }
-function welkeStad(k: Kaart, stad: string, groep: string[], n: number, soort = "stad"): VakVraag {
-  return { vraag: uiv("ui.kind.vakken.topografie.welke_soort_is_dit", { soort }), kaart: k, punt: punt(k, stad), ...opties(stad, groep, n), uitleg: uiv("ui.kind.vakken.topografie.dit_is_stad", { stad }) };
+function welkeStad(k: Kaart, stad: string, groep: string[], n: number, soort: Soort = "stad"): VakVraag {
+  return { vraag: ui(T(`welke_is_dit.${soort}`)), kaart: k, punt: punt(k, stad), ...opties(stad, groep, n), uitleg: uiv(T("dit_is_stad"), { stad }) };
 }
-function stadIn(k: Kaart, stad: string, gebiedNaam: string, soort: string): VakVraag {
-  const g = gebied(k, gebiedNaam);
-  return { vraag: `${stad} is de stip. Tik op de ${soort} waar ${stad} ligt.`, kaart: k, punt: punt(k, stad), tik: [g.id],
-    opties: [], goed: -1, uitleg: `${stad} ligt in ${g.naam}.` };
+function stadIn(k: Kaart, stad: string, gebiedId: string, soort: Soort): VakVraag {
+  const g = gebied(k, gebiedId);
+  return { vraag: uiv(T(`stad_ligt_in.${soort}`), { stad }), kaart: k, punt: punt(k, stad), tik: [g.id],
+    opties: [], goed: -1, uitleg: uiv(T("stad_ligt_in_naam"), { stad, naam: g.naam }) };
 }
 function tekst(vraag: string, goed: string, groep: string[], n: number, uitleg: string): VakVraag {
   return { vraag, ...opties(goed, groep, n), uitleg };
 }
 
 // --- Gegevens ---
-const WERELDDELEN = [ui("ui.kind.vakken.topografie.europa"), ui("ui.kind.vakken.topografie.azie"), ui("ui.kind.vakken.topografie.afrika"), ui("ui.kind.vakken.topografie.noord_amerika"), ui("ui.kind.vakken.topografie.zuid_amerika"), ui("ui.kind.vakken.topografie.oceanie"), ui("ui.kind.vakken.topografie.antarctica")];
-const OCEANEN = [ui("ui.kind.vakken.topografie.atlantische_oceaan"), ui("ui.kind.vakken.topografie.stille_oceaan"), ui("ui.kind.vakken.topografie.indische_oceaan"), ui("ui.kind.vakken.topografie.noordelijke_ijszee"), ui("ui.kind.vakken.topografie.zuidelijke_oceaan")];
+const K = (s: string) => ui(`ui.kind.vakken.kaartdata.${s}`);
+const WERELDDELEN = ["europa", "azie", "afrika", "noord_amerika", "zuid_amerika", "oceanie", "antarctica"].map((s) => ui(T(s)));
+const WERELDDEEL_ID = ["Europe", "Asia", "Africa", "North America", "South America", "Oceania", "Antarctica"];
+const OCEANEN = ["atlantische_oceaan", "stille_oceaan", "indische_oceaan", "noordelijke_ijszee", "zuidelijke_oceaan"].map(K);
 
-const PROVINCIEHOOFDSTAD: Record<string, string> = {
-  Groningen: ui("ui.kind.vakken.topografie.groningen"), Friesland: ui("ui.kind.vakken.topografie.leeuwarden"), Drenthe: ui("ui.kind.vakken.topografie.assen"), Overijssel: ui("ui.kind.vakken.topografie.zwolle"), Flevoland: ui("ui.kind.vakken.topografie.lelystad"),
-  Gelderland: ui("ui.kind.vakken.topografie.arnhem"), Utrecht: ui("ui.kind.vakken.topografie.utrecht"), "Noord-Holland": ui("ui.kind.vakken.topografie.haarlem"), "Zuid-Holland": ui("ui.kind.vakken.topografie.den_haag"), Zeeland: ui("ui.kind.vakken.topografie.middelburg"),
-  "Noord-Brabant": "'s-Hertogenbosch", Limburg: ui("ui.kind.vakken.topografie.maastricht"),
+export type TopoLand = "NL" | "ES" | "DE" | "GB";
+type LandInfo = {
+  kaart: Kaart; soort: Soort; vlag: string; naam: string; euId: string;
+  jong: string[];                      // gebieden (id) voor jonge kinderen: groot en bekend
+  hoofdstad: Record<string, string>;   // gebied (id) -> naam van de hoofdstad
+  stadIn: Record<string, string>;      // stad (naam van een punt op de kaart) -> gebied (id)
+  groot: string[];                     // grote steden (punten op de kaart)
+  zee?: { vraag: string; uitleg: string };
+  kort: string;                        // korte uitleg bij het land (kleuters)
 };
-const STAD_PROVINCIE: Record<string, string> = {
-  Amsterdam: ui("ui.kind.vakken.topografie.noord_holland"), Rotterdam: ui("ui.kind.vakken.topografie.zuid_holland"), "Den Haag": ui("ui.kind.vakken.topografie.zuid_holland"), Utrecht: ui("ui.kind.vakken.topografie.utrecht"), Eindhoven: ui("ui.kind.vakken.topografie.noord_brabant"),
-  Groningen: ui("ui.kind.vakken.topografie.groningen"), Maastricht: ui("ui.kind.vakken.topografie.limburg"), Zwolle: ui("ui.kind.vakken.topografie.overijssel"), Arnhem: ui("ui.kind.vakken.topografie.gelderland"), Leeuwarden: ui("ui.kind.vakken.topografie.friesland"),
-  Middelburg: ui("ui.kind.vakken.topografie.zeeland"), "'s-Hertogenbosch": ui("ui.kind.vakken.topografie.noord_brabant"), Haarlem: ui("ui.kind.vakken.topografie.noord_holland"), Lelystad: ui("ui.kind.vakken.topografie.flevoland"), Assen: ui("ui.kind.vakken.topografie.drenthe"),
-  Nijmegen: ui("ui.kind.vakken.topografie.gelderland"), Enschede: ui("ui.kind.vakken.topografie.overijssel"), Tilburg: ui("ui.kind.vakken.topografie.noord_brabant"), Breda: ui("ui.kind.vakken.topografie.noord_brabant"), Almere: ui("ui.kind.vakken.topografie.flevoland"),
-};
-const GROTE_STEDEN_NL = [ui("ui.kind.vakken.topografie.amsterdam"), ui("ui.kind.vakken.topografie.rotterdam"), ui("ui.kind.vakken.topografie.den_haag"), ui("ui.kind.vakken.topografie.utrecht"), ui("ui.kind.vakken.topografie.eindhoven"), ui("ui.kind.vakken.topografie.groningen"), ui("ui.kind.vakken.topografie.maastricht")];
-
-const STAD_REGIO_ES: Record<string, string> = {
-  Madrid: ui("ui.kind.vakken.topografie.madrid"), Barcelona: ui("ui.kind.vakken.topografie.catalonie"), Valencia: ui("ui.kind.vakken.topografie.valencia"), Sevilla: ui("ui.kind.vakken.topografie.andalusie"), "Málaga": ui("ui.kind.vakken.topografie.andalusie"), Bilbao: ui("ui.kind.vakken.topografie.baskenland"),
-  Zaragoza: ui("ui.kind.vakken.topografie.aragon"), Granada: ui("ui.kind.vakken.topografie.andalusie"), Palma: ui("ui.kind.vakken.topografie.balearen"), Alicante: ui("ui.kind.vakken.topografie.valencia"), "Santiago de Compostela": ui("ui.kind.vakken.topografie.galicie"),
-  "Córdoba": ui("ui.kind.vakken.topografie.andalusie"), Murcia: ui("ui.kind.vakken.topografie.murcia"), Salamanca: ui("ui.kind.vakken.topografie.castilie_en_leon"), Toledo: ui("ui.kind.vakken.topografie.castilie_la_mancha"),
-};
-const GROTE_STEDEN_ES = [ui("ui.kind.vakken.topografie.madrid"), ui("ui.kind.vakken.topografie.barcelona"), ui("ui.kind.vakken.topografie.valencia"), ui("ui.kind.vakken.topografie.sevilla"), ui("ui.kind.vakken.topografie.malaga"), ui("ui.kind.vakken.topografie.bilbao"), ui("ui.kind.vakken.topografie.zaragoza"), ui("ui.kind.vakken.topografie.palma")];
-const REGIO_HOOFDSTAD_ES: Record<string, string> = {
-  "Andalusië": ui("ui.kind.vakken.topografie.sevilla"), "Aragón": ui("ui.kind.vakken.topografie.zaragoza"), "Asturië": ui("ui.kind.vakken.topografie.oviedo"), Balearen: ui("ui.kind.vakken.topografie.palma"), "Cantabrië": ui("ui.kind.vakken.topografie.santander"),
-  "Castilië-La Mancha": ui("ui.kind.vakken.topografie.toledo"), "Catalonië": ui("ui.kind.vakken.topografie.barcelona"), Extremadura: ui("ui.kind.vakken.topografie.merida"), "Galicië": ui("ui.kind.vakken.topografie.santiago_de_compostela"),
-  "La Rioja": ui("ui.kind.vakken.topografie.logrono"), Madrid: ui("ui.kind.vakken.topografie.madrid"), Murcia: ui("ui.kind.vakken.topografie.murcia"), Navarra: ui("ui.kind.vakken.topografie.pamplona"), Baskenland: ui("ui.kind.vakken.topografie.vitoria_gasteiz"), Valencia: ui("ui.kind.vakken.topografie.valencia"),
+const LANDEN: Record<TopoLand, LandInfo> = {
+  NL: {
+    kaart: KAART_NL, soort: "provincie", vlag: "🇳🇱", naam: ui(T("nederland")), euId: "Netherlands",
+    jong: ["Fryslân", "Zeeland", "Limburg", "Noord-Holland", "Groningen", "Noord-Brabant", "Gelderland", "Zuid-Holland"],
+    hoofdstad: { Groningen: K("groningen"), "Fryslân": K("leeuwarden"), Drenthe: K("assen"), Overijssel: K("zwolle"), Flevoland: K("lelystad"),
+      Gelderland: K("arnhem"), Utrecht: K("utrecht"), "Noord-Holland": K("haarlem"), "Zuid-Holland": K("den_haag"), Zeeland: K("middelburg"),
+      "Noord-Brabant": "'s-Hertogenbosch", Limburg: K("maastricht") },
+    stadIn: { [K("amsterdam")]: "Noord-Holland", [K("rotterdam")]: "Zuid-Holland", [K("den_haag")]: "Zuid-Holland", [K("utrecht")]: "Utrecht",
+      [K("eindhoven")]: "Noord-Brabant", [K("groningen")]: "Groningen", [K("maastricht")]: "Limburg", [K("zwolle")]: "Overijssel",
+      [K("arnhem")]: "Gelderland", [K("leeuwarden")]: "Fryslân", [K("middelburg")]: "Zeeland", "'s-Hertogenbosch": "Noord-Brabant",
+      [K("haarlem")]: "Noord-Holland", [K("lelystad")]: "Flevoland", [K("assen")]: "Drenthe", [K("nijmegen")]: "Gelderland",
+      [K("enschede")]: "Overijssel", [K("tilburg")]: "Noord-Brabant", [K("breda")]: "Noord-Brabant", [K("almere")]: "Flevoland" },
+    groot: ["amsterdam", "rotterdam", "den_haag", "utrecht", "eindhoven", "groningen", "maastricht"].map(K),
+    zee: { vraag: ui(T("tik_op_de_noordzee")), uitleg: ui(T("nederland_ligt_aan_de_noordzee")) },
+    kort: ui(T("dit_is_nederland_het_is")),
+  },
+  ES: {
+    kaart: KAART_ES, soort: "regio", vlag: "🇪🇸", naam: ui(T("spanje")), euId: "Spain",
+    jong: KAART_ES.gebieden.filter((g) => g.g >= 160).map((g) => g.id),
+    hoofdstad: { "Andalucía": K("sevilla"), "Aragón": K("zaragoza"), Asturias: ui(T("oviedo")), "Islas Baleares": K("palma"), Cantabria: ui(T("santander")),
+      "Castilla-La Mancha": K("toledo"), "Cataluña": K("barcelona"), Extremadura: ui(T("merida")), Galicia: K("santiago_de_compostela"),
+      "La Rioja": ui(T("logrono")), Madrid: K("madrid"), Murcia: K("murcia"), "Foral de Navarra": ui(T("pamplona")), "País Vasco": ui(T("vitoria_gasteiz")),
+      Valenciana: K("valencia") },
+    stadIn: { [K("madrid")]: "Madrid", [K("barcelona")]: "Cataluña", [K("valencia")]: "Valenciana", [K("sevilla")]: "Andalucía", [K("malaga")]: "Andalucía",
+      [K("bilbao")]: "País Vasco", [K("zaragoza")]: "Aragón", [K("granada")]: "Andalucía", [K("palma")]: "Islas Baleares", [K("alicante")]: "Valenciana",
+      [K("santiago_de_compostela")]: "Galicia", [K("cordoba")]: "Andalucía", [K("murcia")]: "Murcia", [K("salamanca")]: "Castilla y León", [K("toledo")]: "Castilla-La Mancha" },
+    groot: ["madrid", "barcelona", "valencia", "sevilla", "malaga", "bilbao", "zaragoza"].map(K),
+    zee: { vraag: ui(T("tik_op_de_zee")), uitleg: ui(T("spanje_ligt_aan_zee")) },
+    kort: ui(T("dit_is_spanje_er_is")),
+  },
+  DE: {
+    kaart: KAART_DE, soort: "deelstaat", vlag: "🇩🇪", naam: ui(T("duitsland")), euId: "Germany",
+    jong: ["Bayern", "Baden-Württemberg", "Niedersachsen", "Nordrhein-Westfalen", "Hessen", "Sachsen", "Brandenburg", "Mecklenburg-Vorpommern", "Schleswig-Holstein"],
+    hoofdstad: { "Baden-Württemberg": K("stuttgart"), Bayern: K("muenchen"), Berlin: K("berlijn"), Brandenburg: K("potsdam"), Bremen: K("bremen"),
+      Hamburg: K("hamburg"), Hessen: K("wiesbaden"), "Mecklenburg-Vorpommern": K("schwerin"), Niedersachsen: K("hannover"),
+      "Nordrhein-Westfalen": K("duesseldorf"), "Rheinland-Pfalz": K("mainz"), Saarland: K("saarbruecken"), Sachsen: K("dresden"),
+      "Sachsen-Anhalt": K("maagdenburg"), "Schleswig-Holstein": K("kiel"), "Thüringen": K("erfurt") },
+    stadIn: { [K("muenchen")]: "Bayern", [K("neurenberg")]: "Bayern", [K("keulen")]: "Nordrhein-Westfalen", [K("dortmund")]: "Nordrhein-Westfalen",
+      [K("duesseldorf")]: "Nordrhein-Westfalen", [K("aken")]: "Nordrhein-Westfalen", [K("frankfurt")]: "Hessen", [K("stuttgart")]: "Baden-Württemberg",
+      [K("leipzig")]: "Sachsen", [K("dresden")]: "Sachsen", [K("hannover")]: "Niedersachsen", [K("kiel")]: "Schleswig-Holstein",
+      [K("potsdam")]: "Brandenburg", [K("erfurt")]: "Thüringen", [K("maagdenburg")]: "Sachsen-Anhalt", [K("schwerin")]: "Mecklenburg-Vorpommern" },
+    groot: ["berlijn", "hamburg", "muenchen", "keulen", "frankfurt", "stuttgart", "duesseldorf", "leipzig"].map(K),
+    zee: { vraag: ui(T("tik_op_de_noordzee_of_oostzee")), uitleg: ui(T("duitsland_ligt_aan_twee_zeeen")) },
+    kort: ui(T("dit_is_duitsland")),
+  },
+  GB: {
+    kaart: KAART_GB, soort: "regio", vlag: "🇬🇧", naam: ui(T("verenigd_koninkrijk")), euId: "United Kingdom",
+    jong: ["Scotland", "Wales", "Northern Ireland", "South West", "North West", "East", "Greater London"],
+    hoofdstad: { Scotland: K("edinburgh"), Wales: K("cardiff"), "Northern Ireland": K("belfast") },
+    stadIn: { [K("londen")]: "Greater London", [K("edinburgh")]: "Scotland", [K("glasgow")]: "Scotland", [K("aberdeen")]: "Scotland",
+      [K("cardiff")]: "Wales", [K("belfast")]: "Northern Ireland", [K("birmingham")]: "West Midlands", [K("manchester")]: "North West",
+      [K("liverpool")]: "North West", [K("leeds")]: "Yorkshire and the Humber", [K("sheffield")]: "Yorkshire and the Humber",
+      [K("newcastle")]: "North East", [K("bristol")]: "South West", [K("plymouth")]: "South West", [K("nottingham")]: "East Midlands",
+      [K("cambridge")]: "East", [K("oxford")]: "South East", [K("brighton")]: "South East" },
+    groot: ["londen", "edinburgh", "cardiff", "belfast", "birmingham", "manchester", "glasgow", "liverpool"].map(K),
+    zee: { vraag: ui(T("tik_op_de_zee")), uitleg: ui(T("het_vk_is_een_eiland")) },
+    kort: ui(T("dit_is_het_verenigd_koninkrijk")),
+  },
 };
 
 const HOOFDSTAD_EU: Record<string, string> = {
-  Amsterdam: ui("ui.kind.vakken.topografie.nederland"), Madrid: ui("ui.kind.vakken.topografie.spanje"), Parijs: ui("ui.kind.vakken.topografie.frankrijk"), Berlijn: ui("ui.kind.vakken.topografie.duitsland"), Londen: ui("ui.kind.vakken.topografie.verenigd_koninkrijk"),
-  Rome: ui("ui.kind.vakken.topografie.italie"), Brussel: ui("ui.kind.vakken.topografie.belgie"), Lissabon: ui("ui.kind.vakken.topografie.portugal"), Wenen: ui("ui.kind.vakken.topografie.oostenrijk"), Kopenhagen: ui("ui.kind.vakken.topografie.denemarken"), Oslo: ui("ui.kind.vakken.topografie.noorwegen"),
-  Stockholm: ui("ui.kind.vakken.topografie.zweden"), Helsinki: ui("ui.kind.vakken.topografie.finland"), Warschau: ui("ui.kind.vakken.topografie.polen"), Athene: ui("ui.kind.vakken.topografie.griekenland"), Dublin: ui("ui.kind.vakken.topografie.ierland"), Praag: ui("ui.kind.vakken.topografie.tsjechie"),
-  Boedapest: ui("ui.kind.vakken.topografie.hongarije"), Bern: ui("ui.kind.vakken.topografie.zwitserland"), Reykjavik: ui("ui.kind.vakken.topografie.ijsland"),
+  [K("amsterdam")]: ui(T("nederland")), [K("madrid")]: ui(T("spanje")), [K("parijs")]: ui(T("frankrijk")), [K("berlijn")]: ui(T("duitsland")),
+  [K("londen")]: ui(T("verenigd_koninkrijk")), [K("rome")]: ui(T("italie")), [K("brussel")]: ui(T("belgie")), [K("lissabon")]: ui(T("portugal")),
+  [K("wenen")]: ui(T("oostenrijk")), [K("kopenhagen")]: ui(T("denemarken")), [K("oslo")]: ui(T("noorwegen")), [K("stockholm")]: ui(T("zweden")),
+  [K("helsinki")]: ui(T("finland")), [K("warschau")]: ui(T("polen")), [K("athene")]: ui(T("griekenland")), [K("dublin")]: ui(T("ierland")),
+  [K("praag")]: ui(T("tsjechie")), [K("boedapest")]: ui(T("hongarije")), [K("bern")]: ui(T("zwitserland")), [K("reykjavik")]: ui(T("ijsland")),
 };
 
 // --- Kleuters: plaatjes en voorlezen ---
@@ -93,27 +147,28 @@ const KLEUTER: BankVraag[] = [
   [5, ui("ui.kind.vakken.topografie.waar_is_het_het_koudst"), [ui("ui.kind.vakken.topografie.bij_de_noordpool"), ui("ui.kind.vakken.topografie.op_het_strand_in_spanje"), ui("ui.kind.vakken.topografie.bij_de_palmbomen")], ui("ui.kind.vakken.topografie.bij_de_noordpool_en_de")],
 ];
 
-function kleuter(niveau: number): VakVraag[] {
+function kleuter(niveau: number, landen: TopoLand[]): VakVraag[] {
   const q: VakVraag[] = [];
-  const kaart = pak([KAART_WERELD, KAART_NL, KAART_ES]);
-  q.push({ vraag: ui("ui.kind.vakken.topografie.tik_op_het_blauwe_water"), kaart, tik: ["zee"], opties: [], goed: -1,
-    uitleg: kaart === KAART_WERELD ? ui("ui.kind.vakken.topografie.het_blauwe_is_water_de") : ui("ui.kind.vakken.topografie.het_blauwe_is_de_zee") });
-  const land = pak([KAART_WERELD, KAART_NL, KAART_ES].filter((k) => k !== kaart));
-  q.push({ vraag: ui("ui.kind.vakken.topografie.tik_op_het_groene_land"), kaart: land, tik: land.gebieden.map((g) => g.id),
-    opties: [], goed: -1, uitleg: ui("ui.kind.vakken.topografie.het_groene_is_land_daar") });
+  const eigen = landen.map((l) => LANDEN[l].kaart);
+  const kaart = pak([KAART_WERELD, ...eigen]);
+  q.push({ vraag: ui(T("tik_op_het_blauwe_water")), kaart, tik: ["zee"], opties: [], goed: -1,
+    uitleg: kaart === KAART_WERELD ? ui(T("het_blauwe_is_water_de")) : ui(T("het_blauwe_is_de_zee")) });
+  const land = pak([KAART_WERELD, ...eigen].filter((k) => k !== kaart));
+  q.push({ vraag: ui(T("tik_op_het_groene_land")), kaart: land, tik: land.gebieden.map((g) => g.id),
+    opties: [], goed: -1, uitleg: ui(T("het_groene_is_land_daar")) });
+  const keuze = (l: TopoLand, ander: TopoLand[]) => maakOpties([l, ...ander].map((x) => `${LANDEN[x].vlag} ${LANDEN[x].naam}`));
+  const anderen = (l: TopoLand, n: number) => schud((["NL", "ES", "DE", "GB"] as TopoLand[]).filter((x) => x !== l)).slice(0, n);
   if (niveau >= 3) {
-    const nl = Math.random() < 0.5;
-    q.push({ vraag: ui("ui.kind.vakken.topografie.welk_land_is_dit"), kaart: nl ? KAART_NL : KAART_ES, silhouet: true,
-      ...maakOpties(nl ? ["🇳🇱 Nederland", "🇪🇸 Spanje", "🇩🇪 Duitsland"] : ["🇪🇸 Spanje", "🇳🇱 Nederland", "🇩🇪 Duitsland"]),
-      uitleg: nl ? ui("ui.kind.vakken.topografie.dit_is_nederland_het_is") : ui("ui.kind.vakken.topografie.dit_is_spanje_er_is") });
+    const l = pak(landen);
+    q.push({ vraag: ui(T("welk_land_is_dit")), kaart: LANDEN[l].kaart, silhouet: true, ...keuze(l, anderen(l, 2)), uitleg: LANDEN[l].kort });
   }
-  if (niveau >= 4) q.push({ vraag: ui("ui.kind.vakken.topografie.tik_op_het_ijs_onderaan"), kaart: KAART_WERELD,
-    tik: [gebied(KAART_WERELD, "Antarctica").id], opties: [], goed: -1, uitleg: ui("ui.kind.vakken.topografie.onderaan_ligt_antarctica_met_heel") });
+  if (niveau >= 4) q.push({ vraag: ui(T("tik_op_het_ijs_onderaan")), kaart: KAART_WERELD,
+    tik: [gebied(KAART_WERELD, "Antarctica").id], opties: [], goed: -1, uitleg: ui(T("onderaan_ligt_antarctica_met_heel")) });
   if (niveau >= 5) {
-    const g = gebied(KAART_EUROPA, pak([ui("ui.kind.vakken.topografie.nederland"), ui("ui.kind.vakken.topografie.spanje")]));
-    q.push({ vraag: ui("ui.kind.vakken.topografie.welk_land_is_geel"), kaart: KAART_EUROPA, kleuren: { [g.id]: "doel" },
-      ...maakOpties(g.naam === "Nederland" ? ["🇳🇱 Nederland", "🇪🇸 Spanje"] : ["🇪🇸 Spanje", "🇳🇱 Nederland"]),
-      uitleg: g.naam === "Nederland" ? ui("ui.kind.vakken.topografie.nederland_is_klein_en_ligt") : ui("ui.kind.vakken.topografie.spanje_is_groot_en_ligt") });
+    const l = pak(landen);
+    const g = gebied(KAART_EUROPA, LANDEN[l].euId);
+    q.push({ vraag: ui(T("welk_land_is_geel")), kaart: KAART_EUROPA, kleuren: { [g.id]: "doel" }, ...keuze(l, anderen(l, 1)),
+      uitleg: uiv(T("dit_is_land_in_europa"), { naam: LANDEN[l].naam }) });
   }
   return q;
 }
@@ -121,70 +176,81 @@ function kleuter(niveau: number): VakVraag[] {
 // --- Generators per leeftijdsgroep: [niveau, maak een vraag] ---
 type Gen = [number, () => VakVraag];
 
-const werelddeelTik: Gen[] = [[1, () => tik(KAART_WERELD, gebied(KAART_WERELD, pak(WERELDDELEN.slice(0, 6))))]];
-const zeeNL: Gen = [3, () => ({ vraag: ui("ui.kind.vakken.topografie.tik_op_de_noordzee"), kaart: KAART_NL, tik: ["zee"], opties: [], goed: -1, uitleg: ui("ui.kind.vakken.topografie.nederland_ligt_aan_de_noordzee") })];
-
-const GENS: Record<Exclude<AgeBand, "3-5">, Gen[]> = {
-  "6-7": [
-    ...werelddeelTik,
-    [1, () => ({ vraag: ui("ui.kind.vakken.topografie.tik_op_de_zee"), kaart: KAART_WERELD, tik: ["zee"], opties: [], goed: -1, uitleg: ui("ui.kind.vakken.topografie.ruim_twee_derde_van_de") })],
-    [2, () => wijs(KAART_WERELD, gebied(KAART_WERELD, pak(WERELDDELEN.slice(0, 6))), KAART_WERELD.gebieden, 3, "werelddeel")],
-    [2, () => tekst("In welk werelddeel liggen Nederland en Spanje?", "Europa", WERELDDELEN, 3, "Nederland en Spanje liggen allebei in Europa.")],
-    zeeNL,
-    [3, () => { const groot = [ui("ui.kind.vakken.topografie.friesland"), ui("ui.kind.vakken.topografie.zeeland"), ui("ui.kind.vakken.topografie.limburg"), ui("ui.kind.vakken.topografie.noord_holland"), ui("ui.kind.vakken.topografie.groningen"), ui("ui.kind.vakken.topografie.noord_brabant"), ui("ui.kind.vakken.topografie.gelderland")].map((n) => gebied(KAART_NL, n));
-      return wijs(KAART_NL, pak(groot), groot, 3, "gebied"); }],
-    [4, () => tik(KAART_NL, gebied(KAART_NL, pak([ui("ui.kind.vakken.topografie.friesland"), ui("ui.kind.vakken.topografie.zeeland"), ui("ui.kind.vakken.topografie.limburg"), ui("ui.kind.vakken.topografie.noord_holland"), ui("ui.kind.vakken.topografie.groningen"), ui("ui.kind.vakken.topografie.noord_brabant"), ui("ui.kind.vakken.topografie.gelderland"), ui("ui.kind.vakken.topografie.zuid_holland")])))],
-    [4, () => tik(KAART_EUROPA, gebied(KAART_EUROPA, "Spanje"), ui("ui.kind.vakken.topografie.spanje_is_groot_en_ligt_2"))],
-    [5, () => wijs(KAART_NL, pak(KAART_NL.gebieden), KAART_NL.gebieden, 4, "gebied")],
-    [5, () => welkeStad(KAART_NL, pak(GROTE_STEDEN_NL.slice(0, 4)), GROTE_STEDEN_NL.slice(0, 4), 3)],
-  ],
-  "8-9": [
-    [1, () => wijs(KAART_NL, pak(KAART_NL.gebieden), KAART_NL.gebieden, 4, "gebied")],
-    [1, () => tik(KAART_WERELD, gebied(KAART_WERELD, pak(WERELDDELEN)))],
-    [2, () => tik(KAART_NL, pak(KAART_NL.gebieden))],
-    zeeNL,
-    [3, () => { const p = pak(Object.keys(PROVINCIEHOOFDSTAD)); const h = PROVINCIEHOOFDSTAD[p];
-      return tekst(`Wat is de hoofdstad van ${p}?`, h, Object.values(PROVINCIEHOOFDSTAD), 4, `De hoofdstad van ${p} is ${h}.`); }],
-    [3, () => { const h = pak(Object.values(PROVINCIEHOOFDSTAD)); return welkeStad(KAART_NL, h, Object.values(PROVINCIEHOOFDSTAD), 4); }],
-    [4, () => { const s = pak(Object.keys(STAD_PROVINCIE)); return stadIn(KAART_NL, s, STAD_PROVINCIE[s], "provincie"); }],
+function gens(band: Exclude<AgeBand, "3-5">, landen: TopoLand[]): Gen[] {
+  const L = () => LANDEN[pak(landen)];
+  const werelddeel = () => gebied(KAART_WERELD, pak(WERELDDEEL_ID.slice(0, 6)));
+  const jong = (l: LandInfo) => l.jong.map((id) => gebied(l.kaart, id));
+  const hoofdsteden = (l: LandInfo) => Object.entries(l.hoofdstad);
+  const zee: Gen = [3, () => { const l = L(); return l.zee ? { vraag: l.zee.vraag, kaart: l.kaart, tik: ["zee"], opties: [], goed: -1, uitleg: l.zee.uitleg } : tik(l.kaart, pak(jong(l))); }];
+  const hoofdstadVraag: Gen = [3, () => { const l = L(); const [id, h] = pak(hoofdsteden(l)); const g = gebied(l.kaart, id);
+    return tekst(uiv(T(`hoofdstad_van.${l.soort}`), { naam: g.naam }), h, Object.values(l.hoofdstad).concat(l.groot), 4, uiv(T("de_hoofdstad_van_naam_is"), { naam: g.naam, stad: h })); }];
+  const stadInVraag: Gen = [4, () => { const l = L(); const s = pak(Object.keys(l.stadIn)); return stadIn(l.kaart, s, l.stadIn[s], l.soort); }];
+  const welkeGroteStad = (lv: number): Gen => [lv, () => { const l = L(); const g = l.groot.filter((s) => l.kaart.punten.some((p) => p.naam === s)); return welkeStad(l.kaart, pak(g), g, 4); }];
+  if (band === "6-7") return [
+    [1, () => tik(KAART_WERELD, werelddeel())],
+    [1, () => ({ vraag: ui(T("tik_op_de_zee")), kaart: KAART_WERELD, tik: ["zee"], opties: [], goed: -1, uitleg: ui(T("ruim_twee_derde_van_de")) })],
+    [2, () => wijs(KAART_WERELD, werelddeel(), KAART_WERELD.gebieden, 3, "werelddeel")],
+    [2, () => { const l = L(); return tekst(uiv(T("in_welk_werelddeel_ligt_naam"), { naam: l.naam }), WERELDDELEN[0], WERELDDELEN, 3, uiv(T("naam_ligt_in_europa"), { naam: l.naam })); }],
+    zee,
+    [3, () => { const l = L(); const j = jong(l); return wijs(l.kaart, pak(j), j, 3, l.soort); }],
+    [4, () => { const l = L(); return tik(l.kaart, pak(jong(l))); }],
+    [4, () => { const l = L(); return tik(KAART_EUROPA, gebied(KAART_EUROPA, l.euId), uiv(T("dit_is_land_in_europa"), { naam: l.naam })); }],
+    [5, () => { const l = L(); return wijs(l.kaart, pak(l.kaart.gebieden), l.kaart.gebieden, 4, l.soort); }],
+    welkeGroteStad(5),
+  ];
+  if (band === "8-9") return [
+    [1, () => { const l = L(); return wijs(l.kaart, pak(l.kaart.gebieden), l.kaart.gebieden, 4, l.soort); }],
+    [1, () => tik(KAART_WERELD, gebied(KAART_WERELD, pak(WERELDDEEL_ID)))],
+    [2, () => { const l = L(); return tik(l.kaart, pak(l.kaart.gebieden)); }],
+    zee,
+    hoofdstadVraag,
+    [3, () => { const l = L(); const h = Object.values(l.hoofdstad).filter((s) => l.kaart.punten.some((p) => p.naam === s));
+      return h.length >= 3 ? welkeStad(l.kaart, pak(h), h, 4) : welkeStad(l.kaart, pak(l.groot), l.groot, 4); }],
+    stadInVraag,
     [4, () => welkeStad(KAART_WERELD, pak(OCEANEN.slice(0, 3)), OCEANEN, 3, "oceaan")],
-    [5, () => wijs(KAART_ES, pak(KAART_ES.gebieden.filter((g) => g.g >= 160)), KAART_ES.gebieden, 4, "gebied")],
-    [5, () => welkeStad(KAART_ES, pak(GROTE_STEDEN_ES), GROTE_STEDEN_ES, 4)],
-  ],
-  "10-12": [
+    welkeGroteStad(5),
+    [5, () => tik(KAART_EUROPA, pak(vraagbaar(KAART_EUROPA).filter((g) => g.g >= 120)))],
+  ];
+  return [
     [1, () => tik(KAART_EUROPA, pak(vraagbaar(KAART_EUROPA).filter((g) => g.g >= 90)))],
     [1, () => wijs(KAART_WERELD, pak(KAART_WERELD.gebieden), KAART_WERELD.gebieden, 4, "werelddeel")],
     [2, () => wijs(KAART_EUROPA, pak(vraagbaar(KAART_EUROPA)), vraagbaar(KAART_EUROPA), 4, "land")],
     [2, () => tik(KAART_EUROPA, pak(vraagbaar(KAART_EUROPA).filter((g) => g.g >= 60)))],
     [3, () => { const h = pak(Object.keys(HOOFDSTAD_EU)); return welkeStad(KAART_EUROPA, h, Object.keys(HOOFDSTAD_EU), 4, "hoofdstad"); }],
     [3, () => { const h = pak(Object.keys(HOOFDSTAD_EU)); const l = HOOFDSTAD_EU[h];
-      return tekst(`Wat is de hoofdstad van ${l}?`, h, Object.keys(HOOFDSTAD_EU), 4, `De hoofdstad van ${l} is ${h}.`); }],
-    [4, () => tik(KAART_ES, pak(KAART_ES.gebieden.filter((g) => g.g >= 100)))],
-    [4, () => wijs(KAART_ES, pak(KAART_ES.gebieden), KAART_ES.gebieden, 4, "gebied")],
-    [5, () => { const s = pak(Object.keys(STAD_REGIO_ES)); return stadIn(KAART_ES, s, STAD_REGIO_ES[s], "regio"); }],
-    [5, () => { const r = pak(Object.keys(REGIO_HOOFDSTAD_ES)); const h = REGIO_HOOFDSTAD_ES[r];
-      return tekst(`Wat is de hoofdstad van de regio ${r}?`, h, Object.values(REGIO_HOOFDSTAD_ES), 4, `De hoofdstad van ${r} is ${h}.`); }],
+      return tekst(uiv(T("hoofdstad_van.land"), { naam: l }), h, Object.keys(HOOFDSTAD_EU), 4, uiv(T("de_hoofdstad_van_naam_is"), { naam: l, stad: h })); }],
+    [4, () => { const l = L(); return tik(l.kaart, pak(l.kaart.gebieden.filter((g) => g.g >= 100).concat(jong(l)))); }],
+    [4, () => { const l = L(); return wijs(l.kaart, pak(l.kaart.gebieden), l.kaart.gebieden, 4, l.soort); }],
+    [5, stadInVraag[1]],
+    [5, hoofdstadVraag[1]],
     [5, () => welkeStad(KAART_WERELD, pak(OCEANEN), OCEANEN, 4, "oceaan")],
-  ],
-};
+  ];
+}
 
 const sleutel = (v: VakVraag) => `${v.vraag}|${v.tik?.join() ?? ""}|${Object.keys(v.kleuren ?? {}).join()}|${v.punt?.naam ?? ""}|${v.opties[v.goed]?.tekst ?? ""}`;
 
-export function topografieRonde(band: AgeBand, niveau: number, n: number): VakVraag[] {
+/** De landen voor Topografie: waar het gezin heen gaat en waar het vandaan komt. Zonder route: Nederland en Spanje. */
+export function topoLanden(route?: { van?: string | null; naar?: string | null } | null): TopoLand[] {
+  const l = [route?.naar, route?.van].filter((x): x is TopoLand => !!x && x in LANDEN);
+  return l.length ? [...new Set(l)] : ["NL", "ES"];
+}
+
+export function topografieRonde(band: AgeBand, niveau: number, n: number, landen: TopoLand[] = ["NL", "ES"]): VakVraag[] {
   if (band === "3-5") {
-    const kaart = schud(kleuter(niveau));
+    const kaart = schud(kleuter(niveau, landen));
     const bank = kiesUitBank(KLEUTER, niveau, n, "nm-vak-topografie-3-5").map(vanBank);
     return schud([...kaart.slice(0, Math.ceil(n / 2)), ...bank.slice(0, n - Math.min(kaart.length, Math.ceil(n / 2)))]);
   }
-  let gens = GENS[band].filter(([lv]) => lv <= niveau);
+  const alle = gens(band, landen);
+  let g = alle.filter(([lv]) => lv <= niveau);
   const out: VakVraag[] = [];
   const gezien = new Set<string>();
   let guard = 0;
   while (out.length < n && guard++ < 300) {
     // Te weinig verschillende vragen? Dan ook vragen van het niveau erboven.
-    if (guard % 60 === 0) gens = GENS[band].filter(([lv]) => lv <= niveau + guard / 60);
-    const zwaar = gens.filter(([lv]) => lv >= niveau - 1);
-    const [, maak] = pak(Math.random() < 0.75 && zwaar.length ? zwaar : gens);
+    if (guard % 60 === 0) g = alle.filter(([lv]) => lv <= niveau + guard / 60);
+    const zwaar = g.filter(([lv]) => lv >= niveau - 1);
+    const [, maak] = pak(Math.random() < 0.75 && zwaar.length ? zwaar : g);
     const v = maak();
     if (!v.vraag) continue;
     const s = sleutel(v);
