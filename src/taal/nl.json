@@ -7292,6 +7292,8 @@
     "ui.comp.taalherstart.uitleg": "De app staat nu op {taal}. Start de app opnieuw, dan staat alles in die taal.",
     "ui.comp.taalherstart.knop": "App opnieuw starten",
     "ui.comp.taalherstart.later": "Later",
-    "ui.comp.talen.eigen_taal_ingesteld": "Voor jou zelf staat bij 🌍 Mijn talen een eigen taal: {a}. Kies daar \"Zoals het gezin\" om ook deze taal te krijgen."
+    "ui.comp.talen.eigen_taal_ingesteld": "Voor jou zelf staat bij 🌍 Mijn talen een eigen taal: {a}. Kies daar \"Zoals het gezin\" om ook deze taal te krijgen.",
+    "ui.kind.tekenen.tekenen.ga_door_zonder_foto": "Ga door zonder foto ➡️",
+    "ui.kind.tekenen.tekenen.zonder_foto_niet_verstuurd": "Zonder foto: je tekening is niet naar papa en mama gestuurd."
   }
 }

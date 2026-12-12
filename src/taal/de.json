@@ -7090,6 +7090,8 @@
     "ui.comp.taalherstart.uitleg": "Die App ist jetzt auf {taal} eingestellt. Starte die App neu, dann ist alles in dieser Sprache.",
     "ui.comp.taalherstart.knop": "App neu starten",
     "ui.comp.taalherstart.later": "Später",
-    "ui.comp.talen.eigen_taal_ingesteld": "Unter 🌍 Meine Sprachen hast du eine eigene Sprache: {a}. Wähle dort „Wie die Familie“, um auch diese Sprache zu bekommen."
+    "ui.comp.talen.eigen_taal_ingesteld": "Unter 🌍 Meine Sprachen hast du eine eigene Sprache: {a}. Wähle dort „Wie die Familie“, um auch diese Sprache zu bekommen.",
+    "ui.kind.tekenen.tekenen.ga_door_zonder_foto": "Ohne Foto weiter ➡️",
+    "ui.kind.tekenen.tekenen.zonder_foto_niet_verstuurd": "Ohne Foto: Dein Bild wurde nicht an Mama und Papa geschickt."
   }
 }

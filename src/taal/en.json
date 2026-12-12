@@ -7088,6 +7088,8 @@
     "ui.comp.taalherstart.uitleg": "The app is now set to {taal}. Restart the app to see everything in this language.",
     "ui.comp.taalherstart.knop": "Restart the app",
     "ui.comp.taalherstart.later": "Later",
-    "ui.comp.talen.eigen_taal_ingesteld": "Under 🌍 My languages you have your own language: {a}. Choose \"Same as the family\" there to use this language too."
+    "ui.comp.talen.eigen_taal_ingesteld": "Under 🌍 My languages you have your own language: {a}. Choose \"Same as the family\" there to use this language too.",
+    "ui.kind.tekenen.tekenen.ga_door_zonder_foto": "Carry on without a photo ➡️",
+    "ui.kind.tekenen.tekenen.zonder_foto_niet_verstuurd": "No photo: your drawing hasn't been sent to Mum and Dad."
   }
 }
