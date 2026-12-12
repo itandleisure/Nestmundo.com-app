@@ -7,7 +7,8 @@
 //   prijzen      ingelogd: de prijzen uit Stripe (per jaar, per maand, founder) en of er nog founder-plekken zijn
 //   afrekenen    ouder: betaalpagina van Stripe voor { family_id, plan: "jaar" | "maand" | "founder" }
 //   beheren      ouder: Stripe-klantportaal voor { family_id } (betaalwijze wijzigen, facturen, opzeggen)
-//   klaarzetten  beheerder: maakt de producten en prijzen in Stripe aan als ze er nog niet zijn (eenmalig)
+//   klaarzetten  beheerder: maakt de producten en prijzen in Stripe aan als ze er nog niet zijn
+// Ontbreken de prijzen in Stripe, dan maakt `prijzen` ze zelf aan (de eerste keer dat iemand het abonnementsscherm opent).
 // Prijzen staan niet in de app: de app en de website vragen ze hier op. Stripe herkent ze aan hun lookup key.
 //
 // In te stellen (Supabase → Edge Functions → Secrets): STRIPE_SECRET_KEY (dezelfde als voor de coaches).
@@ -44,7 +45,30 @@ const LOPEND = ["active", "trialing", "past_due", "unpaid", "incomplete"];
 type Prijs = { id: string; lookup_key: string; unit_amount: number; currency: string; recurring: { interval: string } | null };
 type Lijst<T> = { data: T[]; has_more: boolean };
 
+/** Maakt de producten en prijzen aan die nog niet in Stripe staan. Veilig om vaker te doen. */
+async function klaarzetten(al: Record<string, Prijs>): Promise<string[]> {
+  const gemaakt: string[] = [];
+  for (const x of PRODUCTEN) {
+    if (al[x.sleutel]) continue;
+    const prod = await stripe<{ id: string }>("products", {
+      name: x.naam, tax_code: "txcd_10103000", metadata: { nestmundo: x.sleutel, pro: String(x.pro) },
+    }, { idempotency: `product-${x.sleutel}` });
+    await stripe("prices", {
+      product: prod.id, currency: "eur", unit_amount: x.bedrag, recurring: { interval: x.interval },
+      tax_behavior: "inclusive", lookup_key: x.sleutel, nickname: x.naam,
+    }, { idempotency: `prijs-${x.sleutel}` });
+    gemaakt.push(x.sleutel);
+  }
+  return gemaakt;
+}
+
+/** De prijzen uit Stripe. De eerste keer (lege Stripe) worden ze eerst aangemaakt. */
 async function prijzen(): Promise<Record<string, Prijs>> {
+  const al = await prijzenLezen();
+  return (await klaarzetten(al)).length ? await prijzenLezen() : al;
+}
+
+async function prijzenLezen(): Promise<Record<string, Prijs>> {
   const qs = new URLSearchParams();
   for (const p of PRODUCTEN) qs.append("lookup_keys[]", p.sleutel);
   qs.append("active", "true");
@@ -152,19 +176,8 @@ Deno.serve(async (req) => {
       case "klaarzetten": {
         const admin = await rpcAlsGebruiker<boolean>(req, "is_platform_admin", {}).catch(() => false);
         if (!admin) return json(req, { error: "geen_toegang" }, 403);
-        const al = await prijzen();
-        const gemaakt: string[] = [];
-        for (const x of PRODUCTEN) {
-          if (al[x.sleutel]) continue;
-          const prod = await stripe<{ id: string }>("products", {
-            name: x.naam, tax_code: "txcd_10103000", metadata: { nestmundo: x.sleutel, pro: String(x.pro) },
-          }, { idempotency: `product-${x.sleutel}` });
-          await stripe("prices", {
-            product: prod.id, currency: "eur", unit_amount: x.bedrag, recurring: { interval: x.interval },
-            tax_behavior: "inclusive", lookup_key: x.sleutel, nickname: x.naam,
-          }, { idempotency: `prijs-${x.sleutel}` });
-          gemaakt.push(x.sleutel);
-        }
+        const al = await prijzenLezen();
+        const gemaakt = await klaarzetten(al);
         return json(req, { gemaakt, al: Object.keys(al) });
       }
     }
