@@ -27,7 +27,7 @@ function husselen(n: number, stappen: number): number[] {
 }
 
 // Drie eigen plaatjes, met code getekend (viewBox 300x300).
-function Plaatje({ soort }: { soort: number }) {
+export function Plaatje({ soort }: { soort: number }) {
   if (soort === 1) return <g>
     <rect width="300" height="300" fill="#a9d0f0" /><circle cx="230" cy="70" r="34" fill="#efc56b" />
     <path d="M0 200q75-30 150 0t150 0v100H0z" fill="#3d8fd1" /><path d="M0 230q75-25 150 0t150 0v70H0z" fill="#1f4e79" />
