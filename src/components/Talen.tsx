@@ -1,9 +1,13 @@
 import { useState } from "react";
 import { errText, supabase, type Family, type Member } from "../lib/supabase";
-import { LANGS } from "../lib/lang";
+import { talen } from "../lib/lang";
+import { taalCodes } from "../lib/taalpakket";
 
-const name = (k?: string | null) => LANGS.find((l) => l.key === k);
+const name = (k?: string | null) => talen().find((l) => l.key === k);
 const label = (k?: string | null) => { const l = name(k); return l ? `${l.flag} ${l.label}` : "—"; };
+
+// Bij "leert": Spaans en Engels vooraan, zoals altijd.
+const leerOpties = () => [...taalCodes()].sort((a, b) => Number(b !== "nl") - Number(a !== "nl"));
 
 function Keuze({ value, onChange, opties, leeg }: {
   value: string | null; onChange: (v: string | null) => void; opties: readonly string[]; leeg?: string;
@@ -35,9 +39,9 @@ export function GezinTalen({ family, onSaved }: { family: Family; onSaved: () =>
       <h2>🌍 Talen van het gezin</h2>
       <p className="muted">Geldt voor iedereen, behalve voor wie hieronder of bij Leerstof een eigen taal heeft gekozen.</p>
       <label>Taal van de app (voorlezen, spelletjes)</label>
-      <Keuze value={lang} onChange={(v) => save(v ?? "nl", learn)} opties={["nl", "es", "en"]} />
+      <Keuze value={lang} onChange={(v) => save(v ?? "nl", learn)} opties={taalCodes()} />
       <label style={{ marginTop: ".75rem" }}>Taal die jullie leren (woordjes, winkeltje)</label>
-      <Keuze value={learn} onChange={(v) => save(lang, v)} opties={["es", "en", "nl"]} />
+      <Keuze value={learn} onChange={(v) => save(lang, v)} opties={leerOpties()} />
       {err && <div className="error">{err}</div>}
       {msg && <div className="ok">{msg}</div>}
     </div>
@@ -60,9 +64,9 @@ export function PersoonTalen({ member, family, title, onSaved }: { member: Membe
     <div className="card">
       <h2>{title}</h2>
       <label>Taal van de app (voorlezen, spelletjes)</label>
-      <Keuze value={lang} onChange={(v) => save(v, learn)} opties={["nl", "es", "en"]} leeg={`Zoals het gezin (${label(family?.language)})`} />
+      <Keuze value={lang} onChange={(v) => save(v, learn)} opties={taalCodes()} leeg={`Zoals het gezin (${label(family?.language)})`} />
       <label style={{ marginTop: ".75rem" }}>Leert</label>
-      <Keuze value={learn} onChange={(v) => save(lang, v)} opties={["es", "en", "nl"]} leeg={`Zoals het gezin (${label(family?.learn_language)})`} />
+      <Keuze value={learn} onChange={(v) => save(lang, v)} opties={leerOpties()} leeg={`Zoals het gezin (${label(family?.learn_language)})`} />
       {err && <div className="error">{err}</div>}
       {msg && <div className="ok">{msg}</div>}
     </div>

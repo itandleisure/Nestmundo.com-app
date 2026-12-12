@@ -1,3 +1,4 @@
+import { talen } from "../../lib/lang";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { errText, supabase, type Member } from "../../lib/supabase";
@@ -7,11 +8,6 @@ import TopBar from "../../components/TopBar";
 import { LandKeuze } from "../../components/LandKeuze";
 import { raadLand, tijdzoneVoor } from "../../lib/tijdzones";
 
-const LANGS = [
-  { key: "nl", label: "Nederlands", flag: "🇳🇱" },
-  { key: "es", label: "Español", flag: "🇪🇸" },
-  { key: "en", label: "English", flag: "🇬🇧" },
-];
 const GOALS = [
   { key: "taal", label: "Kinderen leren een nieuwe taal", emoji: "🗣️" },
   { key: "schermtijd", label: "Schermtijd in balans", emoji: "⏱️" },
@@ -79,11 +75,11 @@ export default function Onboarding() {
           <h1>Welkom bij Nestmundo 👋</h1>
           <p>We stellen je gezin in een paar stappen in. Dat duurt ongeveer drie minuten.</p>
           <label>In welke taal wil je de app gebruiken?</label>
-          <div className="row">{LANGS.map((l) => (
+          <div className="row">{talen().map((l) => (
             <button type="button" key={l.key} className={`chip ${language === l.key ? "on" : ""}`} onClick={() => setLanguage(l.key)}>{l.flag} {l.label}</button>
           ))}</div>
           <label>Welke taal leren de kinderen?</label>
-          <div className="row">{LANGS.map((l) => (
+          <div className="row">{talen().map((l) => (
             <button type="button" key={l.key} className={`chip ${learn === l.key ? "on" : ""}`} onClick={() => setLearn(l.key)}>{l.flag} {l.label}</button>
           ))}</div>
           <p className="muted" style={{ marginTop: ".75rem" }}>De app is in deze eerste versie alleen in het Nederlands. Je keuze bewaren we al.</p>

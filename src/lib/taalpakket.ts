@@ -1,0 +1,105 @@
+// Taalpakketten: alle teksten van één taal bij elkaar (woordjes, winkeltje, woordzoeker, Pixelnest).
+// Een nieuwe taal = een nieuw pakket, geen code. De code kent alleen vaste sleutels, zoals "woord.hond".
+//
+// Waar de teksten vandaan komen, in deze volgorde (de laatste wint):
+// 1. De pakketten die in de app zitten (src/taal/*.json). Werkt altijd, ook zonder internet.
+// 2. De kopie op dit toestel van de laatste versie uit de database.
+// 3. De database (tabel `taalpakketten`). Daar kan een beheerder een tekst verbeteren of een hele taal toevoegen,
+//    zonder nieuwe versie van de app. De app haalt alleen pakketten op waarvan de versie nieuwer is.
+//
+// Ontbreekt een tekst in een taal, dan valt de app terug op Engels en daarna Nederlands.
+// Er gaat niets over het gezin naar de server: de app vraagt alleen de pakketten op.
+import nl from "../taal/nl.json";
+import es from "../taal/es.json";
+import en from "../taal/en.json";
+import { supabase } from "./supabase";
+
+export interface Taalpakket {
+  taal: string;      // "nl", "es", "pt" ...
+  naam: string;      // in de eigen taal: "Español"
+  naam_nl: string;   // in het Nederlands: "Spaans"
+  vlag: string;
+  stem: string;      // taalcode voor de voorleesstem van het toestel: "es-ES"
+  versie?: number;
+  teksten: Record<string, string>;
+}
+
+const INGEBOUWD: Taalpakket[] = [nl, es, en];
+const OPSLAG = "nestmundo.taalpakketten.v1";
+const RESERVE = ["en", "nl"];
+
+const pakketten: Record<string, Taalpakket> = {};
+
+function voegToe(p: Taalpakket) {
+  const basis = INGEBOUWD.find((b) => b.taal === p.taal);
+  pakketten[p.taal] = { ...basis, ...p, teksten: { ...basis?.teksten, ...p.teksten } };
+}
+
+INGEBOUWD.forEach(voegToe);
+function bewaard(): Taalpakket[] {
+  try { return JSON.parse(localStorage.getItem(OPSLAG) ?? "[]"); } catch { return []; }
+}
+bewaard().forEach(voegToe);
+
+export const taalCodes = () => Object.keys(pakketten);
+export const pakket = (taal?: string | null) => (taal ? pakketten[taal] : undefined);
+
+/** De tekst bij een sleutel in een taal. Ontbreekt hij: Engels, dan Nederlands, dan de sleutel zelf. */
+export function tekst(taal: string, sleutel: string): string {
+  const eigen = pakketten[taal]?.teksten[sleutel];
+  if (eigen !== undefined) return eigen;
+  for (const r of RESERVE) { const t = pakketten[r]?.teksten[sleutel]; if (t !== undefined) return t; }
+  return sleutel;
+}
+
+/** Heeft deze taal een eigen tekst voor de sleutel (dus geen reserve)? */
+export const heeftTekst = (taal: string, sleutel: string) => pakketten[taal]?.teksten[sleutel] !== undefined;
+
+/**
+ * Een object waarop elke taal een veld is: `woord.es`, `woord[taal]`. De waarden komen live uit de pakketten,
+ * dus een verbetering uit de database is meteen overal te zien. Vaste velden (emoji, prijs) staan in `vast`.
+ */
+export function meertalig<T extends object>(sleutel: string, vast: T): T & Record<string, string> {
+  const isTaal = (p: string | symbol): p is string => typeof p === "string" && p in pakketten;
+  return new Proxy(vast, {
+    get(t, p, r) {
+      if (p in t || !isTaal(p)) return Reflect.get(t, p, r);
+      return tekst(p, sleutel);
+    },
+    has(t, p) { return p in t || isTaal(p); },
+    ownKeys(t) { return [...Reflect.ownKeys(t), ...taalCodes().filter((c) => !(c in t))]; },
+    getOwnPropertyDescriptor(t, p) {
+      if (p in t) return Reflect.getOwnPropertyDescriptor(t, p);
+      if (isTaal(p)) return { value: tekst(p, sleutel), enumerable: true, configurable: true, writable: false };
+      return undefined;
+    },
+  }) as T & Record<string, string>;
+}
+
+/** Een opzoeklijst per taal, bijvoorbeeld de naam van de taal of de taalcode van de stem. */
+export function perTaal(veld: (p: Taalpakket) => string): Record<string, string> {
+  return new Proxy({} as Record<string, string>, {
+    get: (_, p) => (typeof p === "string" && pakketten[p] ? veld(pakketten[p]) : undefined),
+    has: (_, p) => typeof p === "string" && p in pakketten,
+    ownKeys: () => taalCodes(),
+    getOwnPropertyDescriptor: (_, p) =>
+      typeof p === "string" && pakketten[p] ? { value: veld(pakketten[p]), enumerable: true, configurable: true, writable: false } : undefined,
+  });
+}
+
+/** Nieuwere pakketten uit de database ophalen. Stil: zonder internet of bij een fout blijft alles zoals het was. */
+export async function laadTaalpakketten() {
+  try {
+    const { data: versies, error } = await supabase.from("taalpakketten").select("taal, versie").eq("actief", true);
+    if (error || !versies) return;
+    const opToestel = bewaard();
+    const nieuw = versies.filter((v) => (opToestel.find((b) => b.taal === v.taal)?.versie ?? 0) < v.versie).map((v) => v.taal);
+    if (!nieuw.length) return;
+    const { data, error: fout } = await supabase.from("taalpakketten")
+      .select("taal, naam, naam_nl, vlag, stem, versie, teksten").in("taal", nieuw);
+    if (fout || !data) return;
+    const lijst = [...opToestel.filter((b) => !nieuw.includes(b.taal)), ...(data as Taalpakket[])];
+    try { localStorage.setItem(OPSLAG, JSON.stringify(lijst)); } catch { /* vol: dan volgende keer opnieuw */ }
+    (data as Taalpakket[]).forEach(voegToe);
+  } catch { /* offline */ }
+}

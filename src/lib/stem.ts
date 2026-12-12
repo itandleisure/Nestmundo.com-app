@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { pakket } from "./taalpakket";
 import type { Karakter } from "../huisstijl/karakters";
 
 // Voorlezen met een menselijke stem (ElevenLabs, Eleven v4: Daantje in het Nederlands, Lydia in het Spaans),
@@ -124,7 +125,7 @@ function toestel(t: string, taal: string, snelheid = 0.88) {
   return new Promise<void>((klaar) => {
     if (!("speechSynthesis" in window)) return klaar();
     const u = new SpeechSynthesisUtterance(t);
-    u.lang = BCP47[taal] ?? taal;
+    u.lang = BCP47[taal] ?? pakket(taal)?.stem ?? taal;
     u.rate = snelheid;
     const v = speechSynthesis.getVoices().find((x) => x.lang?.toLowerCase().startsWith(taal));
     if (v) u.voice = v;
