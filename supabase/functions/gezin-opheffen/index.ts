@@ -1,6 +1,7 @@
 // Gezin opheffen (alleen de hoofdouder): alle gegevens, bestanden en inlogs van het gezin worden verwijderd.
 // Zichtbare bijdragen aan de community (foto's bij uitjes, reacties, vragen en antwoorden, aanbevelingen) blijven
-// staan zonder naam of gezin, tenzij de hoofdouder kiest om ook die te wissen (alles_wissen).
+// altijd staan zonder naam of gezin: ze horen bij het uitje en de community. Een keuze om ze bij het opheffen te
+// wissen is er niet meer (een oude app die nog alles_wissen stuurt, wordt genegeerd).
 // Volgorde: controleren -> bewaarde foto's kopiëren naar oud-lid/ -> bestanden weg -> gezin weg in de database
 // (alles hangt eraan) -> inlogs weg.
 // Gebruikt alleen fetch (geen extra pakketten), zodat de functie snel opstart.
@@ -51,8 +52,8 @@ Deno.serve(async (req) => {
   const ik = await fetch(`${URL_}/auth/v1/user`, { headers: { apikey: KEY, Authorization: auth } }).then((r) => r.ok ? r.json() : null).catch(() => null);
   if (!ik?.id) return json(req, { error: "Log opnieuw in en probeer het nog eens." }, 401);
 
-  const body = await req.json().catch(() => null) as { bevestiging?: string; alles_wissen?: boolean } | null;
-  const bewaren = body?.alles_wissen !== true;
+  const body = await req.json().catch(() => null) as { bevestiging?: string } | null;
+  const bewaren = true;
   const voor = await api("/rest/v1/rpc/gezin_opheffen_voorbereiden", "POST", { p_user_id: ik.id, p_bevestiging: body?.bevestiging ?? "" });
   if (!voor.ok) return json(req, { error: "Er ging iets mis. Probeer het later nog eens." }, 500);
   const v = voor.data as { fout?: string; family_id?: string; users?: string[]; tickets?: string[] };
