@@ -2,6 +2,7 @@ import { useState } from "react";
 import { errText, supabase, type Family, type Member } from "../lib/supabase";
 import { talen } from "../lib/lang";
 import { taalCodes, ui, uiv } from "../lib/taalpakket";
+import { useSession } from "../lib/session";
 
 const name = (k?: string | null) => talen().find((l) => l.key === k);
 const label = (k?: string | null) => { const l = name(k); return l ? `${l.flag} ${l.label}` : "—"; };
@@ -27,6 +28,9 @@ export function GezinTalen({ family, onSaved }: { family: Family; onSaved: () =>
   const [lang, setLang] = useState<string>(family.language);
   const [learn, setLearn] = useState<string | null>(family.learn_language);
   const [msg, setMsg] = useState(""); const [err, setErr] = useState("");
+  const { member: ik } = useSession();
+  // Heb je zelf een eigen taal gekozen, dan verandert de taal van het gezin jouw schermen niet. Zeg dat erbij.
+  const eigen = ik?.language && ik.language !== lang ? ik.language : null;
   async function save(l: string, le: string | null) {
     setMsg(""); setErr("");
     setLang(l); setLearn(le);
@@ -40,6 +44,7 @@ export function GezinTalen({ family, onSaved }: { family: Family; onSaved: () =>
       <p className="muted">{ui("ui.comp.talen.geldt_voor_iedereen_behalve_voor")}</p>
       <label>{ui("ui.comp.talen.taal_van_de_app_voorlezen")}</label>
       <Keuze value={lang} onChange={(v) => save(v ?? "nl", learn)} opties={taalCodes()} />
+      {eigen && <p className="muted">{uiv("ui.comp.talen.eigen_taal_ingesteld", { a: label(eigen) })}</p>}
       <label style={{ marginTop: ".75rem" }}>{ui("ui.comp.talen.taal_die_jullie_leren_woordjes")}</label>
       <Keuze value={learn} onChange={(v) => save(lang, v)} opties={leerOpties()} />
       {err && <div className="error">{err}</div>}

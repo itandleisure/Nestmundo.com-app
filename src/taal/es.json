@@ -7088,6 +7088,10 @@
     "spel.bessenflipper.tik-om-te-beginnen": "Toca para empezar",
     "spel.bessenflipper.doel": "Meta: {n}",
     "spel.bessenflipper.doel-gehaald": "¡Meta conseguida con {n} puntos!",
-    "spel.bessenflipper.punten": "{n} puntos. ¿Otra vez?"
+    "spel.bessenflipper.punten": "{n} puntos. ¿Otra vez?",
+    "ui.comp.taalherstart.uitleg": "La app está ahora en {taal}. Reinicia la app para verlo todo en este idioma.",
+    "ui.comp.taalherstart.knop": "Reiniciar la app",
+    "ui.comp.taalherstart.later": "Más tarde",
+    "ui.comp.talen.eigen_taal_ingesteld": "En 🌍 Mis idiomas tienes tu propio idioma: {a}. Elige allí «Igual que la familia» para usar también este idioma."
   }
 }

@@ -7288,6 +7288,10 @@
     "spel.bessenflipper.tik-om-te-beginnen": "Tik om te beginnen",
     "spel.bessenflipper.doel": "Doel: {n}",
     "spel.bessenflipper.doel-gehaald": "Doel gehaald met {n} punten!",
-    "spel.bessenflipper.punten": "{n} punten. Nog een keer?"
+    "spel.bessenflipper.punten": "{n} punten. Nog een keer?",
+    "ui.comp.taalherstart.uitleg": "De app staat nu op {taal}. Start de app opnieuw, dan staat alles in die taal.",
+    "ui.comp.taalherstart.knop": "App opnieuw starten",
+    "ui.comp.taalherstart.later": "Later",
+    "ui.comp.talen.eigen_taal_ingesteld": "Voor jou zelf staat bij 🌍 Mijn talen een eigen taal: {a}. Kies daar \"Zoals het gezin\" om ook deze taal te krijgen."
   }
 }

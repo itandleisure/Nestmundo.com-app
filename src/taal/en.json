@@ -7084,6 +7084,10 @@
     "spel.bessenflipper.tik-om-te-beginnen": "Tap to start",
     "spel.bessenflipper.doel": "Goal: {n}",
     "spel.bessenflipper.doel-gehaald": "Goal reached with {n} points!",
-    "spel.bessenflipper.punten": "{n} points. One more go?"
+    "spel.bessenflipper.punten": "{n} points. One more go?",
+    "ui.comp.taalherstart.uitleg": "The app is now set to {taal}. Restart the app to see everything in this language.",
+    "ui.comp.taalherstart.knop": "Restart the app",
+    "ui.comp.taalherstart.later": "Later",
+    "ui.comp.talen.eigen_taal_ingesteld": "Under 🌍 My languages you have your own language: {a}. Choose \"Same as the family\" there to use this language too."
   }
 }
