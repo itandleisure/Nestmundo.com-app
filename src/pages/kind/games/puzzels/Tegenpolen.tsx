@@ -1,3 +1,4 @@
+import { vertaald } from "../../../../lib/taalpakket";
 import { useEffect, useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import type { RoundResult } from "../../../../lib/gameLevel";
@@ -10,22 +11,10 @@ import { TaalKeuze, Toetsen } from "./Toetsen";
 
 // Tegenpolen: zoek het tegenovergestelde.
 
-const UITLEG_KIES = {
-  nl: "Wat is het tegenovergestelde? Kies het goede antwoord.",
-  en: "What is the opposite? Pick the right answer.",
-  es: "¿Qué es lo contrario? Elige la respuesta correcta.",
-};
-const UITLEG_LADDER = {
-  nl: "Typ bij elk woord het tegenovergestelde. In de gekleurde kolom komt van boven naar beneden nog een woord te staan.",
-  en: "Type the opposite of each word. The coloured column spells another word from top to bottom.",
-  es: "Escribe lo contrario de cada palabra. En la columna de color aparece otra palabra de arriba abajo.",
-};
-const CODES = {
-  nl: " Vakjes met hetzelfde getal hebben dezelfde letter.",
-  en: " Squares with the same number have the same letter.",
-  es: " Las casillas con el mismo número tienen la misma letra.",
-};
-const TEGEN = { nl: "Het tegenovergestelde van", en: "The opposite of", es: "Lo contrario de" };
+const UITLEG_KIES = vertaald("spel.tegenpolen.wat-is-het-tegenovergestelde-kies-het-go");
+const UITLEG_LADDER = vertaald("spel.tegenpolen.typ-bij-elk-woord-het-tegenovergestelde");
+const CODES = vertaald("spel.tegenpolen.vakjes-met-hetzelfde-getal-hebben-dezelf");
+const TEGEN = vertaald("spel.tegenpolen.het-tegenovergestelde-van");
 
 export default function Tegenpolen({ lang = "nl", band = "6-7", startLevel = 1, onRound }: {
   lang?: string; band?: AgeLevel; startLevel?: number; onRound?: (r: RoundResult) => void;
@@ -46,7 +35,7 @@ function Spel({ lang, taal, setTaal, band, startLevel, onRound }: {
   }, onRound);
   const { cfg, vragen, ladder } = ronde.p;
   return (
-    <Kader lang={lang} id="tegenpolen" titel={tx(lang, { nl: "Tegenpolen", en: "Opposites", es: "Contrarios" })} lvl={ronde.lvl}
+    <Kader lang={lang} id="tegenpolen" titel={tx(lang, vertaald("spel.tegenpolen.tegenpolen"))} lvl={ronde.lvl}
       uitleg={tx(lang, cfg.modus === "ladder" ? UITLEG_LADDER : UITLEG_KIES) + (ladder?.codes ? tx(lang, CODES) : "")}
       voorlezen={cfg.modus !== "ladder"} klaar={ronde.result !== null} result={ronde.result} onNieuw={ronde.nieuw}>
       <TaalKeuze taal={taal} onTaal={setTaal} />

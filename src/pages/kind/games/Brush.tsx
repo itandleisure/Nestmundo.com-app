@@ -1,3 +1,4 @@
+import { vertaald } from "../../../lib/taalpakket";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { speak } from "../../../lib/words";
 import type { AgeLevel } from "../../../lib/ageLevel";
@@ -5,7 +6,7 @@ import { MAX_LEVEL } from "../../../lib/ageBands";
 import { SpelKlaar, SpelKop } from "../../../huisstijl/Spel";
 import "./brush.css";
 
-const TITEL = { nl: "Tanden poetsen", en: "Brush the teeth", es: "Cepilla los dientes" };
+const TITEL = vertaald("spel.brush.tanden-poetsen");
 // Tanden poetsen: het kind veegt met de vinger (of muis) over het gebit tot alle aanslag weg is.
 // Alles wordt hier getekend (SVG) en geluid wordt met Web Audio gemaakt, dus het spel heeft
 // geen internet nodig en laadt niets van buiten.

@@ -1,3 +1,4 @@
+import { vertaald } from "../../../../lib/taalpakket";
 import { useMemo, useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import type { RoundResult } from "../../../../lib/gameLevel";
@@ -7,16 +8,8 @@ import { useRonde } from "./ronde";
 
 // Zon en Maan: eigen versie van de puzzel met nullen en enen. Tik op een vakje: zon, maan, leeg.
 
-const UITLEG = {
-  nl: "Tik op een vakje voor een zon of een maan. Nooit drie dezelfde naast of onder elkaar. In elke rij en kolom evenveel zonnen als manen.",
-  en: "Tap a square for a sun or a moon. Never three the same next to or below each other. Every row and column has as many suns as moons.",
-  es: "Toca una casilla para poner un sol o una luna. Nunca tres iguales seguidos. En cada fila y columna, tantos soles como lunas.",
-};
-const UNIEK = {
-  nl: " Twee rijen (of kolommen) mogen niet precies hetzelfde zijn.",
-  en: " Two rows (or columns) may not be exactly the same.",
-  es: " Dos filas (o columnas) no pueden ser exactamente iguales.",
-};
+const UITLEG = vertaald("spel.zonmaan.tik-op-een-vakje-voor-een-zon-of-een-maa");
+const UNIEK = vertaald("spel.zonmaan.twee-rijen-of-kolommen-mogen-niet-precie");
 // Zelf getekend in de logokleuren: een warme zon met draaiende stralen en een maansikkel met sterretjes.
 function Zon() {
   return <svg className="zm-teken" viewBox="0 0 100 100" aria-hidden="true">
@@ -45,7 +38,7 @@ export default function ZonMaan({ lang = "nl", band = "6-7", startLevel = 1, onR
   const ronde = useRonde(startLevel, (l) => maakZonMaan(zonMaanConfig(band, l)), onRound);
   const p = ronde.p;
   return (
-    <Kader lang={lang} id="zonmaan" titel={tx(lang, { nl: "Zon en Maan", en: "Sun and Moon", es: "Sol y Luna" })} lvl={ronde.lvl}
+    <Kader lang={lang} id="zonmaan" titel={tx(lang, vertaald("spel.zonmaan.zon-en-maan"))} lvl={ronde.lvl}
       uitleg={tx(lang, UITLEG) + (p.uniek ? tx(lang, UNIEK) : "")} voorlezen={band === "3-5" || band === "6-7"}
       klaar={ronde.result !== null} result={ronde.result} onNieuw={ronde.nieuw}>
       <Bord key={ronde.id} lang={lang} p={p} onBegin={ronde.begin} onKlaar={ronde.klaar} />

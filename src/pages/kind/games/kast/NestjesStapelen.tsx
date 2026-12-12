@@ -1,3 +1,4 @@
+import { vertaald, vertaaldMet } from "../../../../lib/taalpakket";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Kader, { tx } from "../puzzels/Kader";
 import { useRonde } from "../puzzels/ronde";
@@ -62,17 +63,17 @@ export default function NestjesStapelen({ lang = "nl", band = "6-7", startLevel 
   }, [doe]);
   const start = useRef<[number, number] | null>(null);
   return (
-    <Kader lang={lang} id="nestjesstapelen" titel={tx(lang, { nl: "Nestjes stapelen", en: "Nest stacker", es: "Apila nidos" })} lvl={ronde.lvl}
-      uitleg={tx(lang, { nl: `Veeg over het bord: alle eitjes schuiven mee. Twee dezelfde worden samen één. Kun jij ${ronde.p.doel} maken?`, en: `Swipe the board: all eggs slide. Two the same join into one. Can you make ${ronde.p.doel}?`, es: `Desliza: todos los huevos se mueven. Dos iguales se juntan. ¿Puedes llegar a ${ronde.p.doel}?` })}
+    <Kader lang={lang} id="nestjesstapelen" titel={tx(lang, vertaald("spel.nestjesstapelen.nestjes-stapelen"))} lvl={ronde.lvl}
+      uitleg={tx(lang, vertaaldMet("spel.nestjesstapelen.veeg-over-het-bord-alle-eitjes-schuiven", { a: ronde.p.doel }))}
       voorlezen={leest(band)} klaar={eind !== null} result={ronde.result} onNieuw={ronde.nieuw} rustig={eind === "vast"}
-      klaarTitel={eind === "win" ? tx(lang, { nl: `Je hebt ${ronde.p.doel} gemaakt in ${zetten} zetten!`, en: `You made ${ronde.p.doel} in ${zetten} moves!`, es: `¡Hiciste ${ronde.p.doel} en ${zetten} movimientos!` }) : tx(lang, { nl: "Het bord zit vol. Nog een keer?", en: "The board is full. Again?", es: "El tablero está lleno. ¿Otra vez?" })}
+      klaarTitel={eind === "win" ? tx(lang, vertaaldMet("spel.nestjesstapelen.je-hebt-gemaakt-in-zetten", { a: ronde.p.doel, b: zetten })) : tx(lang, vertaald("spel.nestjesstapelen.het-bord-zit-vol-nog-een-keer"))}
       extra={<div className="ns-pijlen" role="group" aria-label="Schuiven">
         <button onClick={() => doe("op")} aria-label="omhoog">▲</button>
         <button onClick={() => doe("links")} aria-label="links">◀</button>
         <button onClick={() => doe("neer")} aria-label="omlaag">▼</button>
         <button onClick={() => doe("rechts")} aria-label="rechts">▶</button>
       </div>}>
-      <div className="ns-doel"><span>{tx(lang, { nl: "Doel", en: "Goal", es: "Meta" })}</span><Eitje v={ronde.p.doel} /></div>
+      <div className="ns-doel"><span>{tx(lang, vertaald("spel.nestjesstapelen.doel"))}</span><Eitje v={ronde.p.doel} /></div>
       <div className="ks-bord ns-bord"
         onPointerDown={(e) => { start.current = [e.clientX, e.clientY]; }}
         onPointerUp={(e) => {

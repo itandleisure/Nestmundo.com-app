@@ -1,3 +1,4 @@
+import { vertaald, vertaaldMet } from "../../../../lib/taalpakket";
 import { useEffect, useMemo, useState } from "react";
 import Kader, { tx } from "../puzzels/Kader";
 import { useRonde } from "../puzzels/ronde";
@@ -41,11 +42,11 @@ export default function RaadHetWoord({ lang = "nl", band = "6-7", startLevel = 1
     else if (f >= p.levens) ronde.klaar("down");
   }
   const titel = op && !gevonden
-    ? tx(lang, { nl: `Het woord was ${p.woord.toUpperCase()}. Nog een keer?`, en: `The word was ${p.woord.toUpperCase()}. Again?`, es: `La palabra era ${p.woord.toUpperCase()}. ¿Otra vez?` })
-    : tx(lang, { nl: `Goed geraden: ${p.woord.toUpperCase()}!`, en: `Well guessed: ${p.woord.toUpperCase()}!`, es: `¡Bien adivinado: ${p.woord.toUpperCase()}!` });
+    ? tx(lang, vertaaldMet("spel.raadhetwoord.het-woord-was-nog-een-keer", { a: p.woord.toUpperCase() }))
+    : tx(lang, vertaaldMet("spel.raadhetwoord.goed-geraden", { a: p.woord.toUpperCase() }));
   return (
-    <Kader lang={lang} id="raadhetwoord" titel={tx(lang, { nl: "Raad het woord", en: "Guess the word", es: "Adivina la palabra" })} lvl={ronde.lvl}
-      uitleg={tx(lang, { nl: "Tik op letters. Zit de letter in het woord, dan komt hij op zijn plek. Een foute letter laat een ballon wegvliegen.", en: "Tap letters. A right letter goes in its place. A wrong letter lets a balloon fly away.", es: "Toca letras. Si está en la palabra, aparece. Una letra mala hace volar un globo." })}
+    <Kader lang={lang} id="raadhetwoord" titel={tx(lang, vertaald("spel.raadhetwoord.raad-het-woord"))} lvl={ronde.lvl}
+      uitleg={tx(lang, vertaald("spel.raadhetwoord.tik-op-letters-zit-de-letter-in-het-woor"))}
       voorlezen={leest(band)} klaar={gevonden || op} result={ronde.result} onNieuw={ronde.nieuw} klaarTitel={titel} rustig={op && !gevonden}>
       <div className="rw-mand" aria-label={`${p.levens - fout} ballonnen over`}>
         {Array.from({ length: p.levens }, (_, i) => (

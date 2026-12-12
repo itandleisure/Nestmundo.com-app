@@ -1,3 +1,4 @@
+import { vertaald } from "../../../../lib/taalpakket";
 import { useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import type { RoundResult } from "../../../../lib/gameLevel";
@@ -7,18 +8,14 @@ import { useRonde } from "./ronde";
 
 // Zoek de verschillen: tik in een van de twee plaatjes op iets wat anders is.
 
-const UITLEG = {
-  nl: "Kijk goed: het rechterplaatje is net een beetje anders. Tik op de verschillen.",
-  en: "Look closely: the right picture is a little bit different. Tap the differences.",
-  es: "Mira bien: el dibujo de la derecha es un poco diferente. Toca las diferencias.",
-};
+const UITLEG = vertaald("spel.verschillen.kijk-goed-het-rechterplaatje-is-net-een");
 
 export default function Verschillen({ lang = "nl", band = "6-7", startLevel = 1, onRound }: {
   lang?: string; band?: AgeLevel; startLevel?: number; onRound?: (r: RoundResult) => void;
 }) {
   const ronde = useRonde(startLevel, (l) => maakPlaat(verschilConfig(band, l)), onRound);
   return (
-    <Kader lang={lang} id="verschillen" titel={tx(lang, { nl: "Zoek de verschillen", en: "Spot the difference", es: "Busca las diferencias" })}
+    <Kader lang={lang} id="verschillen" titel={tx(lang, vertaald("spel.verschillen.zoek-de-verschillen"))}
       lvl={ronde.lvl} uitleg={tx(lang, UITLEG)} voorlezen={band === "3-5" || band === "6-7"}
       klaar={ronde.result !== null} result={ronde.result} onNieuw={ronde.nieuw}>
       <Bord key={ronde.id} lang={lang} p={ronde.p} onBegin={ronde.begin} onKlaar={ronde.klaar} />

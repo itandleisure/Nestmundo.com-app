@@ -1,3 +1,4 @@
+import { vertaald } from "../../../../lib/taalpakket";
 // Pixelnest: kleuren op nummer, met eigen plaatjes.
 // - 3-5 jaar: kleur op kleur met eenvoudige plaatjes. In elk vakje een vormpje (●▲■) en een zachte tint.
 // - 6-12 jaar: eigen illustraties (draak, astronaut, haai...) omgezet naar grote rasters met veel tinten en schaduw.
@@ -397,7 +398,7 @@ function Speelveld(props: {
     if (isAf()) {
       setAf(true); setZoom(1);
       props.onKlaar(stand.current.fouten);
-      if (props.naam) setTimeout(() => speak(`${{ nl: "Het is", es: "¡Es", en: "It's" }[taal]} ${props.naam![taal]}!`, taal), 400);
+      if (props.naam) setTimeout(() => speak(`${vertaald("spel.pixels.het-is")[taal]} ${props.naam![taal]}!`, taal), 400);
     }
   }
 

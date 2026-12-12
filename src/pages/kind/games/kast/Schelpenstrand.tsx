@@ -1,3 +1,4 @@
+import { vertaald, vertaaldMet } from "../../../../lib/taalpakket";
 import { useEffect, useState } from "react";
 import Kader, { tx } from "../puzzels/Kader";
 import { useRonde } from "../puzzels/ronde";
@@ -77,14 +78,14 @@ export default function Schelpenstrand({ lang = "nl", band = "6-7", startLevel =
   }
   const GETAL_KLEUR = ["", "#3d8fd1", "#3aa66a", "#c8643b", "#1f4e79", "#a54f2c", "#2b8253", "#163a5b", "#163a5b"];
   return (
-    <Kader lang={lang} id="schelpenstrand" titel={tx(lang, { nl: "Schelpenstrand", en: "Shell beach", es: "Playa de conchas" })} lvl={ronde.lvl}
-      uitleg={tx(lang, { nl: `Graaf in het zand, maar maak de ${c.krabben} krabben niet wakker! Een getal zegt hoeveel krabben eromheen slapen. Denk je dat er een krab zit? Zet er een vlaggetje.`, en: `Dig in the sand, but don't wake the ${c.krabben} crabs! A number tells how many crabs sleep around it. Think there's a crab? Put a flag.`, es: `Cava en la arena, ¡pero no despiertes a los ${c.krabben} cangrejos! Un número dice cuántos duermen alrededor. ¿Crees que hay uno? Pon una bandera.` })}
+    <Kader lang={lang} id="schelpenstrand" titel={tx(lang, vertaald("spel.schelpenstrand.schelpenstrand"))} lvl={ronde.lvl}
+      uitleg={tx(lang, vertaaldMet("spel.schelpenstrand.graaf-in-het-zand-maar-maak-de-krabben-n", { a: c.krabben }))}
       voorlezen={leest(band)} klaar={gewonnen || boem !== null} result={ronde.result} onNieuw={ronde.nieuw}
-      klaarTitel={boem !== null ? tx(lang, { nl: "Oei, een krab werd wakker! Nog een keer?", en: "Oops, a crab woke up! Again?", es: "¡Uy, un cangrejo se despertó! ¿Otra vez?" }) : tx(lang, { nl: "Het hele strand is uitgegraven!", en: "The whole beach is dug up!", es: "¡Has cavado toda la playa!" })}
+      klaarTitel={boem !== null ? tx(lang, vertaald("spel.schelpenstrand.oei-een-krab-werd-wakker-nog-een-keer")) : tx(lang, vertaald("spel.schelpenstrand.het-hele-strand-is-uitgegraven"))}
       rustig={boem !== null}
       extra={<div className="row pz-tools">
         <button className={vlagModus ? "opnieuw" : "secondary"} onClick={() => setVlagModus(!vlagModus)} aria-pressed={vlagModus}>
-          <span style={{ display: "inline-block", width: 22, verticalAlign: "middle" }}><Vlag /></span> {tx(lang, { nl: "Vlaggetje", en: "Flag", es: "Bandera" })}
+          <span style={{ display: "inline-block", width: 22, verticalAlign: "middle" }}><Vlag /></span> {tx(lang, vertaald("spel.schelpenstrand.vlaggetje"))}
         </button>
         <span className="muted">🦀 {c.krabben - vlag.size}</span>
       </div>}>

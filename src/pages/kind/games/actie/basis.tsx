@@ -1,3 +1,4 @@
+import { vertaald } from "../../../../lib/taalpakket";
 import { useEffect, useRef, type ReactNode } from "react";
 import { SpelKlaar, SpelKop } from "../../../../huisstijl/Spel";
 import type { AgeLevel } from "../../../../lib/ageLevel";
@@ -110,8 +111,8 @@ export function useToetsen(neer: (k: string) => void, op?: (k: string) => void) 
   }, []);
 }
 
-const START: Tekst = { nl: "▶ Start", en: "▶ Start", es: "▶ Empezar" };
-const ZO: Tekst = { nl: "Zo speel je", en: "How to play", es: "Cómo se juega" };
+const START: Tekst = vertaald("spel.basis.start");
+const ZO: Tekst = vertaald("spel.basis.zo-speel-je");
 
 // Startscherm: titel, uitleg (kleuters: plaatjes en voorlezen), grote startknop.
 export function StartScherm(props: {
@@ -140,8 +141,8 @@ export function StartScherm(props: {
   );
 }
 
-const NOG: Tekst = { nl: "Nog een keer", en: "Play again", es: "Otra vez" };
-const DICHT: Tekst = { nl: "Sluiten", en: "Close", es: "Cerrar" };
+const NOG: Tekst = vertaald("spel.basis.nog-een-keer");
+const DICHT: Tekst = vertaald("spel.basis.sluiten");
 
 export function EindScherm(props: { gewonnen: boolean; titel: string; tekst?: string; taal: Taal; onNog: () => void; onSluit: () => void }) {
   return (

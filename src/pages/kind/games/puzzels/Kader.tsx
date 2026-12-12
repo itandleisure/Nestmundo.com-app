@@ -1,3 +1,4 @@
+import { vertaald } from "../../../../lib/taalpakket";
 import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
 import { MAX_LEVEL } from "../../../../lib/ageBands";
 import type { RoundResult } from "../../../../lib/gameLevel";
@@ -11,16 +12,16 @@ import "./puzzels.css";
 export type Tekst = { nl: string; en: string; es: string };
 export const tx = (lang: string, t: Tekst) => (t as Record<string, string>)[lang] ?? t.nl;
 
-const KLAAR: Tekst = { nl: "Knap gedaan! De puzzel is af!", en: "Well done! The puzzle is finished!", es: "¡Muy bien! ¡El puzle está terminado!" };
-const NIEUW: Tekst = { nl: "Nog een keer", en: "Play again", es: "Otra vez" };
-const SLUITEN: Tekst = { nl: "Sluiten", en: "Close", es: "Cerrar" };
+const KLAAR: Tekst = vertaald("spel.kader.knap-gedaan-de-puzzel-is-af");
+const NIEUW: Tekst = vertaald("spel.kader.nog-een-keer");
+const SLUITEN: Tekst = vertaald("spel.kader.sluiten");
 
 // Het puzzelmenu geeft hier mee hoe je terugkomt in het menu, voor de knop "Sluiten" op het eindscherm.
 export const PuzzelSluiten = createContext<(() => void) | null>(null);
-const OMHOOG: Tekst = { nl: "Volgende keer een beetje moeilijker!", en: "Next time a bit harder!", es: "¡La próxima vez un poco más difícil!" };
-const OMLAAG: Tekst = { nl: "Volgende keer iets makkelijker.", en: "Next time a bit easier.", es: "La próxima vez un poco más fácil." };
-export const TIP: Tekst = { nl: "💡 Tip", en: "💡 Hint", es: "💡 Pista" };
-export const OPNIEUW: Tekst = { nl: "↺ Opnieuw", en: "↺ Restart", es: "↺ Reiniciar" };
+const OMHOOG: Tekst = vertaald("spel.kader.volgende-keer-een-beetje-moeilijker");
+const OMLAAG: Tekst = vertaald("spel.kader.volgende-keer-iets-makkelijker");
+export const TIP: Tekst = vertaald("spel.kader.tip");
+export const OPNIEUW: Tekst = vertaald("spel.kader.opnieuw");
 
 export function clampLevel(level: number) { return Math.min(Math.max(level, 1), MAX_LEVEL) - 1; }
 

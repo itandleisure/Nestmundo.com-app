@@ -9,7 +9,7 @@ import { AGE_LEVELS, memberAgeLevel, type AgeLevel } from "../../../lib/ageLevel
 import { MAX_LEVEL } from "../../../lib/ageBands";
 import { flushPending, recordShift, type RecordResult } from "../../../lib/leerWachtrij";
 import { GROEPEN, ronde, toonMinuten, VRAGEN_PER_RONDE, type Optie, type Vraag } from "./vragen";
-import { isTaal, TALEN, tx, VLAG, type Taal } from "./tijd";
+import { isTaal, kt, ktLijst, taalNaam, talen, VLAG, type Taal } from "./tijd";
 import Wijzerklok, { Digitaal } from "./Wijzerklok";
 import "./klok.css";
 import Welkom from "../../../huisstijl/Welkom";
@@ -44,12 +44,8 @@ const tik = () => tone([1500], 0.03);
 const ping = () => tone([880, 1320, 1760], 0.09);
 const oeps = () => tone([330, 247], 0.13);
 
-const GOED: Record<Taal, string[]> = {
-  nl: ["Goed zo!", "Super!", "Knap gedaan!", "Helemaal goed!"],
-  es: ["¡Muy bien!", "¡Genial!", "¡Perfecto!", "¡Estupendo!"],
-  en: ["Well done!", "Great!", "Perfect!", "Brilliant!"],
-};
-const BIJNA: Record<Taal, string> = { nl: "Bijna! Kijk maar.", es: "¡Casi! Mira.", en: "Almost! Look." };
+// Complimentjes en "bijna" staan in het taalpakket ("klok.goed" en "klok.bijna").
+const goedZo = (taal: Taal, i = Math.floor(Math.random() * 4)) => { const l = ktLijst(taal, "klok.goed"); return l[i % l.length]; };
 
 export default function Klok() {
   const { member } = useSession();
@@ -103,8 +99,8 @@ export default function Klok() {
 
   function antwoord(ok: boolean) {
     setGoed(ok);
-    if (ok) { ping(); setScore((s) => s + 1); say(GOED[taal][Math.floor(Math.random() * 4)], taal); timer.current = window.setTimeout(volgende, 1100); }
-    else { oeps(); say(BIJNA[taal], taal); say(v!.uitleg, taal, false); if (v!.soort === "zet") setStand(v!.doel!); }
+    if (ok) { ping(); setScore((s) => s + 1); say(goedZo(taal), taal); timer.current = window.setTimeout(volgende, 1100); }
+    else { oeps(); say(kt(taal, "klok.bijna"), taal); say(v!.uitleg, taal, false); if (v!.soort === "zet") setStand(v!.doel!); }
   }
 
   function kies(o: Optie) {
@@ -139,8 +135,8 @@ export default function Klok() {
         rechts={<VakIcoon naam="klok" size={64} />} voorlezen={() => say("Hoe laat is het? Kies je klok en druk op start.", "nl")} />
       {synced > 0 && <div className="ok">Je rondes van zonet zijn bewaard. {synced === 1 ? "Je hebt een nieuwe sticker!" : `Je hebt ${synced} nieuwe stickers!`}</div>}
       <div className="klok-talen" role="group" aria-label="Taal">
-        {TALEN.map((t) => (
-          <button key={t} className={`klok-vlag ${t === taal ? "aan" : ""}`} aria-pressed={t === taal} onClick={() => { setTaal(t); say({ nl: "Nederlands", es: "Español", en: "English" }[t], t); }}>
+        {talen().map((t) => (
+          <button key={t} className={`klok-vlag ${t === taal ? "aan" : ""}`} aria-pressed={t === taal} onClick={() => { setTaal(t); say(taalNaam(t), t); }}>
             {VLAG[t]}
           </button>
         ))}
@@ -211,8 +207,8 @@ export default function Klok() {
             onChange={klaar ? undefined : (t) => { tik(); setStand(t); }} />
         </div>
         <p className="muted klok-hint">{v.alleenUur
-          ? tx(taal, { nl: "Sleep de kleine wijzer.", es: "Arrastra la aguja pequeña.", en: "Drag the small hand." })
-          : tx(taal, { nl: "Kleine wijzer = uren, grote wijzer = minuten. Sleep de wijzers.", es: "Aguja pequeña = horas, aguja grande = minutos. Arrastra las agujas.", en: "Small hand = hours, big hand = minutes. Drag the hands." })}</p>
+          ? kt(taal, "klok.hint.uur")
+          : kt(taal, "klok.hint.wijzers")}</p>
         {!klaar && <div className="row" style={{ justifyContent: "center" }}>
           <button className="secondary klok-stap" aria-label="Terug" onClick={() => { tik(); setStand((s) => (s - (v.stap ?? 5) + 720) % 720); }}>◀</button>
           <button className="terra klok-stap" onClick={zetKlaar}>Klaar ✓</button>
@@ -238,7 +234,7 @@ export default function Klok() {
 
       {klaar && (
         <div style={{ textAlign: "center" }}>
-          <Feedback good={goed} title={goed ? GOED[taal][0] : BIJNA[taal]}>{v.uitleg}</Feedback>
+          <Feedback good={goed} title={goed ? goedZo(taal, 0) : kt(taal, "klok.bijna")}>{v.uitleg}</Feedback>
           {!goed && <button className="opnieuw" style={{ marginTop: ".6rem", fontSize: "1.2rem" }} onClick={volgende}>
             {i + 1 < vragen.length ? "Volgende ▶" : "Klaar 🏁"}</button>}
         </div>

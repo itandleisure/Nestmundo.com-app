@@ -1,3 +1,4 @@
+import { vertaald } from "../../../../lib/taalpakket";
 // Gedeelde woordenschat voor de woordpuzzels (rebus, kruiswoord): alle woorden met een plaatje uit de
 // woordzoeker-thema's en de leerwoordjes, per taal in hoofdletters zonder accenten.
 import { WORDS } from "../../../../lib/words";
@@ -28,10 +29,6 @@ export function lexicon(taal: Taal): LexWoord[] {
   return out;
 }
 
-export const ALFABET: Record<Taal, string> = {
-  nl: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-  en: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-  es: "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ",
-};
+export const ALFABET: Record<Taal, string> = vertaald("spel.lexicon.abcdefghijklmnopqrstuvwxyz");
 
 export const isTaal = (x: string | undefined): x is Taal => x === "nl" || x === "es" || x === "en";

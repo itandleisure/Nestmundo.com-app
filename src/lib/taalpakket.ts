@@ -103,3 +103,13 @@ export async function laadTaalpakketten() {
     (data as Taalpakket[]).forEach(voegToe);
   } catch { /* offline */ }
 }
+
+/** Een vaste tekst in alle talen, zoals een knop in een spelletje: `vertaald("spel.kader.start")[taal]`. */
+export type Vertaald = { nl: string; es: string; en: string; [taal: string]: string };
+export const vertaald = (sleutel: string) => meertalig(sleutel, {}) as Vertaald;
+
+/** Als `vertaald`, met invulplekken: tekst "Haal {a} mollen." + { a: 10 } wordt "Haal 10 mollen." */
+export function vertaaldMet(sleutel: string, waarden: Record<string, string | number>): Vertaald {
+  const vul = (taal: string) => tekst(taal, sleutel).replace(/\{(\w+)\}/g, (m, k: string) => (k in waarden ? String(waarden[k]) : m));
+  return perTaal((p) => vul(p.taal)) as Vertaald;
+}

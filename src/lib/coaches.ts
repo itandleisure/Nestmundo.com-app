@@ -1,3 +1,4 @@
+import { vertaald } from "./taalpakket";
 import { errText, supabase } from "./supabase";
 
 // Taalcoaches: gedeelde teksten en hulpjes voor ouders, kinderen, coaches en het leslokaal.
@@ -11,7 +12,7 @@ export const GROEPEN = [
 ] as const;
 export const groepLabel = (g: string) => GROEPEN.find((x) => x.id === g)?.label ?? g;
 
-export const TALEN: Record<string, string> = { es: "🇪🇸 Spaans", nl: "🇳🇱 Nederlands", en: "🇬🇧 Engels" };
+export const TALEN: Record<string, string> = vertaald("app.coaches.nederlands");
 export const LAND: Record<string, string> = { ES: "woont in Spanje", NL: "woont in Nederland", anders: "woont elders" };
 
 export const REDENEN = [

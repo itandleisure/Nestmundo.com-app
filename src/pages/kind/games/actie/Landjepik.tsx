@@ -1,3 +1,4 @@
+import { vertaald } from "../../../../lib/taalpakket";
 import { useRef, useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import { useGameLevel, type RoundResult } from "../../../../lib/gameLevel";
@@ -26,9 +27,9 @@ function cfgVoor(band: AgeLevel, niveau: number): Cfg {
 }
 
 const T: Record<string, Tekst> = {
-  uitleg: { nl: "Veeg om te rijden. Maak een rondje en kom terug in je eigen land!", en: "Swipe to move. Make a loop and come back to your own land!", es: "Desliza para moverte. ¡Haz una vuelta y vuelve a tu tierra!" },
-  oei: { nl: "Oei! Je lijn is weg.", en: "Oops! Your line is gone.", es: "¡Uy! Tu línea desapareció." },
-  gewonnen: { nl: "Gewonnen! Wat een groot land!", en: "You win! What a big land!", es: "¡Ganaste! ¡Qué tierra tan grande!" },
+  uitleg: vertaald("spel.landjepik.veeg-om-te-rijden-maak-een-rondje-en-kom"),
+  oei: vertaald("spel.landjepik.oei-je-lijn-is-weg"),
+  gewonnen: vertaald("spel.landjepik.gewonnen-wat-een-groot-land"),
 };
 
 interface Speler {
