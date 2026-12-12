@@ -13,7 +13,7 @@ import type { AgeBand } from "./ageBands";
 import type { Land, Vertrekland } from "./verhuisgids";
 import { LANDEN } from "./verhuisgids";
 import { spreek } from "./stem";
-import { tekst } from "./taalpakket";
+import { huidigeLeesTaal, tekst } from "./taalpakket";
 
 export type { Karakter as Figuur } from "../huisstijl/karakters";
 import type { Karakter as Figuur } from "../huisstijl/karakters";
@@ -61,7 +61,7 @@ export interface Hoofdstuk {
 //   verhaal.gevoel.<id>, verhaal.woordje.<n> (en .<LAND>.<n> in de taal van het land), verhaal.weetje.<LAND>.<n>,
 //   verhaal.dag.<id> (.lang), verhaal.vul.* = wat in {van} {school} {juf} komt.
 // Hieronder staat alleen de opbouw: welke hoofdstukken, wanneer, wie vertelt, welke opdrachten en plaatjes.
-const LEZER = "nl";
+const LEZER = huidigeLeesTaal();
 const t = (sleutel: string) => tekst(LEZER, sleutel);
 const reeks = (sleutel: string, n: number) => Array.from({ length: n }, (_, i) => t(`${sleutel}.${i + 1}`));
 const optie = (sleutel: string, id: string, emoji: string): Optie => ({ id, emoji, get label() { return t(sleutel); } });

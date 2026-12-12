@@ -7,7 +7,7 @@ import ChildForm from "../../components/ChildForm";
 import TopBar from "../../components/TopBar";
 import { LandKeuze } from "../../components/LandKeuze";
 import { raadLand, tijdzoneVoor } from "../../lib/tijdzones";
-import { ui } from "../../lib/taalpakket";
+import { heeftSchermteksten, huidigeLeesTaal, ui, zetLeesTaal } from "../../lib/taalpakket";
 
 const GOALS = [
   { key: "taal", label: ui("ui.ouder.onboarding.kinderen_leren_een_nieuwe_taal"), emoji: "🗣️" },
@@ -18,11 +18,16 @@ const GOALS = [
   { key: "veilig", label: ui("ui.ouder.onboarding.veilige_filmpjes_en_spelletjes"), emoji: "🛡️" },
 ];
 
+// De gekozen taal, zodat hij na de herstart (zie kiesTaal) nog gekozen staat.
+const GEKOZEN_TAAL = "nestmundo.onboarding.taal";
+
 export default function Onboarding() {
   const { member, family, reload } = useSession();
   const nav = useNavigate();
   const [step, setStep] = useState(member ? 3 : 0);
-  const [language, setLanguage] = useState("nl");
+  const [language, setLanguage] = useState(() => {
+    try { return sessionStorage.getItem(GEKOZEN_TAAL) ?? huidigeLeesTaal(); } catch { return huidigeLeesTaal(); }
+  });
   const [learn, setLearn] = useState("es");
   const [goals, setGoals] = useState<string[]>(["taal", "schermtijd"]);
   const [familyName, setFamilyName] = useState("");
@@ -33,6 +38,13 @@ export default function Onboarding() {
   const [err, setErr] = useState("");
 
   useEffect(() => { if (member && step < 3) setStep(3); }, [member, step]);
+
+  // Meteen in de gekozen taal verder (als die taal alle schermen heeft); de app start daarvoor even opnieuw.
+  function kiesTaal(taal: string) {
+    setLanguage(taal);
+    try { sessionStorage.setItem(GEKOZEN_TAAL, taal); } catch { /* dan na de herstart de taal van de schermen */ }
+    if (zetLeesTaal(taal)) window.location.reload();
+  }
 
   async function loadKids() {
     if (!family) return;
@@ -77,13 +89,13 @@ export default function Onboarding() {
           <p>{ui("ui.ouder.onboarding.we_stellen_je_gezin_in")}</p>
           <label>{ui("ui.ouder.onboarding.in_welke_taal_wil_je")}</label>
           <div className="row">{talen().map((l) => (
-            <button type="button" key={l.key} className={`chip ${language === l.key ? "on" : ""}`} onClick={() => setLanguage(l.key)}>{l.flag} {l.label}</button>
+            <button type="button" key={l.key} className={`chip ${language === l.key ? "on" : ""}`} onClick={() => kiesTaal(l.key)}>{l.flag} {l.label}</button>
           ))}</div>
           <label>{ui("ui.ouder.onboarding.welke_taal_leren_de_kinderen")}</label>
           <div className="row">{talen().map((l) => (
             <button type="button" key={l.key} className={`chip ${learn === l.key ? "on" : ""}`} onClick={() => setLearn(l.key)}>{l.flag} {l.label}</button>
           ))}</div>
-          <p className="muted" style={{ marginTop: ".75rem" }}>{ui("ui.ouder.onboarding.de_app_is_in_deze")}</p>
+          {!heeftSchermteksten(language) && <p className="muted" style={{ marginTop: ".75rem" }}>{ui("ui.ouder.onboarding.de_app_is_in_deze")}</p>}
           <button style={{ marginTop: "1rem" }} onClick={() => setStep(1)}>{ui("ui.ouder.onboarding.volgende")}</button>
         </div>}
 

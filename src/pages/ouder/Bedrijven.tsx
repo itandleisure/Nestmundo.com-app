@@ -335,7 +335,7 @@ function Detail({ bedrijf: b, online, taal, terug, melding, setMelding, aanraden
           <div key={a.id} className="bg-aanbeveling">
             <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{a.vertaling && !origineel.has(a.id) ? a.vertaling : a.tekst}</p>
             {a.vertaling && <p className="muted" style={{ margin: ".15rem 0 0", fontSize: ".85rem" }}>
-              {origineel.has(a.id) ? ui("ui.ouder.bedrijven.origineel") : uiv("ui.ouder.bedrijven.vertaald_uit_a", { a: taalnaam(a.taal, "nl", true) ?? ui("ui.ouder.bedrijven.een_andere_taal") })}{" · "}
+              {origineel.has(a.id) ? ui("ui.ouder.bedrijven.origineel") : uiv("ui.ouder.bedrijven.vertaald_uit_a", { a: taalnaam(a.taal, undefined, true) ?? ui("ui.ouder.bedrijven.een_andere_taal") })}{" · "}
               <button className="link" onClick={() => setOrigineel((s) => { const n = new Set(s); if (n.has(a.id)) n.delete(a.id); else n.add(a.id); return n; })}>
                 {origineel.has(a.id) ? ui("ui.ouder.bedrijven.toon_vertaling") : ui("ui.ouder.bedrijven.toon_origineel")}
               </button>

@@ -39,7 +39,7 @@ export function GezinLand({ family, onSaved }: { family: Family; onSaved: () => 
     setMsg(""); setErr(""); setLand(l); setTz(t);
     const { error } = await supabase.from("families").update({ land: l, timezone: t }).eq("id", family.id);
     if (error) return setErr(errText(error));
-    setMsg("Opgeslagen."); onSaved();
+    setMsg(ui("ui.comp.opgeslagen")); onSaved();
   }
   const nu = new Intl.DateTimeFormat("nl", { timeZone: tz, hour: "2-digit", minute: "2-digit" }).format(new Date());
   return (

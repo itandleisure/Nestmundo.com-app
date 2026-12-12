@@ -18,7 +18,7 @@ export default function ProfielEdit({ member, title, onSaved }: { member: Member
     if (!n || n.length > 40) return setErr(ui("ui.comp.profieledit.kies_een_naam_van_1"));
     const { error } = await supabase.from("family_members").update({ display_name: n, avatar }).eq("id", member.id);
     if (error) return setErr(errText(error));
-    setMsg("Opgeslagen."); onSaved();
+    setMsg(ui("ui.comp.opgeslagen")); onSaved();
   }
 
   return (

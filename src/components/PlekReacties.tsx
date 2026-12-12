@@ -142,7 +142,7 @@ export function PlekReacties({ plekRef }: { plekRef: string }) {
           <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{r.vertaling && !origineel.has(r.id) ? r.vertaling : r.tekst}</p>
           {r.vertaling && (
             <p className="muted" style={{ margin: ".15rem 0 0", fontSize: ".85rem" }}>
-              {origineel.has(r.id) ? ui("ui.comp.plekreacties.origineel") : uiv("ui.comp.plekreacties.vertaald_uit_a", { a: taalnaam(r.taal, "nl", true) ?? ui("ui.comp.plekreacties.een_andere_taal") })}
+              {origineel.has(r.id) ? ui("ui.comp.plekreacties.origineel") : uiv("ui.comp.plekreacties.vertaald_uit_a", { a: taalnaam(r.taal, undefined, true) ?? ui("ui.comp.plekreacties.een_andere_taal") })}
               {" · "}
               <button className="link" onClick={() => setOrigineel((s) => { const n = new Set(s); if (n.has(r.id)) n.delete(r.id); else n.add(r.id); return n; })}>
                 {origineel.has(r.id) ? ui("ui.comp.plekreacties.toon_vertaling") : ui("ui.comp.plekreacties.toon_origineel")}

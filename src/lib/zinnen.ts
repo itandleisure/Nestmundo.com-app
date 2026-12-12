@@ -17,10 +17,10 @@
 // Een zin-id nooit hergebruiken voor iets anders (bewaarde zinnen staan op id).
 
 import type { AgeBand } from "./ageBands";
-import { meertalig, tekst, ui } from "./taalpakket";
+import { heeftTekst, huidigeLeesTaal, meertalig, tekst, ui } from "./taalpakket";
 
-// Uitleg, tips en uitspraak staan in de taal van wie leest; nu altijd Nederlands.
-const LEZER = "nl";
+// Betekenis, uitleg, tips en uitspraak staan in de taal van wie leest (de taal van de app).
+export const LEZER = huidigeLeesTaal();
 
 export type Optie = { es: string; nl: string; uit: string; [taal: string]: string };
 export type Zin = {
@@ -41,7 +41,11 @@ export const UITSPRAAK_UITLEG = tekst(LEZER, "zin.uitspraak.uitleg");
 
 // Een tekst-object met de taalvelden uit de pakketten, plus de uitspraak (en eventueel tip) voor de lezer.
 const metUitspraak = <T extends object>(sleutel: string, vast: T) =>
-  meertalig(sleutel, Object.defineProperty(vast, "uit", { get: () => tekst(LEZER, sleutel + ".uit"), enumerable: true }));
+  meertalig(sleutel, Object.defineProperty(vast, "uit", { get: () => uitspraak(sleutel), enumerable: true }));
+
+// De uitspraak is geschreven voor lezers van één taal (nu Nederlands). Heeft de taal van de lezer er geen, dan geen
+// uitspraak: die van een andere taal zou verkeerd gelezen worden.
+const uitspraak = (sleutel: string) => (heeftTekst(LEZER, sleutel + ".uit") ? tekst(LEZER, sleutel + ".uit") : "");
 
 const optie = (sleutel: string) => metUitspraak(sleutel, {}) as unknown as Optie;
 const lijst = (sleutel: string, n: number) => Array.from({ length: n }, (_, i) => optie(`${sleutel}.${i}`));
@@ -257,17 +261,21 @@ export const SITUATIES: Situatie[] = OPBOUW.map((s) => {
 
 export const situatie = (id: string | null | undefined) => SITUATIES.find((s) => s.id === id);
 export const ALLE_ZINNEN = SITUATIES.flatMap((s) => s.zinnen);
+/** Is er uitspraak in de taal van de lezer? Zo niet, dan ook geen uitleg over hoe je die leest. */
+/** De zin in de taal van de lezer. */
+export const betekenis = (z: Zin) => (z as unknown as Record<string, string>)[LEZER] ?? z.nl;
+export const MET_UITSPRAAK = ALLE_ZINNEN.some((z) => heeftTekst(LEZER, `zin.${z.id}.uit`));
 
 // De gekozen invulwoorden per plek (index in de lijst). Zonder keuze: het eerste woord.
 export type Keuze = Record<string, number>;
 
 const hoofdletter = (t: string) => t.replace(/^([¿¡«"]*)(\p{L})/u, (_, a: string, b: string) => a + b.toLocaleUpperCase("es"));
 
-// Vul de plekken in voor de Spaanse zin, de Nederlandse betekenis en de uitspraak.
+// Vul de plekken in voor de Spaanse zin, de betekenis in de taal van de lezer en de uitspraak.
 export function vulZin(z: Zin, k: Keuze = {}) {
   const vul = (t: string, veld: keyof Optie) =>
     t.replace(/\{(\w+)\}/g, (_, p: string) => z.plekken?.[p]?.[k[p] ?? 0]?.[veld] ?? "");
-  return { es: hoofdletter(vul(z.es, "es")), nl: hoofdletter(vul(z.nl, "nl")), uit: vul(z.uit, "uit") };
+  return { es: hoofdletter(vul(z.es, "es")), betekenis: hoofdletter(vul(betekenis(z), LEZER)), uit: vul(z.uit, "uit") };
 }
 
 // Welke situaties passen nu bij het gezin, op basis van de fase in de Verhuisgids.

@@ -2,7 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import type { Session } from "@supabase/supabase-js";
 import { supabase, type Family, type Member } from "./supabase";
 import { bewaardeSessie, isNetwerkFout, metLimiet, wisOffline } from "./offline";
-import { ui } from "./taalpakket";
+import { ui, zetLeesTaal } from "./taalpakket";
+import { homeLang } from "./lang";
 
 // Wie er op dit toestel ingelogd is (lid en gezin), zodat de app ook zonder internet opent.
 const IK_KEY = "nestmundo.ik";
@@ -96,6 +97,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     });
     return () => { clearTimeout(reserve); sub.subscription.unsubscribe(); };
   }, [load]);
+
+  // De schermen in de taal van deze persoon (of van het gezin). Andere taal gekozen: de app start opnieuw op,
+  // omdat veel schermen hun teksten al bij het opstarten klaarzetten (zie zetLeesTaal in src/lib/taalpakket.ts).
+  useEffect(() => {
+    if (loading || (!member && !family)) return;
+    if (zetLeesTaal(homeLang(member, family))) window.location.reload();
+  }, [loading, member?.language, family?.language]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const reload = useCallback(async () => {
     const { data } = await supabase.auth.getSession();

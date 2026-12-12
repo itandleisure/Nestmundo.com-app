@@ -32,7 +32,7 @@ export function GezinTalen({ family, onSaved }: { family: Family; onSaved: () =>
     setLang(l); setLearn(le);
     const { error } = await supabase.from("families").update({ language: l, learn_language: le }).eq("id", family.id);
     if (error) return setErr(errText(error));
-    setMsg("Opgeslagen."); onSaved();
+    setMsg(ui("ui.comp.opgeslagen")); onSaved();
   }
   return (
     <div className="card">
@@ -58,7 +58,7 @@ export function PersoonTalen({ member, family, title, onSaved }: { member: Membe
     setLang(l); setLearn(le);
     const { error } = await supabase.from("family_members").update({ language: l, learn_language: le }).eq("id", member.id);
     if (error) return setErr(errText(error));
-    setMsg("Opgeslagen."); onSaved();
+    setMsg(ui("ui.comp.opgeslagen")); onSaved();
   }
   return (
     <div className="card">
