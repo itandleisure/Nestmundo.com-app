@@ -56,3 +56,7 @@ verify_jwt = false
 # De website roept deze functie aan na een aanmelding (zonder account). De functie meldt alleen
 # aanmeldingen die nog niet gemeld zijn; testberichten alleen voor ingelogde beheerders.
 verify_jwt = false
+
+[functions.revenuecat-webhook]
+# RevenueCat stuurt geen Supabase-token mee; de functie controleert zelf het wachtwoord in de Authorization-kop.
+verify_jwt = false

@@ -91,6 +91,15 @@ voor spelletjes en filmpjes.
   (`supabase/functions/_shared/samen/`), controleert elke zet en geeft geheime delen (bootjes) niet aan de ander. Spelstand in
   `samen_staat` (alleen server), partijen in `samen_partijen` (live via Realtime). Ouder haalt vriendje weg of zet samen spelen uit =
   lopende spellen stoppen meteen. Uitnodigingen verlopen na 3 dagen, stilgevallen spellen na 14 dagen.
+- **Abonnement** (Beheer → ⭐ Abonnement, ook `/abonnement`; mobile first): NestMundo Pro voor het hele gezin. Kopen kan nu
+  in de Android-app via Google Play, met RevenueCat ertussen (`@revenuecat/purchases-capacitor`, `src/lib/abonnement.ts`).
+  RevenueCat kent het gezin alleen als gezins-id (geen naam of e-mail). Het aanbod (maand, jaar, later founders) en de prijzen
+  komen uit RevenueCat en Google Play, dus prijzen staan niet in de code. De server hoort wijzigingen via de serverfunctie
+  `revenuecat-webhook` en bewaart de stand in `gezin_abonnement` (lezen: ouders van het gezin; `gezin_heeft_abonnement()`
+  voor de betaalmuur later). In te stellen: openbare Android-sleutel van RevenueCat (`goog_...`) in `src/lib/abonnement.ts`
+  of als `VITE_REVENUECAT_ANDROID_KEY`; geheimen `REVENUECAT_WEBHOOK_AUTH` en `REVENUECAT_SECRET_KEY` (V1) in Supabase;
+  webhook in RevenueCat naar `.../functions/v1/revenuecat-webhook`. Een nieuwe plugin betekent een nieuwe versie in Google Play
+  (een update via de website is niet genoeg). Betalen op de website (Stripe via RevenueCat) volgt later.
 - **Gratis speelvriendje**: een gezin met abonnement kan bij `/samenspelen` per kind een uitnodigingslink maken
   (`speelvriend_link_maken`, één keer te gebruiken, 30 dagen geldig, max 20 per dag) voor een vriendje zonder Nestmundo. De andere ouder
   opent `/speelvriend/<link>`, maakt een gratis account, een gezin (`families.soort = 'speelvriend'`) en een kind, en de kinderen zijn

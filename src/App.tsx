@@ -17,6 +17,7 @@ import Channels from "./pages/ouder/Channels";
 import Invite from "./pages/ouder/Invite";
 import Device from "./pages/ouder/Device";
 import Support from "./pages/ouder/Support";
+import Abonnement from "./pages/ouder/Abonnement";
 import GrandparentHome from "./pages/GrandparentHome";
 import KidPicker from "./pages/kind/KidPicker";
 import KidHome from "./pages/kind/KidHome";
@@ -143,6 +144,7 @@ export default function App() {
       <Route path="/taalcoaches/lessen" element={<ParentOnly><CoachLessen /></ParentOnly>} />
       <Route path="/coach" element={<CoachHome />} />
       <Route path="/les/:id" element={<SignedIn><Les /></SignedIn>} />
+      <Route path="/abonnement" element={<ParentOnly><Abonnement /></ParentOnly>} />
       <Route path="/hulp" element={<ParentOnly><Support /></ParentOnly>} />
       <Route path="/plek/:ref" element={<MemberOnly><Plek /></MemberOnly>} />
       <Route path="/uitjes" element={<AdultOnly><Uitjes /></AdultOnly>} />

@@ -15,6 +15,7 @@ import Channels from "./Channels";
 import Invite from "./Invite";
 import Device from "./Device";
 import Support from "./Support";
+import Abonnement from "./Abonnement";
 import GezinOpheffen from "../../components/GezinOpheffen";
 import { ui } from "../../lib/taalpakket";
 
@@ -24,6 +25,7 @@ const TABS = [
   { id: "filmpjes", icoon: "📺", label: ui("ui.ouder.beheer.filmpjes"), kleur: "#e8e0f0" },
   { id: "gezin", icoon: "👨‍👩‍👧", label: ui("ui.ouder.beheer.gezin"), kleur: "#e3ebdc" },
   { id: "tablet", icoon: "📱", label: ui("ui.ouder.beheer.tablet"), kleur: "#dcefe6" },
+  { id: "abonnement", icoon: "⭐", label: ui("ui.ouder.beheer.abonnement"), kleur: "#fbe7a8" },
   { id: "hulp", icoon: "💬", label: ui("ui.ouder.beheer.hulp"), kleur: "#fde2cf" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
@@ -116,6 +118,7 @@ export default function Beheer() {
           {me?.role === "owner" && family && <GezinOpheffen gezinsnaam={family.name} />}
         </>}
         {tab === "tablet" && <Device embedded />}
+        {tab === "abonnement" && <Abonnement embedded />}
         {tab === "hulp" && <Support embedded />}
         <Versie />
       </div>
