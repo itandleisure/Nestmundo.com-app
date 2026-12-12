@@ -5,6 +5,7 @@ import { supabase } from "../../lib/supabase";
 import { STICKERS } from "../../lib/pictures";
 import Welkom from "../../huisstijl/Welkom";
 import { VakIcoon } from "../../huisstijl/Iconen";
+import { ui, uiv } from "../../lib/taalpakket";
 
 interface Book { stars: number; stars_per_sticker: number; stickers_in_book: number; stickers_per_book: number; books_full: number; book_bonus_minutes: number }
 
@@ -29,16 +30,16 @@ export default function StickerBook() {
       });
   }, [member]);
 
-  if (!book) return <div className="wrap"><p className="muted">Even laden…</p></div>;
+  if (!book) return <div className="wrap"><p className="muted">{ui("ui.kind.stickerbook.even_laden")}</p></div>;
   const slots = Array.from({ length: book.stickers_per_book }, (_, i) => recent[i]);
   const nog = book.stars_per_sticker - book.stars;
   return (
     <div className="wrap">
-      <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind">← Terug</Link></p>
-      <Welkom tekst="Mijn stickerboek" stemming={book.stickers_in_book > 0 ? "blij" : "zwaai"}
-        sub={`${book.stickers_in_book} van ${book.stickers_per_book} stickers · nog ${nog} sterren tot je volgende sticker`}
+      <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind">{ui("ui.kind.stickerbook.terug")}</Link></p>
+      <Welkom tekst={ui("ui.kind.stickerbook.mijn_stickerboek")} stemming={book.stickers_in_book > 0 ? "blij" : "zwaai"}
+        sub={uiv(nog === 1 ? "ui.kind.stickerbook.stand_nog_1_ster" : "ui.kind.stickerbook.stand_nog_sterren", { in: book.stickers_in_book, per: book.stickers_per_book, nog })}
         rechts={<VakIcoon naam="stickers" size={64} />} />
-      <div className="nest-boekbalk"><Link className="btn secondary" to="/kind/tekenboek">📒 Ons tekenboek: alle tekeningen van ons gezin</Link></div>
+      <div className="nest-boekbalk"><Link className="btn secondary" to="/kind/tekenboek">{ui("ui.kind.stickerbook.ons_tekenboek")}</Link></div>
       <div className="steps" style={{ marginBottom: "1rem" }}>
         {Array.from({ length: book.stars_per_sticker }, (_, i) => <span key={i} className={i < book.stars ? "on" : ""} />)}
       </div>
@@ -47,8 +48,8 @@ export default function StickerBook() {
           <div key={i} className={`sticker ${k ? "got" : ""}`} style={{ opacity: k ? 1 : 0.35 }}>{k ? STICKERS[k] ?? "⭐" : "?"}</div>
         ))}
       </div>
-      {book.book_bonus_minutes > 0 && <p style={{ marginTop: "1rem" }}>Boek vol = {book.book_bonus_minutes} minuten extra spelletjes!</p>}
-      {book.books_full > 0 && <p>🏆 Al {book.books_full} {book.books_full === 1 ? "boek" : "boeken"} vol!</p>}
+      {book.book_bonus_minutes > 0 && <p style={{ marginTop: "1rem" }}>{uiv("ui.kind.stickerbook.boek_vol_minuten", { n: book.book_bonus_minutes })}</p>}
+      {book.books_full > 0 && <p>{uiv(book.books_full === 1 ? "ui.kind.stickerbook.al_1_boek_vol" : "ui.kind.stickerbook.al_n_boeken_vol", { n: book.books_full })}</p>}
     </div>
   );
 }

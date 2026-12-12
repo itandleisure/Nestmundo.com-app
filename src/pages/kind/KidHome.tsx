@@ -17,6 +17,7 @@ import { haalKlusjesVandaag, haalSpaarpot } from "../../lib/klusjes";
 import { useOverzicht, type Wie } from "../../lib/opaOma";
 import { OpaOmaOpStart } from "./bellen/Bellen";
 import { bewaarKomendeVerhalen, verhaalOpToestel, verhaalVanDeDag } from "./luisteren/luisterverhalen";
+import { huidigeLeesTaal, ui, uiv } from "../../lib/taalpakket";
 
 export default function KidHome() {
   const { member, family, preview } = useSession();
@@ -60,29 +61,30 @@ export default function KidHome() {
   return (
     <div className={nestThema(member?.age_band)}>
     <div className="wrap">
-      <Welkom tekst={`Hoi ${member?.display_name ?? ""}!`} stemming="zwaai"
+      <Welkom tekst={uiv("ui.kind.kidhome.hoi_naam", { naam: member?.display_name ?? "" })} stemming="zwaai"
         sub={status && status.earned_minutes < status.max_earn_minutes
-          ? `Leer, verzamel stickers en maak je stickerboek vol voor extra speeltijd! Nog ${status.max_earn_minutes - status.earned_minutes} minuten te verdienen vandaag.` : undefined}
-        voorlezen={() => speak(`Hoi ${member?.display_name ?? ""}! Wat gaan we doen?`, "nl")}
-        rechts={<span className="clock" title="Speeltijd over vandaag">⏰ {fmtMin(status?.remaining_seconds)}</span>} />
+          ? uiv(status.max_earn_minutes - status.earned_minutes === 1 ? "ui.kind.kidhome.leer_nog_1_minuut_te_verdienen" : "ui.kind.kidhome.leer_nog_n_minuten_te_verdienen",
+            { n: status.max_earn_minutes - status.earned_minutes }) : undefined}
+        voorlezen={() => speak(uiv("ui.kind.kidhome.hoi_naam_wat_gaan_we_doen", { naam: member?.display_name ?? "" }), huidigeLeesTaal())}
+        rechts={<span className="clock" title={ui("ui.kind.kidhome.speeltijd_over_vandaag")}>⏰ {fmtMin(status?.remaining_seconds)}</span>} />
       {!preview && <CoachlesBanner />}
       {!preview && <OpaOmaOpStart data={opaOma} wie={opaWie} onSpeeltijd={refresh} />}
       <div className="vaktegels groot">
-        <VakTegel nr={0} to="/kind/leren" icoon="leren" kleur="honing" titel="Leren" uit={!gratis && !!off("learn")} slot={slot("Leren")} />
-        <VakTegel nr={1} to="/kind/spelletjes" icoon="spelletjes" kleur="lucht" titel="Spelletjes" uit={!!off("games")} />
-        <VakTegel nr={2} to="/kind/filmpjes" icoon="filmpjes" kleur="terra" titel="Filmpjes" uit={!gratis && !!off("videos")} alleenOnline={!gratis && !online} slot={slot("Filmpjes")} />
-        <VakTegel nr={3} to="/kind/verhaal" icoon="luisteren" kleur="navy" titel="Verhaal van vandaag" alleenOnline={!gratis && !online && !verhaalKlaar}
-          nieuw={!gratis && nieuwVandaag(member?.id)} slot={slot("Verhaal van vandaag")} />
-        <VakTegel nr={4} to="/kind/stickers" icoon="stickers" kleur="blad" titel="Stickerboek" alleenOnline={!gratis && !online} slot={slot("Stickerboek")} />
-        {klusjes?.tonen && <VakTegel nr={5} to="/kind/klusjes" icoon="klusjes" kleur="honing" titel="Klusjes" bolletje={klusjes.open} />}
+        <VakTegel nr={0} to="/kind/leren" icoon="leren" kleur="honing" titel={ui("ui.kind.kidhome.leren")} uit={!gratis && !!off("learn")} slot={slot(ui("ui.kind.kidhome.leren"))} />
+        <VakTegel nr={1} to="/kind/spelletjes" icoon="spelletjes" kleur="lucht" titel={ui("ui.kind.kidhome.spelletjes")} uit={!!off("games")} />
+        <VakTegel nr={2} to="/kind/filmpjes" icoon="filmpjes" kleur="terra" titel={ui("ui.kind.kidhome.filmpjes")} uit={!gratis && !!off("videos")} alleenOnline={!gratis && !online} slot={slot(ui("ui.kind.kidhome.filmpjes"))} />
+        <VakTegel nr={3} to="/kind/verhaal" icoon="luisteren" kleur="navy" titel={ui("ui.kind.kidhome.verhaal_van_vandaag")} alleenOnline={!gratis && !online && !verhaalKlaar}
+          nieuw={!gratis && nieuwVandaag(member?.id)} slot={slot(ui("ui.kind.kidhome.verhaal_van_vandaag"))} />
+        <VakTegel nr={4} to="/kind/stickers" icoon="stickers" kleur="blad" titel={ui("ui.kind.kidhome.stickerboek")} alleenOnline={!gratis && !online} slot={slot(ui("ui.kind.kidhome.stickerboek"))} />
+        {klusjes?.tonen && <VakTegel nr={5} to="/kind/klusjes" icoon="klusjes" kleur="honing" titel={ui("ui.kind.kidhome.klusjes")} bolletje={klusjes.open} />}
         {belContacten.length > 0 && <VakTegel nr={6} to="/kind/bellen" icoon="bellen" kleur="blad"
-          titel={belContacten.length === 1 ? `Bel ${belContacten[0].naam}` : "Bellen"} alleenOnline={!online} />}
-        {verhaal.gids?.vertrek && <VakTegel nr={7} to="/kind/verhuizen" icoon="verhuizen" kleur="perzik" titel="Ons verhuisavontuur" />}
-        {gratis && <VakTegel nr={5} icoon="klusjes" kleur="honing" titel="Klusjes" slot={slot("Klusjes")} />}
+          titel={belContacten.length === 1 ? uiv("ui.kind.kidhome.bel_naam", { naam: belContacten[0].naam }) : ui("ui.kind.kidhome.bellen")} alleenOnline={!online} />}
+        {verhaal.gids?.vertrek && <VakTegel nr={7} to="/kind/verhuizen" icoon="verhuizen" kleur="perzik" titel={ui("ui.kind.kidhome.ons_verhuisavontuur")} />}
+        {gratis && <VakTegel nr={5} icoon="klusjes" kleur="honing" titel={ui("ui.kind.kidhome.klusjes")} slot={slot(ui("ui.kind.kidhome.klusjes"))} />}
       </div>
       {slotWat && <SlotMelding wat={slotWat} onSluit={() => setSlotWat(null)} />}
       <p style={{ textAlign: "center", marginTop: "2rem" }}>
-        <button className="secondary" onClick={async () => { if (preview) { stopPreview(); nav("/"); return; } await supabase.auth.signOut(); nav("/kinderen"); }}>👋 Stoppen</button>
+        <button className="secondary" onClick={async () => { if (preview) { stopPreview(); nav("/"); return; } await supabase.auth.signOut(); nav("/kinderen"); }}>{ui("ui.kind.kidhome.stoppen")}</button>
       </p>
     </div>
     </div>

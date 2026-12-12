@@ -7,7 +7,8 @@ import { isOn } from "../../lib/sections";
 import { supabase } from "../../lib/supabase";
 import { flushPending, recordShift } from "../../lib/leerWachtrij";
 import StarReward, { type Reward } from "../../components/StarReward";
-import { LANG_NAME, speak } from "../../lib/words";
+import { speak } from "../../lib/words";
+import { huidigeLeesTaal, taalnaam, ui, uiv } from "../../lib/taalpakket";
 import { bandInfo, MAX_LEVEL } from "../../lib/ageBands";
 import { passMark, sumQuestions, wordQuestions } from "../../lib/questions";
 import VakTegel from "../../huisstijl/VakTegel";
@@ -22,6 +23,11 @@ import { niveauVan, padSleutel, SNEL_SECONDEN, SOORT_UITLEG, useLeerpad, type Af
 
 type Subject = "woordjes" | "sommen";
 type Result = Reward & { level: number; level_before: number };
+
+// De naam van de leertaal in de taal van wie leest ("Spaans", "Spanish").
+const taalVan = (lang: string) => taalnaam(lang) ?? lang;
+const vakNaam = (s: Subject, band: string, lang: string) =>
+  s === "sommen" ? ui(band === "3-5" ? "ui.kind.learn.tellen" : "ui.kind.learn.sommen") : uiv("ui.kind.learn.taal_woordjes", { taal: taalVan(lang) });
 
 export default function Learn() {
   const { member, family } = useSession();
@@ -75,17 +81,17 @@ export default function Learn() {
 
   useEffect(() => {
     const q = questions[i];
-    if (q?.say) speak(q.say, subject === "woordjes" ? lang : "nl");
+    if (q?.say) speak(q.say, subject === "woordjes" ? lang : huidigeLeesTaal());
   }, [questions, i, subject, lang]);
 
   // Vak kiezen: eerst het leerpad. Een stop op het pad kiezen: de les begint.
   function kiesVak(s: Subject) {
     setSubject(s); setStop(null); setNetKlaar(undefined);
-    speak(s === "sommen" ? (band === "3-5" ? "Tellen" : "Sommen") : `${LANG_NAME[lang]} woordjes`, "nl");
+    speak(vakNaam(s, band, lang), huidigeLeesTaal());
   }
   function start(st: Stop) {
     setStop(st); setRound((r) => r + 1); setI(0); setScore(0); setPicked(null); setResult(null); setErr(""); setOffline(false); setAfloop(null);
-    if (st.soort !== "les") speak(SOORT_UITLEG[st.soort], "nl");
+    if (st.soort !== "les") speak(SOORT_UITLEG[st.soort], huidigeLeesTaal());
   }
   function terugNaarPad() {
     setNetKlaar(afloop && afloop.klaarNa > afloop.klaarVoor ? afloop.klaarVoor : undefined);
@@ -104,7 +110,7 @@ export default function Learn() {
       setAfloop(pad.afronden(stop!.nr, newScore, questions.length));
       const uit = await recordShift({ member_id: member!.id, subject: key(subject!), correct: newScore, total: questions.length });
       if (uit === "offline") setOffline(true);
-      else if (uit === "error") setErr("Opslaan lukte niet. Probeer het later nog eens.");
+      else if (uit === "error") setErr(ui("ui.kind.learn.opslaan_lukte_niet"));
       else {
         const r = uit as Result;
         setResult(r);
@@ -117,44 +123,44 @@ export default function Learn() {
   const on = (id: string) => isOn(member?.learn_subjects, id);
 
   const ster = (k: string) => levels[k] ?? 1;
-  const groet = `Wat wil je leren, ${member?.display_name ?? ""}?`;
+  const groet = uiv("ui.kind.learn.wat_wil_je_leren_naam", { naam: member?.display_name ?? "" });
   if (!subject) return (
     <div className={nestThema(band)}>
       <div className="wrap">
-        <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind">← Terug</Link></p>
-        <Welkom tekst={groet} sub={bandInfo(band).canRead ? "Kies een vak. Elk goed antwoord is een ster!" : undefined}
-          voorlezen={() => speak(`${groet} Tik op een plaatje.`, "nl")} />
+        <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind">{ui("ui.kind.learn.terug")}</Link></p>
+        <Welkom tekst={groet} sub={bandInfo(band).canRead ? ui("ui.kind.learn.kies_een_vak") : undefined}
+          voorlezen={() => speak(`${groet} ${ui("ui.kind.learn.tik_op_een_plaatje")}`, huidigeLeesTaal())} />
         <div className={`vaktegels${band === "3-5" ? " groot" : ""}`}>
           {on("woordjes") && <VakTegel nr={0} {...vakStijl("woordjes")} onClick={() => kiesVak("woordjes")}
-            titel={`${LANG_NAME[lang]} woordjes`} sterren={ster(key("woordjes"))} />}
+            titel={vakNaam("woordjes", band, lang)} sterren={ster(key("woordjes"))} />}
           {on("sommen") && <VakTegel nr={1} {...vakStijl("sommen")} onClick={() => kiesVak("sommen")}
-            titel={band === "3-5" ? "Tellen" : "Sommen"} sterren={ster(key("sommen"))} />}
-          {on("klok") && <VakTegel nr={2} {...vakStijl("klok")} to="/kind/leren/klok" titel="Klokkijken" sterren={ster(`klok-${band}`)} />}
-          {on("kassa") && <VakTegel nr={3} {...vakStijl("kassa")} to="/kind/leren/kassa" titel="Winkeltje spelen" />}
-          {on("tekenen") && <VakTegel nr={4} {...vakStijl("tekenen")} to="/kind/leren/tekenen" titel="Tekenen" />}
-          {on("voorlezen") && <VakTegel nr={5} {...vakStijl("voorlezen")} to="/kind/leren/voorlezen" titel="Voorlezen" />}
+            titel={vakNaam("sommen", band, lang)} sterren={ster(key("sommen"))} />}
+          {on("klok") && <VakTegel nr={2} {...vakStijl("klok")} to="/kind/leren/klok" titel={ui("ui.kind.learn.klokkijken")} sterren={ster(`klok-${band}`)} />}
+          {on("kassa") && <VakTegel nr={3} {...vakStijl("kassa")} to="/kind/leren/kassa" titel={ui("ui.kind.learn.winkeltje_spelen")} />}
+          {on("tekenen") && <VakTegel nr={4} {...vakStijl("tekenen")} to="/kind/leren/tekenen" titel={ui("ui.kind.learn.tekenen")} />}
+          {on("voorlezen") && <VakTegel nr={5} {...vakStijl("voorlezen")} to="/kind/leren/voorlezen" titel={ui("ui.kind.learn.voorlezen")} />}
           {VAKKEN.filter((v) => on(v.id)).map((v, n) => (
             <VakTegel key={v.id} nr={6 + n} {...vakStijl(v.id)} to={`/kind/leren/vak/${v.id}`} titel={v.naam} sterren={ster(vakSubject(v.id, band))} />
           ))}
         </div>
-        <p className="nest-tip"><VakIcoon naam="ster" size={28} />Verzamel sterren voor stickers. Stickerboek vol = extra speeltijd!</p>
+        <p className="nest-tip"><VakIcoon naam="ster" size={28} />{ui("ui.kind.learn.verzamel_sterren_voor_stickers")}</p>
       </div>
     </div>
   );
 
   if (!stop) {
-    const naam = subject === "sommen" ? (band === "3-5" ? "Tellen" : "Sommen") : `${LANG_NAME[lang]} woordjes`;
+    const naam = vakNaam(subject, band, lang);
     const st = vakStijl(subject);
     return (
       <div className={nestThema(band)}>
         <div className="wrap">
-          <p style={{ marginTop: ".5rem" }}><button className="nest-terug" onClick={() => setSubject(null)}>← Terug</button></p>
-          <Welkom tekst={naam} sub={bandInfo(band).canRead ? "Volg het pad: les na les, van het nest tot de bergtop." : undefined}
-            voorlezen={() => speak(`${naam}. Tik op Nesto om te beginnen!`, "nl")}
+          <p style={{ marginTop: ".5rem" }}><button className="nest-terug" onClick={() => setSubject(null)}>{ui("ui.kind.learn.terug")}</button></p>
+          <Welkom tekst={naam} sub={bandInfo(band).canRead ? ui("ui.kind.learn.volg_het_pad") : undefined}
+            voorlezen={() => speak(uiv("ui.kind.learn.naam_tik_op_nesto", { naam }), huidigeLeesTaal())}
             rechts={<span className={`vk-kop-icoon vt-${st.kleur}`}><VakIcoon naam={st.icoon} size={64} /></span>} />
-          {synced > 0 && <div className="ok">Je rondes van zonet zijn bewaard.</div>}
+          {synced > 0 && <div className="ok">{ui("ui.kind.learn.rondes_bewaard")}</div>}
           <Leerpad klaar={pad.klaar} kleur={st.kleur} netKlaar={netKlaar} onKies={start}
-            onDicht={() => speak("Die les is nog dicht. Doe eerst de les bij Nesto!", "nl")} />
+            onDicht={() => speak(ui("ui.kind.learn.les_nog_dicht"), huidigeLeesTaal())} />
         </div>
       </div>
     );
@@ -169,17 +175,17 @@ export default function Learn() {
         <div className="wrap nest-feest">
           {goed && <Confetti geluid={score === questions.length} />}
           <Nesto size={130} stemming={goed ? "blij" : "rustig"} />
-          <h1>{score} van de {questions.length} goed!</h1>
+          <h1>{uiv("ui.kind.learn.score_van_totaal_goed", { score, totaal: questions.length })}</h1>
           <SterrenRij aantal={score} van={questions.length} />
           {result && <StarReward r={result} correct={score} />}
           {afloop && <div><PadAfloop afloop={afloop} /></div>}
-          {offline && <p style={{ fontSize: "1.2rem" }}>Je speelt zonder internet. Je sterren komen in je stickerboek zodra er weer internet is.</p>}
-          {up && <p className="ok" style={{ display: "inline-block" }}>🚀 Knap! Volgende keer wordt het iets moeilijker.</p>}
-          {down && <p className="muted">Volgende keer wordt het iets makkelijker.</p>}
+          {offline && <p style={{ fontSize: "1.2rem" }}>{ui("ui.kind.learn.zonder_internet")}</p>}
+          {up && <p className="ok" style={{ display: "inline-block" }}>{ui("ui.kind.learn.knap_moeilijker")}</p>}
+          {down && <p className="muted">{ui("ui.kind.learn.makkelijker")}</p>}
           {err && <div className="error">{err}</div>}
           <div className="row" style={{ justifyContent: "center", marginTop: "1rem" }}>
-            <button className="opnieuw" onClick={terugNaarPad}>Verder op het pad ▶</button>
-            <button className="secondary" onClick={() => start(stop)}>Nog een keer</button>
+            <button className="opnieuw" onClick={terugNaarPad}>{ui("ui.kind.learn.verder_op_het_pad")}</button>
+            <button className="secondary" onClick={() => start(stop)}>{ui("ui.kind.learn.nog_een_keer")}</button>
           </div>
         </div>
       </div>
@@ -192,19 +198,19 @@ export default function Learn() {
     <div className={nestThema(band)}>
     <div className="wrap">
       <GameHeader onStop={() => setStop(null)} step={i} total={questions.length}
-        right={<span title={`Niveau ${level} van ${MAX_LEVEL}`}>{stop.titel}</span>} />
+        right={<span title={uiv("ui.kind.learn.niveau_van_max", { niveau: level, max: MAX_LEVEL })}>{stop.titel}</span>} />
       <RondeTitel stop={stop} />
       {stop.soort === "snel" && <Tijdbalk key={`${round}-${i}`} seconden={SNEL_SECONDEN[band] ?? 12} stil={picked !== null} onOp={() => choose("⏱")} />}
       <div style={{ textAlign: "center" }}>
         {subject === "woordjes" && q.say ? <>
-          <p>Welk plaatje hoort bij dit woord?</p>
+          <p>{ui("ui.kind.learn.welk_plaatje")}</p>
           <button className="secondary leren-luister" onClick={() => speak(q.say!, lang)}>
             🔊 {bandInfo(band).canRead || band === "6-7" ? q.prompt : ""}</button>
         </> : reverse ? <>
-          <p>Hoe zeg je dit in het {LANG_NAME[lang]}?</p>
+          <p>{uiv("ui.kind.learn.hoe_zeg_je_dit_in_taal", { taal: taalVan(lang) })}</p>
           <div style={{ fontSize: "5rem" }}>{q.prompt}</div>
         </> : <>
-          {q.say && <button className="link" onClick={() => speak(q.say!, "nl")}>🔊 {q.say}</button>}
+          {q.say && <button className="link" onClick={() => speak(q.say!, huidigeLeesTaal())}>🔊 {q.say}</button>}
           <h1 style={{ fontSize: q.big ? "3.2rem" : "3rem", letterSpacing: q.big ? ".1em" : undefined }}>{q.prompt}</h1>
         </>}
         <div className={`answer-grid${subject === "woordjes" && q.say ? " plaatjes" : ""}`} style={{ margin: "1.5rem auto" }}>

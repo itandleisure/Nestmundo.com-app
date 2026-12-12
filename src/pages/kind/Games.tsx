@@ -27,6 +27,7 @@ import { speak } from "../../lib/words";
 import { LokaalSpel, SamenSpelen } from "./games/samen/Samen";
 import { SAMEN_INFO, tegenNaam, useSamenPartijen, wachtOpMij, type SamenSpelId } from "../../lib/samen";
 import { useOnline } from "../../lib/online";
+import { huidigeLeesTaal, ui, uiv } from "../../lib/taalpakket";
 
 const TWEE: SamenSpelId[] = ["zee", "hokjes"]; // Vier in het Nest en Drie op een Tak tegen de computer: Spellenkast
 
@@ -73,26 +74,32 @@ function Paartjes({ start, memberId, onSluit }: { start: number; memberId?: stri
   const done = found.size === pairs && cards.length > 0;
   return (
     <div>
-      <SpelKop id="paartjes" titel="Paartjes zoeken" />
-      <div className="row memory-keuze" role="group" aria-label="Hoeveel paren?">
-        <span className="muted">Paren:</span>
+      <SpelKop id="paartjes" titel={ui("ui.lib.games.paartjes_zoeken")} />
+      <div className="row memory-keuze" role="group" aria-label={ui("ui.kind.games.hoeveel_paren")}>
+        <span className="muted">{ui("ui.kind.games.paren")}</span>
         {PAIR_CHOICES.map((n) => (
           <button key={n} className={`chip ${n === pairs ? "on" : ""}`} aria-pressed={n === pairs} onClick={() => choose(n)}>{n}</button>
         ))}
       </div>
-      <SpelUitleg voorlezen={() => speak("Zoek de paren!", "nl")}>Zoek de paren! Beurten: <b>{moves}</b></SpelUitleg>
+      <SpelUitleg voorlezen={() => speak(ui("ui.kind.games.zoek_de_paren"), huidigeLeesTaal())}>{ui("ui.kind.games.zoek_de_paren")} {ui("ui.kind.games.beurten")} <b>{moves}</b></SpelUitleg>
       <div className={`memory ${pairs > 18 ? "veel heel-veel" : pairs > 8 ? "veel" : ""}`}>
         {cards.map((c, i) => {
           const show = open.includes(i) || found.has(c);
-          return <button key={i} className={found.has(c) ? "open gevonden" : show ? "open" : ""} onClick={() => flip(i)} aria-label={show ? c : "kaart"}>{show ? c : ""}</button>;
+          return <button key={i} className={found.has(c) ? "open gevonden" : show ? "open" : ""} onClick={() => flip(i)} aria-label={show ? c : ui("ui.kind.games.kaart")}>{show ? c : ""}</button>;
         })}
       </div>
-      {done && <SpelKlaar titel="Super! Alles gevonden!" geluid knoppen={<>
-        <button className="opnieuw" onClick={reset}>Nog een keer</button>
-        <button className="secondary" onClick={onSluit}>Sluiten</button>
-      </>}><span>In {moves} beurten.</span></SpelKlaar>}
+      {done && <SpelKlaar titel={ui("ui.kind.games.super_alles_gevonden")} geluid knoppen={<>
+        <button className="opnieuw" onClick={reset}>{ui("ui.kind.games.nog_een_keer")}</button>
+        <button className="secondary" onClick={onSluit}>{ui("ui.kind.games.sluiten")}</button>
+      </>}><span>{uiv("ui.kind.games.in_n_beurten", { n: moves })}</span></SpelKlaar>}
     </div>
   );
+}
+
+// "{naam} wil {spel} met je spelen!" met de naam vetgedrukt, waar die ook in de zin staat.
+function Uitnodiging({ naam, spel }: { naam: string; spel: string }) {
+  const [voor, na = ""] = uiv("ui.kind.games.naam_wil_spel_met_je_spelen", { spel }).split("{naam}");
+  return <>{voor}<b>{naam}</b>{na}</>;
 }
 
 // Oudere kinderen beginnen bij ballonnen prikken een paar levels verder.
@@ -120,13 +127,13 @@ export default function Games() {
   return (
     <div className="wrap">
       <div className="row" style={{ justifyContent: "space-between", margin: ".5rem 0 1rem" }}>
-        {game ? <button className="nest-terug" style={{ border: 0 }} onClick={() => setGame(null)}>← Andere spelletjes</button> : <Link className="nest-terug" to="/kind">← Terug</Link>}
+        {game ? <button className="nest-terug" style={{ border: 0 }} onClick={() => setGame(null)}>{ui("ui.kind.games.andere_spelletjes")}</button> : <Link className="nest-terug" to="/kind">{ui("ui.kind.games.terug")}</Link>}
         {game && <span className="clock">⏰ {fmtMin(remaining)}</span>}
       </div>
       {!game && <>
-        <Welkom tekst="Waar heb je zin in?" sub="Spelletjes kosten speeltijd. Speel lekker!" rechts={<VakIcoon naam="spelletjes" size={64} />} />
+        <Welkom tekst={ui("ui.kind.games.waar_heb_je_zin_in")} sub={ui("ui.kind.games.spelletjes_kosten_speeltijd")} rechts={<VakIcoon naam="spelletjes" size={64} />} />
         {uitnodiging && zichtbaar.includes("samen") && <button className="card sm-melding" onClick={() => setGame("samen")}>
-          🎉 <b>{tegenNaam(uitnodiging, homeLang(member, family))}</b> wil {SAMEN_INFO[uitnodiging.spel].naam} met je spelen! Tik hier.
+          🎉 <Uitnodiging naam={tegenNaam(uitnodiging, homeLang(member, family))} spel={SAMEN_INFO[uitnodiging.spel].naam} />
         </button>}
         <div className="vaktegels">
           {SPELLEN.filter((sp) => zichtbaar.includes(sp.id))

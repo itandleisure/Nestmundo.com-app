@@ -1,4 +1,4 @@
-import { ui } from "./taalpakket";
+import { huidigeLeesTaal, pakket, ui, uiv } from "./taalpakket";
 // Prikbord per regio: ouders plaatsen een hulpvraag, een tip, iets om samen te doen, spullen te geef of te koop,
 // of iets om te lenen. Alleen ouders zien het prikbord; kinderen nooit.
 
@@ -39,12 +39,13 @@ export const REGIO_VORM = /^(es|nl|it|de|gb)-[a-z0-9-]{2,40}$/;
 // "1 u", "3 dagen", "gisteren", of een datum.
 export function hoeLang(iso: string, nu = Date.now()) {
   const min = Math.max(0, Math.round((nu - new Date(iso).getTime()) / 60000));
-  if (min < 1) return "net";
-  if (min < 60) return `${min} min`;
+  if (min < 1) return ui("ui.lib.prikbord.net");
+  if (min < 60) return uiv("ui.lib.prikbord.n_min", { n: min });
   const uur = Math.round(min / 60);
-  if (uur < 24) return `${uur} u`;
+  if (uur < 24) return uiv("ui.lib.prikbord.n_u", { n: uur });
   const dag = Math.round(uur / 24);
-  if (dag === 1) return "gisteren";
-  if (dag < 7) return `${dag} dagen`;
-  return new Date(iso).toLocaleDateString("nl-NL", { day: "numeric", month: "short" });
+  if (dag === 1) return ui("ui.lib.prikbord.gisteren");
+  if (dag < 7) return uiv("ui.lib.prikbord.n_dagen", { n: dag });
+  const taal = huidigeLeesTaal();
+  return new Date(iso).toLocaleDateString(pakket(taal)?.stem ?? taal, { day: "numeric", month: "short" });
 }

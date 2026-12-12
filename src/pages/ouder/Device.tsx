@@ -60,7 +60,7 @@ export default function Device({ embedded = false }: { embedded?: boolean }) {
             {pinNodig ? <>
               <p style={{ marginTop: "1rem" }}>Kies eerst een <b>ouderpincode</b>. Daarmee zet je straks de kindermodus van deze tablet
                 aan of uit. Eén pincode voor het hele gezin; vertel hem niet aan de kinderen.</p>
-              <OuderpincodeKiezen familyId={family!.id} knop="Pincode opslaan en verder" onKlaar={() => setPinNodig(false)} />
+              <OuderpincodeKiezen familyId={family!.id} knop={ui("ui.ouder.device.pincode_opslaan_en_verder")} onKlaar={() => setPinNodig(false)} />
             </> : <button style={{ marginTop: "1rem" }} onClick={register}>{ui("ui.ouder.device.dit_apparaat_instellen_voor_de")}</button>}
           </>}
           {current && <p><button className="link" onClick={() => { clearDevice(); nav(0); }}>{ui("ui.ouder.device.instelling_op_dit_apparaat_weghalen")}</button></p>}
