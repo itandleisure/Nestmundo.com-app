@@ -659,6 +659,35 @@ const iconen: Record<string, () => React.ReactNode> = {
     <ellipse cx="48" cy="40" rx="14" ry="5" fill={K.diep} /><path d="M34 34l4-14 6 8 4-12 4 12 6-8 4 14z" fill={K.honing} />
     <path d="M40 50v14" stroke={K.wit} strokeWidth="3" {...S} opacity=".5" />
   </>,
+  blokstapel: () => <>
+    {[[14, 58, K.terra], [32, 58, K.terra], [50, 58, K.honing], [68, 58, K.lucht], [32, 40, K.blad], [50, 40, K.honing], [50, 22, K.honing], [68, 76, K.lucht], [14, 76, K.navy], [32, 76, K.navy], [50, 76, K.navy]].map(([x, y, kl], i) =>
+      <rect key={i} x={x as number} y={y as number} width="16" height="16" rx="4" fill={kl as string} />)}
+    <path d="M17 62h8" stroke={K.wit} strokeWidth="3" {...S} />
+  </>,
+  grijpmachine: () => <>
+    <rect x="14" y="10" width="68" height="78" rx="12" fill={K.terra} /><rect x="22" y="18" width="52" height="50" rx="6" fill={K.luchtLicht} />
+    <path d="M48 18v16" stroke={K.diep} strokeWidth="3" /><path d="M40 42l8-8 8 8M40 42l2 8M56 42l-2 8" stroke={K.honingDonker} strokeWidth="4" fill="none" {...S} />
+    <circle cx="36" cy="60" r="6" fill={K.honing} /><circle cx="58" cy="60" r="6" fill={K.blad} /><rect x="26" y="74" width="16" height="8" rx="3" fill={K.diep} />
+  </>,
+  turbosprint: () => <>
+    <rect x="22" y="8" width="52" height="80" rx="8" fill={K.navy} /><path d="M48 12v12M48 36v12M48 60v12" stroke={K.wit} strokeWidth="4" {...S} />
+    <rect x="52" y="44" width="16" height="30" rx="6" fill={K.honing} /><rect x="55" y="50" width="10" height="7" rx="2" fill={K.luchtLicht} />
+    <path d="M30 22l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z" fill={K.honing} />
+  </>,
+  poolen: () => <>
+    <rect x="8" y="20" width="80" height="56" rx="12" fill={K.terraDonker} /><rect x="15" y="27" width="66" height="42" rx="6" fill={K.blad} />
+    {[[18, 30], [48, 28], [78, 30], [18, 66], [48, 68], [78, 66]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="4" fill={K.diep} />)}
+    <circle cx="34" cy="48" r="6" fill={K.wit} /><circle cx="58" cy="44" r="6" fill={K.honing} /><circle cx="66" cy="54" r="6" fill={K.terra} />
+  </>,
+  voetbal: () => <>
+    <rect x="10" y="14" width="76" height="40" rx="4" fill="none" stroke={K.navy} strokeWidth="5" />
+    <path d="M20 18v32M32 18v32M44 18v32M56 18v32M68 18v32M14 30h68M14 42h68" stroke={K.luchtLicht} strokeWidth="1.5" />
+    <rect x="6" y="60" width="84" height="28" rx="10" fill={K.blad} /><circle cx="48" cy="70" r="12" fill={K.wit} /><circle cx="48" cy="70" r="4.5" fill={K.diep} />
+  </>,
+  ontsnap: () => <>
+    <rect x="22" y="10" width="52" height="78" rx="6" fill={K.terra} /><rect x="28" y="16" width="40" height="66" rx="4" fill={K.terraDonker} />
+    <circle cx="60" cy="50" r="4" fill={K.honing} /><path d="M66 30a10 10 0 1 1 0 .1M74 38l12 12M80 44l4-4" stroke={K.honing} strokeWidth="5" fill="none" {...S} />
+  </>,
   ster: () => <path d="M48 10l11 23 25 3-18 17 5 25-23-12-23 12 5-25-18-17 25-3z" fill={K.honing} />,
 };
 

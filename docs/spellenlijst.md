@@ -58,7 +58,7 @@ Leeftijd: K = 3-5, B = 6-7, M = 8-9, G = 10-12
 | 42 | Reactietest | Snelle vogel | M-G | ⬜ |
 | 43 | Ik zie, ik zie | Zoekplaat | K-B | ⬜ |
 | 44 | Stroop-test (kleur vs woord) | Kleurwoorden | M-G | ⬜ |
-| 45 | Grijpmachine | Grijpmachine | K-G | 🟡 |
+| 45 | Grijpmachine | Grijpmachine | K-G | 🆕 |
 
 ## Bordspellen (tegen de vogels van Nesto of samen)
 | # | Soort spel | Onze variant | Leeftijd | Status |
@@ -116,19 +116,19 @@ Leeftijd: K = 3-5, B = 6-7, M = 8-9, G = 10-12
 | # | Soort spel | Onze variant | Leeftijd | Status |
 |---|---|---|---|---|
 | 86 | Snake | Kronkelworm | B-G | 🆕 |
-| 87 | Tetris-achtig | Blokstapel (eigen look nodig) | M-G | 🟡 |
+| 87 | Tetris-achtig | Blokstapel | K-G | 🆕 |
 | 88 | Breakout | Muurtjesbreker | B-G | ⬜ |
 | 89 | Flappy-achtig | Fladdervogel | B-G | ⬜ |
 | 90 | Endless runner | Hup Pakkie! | K-G | ✅ |
 | 91 | Fruit snijden | Fruitzwaard | B-G | ⬜ |
 | 92 | Bubble shooter | Bellenschieter | B-G | ⬜ |
 | 93 | Match-3 | Vruchtenruil | K-G | ⬜ |
-| 94 | Racen | Turbosprint / Autootje | K-G | 🟡 |
-| 95 | Pool / biljart | Poolen | M-G | 🟡 |
-| 96 | Voetbal | Voetbal | B-G | 🟡 |
+| 94 | Racen | Turbosprint | K-G | 🆕 |
+| 95 | Pool / biljart | Poolen | K-G | 🆕 |
+| 96 | Voetbal | Voetbal | K-G | 🆕 |
 | 97 | Ballonnen prikken | Ballonnen prikken | K-B | ✅ |
 | 98 | Boerderijspel | Oogstmeester | K-G | ✅ |
-| 99 | Escape room | Ontsnap! | B-G | 🟡 |
+| 99 | Escape room | Ontsnap! | K-G | 🆕 |
 | 100 | Muziek maken | Xylofoon | K | 🆕 |
 | 101 | Flipperkast | Bessenflipper | K-G | 🆕 |
 
@@ -137,7 +137,7 @@ Leeftijd: K = 3-5, B = 6-7, M = 8-9, G = 10-12
 2. Pakket 3 (gebouwd, 12 december): Bessenflipper, Takken en touwtjes, Nestjestoren, Verfplas, Hoger of lager, Wat komt erna?, Dag en Nacht, Zaadjes zaaien, Kleurcode.
    Stand: 32 spellen, samen ruim 110 versies over de vier leeftijdsgroepen.
 3. Pakket 2a (gebouwd, 12 december): uit het prototype overgezet, nu voor alle leeftijden met niveau 1-5: Tellen, Sorteren, Patroon, Wat hoort er niet bij?, Schaduw zoeken, Legpuzzel, Kronkelpad, Xylofoon, Rijmpjes, Letters schrijven, Vijf letters, Dammen en Schaken (tegen de vogel). Zeeslag en Vlakverdeler stonden er al (Zeezoeker, Cijferkamers).
-   Pakket 2b: de actiespellen uit het prototype (Blokstapel, Grijpmachine, Racen, Poolen, Voetbal, Ontsnap!).
+   Pakket 2b (gebouwd, 12 december): de actiespellen uit het prototype: Blokstapel, Grijpmachine, Turbosprint (2D, van bovenaf), Poolen, Voetbal (penalty's tegen Kiko) en Ontsnap! (elke kamer nieuw gemaakt). Daarmee is het hele prototype overgezet.
 4. Pakket 4: kaartspellen (Kwartet, Wie heeft de koekoek?, Vissen, Kaartjestrap, Maak 21, Snel tikken).
 5. Pakket 5: bordspellen (Nestjesbord, Vogelhuisjes race, Molentje, Hokjes, Vijf op een rij, Domino, Vos en kippen, Pinnetjes springen).
 6. Pakket 6: actie (Muurtjesbreker, Fladdervogel, Bellenschieter, Vruchtenruil, Fruitzwaard, Snelle vogel).
