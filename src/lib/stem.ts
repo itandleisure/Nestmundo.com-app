@@ -10,7 +10,6 @@ import type { Karakter } from "../huisstijl/karakters";
 
 export type StemKarakter = Exclude<Karakter, "kiko">;
 const MENSELIJK = ["nl", "es"]; // talen met een gekozen stem
-const BCP47: Record<string, string> = { nl: "nl-NL", es: "es-ES", en: "en-GB", de: "de-DE", fr: "fr-FR", it: "it-IT", pt: "pt-PT" };
 const CACHE = "nestmundo-stemmen";
 const ONTHOUD = "nestmundo.stemmen.v5";
 
@@ -125,7 +124,7 @@ function toestel(t: string, taal: string, snelheid = 0.88) {
   return new Promise<void>((klaar) => {
     if (!("speechSynthesis" in window)) return klaar();
     const u = new SpeechSynthesisUtterance(t);
-    u.lang = BCP47[taal] ?? pakket(taal)?.stem ?? taal;
+    u.lang = pakket(taal)?.stem ?? taal;
     u.rate = snelheid;
     const v = speechSynthesis.getVoices().find((x) => x.lang?.toLowerCase().startsWith(taal));
     if (v) u.voice = v;

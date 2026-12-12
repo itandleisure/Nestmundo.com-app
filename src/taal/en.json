@@ -607,6 +607,17 @@
     "app.samen.dier.valk": "Falcon",
     "app.samen.dier.eekhoorn": "Squirrel",
     "app.samen.dier.walvis": "Whale",
-    "app.samen.bijnaam": "{a} {d}"
+    "app.samen.bijnaam": "{a} {d}",
+    "taal.nl": "Dutch",
+    "taal.es": "Spanish",
+    "taal.en": "English",
+    "taal.de": "German",
+    "taal.fr": "French",
+    "taal.pt": "Portuguese",
+    "taal.it": "Italian",
+    "taal.lidwoord": "{t}",
+    "karakter.oma": "Grandma",
+    "karakter.opa": "Grandpa",
+    "kleur.donker": "dark {k}"
   }
 }

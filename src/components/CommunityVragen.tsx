@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSession } from "../lib/session";
+import { taalnaam } from "../lib/taalpakket";
 import { errText, supabase } from "../lib/supabase";
 import { bewaarUitje, isNetwerkFout, leesUitje, metLimiet } from "../lib/offline";
 import { MeldReactie } from "./PlekReacties";
@@ -11,9 +12,6 @@ interface Bericht {
   kenner?: string | null; heeft_antwoord?: boolean;
 }
 
-const TAALNAAM: Record<string, string> = {
-  nl: "het Nederlands", es: "het Spaans", en: "het Engels", de: "het Duits", fr: "het Frans", pt: "het Portugees", it: "het Italiaans",
-};
 const datum = (s: string) => new Date(s).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" });
 
 // Aantal vragen per land en onderwerp.
@@ -184,7 +182,7 @@ export default function CommunityVragen({ onderwerp, land, alleenOpen, opNieuw }
   const Tekst = ({ b }: { b: Bericht }) => <>
     <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{b.vertaling && !origineel.has(b.id) ? b.vertaling : b.tekst}</p>
     {b.vertaling && <p className="muted" style={{ margin: ".15rem 0 0", fontSize: ".85rem" }}>
-      {origineel.has(b.id) ? "Origineel" : `Vertaald uit ${TAALNAAM[b.taal ?? ""] ?? "een andere taal"}`}{" · "}
+      {origineel.has(b.id) ? "Origineel" : `Vertaald uit ${taalnaam(b.taal, "nl", true) ?? "een andere taal"}`}{" · "}
       <button className="link" onClick={() => setOrigineel((s) => { const n = new Set(s); if (n.has(b.id)) n.delete(b.id); else n.add(b.id); return n; })}>
         {origineel.has(b.id) ? "Toon vertaling" : "Toon origineel"}
       </button>

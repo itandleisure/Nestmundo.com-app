@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import TopBar from "../../components/TopBar";
 import { MeldReactie } from "../../components/PlekReacties";
 import { useSession } from "../../lib/session";
+import { taalnaam } from "../../lib/taalpakket";
 import { errText, supabase } from "../../lib/supabase";
 import { bewaarUitje, isNetwerkFout, leesUitje, metLimiet } from "../../lib/offline";
 import {
@@ -15,9 +16,6 @@ import {
 // Mobile first: lijst met zoeken en soorten, een bedrijf openen, zelf een bedrijf aanraden.
 
 const LAND_KEY = "bedrijven.land";
-const TAALNAAM: Record<string, string> = {
-  nl: "het Nederlands", es: "het Spaans", en: "het Engels", de: "het Duits", fr: "het Frans", pt: "het Portugees", it: "het Italiaans",
-};
 const datum = (s: string) => new Date(s).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" });
 const isLand = (x: string | null | undefined): x is GidsLand => GIDS_LANDEN.some((l) => l.id === x);
 const gezinnen = (n: number) => (n === 1 ? "1 gezin" : `${n} gezinnen`);
@@ -340,7 +338,7 @@ function Detail({ bedrijf: b, online, taal, terug, melding, setMelding, aanraden
           <div key={a.id} className="bg-aanbeveling">
             <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{a.vertaling && !origineel.has(a.id) ? a.vertaling : a.tekst}</p>
             {a.vertaling && <p className="muted" style={{ margin: ".15rem 0 0", fontSize: ".85rem" }}>
-              {origineel.has(a.id) ? "Origineel" : `Vertaald uit ${TAALNAAM[a.taal ?? ""] ?? "een andere taal"}`}{" · "}
+              {origineel.has(a.id) ? "Origineel" : `Vertaald uit ${taalnaam(a.taal, "nl", true) ?? "een andere taal"}`}{" · "}
               <button className="link" onClick={() => setOrigineel((s) => { const n = new Set(s); if (n.has(a.id)) n.delete(a.id); else n.add(a.id); return n; })}>
                 {origineel.has(a.id) ? "Toon vertaling" : "Toon origineel"}
               </button>

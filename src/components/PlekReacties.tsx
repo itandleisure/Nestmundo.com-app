@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSession } from "../lib/session";
+import { taalnaam } from "../lib/taalpakket";
 import { errText, supabase } from "../lib/supabase";
 import { bewaarUitje, isNetwerkFout, leesUitje, metLimiet } from "../lib/offline";
 
@@ -8,9 +9,6 @@ interface Reactie {
   taal: string | null; vertaling: string | null;
 }
 
-const TAALNAAM: Record<string, string> = {
-  nl: "het Nederlands", es: "het Spaans", en: "het Engels", de: "het Duits", fr: "het Frans", pt: "het Portugees", it: "het Italiaans",
-};
 
 const REDENEN = [
   { id: "persoonsgegevens", tekst: "Er staan namen, telefoonnummers of andere persoonsgegevens in" },
@@ -144,7 +142,7 @@ export function PlekReacties({ plekRef }: { plekRef: string }) {
           <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{r.vertaling && !origineel.has(r.id) ? r.vertaling : r.tekst}</p>
           {r.vertaling && (
             <p className="muted" style={{ margin: ".15rem 0 0", fontSize: ".85rem" }}>
-              {origineel.has(r.id) ? "Origineel" : `Vertaald uit ${TAALNAAM[r.taal ?? ""] ?? "een andere taal"}`}
+              {origineel.has(r.id) ? "Origineel" : `Vertaald uit ${taalnaam(r.taal, "nl", true) ?? "een andere taal"}`}
               {" · "}
               <button className="link" onClick={() => setOrigineel((s) => { const n = new Set(s); if (n.has(r.id)) n.delete(r.id); else n.add(r.id); return n; })}>
                 {origineel.has(r.id) ? "Toon vertaling" : "Toon origineel"}

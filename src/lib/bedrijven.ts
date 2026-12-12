@@ -1,3 +1,4 @@
+import { taalnaam } from "./taalpakket";
 // Aanbevolen bedrijven: gestorías, artsen, makelaars en meer, aanbevolen door gezinnen. Nooit te koop.
 // De soorten moeten gelijk blijven aan de controle in supabase/migrations/20261211100000_aanbevolen_bedrijven.sql.
 
@@ -27,14 +28,11 @@ export const GIDS_LANDEN = [
 ] as const;
 export type GidsLand = (typeof GIDS_LANDEN)[number]["id"];
 
+// Namen komen uit de taalpakketten (taal.<code>).
+const gidsTaal = <T extends string>(id: T, vlag: string) => ({ id, vlag, get naam() { return taalnaam(id) ?? id; } });
 export const GIDS_TALEN = [
-  { id: "nl", naam: "Nederlands", vlag: "🇳🇱" },
-  { id: "en", naam: "Engels", vlag: "🇬🇧" },
-  { id: "es", naam: "Spaans", vlag: "🇪🇸" },
-  { id: "it", naam: "Italiaans", vlag: "🇮🇹" },
-  { id: "de", naam: "Duits", vlag: "🇩🇪" },
-  { id: "fr", naam: "Frans", vlag: "🇫🇷" },
-  { id: "pt", naam: "Portugees", vlag: "🇵🇹" },
+  gidsTaal("nl", "🇳🇱"), gidsTaal("en", "🇬🇧"), gidsTaal("es", "🇪🇸"), gidsTaal("it", "🇮🇹"),
+  gidsTaal("de", "🇩🇪"), gidsTaal("fr", "🇫🇷"), gidsTaal("pt", "🇵🇹"),
 ] as const;
 
 export interface GidsBedrijf {

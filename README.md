@@ -270,7 +270,9 @@ Op pakketten: de woordjes, het winkeltje, de woordzoeker, Pixelnest, klokkijken 
 per stuk van het uur een zinnetje met invulplekken, zie `src/pages/kind/klok/tijd.ts`), de zinnen voor ouders (`zin.*`;
 uitspraak, tips en uitleg staan in het pakket van wie leest, nu Nederlands) en de knoppen en uitleg van de spelletjes
 (`spel.*`, `app.samen.*`). Een tekst met invulplekken gebruikt `vertaaldMet("sleutel", { a: … })`.
-Nog in code: taalnamen in de Nederlandse ouderschermen, Opa/Oma in zeven talen en het verhuisverhaal per bestemming.
+Ook op pakketten: het verhuisverhaal (`verhaal.*`, de opbouw staat in `src/lib/verhuisverhaal.ts`), taalnamen
+(`taal.<code>`, ook voor talen zonder eigen pakket, via `taalnaam()`), Oma/Opa (`karakter.*`) en de voorleesstem
+(veld `stem` van het pakket). In de code staan nu alleen nog de knoppen en uitleg van de ouderschermen zelf.
 
 - **Database**: tabel `taalpakketten` (migratie `20261212100000_taalpakketten.sql`). Lezen mag iedereen, wijzigen alleen
   de beheerder. Elke wijziging krijgt vanzelf een nieuwe `versie`; de app haalt bij het opstarten alleen nieuwere pakketten op

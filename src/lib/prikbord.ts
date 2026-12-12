@@ -34,9 +34,6 @@ export const regioVan = (id: string | null | undefined) => REGIOS.find((r) => r.
 // Zelfde controle als in de database.
 export const REGIO_VORM = /^(es|nl|it|de|gb)-[a-z0-9-]{2,40}$/;
 
-export const TAALNAAM: Record<string, string> = {
-  nl: "het Nederlands", es: "het Spaans", en: "het Engels", de: "het Duits", fr: "het Frans", pt: "het Portugees", it: "het Italiaans",
-};
 
 // "1 u", "3 dagen", "gisteren", of een datum.
 export function hoeLang(iso: string, nu = Date.now()) {
