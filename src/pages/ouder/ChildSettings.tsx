@@ -64,7 +64,7 @@ export default function ChildSettings({ memberId, embedded = false, onChanged }:
         .eq("member_id", id).eq("section", sec.section);
       if (e2) return setErr(errText(e2));
     }
-    setMsg("Opgeslagen.");
+    setMsg(ui("ui.comp.opgeslagen"));
     load();
   }
 

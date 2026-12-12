@@ -21,7 +21,7 @@ export default function Vinkjes({ member, column, items, title, uitleg, onSaved 
     const value = next.length === items.length ? null : items.map((x) => x.id).filter((x) => next.includes(x));
     const { error } = await supabase.from("family_members").update({ [column]: value }).eq("id", member.id);
     if (error) return setErr(errText(error));
-    setList(value); setMsg("Opgeslagen."); onSaved();
+    setList(value); setMsg(ui("ui.comp.opgeslagen")); onSaved();
   }
 
   return (

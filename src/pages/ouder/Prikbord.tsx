@@ -225,7 +225,7 @@ function Kaart({ b, reacties, open, online, wissel, melden, klaar, fout }: {
         </span>
         <strong className="pb-titel">{vertaald && b.vertaling_titel ? b.vertaling_titel : b.titel}</strong>
         <span className="pb-tekst">{vertaald ? b.vertaling_tekst : b.tekst}</span>
-        {b.vertaling_tekst && <span className="pb-vertaald">{origineel ? ui("ui.ouder.prikbord.origineel") : uiv("ui.ouder.prikbord.vertaald_uit_a", { a: taalnaam(b.taal, "nl", true) ?? ui("ui.ouder.prikbord.een_andere_taal") })}</span>}
+        {b.vertaling_tekst && <span className="pb-vertaald">{origineel ? ui("ui.ouder.prikbord.origineel") : uiv("ui.ouder.prikbord.vertaald_uit_a", { a: taalnaam(b.taal, undefined, true) ?? ui("ui.ouder.prikbord.een_andere_taal") })}</span>}
         <span className="pb-onder">
           <span><Naam x={b} /></span>
           <span>{b.geregeld ? "✓ Geregeld" : b.verlopen ? ui("ui.ouder.prikbord.verlopen")

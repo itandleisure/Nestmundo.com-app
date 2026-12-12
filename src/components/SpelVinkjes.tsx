@@ -21,7 +21,7 @@ export default function SpelVinkjes({ kid, onSaved }: { kid: Member; onSaved: ()
     const value = !next || gelijk ? null : SPELLEN.map((s) => s.id).filter((x) => next.includes(x));
     const { error } = await supabase.from("family_members").update({ games: value }).eq("id", kid.id);
     if (error) return setErr(errText(error));
-    setList(value); setMsg("Opgeslagen."); onSaved();
+    setList(value); setMsg(ui("ui.comp.opgeslagen")); onSaved();
   }
   function toggle(id: SpelId, on: boolean) {
     const next = on ? [...new Set([...huidig, id])] : huidig.filter((x) => x !== id);

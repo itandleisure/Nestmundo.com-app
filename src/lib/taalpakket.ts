@@ -80,7 +80,7 @@ export function meertalig<T extends object>(sleutel: string, vast: T): T & Recor
  * De naam van een taal, in de taal van de lezer: taalnaam("de") = "Duits", met lidwoord "het Duits".
  * Ook voor talen die (nog) geen eigen pakket hebben. Onbekende taalcode: undefined.
  */
-export function taalnaam(code: string | null | undefined, lezer = "nl", lidwoord = false): string | undefined {
+export function taalnaam(code: string | null | undefined, lezer = leesTaal, lidwoord = false): string | undefined {
   const s = "taal." + code;
   if (!code || ![lezer, ...RESERVE].some((t) => heeftTekst(t, s))) return undefined;
   const naam = tekst(lezer, s);
@@ -115,11 +115,46 @@ export async function laadTaalpakketten() {
   } catch { /* offline */ }
 }
 
-// Schermteksten (knoppen, uitleg, meldingen): sleutels "ui.<scherm>.<tekst>". Ze staan in het pakket van wie leest;
-// nu is dat Nederlands. Als een gezin later de app in een andere taal wil, zet zetLeesTaal("en") alles om.
-let leesTaal = "nl";
-export const zetLeesTaal = (taal: string) => { leesTaal = taal; };
+// Schermteksten (knoppen, uitleg, meldingen): sleutels "ui.<scherm>.<tekst>". Ze staan in het pakket van wie leest.
+// De taal van wie leest is de taal van de app voor deze persoon (of het gezin), zie src/lib/lang.ts.
+// Veel schermen zetten hun teksten al klaar zodra de app start. Daarom bewaren we de leestaal op het toestel en
+// lezen we hem hier, vóór alle andere schermen. Kiest iemand een andere taal, dan start de app opnieuw op.
+const LEESTAAL = "nestmundo.leestaal.v1";
+
+/**
+ * Kan deze taal alle schermen vullen? Alleen dan schakelt de app helemaal om. Een taal waarvan de schermteksten
+ * (nog) grotendeels ontbreken blijft Nederlands, zodat een gezin geen mengelmoes van talen krijgt.
+ */
+export function heeftSchermteksten(taal: string): boolean {
+  if (taal === "nl") return true;
+  const basis = Object.keys(pakketten.nl?.teksten ?? {}).filter((k) => k.startsWith("ui."));
+  if (!basis.length || !pakketten[taal]) return false;
+  const eigen = basis.filter((k) => pakketten[taal].teksten[k] !== undefined).length;
+  return eigen / basis.length >= 0.95;
+}
+/** De taal waarin de schermen verschijnen bij deze voorkeur: de voorkeur zelf, of Nederlands. */
+export const schermtaal = (voorkeur?: string | null) => (voorkeur && heeftSchermteksten(voorkeur) ? voorkeur : "nl");
+
+function bewaardeLeesTaal(): string {
+  try { return schermtaal(localStorage.getItem(LEESTAAL)); } catch { return "nl"; }
+}
+let leesTaal = bewaardeLeesTaal();
 export const huidigeLeesTaal = () => leesTaal;
+
+/**
+ * Zet de leestaal. Geeft true als de app opnieuw moet starten om alle schermen om te zetten.
+ * Lukt bewaren niet (vol of geblokkeerd), dan geen herstart: anders zou de app blijven herstarten.
+ */
+export function zetLeesTaal(voorkeur?: string | null): boolean {
+  const taal = schermtaal(voorkeur);
+  if (taal === leesTaal) return false;
+  try {
+    localStorage.setItem(LEESTAAL, taal);
+    if (localStorage.getItem(LEESTAAL) !== taal) return false;
+  } catch { return false; }
+  leesTaal = taal;
+  return true;
+}
 /** Een schermtekst: ui("ui.ouder.bedrijven.opslaan"). */
 export const ui = (sleutel: string) => tekst(leesTaal, sleutel);
 /** Een schermtekst met invulplekken: uiv("ui.x.nog_dagen", { n: 3 }) bij "Nog {n} dagen". */

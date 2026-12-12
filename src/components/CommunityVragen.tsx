@@ -182,7 +182,7 @@ export default function CommunityVragen({ onderwerp, land, alleenOpen, opNieuw }
   const Tekst = ({ b }: { b: Bericht }) => <>
     <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{b.vertaling && !origineel.has(b.id) ? b.vertaling : b.tekst}</p>
     {b.vertaling && <p className="muted" style={{ margin: ".15rem 0 0", fontSize: ".85rem" }}>
-      {origineel.has(b.id) ? ui("ui.comp.communityvragen.origineel") : uiv("ui.comp.communityvragen.vertaald_uit_a", { a: taalnaam(b.taal, "nl", true) ?? ui("ui.comp.communityvragen.een_andere_taal") })}{" · "}
+      {origineel.has(b.id) ? ui("ui.comp.communityvragen.origineel") : uiv("ui.comp.communityvragen.vertaald_uit_a", { a: taalnaam(b.taal, undefined, true) ?? ui("ui.comp.communityvragen.een_andere_taal") })}{" · "}
       <button className="link" onClick={() => setOrigineel((s) => { const n = new Set(s); if (n.has(b.id)) n.delete(b.id); else n.add(b.id); return n; })}>
         {origineel.has(b.id) ? ui("ui.comp.communityvragen.toon_vertaling") : ui("ui.comp.communityvragen.toon_origineel")}
       </button>
