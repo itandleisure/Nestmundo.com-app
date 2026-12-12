@@ -2,14 +2,14 @@ import { supabase } from "./supabase";
 import { pakket, ui } from "./taalpakket";
 import type { Karakter } from "../huisstijl/karakters";
 
-// Voorlezen met een menselijke stem (ElevenLabs, Eleven v4: Daantje in het Nederlands, Lydia in het Spaans),
+// Voorlezen met een menselijke stem (ElevenLabs, Eleven v4: Daantje in het Nederlands en Engels, Lydia in het Spaans),
 // anders de stem van het toestel.
 // 1. De app vraagt de serverfunctie `stem`: die maakt een zin één keer en bewaart hem voor iedereen.
 // 2. Lukt dat niet (geen internet, daglimiet, een zin met een naam erin), dan leest het toestel zelf voor.
 // Beluisterde opnames blijven op het toestel bewaard, zodat ze ook zonder internet klinken.
 
 export type StemKarakter = Exclude<Karakter, "kiko">;
-const MENSELIJK = ["nl", "es"]; // talen met een gekozen stem
+const MENSELIJK = ["nl", "es", "en"]; // talen met een gekozen stem
 const CACHE = "nestmundo-stemmen";
 const ONTHOUD = "nestmundo.stemmen.v5";
 

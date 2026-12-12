@@ -289,16 +289,16 @@ Regel voor nieuw werk: geen zichtbare tekst vast in de code, altijd een sleutel 
 
 ## Menselijke stemmen (ElevenLabs)
 Voorlezen in Leren, de spelletjes, tekenen en het verhuisverhaal gaat via `spreek()` in `src/lib/stem.ts`:
-1. De serverfunctie `stem` laat een zin één keer inspreken door ElevenLabs (model Eleven v4; Daantje voor Nederlands,
-   Lydia voor Spaans) en bewaart de mp3 in de openbare bucket `stemmen`. Daarna hoort elk gezin dezelfde opname,
+1. De serverfunctie `stem` laat een zin één keer inspreken door ElevenLabs (model Eleven v4; Daantje voor Nederlands
+   en Engels, Lydia voor Spaans) en bewaart de mp3 in de openbare bucket `stemmen`. Daarna hoort elk gezin dezelfde opname,
    dus elke zin kost maar één keer tegoed.
 2. Lukt dat niet (geen internet, daglimiet, geen sleutel), dan de stem van het toestel.
 
 Privacy: een zin met de naam van een gezinslid gaat nooit naar ElevenLabs; die leest het toestel zelf voor. Naar ElevenLabs
 gaat alleen de zin, zonder gebruiker of gezin. Beluisterde opnames blijven op het toestel bewaard, zodat ze ook offline klinken.
 
-Stemmen per karakter staan in `supabase/functions/stem/index.ts` (`STEMMEN`). Nu spreekt Nesto (Daantje/Lydia) alles;
-Mila, Teo, Lina en Oma Rosa krijgen een eigen stem zodra die gekozen is. Kiko blaft alleen en heeft geen stem.
+Stemmen per karakter staan in `supabase/functions/stem/index.ts` (`STEMMEN`). Nesto spreekt met Daantje (NL, EN) en
+Lydia (ES); Mila, Teo, Lina, Oma Rosa en Opa Max houden in alle drie de talen hun eigen stem. Kiko blaft alleen en heeft geen stem.
 De voorleesboekjes (met meelezende woorden) gebruiken nog de stem van het toestel of een opname van opa en oma.
 
 ## Instellingen
