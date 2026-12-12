@@ -7092,6 +7092,8 @@
     "ui.comp.taalherstart.uitleg": "La app está ahora en {taal}. Reinicia la app para verlo todo en este idioma.",
     "ui.comp.taalherstart.knop": "Reiniciar la app",
     "ui.comp.taalherstart.later": "Más tarde",
-    "ui.comp.talen.eigen_taal_ingesteld": "En 🌍 Mis idiomas tienes tu propio idioma: {a}. Elige allí «Igual que la familia» para usar también este idioma."
+    "ui.comp.talen.eigen_taal_ingesteld": "En 🌍 Mis idiomas tienes tu propio idioma: {a}. Elige allí «Igual que la familia» para usar también este idioma.",
+    "ui.kind.tekenen.tekenen.ga_door_zonder_foto": "Seguir sin foto ➡️",
+    "ui.kind.tekenen.tekenen.zonder_foto_niet_verstuurd": "Sin foto: tu dibujo no se ha enviado a papá y mamá."
   }
 }

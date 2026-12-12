@@ -35,5 +35,16 @@ export default function LesTekening({ les, band, tot, animeer = false, sleutel =
   );
 }
 
+// De hele tekening als plaatje (data-adres), zonder animatie. Doorzichtig: zonder wit papier, om los te knippen.
+export function lesTekeningPlaatje(les: Les, band: AgeBand, doorzichtig = false): string {
+  const kl = "#2b3a55";
+  const lijnen = stappenVoor(les, band).map((s) =>
+    s.lijnen.map((d) => `<path d="${d}" fill="none" stroke="${kl}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`).join("")
+    + (s.vol ?? []).map((d) => `<path d="${d}" fill="${kl}"/>`).join("")).join("");
+  const papier = doorzichtig ? "" : `<rect x="0" y="0" width="200" height="200" rx="8" fill="#fff"/>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400">${papier}${lijnen}</svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
 // Hoe lang het voortekenen van een stap duurt (seconden), voor de "kijk mee"-fase.
 export const tekenDuur = (aantalLijnen: number, aantalVlakken: number) => 0.2 + aantalLijnen * 1.1 + (aantalVlakken ? 1.2 : 0);

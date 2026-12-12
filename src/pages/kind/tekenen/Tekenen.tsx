@@ -9,7 +9,7 @@ import { stilte } from "../../../lib/stem";
 import { GameHeader } from "../../../components/GameUi";
 import { maakTekeningFoto, stuurTekening, tekeningLinks, type Tekening } from "../../../lib/tekeningen";
 import { lesById, lessenVoor, stappenVoor, type Les } from "./lessen";
-import LesTekening, { tekenDuur } from "./LesTekening";
+import LesTekening, { lesTekeningPlaatje, tekenDuur } from "./LesTekening";
 import Scene from "./Scene";
 import { knipUit, laadCanvas } from "./uitknippen";
 import Welkom from "../../../huisstijl/Welkom";
@@ -97,6 +97,14 @@ export default function Tekenen() {
     }
   }
 
+  // Verder zonder foto: het wereldje komt tot leven met de voorbeeldtekening van de app. Er wordt niets verstuurd.
+  function zonderFoto() {
+    if (!les) return;
+    setLevend({ les, src: lesTekeningPlaatje(les, band, les.uitknippen), tekst: ui("ui.kind.tekenen.tekenen.zonder_foto_niet_verstuurd") });
+    speak(les.klaar, huidigeLeesTaal());
+    setLes(null); setFoto(false);
+  }
+
   async function bekijk(t: Tekening) {
     const l = lesById(t.les);
     const url = links[t.bestand];
@@ -132,6 +140,7 @@ export default function Tekenen() {
       <input ref={invoer} type="file" accept="image/*" capture="environment" hidden onChange={(e) => fotoGekozen(e.target.files?.[0])} />
       <div className="les-knoppen">
         <button className="terra" disabled={!!bezig} onClick={() => invoer.current?.click()}>{ui("ui.kind.tekenen.tekenen.maak_een_foto")}</button>
+        <button className="secondary" disabled={!!bezig} onClick={zonderFoto}>{ui("ui.kind.tekenen.tekenen.ga_door_zonder_foto")}</button>
         <button className="secondary" disabled={!!bezig} onClick={() => setFoto(false)}>{ui("ui.kind.tekenen.tekenen.terug")}</button>
       </div>
       {bezig && <p className="les-wacht">{bezig}</p>}
