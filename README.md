@@ -110,6 +110,22 @@ voor spelletjes en filmpjes.
   In te stellen: geheim `STRIPE_SECRET_KEY` in Supabase; in Stripe het klantportaal; in RevenueCat de Stripe-app koppelen,
   de drie producten aan het recht NestMundo Pro hangen en bij Stripe-instellingen als metadata-sleutel `app_user_id` invullen.
   Founder: `founder_tot` (3 jaar na start) staat in de metadata van het Stripe-abonnement; daarna de prijs handmatig omzetten.
+- **Aanbrengen / vrienden uitnodigen** (Beheer → 🎁 Vrienden uitnodigen; mobile first): elk gezin heeft een eigen code
+  (7 willekeurige tekens, geen naam) en een link `www.nestmundo.com/?ref=CODE`. Partners (bloggers, scholen, makelaars,
+  relocatiebureaus) melden zich aan op `www.nestmundo.com/partners/`; beheer keurt goed en maakt een partnercode met een geheime
+  link naar hun overzicht (`/partner/<link>`, alleen aantallen en bedragen, nooit welk gezin). Het nieuwe gezin vult de code in
+  bij Abonnement (of opent de link: `?ref=` wordt onthouden en na het aanmaken van het gezin gekoppeld) en krijgt korting op het
+  eerste jaar van het jaarabonnement (standaard €10: €69 i.p.v. €79). Wie aanbrengt: een gezin krijgt een maand gratis per
+  betalend gezin (max 12 per jaar; website: Stripe-tegoed, Google Play: volgende betaling 30 dagen later via RevenueCat),
+  een partner 20% commissie over de eerste 12 maanden (excl. btw en winkelkosten), alleen voor bedrijven die factureren.
+  Alles pas na 30 dagen wachttijd; terugbetaald = vervallen. Fraude: eigen code werkt niet, alleen gezinnen die nooit een
+  abonnement hadden, zelfde betaalkaart als het aanbrengende gezin = geblokkeerd, beheer kan codes uitzetten.
+  Database: migratie `20261213070000_aanbrengen.sql` (instellingen aan te passen in beheer). Serverfuncties: `stripe-webhook`
+  (`invoice.paid`, `charge.refunded`), `revenuecat-webhook` (Play-betalingen), `abonnement-stripe` (kortingsbon
+  `nestmundo_aanbreng_<centen>` bij afrekenen), `aanbreng` (beheer: beloningen nu geven), gedeelde code in `_shared/aanbreng.ts`.
+  In te stellen: in Stripe bij de webhook de gebeurtenissen `invoice.paid` en `charge.refunded` aanzetten; in de Play Console
+  bij het jaarabonnement een aanbieding met de tags `aanbreng` en `rc-ignore-offer`, geschiktheid "Door ontwikkelaar bepaald",
+  eerst de gratis proefperiode en daarna één betaling met korting voor een jaar (€69). Zonder die aanbieding noemt de Android-app geen korting.
 - **Gratis speelvriendje**: een gezin met abonnement kan bij `/samenspelen` per kind een uitnodigingslink maken
   (`speelvriend_link_maken`, één keer te gebruiken, 30 dagen geldig, max 20 per dag) voor een vriendje zonder Nestmundo. De andere ouder
   opent `/speelvriend/<link>`, maakt een gratis account, een gezin (`families.soort = 'speelvriend'`) en een kind, en de kinderen zijn

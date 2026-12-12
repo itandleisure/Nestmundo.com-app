@@ -58,11 +58,18 @@ export async function pakketten(gezin: string): Promise<Pakket[]> {
   return o.current?.availablePackages ?? [];
 }
 
-/** Koop een pakket. Geeft null terug als de ouder zelf annuleerde. */
-export async function koop(gezin: string, p: Pakket): Promise<Stand | null> {
+/** Aanbrengen: de aanbieding in Google Play voor gezinnen met een code (Play Console: aanbieding met de tag "aanbreng",
+ *  geschiktheid "Door ontwikkelaar bepaald", plus de tag "rc-ignore-offer" zodat RevenueCat hem niet aan iedereen geeft). */
+export const aanbrengOptie = (p: Pakket) => p.product.subscriptionOptions?.find((o) => o.tags?.includes("aanbreng")) ?? null;
+
+/** Koop een pakket (met de aanbieding voor aangebrachte gezinnen als die er is). Null als de ouder zelf annuleerde. */
+export async function koop(gezin: string, p: Pakket, metAanbreng = false): Promise<Stand | null> {
   await klaar(gezin);
   try {
-    const { customerInfo } = await Purchases.purchasePackage({ aPackage: p });
+    const optie = metAanbreng ? aanbrengOptie(p) : null;
+    const { customerInfo } = optie
+      ? await Purchases.purchaseSubscriptionOption({ subscriptionOption: optie })
+      : await Purchases.purchasePackage({ aPackage: p });
     return uitWinkel(customerInfo);
   } catch (e) {
     const x = e as { userCancelled?: boolean; code?: string | number; data?: { userCancelled?: boolean } };

@@ -98,9 +98,12 @@ Deno.serve(async (req) => {
     // Bestaat de tabel voor werkgevers nog niet, dan gewoon doorgaan met alleen de testgezinnen.
     const offertes = await rest<{ id: number; bedrijf: string; staffel: string; aantal_gezinnen: number | null }[]>(
       "rpc/werkgever_offertes_te_melden", { method: "POST", body: "{}" }).catch(() => []);
-    if (!nieuw.length && !offertes.length) return antw(req, { gemeld: 0 });
+    // Nieuwe aanmeldingen voor het partnerprogramma (aanbrengen), ook optioneel.
+    const partners = await rest<{ id: number; naam: string; kanaal: string }[]>(
+      "rpc/aanbreng_aanmeldingen_te_melden", { method: "POST", body: "{}" }).catch(() => []);
+    if (!nieuw.length && !offertes.length && !partners.length) return antw(req, { gemeld: 0 });
     const abos = await rest<Abo[]>("admin_push_abonnementen?select=endpoint,p256dh,auth,user_id");
-    if (!abos.length) return antw(req, { gemeld: nieuw.length + offertes.length, verstuurd: 0 });
+    if (!abos.length) return antw(req, { gemeld: nieuw.length + offertes.length + partners.length, verstuurd: 0 });
     let n = 0;
     if (nieuw.length) {
       const g = nieuw[0];
@@ -118,7 +121,11 @@ Deno.serve(async (req) => {
         : "Bekijk ze in beheer";
       n += await stuur(abos, { title: titel, body: details, url: "/?tab=werkgevers", tag: "werkgever" });
     }
-    return antw(req, { gemeld: nieuw.length + offertes.length, verstuurd: n });
+    if (partners.length) {
+      const titel = partners.length === 1 ? `Nieuwe partner: ${partners[0].naam}` : `${partners.length} nieuwe partners`;
+      n += await stuur(abos, { title: titel, body: partners.length === 1 ? `Kanaal: ${partners[0].kanaal}` : "Bekijk ze in beheer", url: "/?tab=aanbrengers", tag: "partner" });
+    }
+    return antw(req, { gemeld: nieuw.length + offertes.length + partners.length, verstuurd: n });
   } catch (e) {
     console.error(e);
     return antw(req, { fout: "mislukt" }, 500);

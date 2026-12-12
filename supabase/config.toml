@@ -63,3 +63,7 @@ verify_jwt = false
 
 [functions.abonnement-stripe]
 verify_jwt = true
+
+[functions.aanbreng]
+# Alleen beheerders; de functie controleert zelf is_platform_admin().
+verify_jwt = true

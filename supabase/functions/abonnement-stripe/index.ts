@@ -7,6 +7,7 @@
 //   prijzen      ingelogd: de prijzen uit Stripe (per jaar, per maand, founder) en of er nog founder-plekken zijn
 //   afrekenen    ouder: betaalpagina van Stripe voor { family_id, plan: "jaar" | "maand" | "founder" }
 //   beheren      ouder: Stripe-klantportaal voor { family_id } (betaalwijze wijzigen, facturen, opzeggen)
+//                Is het gezin aangebracht met een code (aanbrengen), dan krijgt het jaarabonnement de korting op het eerste jaar.
 //   klaarzetten  beheerder: maakt de producten en prijzen in Stripe aan als ze er nog niet zijn
 // Ontbreken de prijzen in Stripe, dan maakt `prijzen` ze zelf aan (de eerste keer dat iemand het abonnementsscherm opent).
 // Prijzen staan niet in de app: de app en de website vragen ze hier op. Stripe herkent ze aan hun lookup key.
@@ -16,6 +17,7 @@
 import { corsHeaders, json } from "../_shared/cors.ts";
 import { stripe } from "../_shared/stripe.ts";
 import { gebruikerId, rpcAlsGebruiker } from "../_shared/db.ts";
+import { koppeling, stripeKortingsbon } from "../_shared/aanbreng.ts";
 
 const ALLOWED = (Deno.env.get("ALLOWED_ORIGINS") ?? "https://app.nestmundo.com,https://admin.nestmundo.com,http://localhost:5173").split(",");
 const app = (req: Request) => {
@@ -148,6 +150,10 @@ Deno.serve(async (req) => {
           const tot = new Date(); tot.setFullYear(tot.getFullYear() + 3);
           meta.founder_tot = tot.toISOString().slice(0, 10);
         }
+        // Aangebracht met een code: korting op het eerste jaar van het jaarabonnement (niet op maand of founder).
+        const kp = plan === "jaar" && !st.ooit ? await koppeling(gezin).catch(() => null) : null;
+        const korting = kp?.korting && kp.korting_centen > 0 ? await stripeKortingsbon(kp.korting_centen) : null;
+        if (kp) meta.aanbreng_code = kp.code;
         const terug = `${app(req)}/abonnement`;
         const s = await stripe<{ url: string }>("checkout/sessions", {
           mode: "subscription",
@@ -157,7 +163,7 @@ Deno.serve(async (req) => {
           line_items: [{ price: prijs.id, quantity: 1 }],
           automatic_tax: { enabled: true },
           tax_id_collection: { enabled: true },
-          allow_promotion_codes: true,
+          ...(korting ? { discounts: [{ coupon: korting }] } : { allow_promotion_codes: true }),
           locale: ["nl", "en", "es", "de"].includes(body.taal ?? "") ? body.taal : "auto",
           metadata: meta,
           subscription_data: { metadata: meta, ...(PROEFDAGEN > 0 && !st.ooit ? { trial_period_days: PROEFDAGEN } : {}) },
