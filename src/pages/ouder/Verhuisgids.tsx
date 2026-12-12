@@ -14,7 +14,7 @@ import {
   stappenVoor, telling, VERTREKLANDEN, type Fase, type Land, type Route, type Stap, type StapStatus, type Vertrekland, type Voortgang,
 } from "../../lib/verhuisgids";
 import { situatieVanStap } from "../../lib/zinnen";
-import { bedrijfSoortVanStap } from "../../lib/bedrijven";
+import { partnerSoortVanStap } from "../../lib/bedrijven";
 import { ui, uiv } from "../../lib/taalpakket";
 
 type Gids = { vertrekdatum: string | null; stappen: Voortgang; van_land?: string | null; naar_land?: string | null };
@@ -155,7 +155,7 @@ function StapKaart({ stap, status, vertrek, open, onOpen, onZet, vragen, naar }:
 }) {
   const ow = onderwerpVan(onderwerpVanStap(stap.id))!;
   const zinnen = situatieVanStap(stap.id, naar);
-  const bedrijven = bedrijfSoortVanStap(stap.id);
+  const partner = partnerSoortVanStap(stap.id);
   const d = datumVanStap(vertrek, stap);
   const n = d ? dagenTot(d) : null;
   let label: { tekst: string; soort: string } | null = null;
@@ -183,7 +183,7 @@ function StapKaart({ stap, status, vertrek, open, onOpen, onZet, vragen, naar }:
           {stap.tip && <p className="vg-tip">💡 <strong>{ui("ui.ouder.verhuisgids.tip")}</strong> {stap.tip}
             {stap.hulp && <><br /><a href={stap.hulp.url} target="_blank" rel="noopener noreferrer">{stap.hulp.naam} →</a></>}</p>}
           {stap.app && <p><Link to={stap.app.pad}>{stap.app.label} →</Link></p>}
-          {bedrijven && <p><Link to={`/bedrijven?soort=${bedrijven.id}`}>{uiv("ui.ouder.verhuisgids.a_die_andere_gezinnen_aanraden", { a: bedrijven.meervoud[0].toUpperCase() + bedrijven.meervoud.slice(1) })}</Link></p>}
+          {partner && <p><Link to={`/bedrijven?soort=${partner.id}`}>{uiv("ui.partners.verhuisgids_link", { a: partner.label })}</Link></p>}
           {zinnen && <p><Link to={`/zinnen?s=${zinnen.id}`}>{uiv("ui.ouder.verhuisgids.zinnen_hiervoor_a", { vlag: LANDEN[naar].vlag, a: zinnen.titel.toLowerCase() })}</Link></p>}
           {stap.bron && <p className="muted">{ui("ui.ouder.verhuisgids.bron")}{" "}<a href={stap.bron.url} target="_blank" rel="noopener noreferrer">{stap.bron.naam}</a></p>}
           <div className="row">
