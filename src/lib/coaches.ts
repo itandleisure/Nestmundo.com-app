@@ -1,13 +1,13 @@
-import { vertaald, ui } from "./taalpakket";
+import { vertaald, ui, uiv } from "./taalpakket";
 import { errText, supabase } from "./supabase";
 
 // Taalcoaches: gedeelde teksten en hulpjes voor ouders, kinderen, coaches en het leslokaal.
 
 export const GROEPEN = [
-  { id: "3-5", label: "3-5 jaar" },
-  { id: "6-7", label: "6-7 jaar" },
-  { id: "8-9", label: "8-9 jaar" },
-  { id: "10-12", label: "10-12 jaar" },
+  { id: "3-5", label: uiv("ui.lib.coaches.leeftijd_jaar", { a: "3-5" }) },
+  { id: "6-7", label: uiv("ui.lib.coaches.leeftijd_jaar", { a: "6-7" }) },
+  { id: "8-9", label: uiv("ui.lib.coaches.leeftijd_jaar", { a: "8-9" }) },
+  { id: "10-12", label: uiv("ui.lib.coaches.leeftijd_jaar", { a: "10-12" }) },
   { id: "ouders", label: ui("ui.lib.coaches.ouders") },
 ] as const;
 export const groepLabel = (g: string) => GROEPEN.find((x) => x.id === g)?.label ?? g;

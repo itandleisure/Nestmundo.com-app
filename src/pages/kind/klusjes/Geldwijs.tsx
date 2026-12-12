@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { spreek } from "../../../lib/stem";
 import { euro } from "../../../lib/klusjes";
-import { ui, uiv } from "../../../lib/taalpakket";
+import { ui, uiv, huidigeLeesTaal } from "../../../lib/taalpakket";
 
 // Geldwijs worden (8-12 jaar): rente op rente en een oefenspel beleggen. Alles wordt op het toestel uitgerekend,
 // er gaat niets naar de server en er is geen echt geld mee gemoeid (behalve de rente van de ouderbank in de spaarpot).
@@ -63,7 +63,7 @@ export function Wereldwonder({ perWeekStart, groot }: { perWeekStart: number; gr
       <span><i style={{ background: KLEUR.sparen }} />{" "}{ui("ui.kind.klusjes.geldwijs.met_rente_op_rente")}</span>
       <span><i style={{ background: KLEUR.rente }} />{" "}{ui("ui.kind.klusjes.geldwijs.gratis_groei")}</span>
     </div>
-    <button className="gw-uitkomst" onClick={() => spreek(zin, "nl")}>{uiv("ui.kind.klusjes.geldwijs.na_jaren_jaar", { jaren })}{" "}<b>{euro(eind)}</b><br />
+    <button className="gw-uitkomst" onClick={() => spreek(zin, huidigeLeesTaal())}>{uiv("ui.kind.klusjes.geldwijs.na_jaren_jaar", { jaren })}{" "}<b>{euro(eind)}</b><br />
       <span>{uiv("ui.kind.klusjes.geldwijs.zelf_ingelegd_a_rente", { a: euro(ingelegd) })}{" "}<b>{euro(rente)}</b> 🔊</span>
     </button>
     {groot && pct > 0 && <p className="muted">{uiv("ui.kind.klusjes.geldwijs.weetje_met_pct_rente_is", { pct, b: Math.round(72 / pct) })}</p>}

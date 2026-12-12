@@ -13,7 +13,7 @@ import {
 } from "../../../lib/klusjes";
 
 import { Beleggen, Wereldwonder } from "./Geldwijs";
-import { ui, uiv } from "../../../lib/taalpakket";
+import { ui, uiv, huidigeLeesTaal } from "../../../lib/taalpakket";
 
 const SOORT: Record<string, string> = { klus: ui("ui.kind.klusjes.spaarpot.klusje"), zakgeld: ui("ui.kind.klusjes.spaarpot.zakgeld"), extra: ui("ui.kind.klusjes.spaarpot.extra"), uitgave: ui("ui.kind.klusjes.spaarpot.uitgegeven"), verplaatst: ui("ui.kind.klusjes.spaarpot.verplaatst"), rente: ui("ui.kind.klusjes.spaarpot.rente") };
 
@@ -39,7 +39,7 @@ function Doel({ pot, band, gespaard, perWeek }: { pot: Pot_; band: Band | null |
   const zin = nog === 0 ? uiv("ui.kind.klusjes.spaarpot.je_hebt_genoeg_gespaard_voor", { a: d.naam ?? ui("ui.kind.klusjes.spaarpot.je_spaardoel") })
     : uiv("ui.kind.klusjes.spaarpot.je_spaart_voor_a_nog", { a: d.naam ?? ui("ui.kind.klusjes.spaarpot.iets_moois"), b: geldVoorKind(nog, band) })
       + (weken ? ` Met je zakgeld ben je er over ${weken} ${weken === 1 ? "week" : "weken"}.` : "");
-  return <button className="card sp-doel" onClick={() => spreek(zin, "nl", { toestel: true })}>
+  return <button className="card sp-doel" onClick={() => spreek(zin, huidigeLeesTaal(), { toestel: true })}>
     <KlusPicto naam={d.picto ?? "ster"} size={72} />
     <div style={{ flex: 1, textAlign: "left" }}>
       <strong>{d.naam ?? ui("ui.kind.klusjes.spaarpot.mijn_spaardoel")}</strong> <span className="muted">({geldVoorKind(d.cent, band)})</span>
@@ -88,10 +88,10 @@ export default function Spaarpot() {
     <div className="wrap">
       <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind/klusjes">{ui("ui.kind.klusjes.spaarpot.terug")}</Link></p>
       <Welkom tekst={kop} sub={zakgeldZin || ui("ui.kind.klusjes.spaarpot.verdien_geld_met_klusjes")} stemming="blij"
-        voorlezen={() => spreek(voorlees, "nl")} rechts={<VakIcoon naam="spaarpot" size={64} />} />
+        voorlezen={() => spreek(voorlees, huidigeLeesTaal())} rechts={<VakIcoon naam="spaarpot" size={64} />} />
       {fout && <div className="error">{fout}</div>}
 
-      {!groot && <div className="card sp-pot" onClick={() => spreek(voorlees, "nl")}>
+      {!groot && <div className="card sp-pot" onClick={() => spreek(voorlees, huidigeLeesTaal())}>
         <Muntjes cent={pot.totaal} band={band} />
         {band !== "3-5" && <p className="sp-bedrag">{geldVoorKind(pot.totaal, band)}</p>}
       </div>}
@@ -105,7 +105,7 @@ export default function Spaarpot() {
         {doelOpen && <DoelKiezen pot={pot} memberId={member!.id} groot={groot} klaar={(p) => { setPot(p); setDoelOpen(false); }} fout={setFout} />}
       </>}
 
-      {Number(pot.rente_pct) > 0 && pot.vorm !== "speeltijd" && <button className="card sp-rente" onClick={() => spreek(renteZin, "nl")}>
+      {Number(pot.rente_pct) > 0 && pot.vorm !== "speeltijd" && <button className="card sp-rente" onClick={() => spreek(renteZin, huidigeLeesTaal())}>
         <span style={{ fontSize: "2rem" }} aria-hidden="true">🏦</span><span><b>{uiv("ui.kind.klusjes.spaarpot.ouderbank_a_rente_per_maand", { a: String(pot.rente_pct).replace(".", ",") })}</b><br />
           <span className="muted">{renteZin}</span></span>
       </button>}

@@ -13,7 +13,7 @@ import {
   geldVoorKind, haalKlusjesVandaag, weergave, haalSpaarpot, nieuwGoedgekeurd, type Band, type KlusVandaag, type Spaarpot,
 } from "../../../lib/klusjes";
 import { verversInBeeld } from "../../../lib/verversen";
-import { ui, uiv } from "../../../lib/taalpakket";
+import { ui, uiv, huidigeLeesTaal } from "../../../lib/taalpakket";
 
 // Wat je krijgt, in woorden om voor te lezen.
 function beloningZin(cent: number, min: number, band: Band | null | undefined, st = 0) {
@@ -67,7 +67,7 @@ export default function Klusjes() {
         setFeest(true);
         const k = nieuw[0];
         const zin = beloningZin(k.kreeg_cent ?? 0, k.kreeg_minuten ?? 0, b, k.kreeg_stickers ?? 0);
-        void spreek(uiv("ui.kind.klusjes.klusjes.papa_of_mama_vindt_het", { a: zin ? ` Je krijgt ${zin}.` : "" }), "nl", { wacht: true });
+        void spreek(uiv("ui.kind.klusjes.klusjes.papa_of_mama_vindt_het", { a: zin ? " " + uiv("ui.kind.klusjes.klusjes.je_krijgt_zin", { zin }) : "" }), huidigeLeesTaal(), { wacht: true });
       }
     }
   }, [member, preview]);
@@ -85,8 +85,8 @@ export default function Klusjes() {
       : k.status === "goed" ? ui("ui.kind.klusjes.klusjes.dit_klusje_is_klaar_goed")
       : zin ? uiv("ui.kind.klusjes.klusjes.dan_krijg_je_zin_druk", { zin }) : ui("ui.kind.klusjes.klusjes.druk_op_het_groene_vinkje");
     // Een eigen naam van het klusje leest het toestel voor; die gaat niet naar de gedeelde stem.
-    void spreek(`${k.titel}.`, "nl", { toestel: k.eigen_titel });
-    void spreek(uitleg, "nl", { wacht: true });
+    void spreek(`${k.titel}.`, huidigeLeesTaal(), { toestel: k.eigen_titel });
+    void spreek(uitleg, huidigeLeesTaal(), { wacht: true });
   }
 
   async function klaar(k: KlusVandaag) {
@@ -94,19 +94,19 @@ export default function Klusjes() {
     setFout("");
     const { error } = await supabase.rpc("klus_klaar", { p_klus_id: k.id, p_member_id: member.id });
     if (error) { setFout(errText(error)); return; }
-    void spreek(ui("ui.kind.klusjes.klusjes.goed_zo_papa_of_mama"), "nl");
+    void spreek(ui("ui.kind.klusjes.klusjes.goed_zo_papa_of_mama"), huidigeLeesTaal());
     setLijst((l) => l?.map((x) => (x.id === k.id ? { ...x, status: "wacht", bericht: null } : x)) ?? l);
   }
 
   const open = lijst?.filter((k) => k.status !== "goed" && k.status !== "wacht").length ?? 0;
-  const kop = !lijst ? ui("ui.kind.klusjes.klusjes.mijn_klusjes") : !lijst.length ? ui("ui.kind.klusjes.klusjes.vandaag_geen_klusjes") : open ? uiv("ui.kind.klusjes.klusjes.nog_open_b_te_doen", { open, b: open === 1 ? "klusje" : "klusjes" }) : ui("ui.kind.klusjes.klusjes.alles_gedaan");
+  const kop = !lijst ? ui("ui.kind.klusjes.klusjes.mijn_klusjes") : !lijst.length ? ui("ui.kind.klusjes.klusjes.vandaag_geen_klusjes") : open ? (open === 1 ? ui("ui.kind.klusjes.klusjes.nog_1_klusje") : uiv("ui.kind.klusjes.klusjes.nog_n_klusjes", { n: open })) : ui("ui.kind.klusjes.klusjes.alles_gedaan");
   const sub = !lijst?.length ? ui("ui.kind.klusjes.klusjes.papa_of_mama_zet_klusjes") : ui("ui.kind.klusjes.klusjes.tik_op_een_plaatje_om");
 
   return (
       <div className="wrap">
         <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind">{ui("ui.kind.klusjes.klusjes.terug")}</Link></p>
         <Welkom tekst={kop} sub={sub} stemming={lijst?.length && !open ? "blij" : "zwaai"}
-          voorlezen={() => spreek(`${kop}. ${sub}`, "nl")} rechts={<VakIcoon naam="klusjes" size={64} />} />
+          voorlezen={() => spreek(`${kop}. ${sub}`, huidigeLeesTaal())} rechts={<VakIcoon naam="klusjes" size={64} />} />
         {feest && <Confetti geluid />}
         {!online && <div className="card"><p>{ui("ui.kind.klusjes.klusjes.klusjes_werken_alleen_met_internet")}</p></div>}
         {preview && <p className="muted" style={{ textAlign: "center" }}>{ui("ui.kind.klusjes.klusjes.je_kijkt_mee_als_ouder")}</p>}

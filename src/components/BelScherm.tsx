@@ -13,7 +13,7 @@ import { DamBord, PaarBord, SchaakBord, TekenBord } from "./BelBorden";
 import "../pages/kind/games/samen/samen.css";
 import "./belscherm.css";
 import { verversInBeeld } from "../lib/verversen";
-import { ui, uiv } from "../lib/taalpakket";
+import { ui, uiv, huidigeLeesTaal } from "../lib/taalpakket";
 
 const SPELLEN: { id: BelSpelId; icoon: string; vanaf6?: boolean }[] = [
   { id: "vier", icoon: "vierinhetnest" }, { id: "drie", icoon: "drieopeentak" },
@@ -105,7 +105,7 @@ function Gesprekscherm({ wie, gesprekId, mijnNaam, kind = false, onKlaar }: {
   const voorbij = g && ["klaar", "gemist", "geweigerd"].includes(g.status);
   useEffect(() => {
     if (!g || !kind) return;
-    if (g.status === "geweigerd" || g.status === "gemist") speak(`${g.ander.naam} kan nu even niet. Probeer het straks nog eens!`, "nl");
+    if (g.status === "geweigerd" || g.status === "gemist") speak(uiv("ui.comp.belscherm.naam_kan_nu_even_niet_probeer", { naam: g.ander.naam }), huidigeLeesTaal());
   }, [g?.status]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function doe(body: Record<string, unknown>) {
@@ -125,19 +125,19 @@ function Gesprekscherm({ wie, gesprekId, mijnNaam, kind = false, onKlaar }: {
   const ik = g.ik;
   const namen: [string, string] = ik === 0 ? [ui("ui.comp.belscherm.jij"), ander.naam] : [ander.naam, ui("ui.comp.belscherm.jij")];
   const geluid = g.alleen_geluid;
-  const src = url ? `${url}${url.includes("?") ? "&" : "?"}minimal&chat=off&people=off&screenshare=off&leaveButton=off&lang=nl`
+  const src = url ? `${url}${url.includes("?") ? "&" : "?"}minimal&chat=off&people=off&screenshare=off&leaveButton=off&lang=${huidigeLeesTaal()}`
     + `&displayName=${encodeURIComponent(mijnNaam)}${geluid ? "&video=off" : ""}` : null;
 
   if (voorbij) return <div className="bel-scherm bel-klaar">
     <div className="bel-groot-avatar">{ander.avatar}</div>
-    <h2>{g.status === "klaar" ? ui("ui.comp.belscherm.het_gesprek_is_klaar") : `${ander.naam} kan nu even niet`}</h2>
+    <h2>{g.status === "klaar" ? ui("ui.comp.belscherm.het_gesprek_is_klaar") : uiv("ui.comp.belscherm.naam_kan_nu_even_niet", { naam: ander.naam })}</h2>
     <p className="muted">{g.status === "klaar" ? ui("ui.comp.belscherm.tot_de_volgende_keer") : ui("ui.comp.belscherm.probeer_het_straks_nog_eens")}</p>
-    <button className="nm-groot" onClick={onKlaar}>{kind ? "👋 Terug" : ui("ui.comp.belscherm.terug")}</button>
+    <button className="nm-groot" onClick={onKlaar}>{kind ? ui("ui.comp.belscherm.terug_kind") : ui("ui.comp.belscherm.terug")}</button>
   </div>;
 
   if (g.status === "belt") return <div className="bel-scherm bel-klaar">
     <div className="bel-groot-avatar bel-trilt">{ander.avatar}</div>
-    <h2>{g.ik_belde ? `${ander.naam} wordt gebeld…` : `${ander.naam} belt!`}</h2>
+    <h2>{g.ik_belde ? uiv("ui.comp.belscherm.naam_wordt_gebeld", { naam: ander.naam }) : uiv("ui.comp.belscherm.naam_belt", { naam: ander.naam })}</h2>
     {!g.ik_belde && <button className="nm-groot" onClick={async () => { const r = await opaOma<Gesprek>(wie, { actie: "antwoord", gesprek: gesprekId, ja: true }); setG(r); }}>{ui("ui.comp.belscherm.opnemen")}</button>}
     <button className="bel-ophang nm-groot" onClick={async () => { await ophangen(); onKlaar(); }}>{ui("ui.comp.belscherm.ophangen")}</button>
     {fout && <div className="error">{fout}</div>}
@@ -152,7 +152,7 @@ function Gesprekscherm({ wie, gesprekId, mijnNaam, kind = false, onKlaar }: {
   let spelTekst = "";
   if (teken) spelTekst = spel?.status === "klaar" ? uiv("ui.comp.belscherm.samen_sterren_van_de_rondes", { sterren: st.sterren, rondes: st.rondes }) : "";
   else if (spel?.status === "bezig") {
-    spelTekst = mijnBeurt ? ui("ui.comp.belscherm.jij_bent_aan_de_beurt") : `${ander.naam} is aan de beurt…`;
+    spelTekst = mijnBeurt ? ui("ui.comp.belscherm.jij_bent_aan_de_beurt") : uiv("ui.comp.belscherm.naam_is_aan_de_beurt", { naam: ander.naam });
     if (mijnBeurt && spel.spel === "dam" && st.verder >= 0) spelTekst = ui("ui.comp.belscherm.spring_nog_een_keer");
   } else if (spel?.status === "klaar") spelTekst = spel.winnaar === null ? ui("ui.comp.belscherm.gelijkspel") : spel.winnaar === ik ? ui("ui.comp.belscherm.jij_wint") : `${ander.naam} wint!`;
   const spellen = SPELLEN.filter((x) => !(x.vanaf6 && kleuter));

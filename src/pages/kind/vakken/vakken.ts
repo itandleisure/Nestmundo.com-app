@@ -34,10 +34,10 @@ export interface Vak {
 }
 
 const G: Record<AgeBand, [string, string]> = {
-  "3-5": [ui("ui.kind.vakken.vakken.groep_1_2"), "onderbouw"],
-  "6-7": [ui("ui.kind.vakken.vakken.groep_3_4"), "onderbouw"],
-  "8-9": [ui("ui.kind.vakken.vakken.groep_5_6"), "middenbouw"],
-  "10-12": [ui("ui.kind.vakken.vakken.groep_7_8"), "bovenbouw"],
+  "3-5": [ui("ui.kind.vakken.vakken.groep_1_2"), ui("ui.kind.vakken.vakken.onderbouw")],
+  "6-7": [ui("ui.kind.vakken.vakken.groep_3_4"), ui("ui.kind.vakken.vakken.onderbouw")],
+  "8-9": [ui("ui.kind.vakken.vakken.groep_5_6"), ui("ui.kind.vakken.vakken.middenbouw")],
+  "10-12": [ui("ui.kind.vakken.vakken.groep_7_8"), ui("ui.kind.vakken.vakken.bovenbouw")],
 };
 const lijn = (t: Record<AgeBand, string>) =>
   Object.fromEntries(Object.entries(t).map(([b, themas]) => [b, { groep: G[b as AgeBand][0], bouw: G[b as AgeBand][1], themas }])) as Record<AgeBand, Leerlijn>;
