@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import Beheer from "./pages/ouder/Beheer";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { getPreviewId, useSession } from "./lib/session";
@@ -10,6 +11,8 @@ import AcceptInvite from "./pages/AcceptInvite";
 import Speelvriend from "./pages/Speelvriend";
 import Onboarding from "./pages/ouder/Onboarding";
 import ParentHome from "./pages/ouder/ParentHome";
+import PartnerOverzicht from "./pages/PartnerOverzicht";
+import { bewaardeRefKoppelen } from "./lib/aanbrengen";
 import SpeelvriendHome from "./pages/ouder/SpeelvriendHome";
 import ChildSettings from "./pages/ouder/ChildSettings";
 import AddChild from "./pages/ouder/AddChild";
@@ -119,8 +122,18 @@ function ChildOnly({ children }: { children: React.ReactNode }) {
   return <div className="kid"><KindSfeer>{children}</KindSfeer></div>;
 }
 
+// Aanbrengen: een code uit een ?ref-link koppelen zodra een ouder met een gezin is ingelogd.
+function RefKoppelen() {
+  const { member, family } = useSession();
+  const ouder = !!member && isParent(member.role) && !!family?.id;
+  useEffect(() => { if (ouder) void bewaardeRefKoppelen(family!.id); }, [ouder, family?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+}
+
 export default function App() {
   return (
+    <>
+    <RefKoppelen />
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/inloggen" element={<Login />} />
@@ -161,6 +174,7 @@ export default function App() {
       <Route path="/kind/leren/voorlezen" element={<ChildOnly><Voorlezen /></ChildOnly>} />
       <Route path="/kind/leren/vak/:vak" element={<ChildOnly><VakPagina /></ChildOnly>} />
       <Route path="/opname/:token" element={<GastInspreken />} />
+      <Route path="/partner/:token" element={<PartnerOverzicht />} />
       <Route path="/opa/:token" element={<GastOpaOma />} />
       <Route path="/opa-oma" element={<ParentOnly><OpaOmaOuder /></ParentOnly>} />
       <Route path="/kind/bellen" element={<ChildOnly><KindBellen /></ChildOnly>} />
@@ -180,5 +194,6 @@ export default function App() {
       <Route path="/kind/filmpjes" element={<ChildOnly><Videos /></ChildOnly>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </>
   );
 }

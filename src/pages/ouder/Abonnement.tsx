@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import TopBar from "../../components/TopBar";
 import { useSession } from "../../lib/session";
-import { BEHEER_URL, androidApp, herstel, koop, kopenMogelijk, pakketten, standServer, standWinkel, webAfrekenen, webBeheren, webPrijzen,
+import AanbrengCode from "./AanbrengCode";
+import { bewaardeRefKoppelen, mijnKoppeling, type Koppeling } from "../../lib/aanbrengen";
+import { BEHEER_URL, aanbrengOptie, androidApp, herstel, koop, kopenMogelijk, pakketten, standServer, standWinkel, webAfrekenen, webBeheren, webPrijzen,
   type Pakket, type Stand, type WebPlan, type WebPrijzen } from "../../lib/abonnement";
 import { huidigeLeesTaal, ui, uiv } from "../../lib/taalpakket";
 
@@ -17,6 +19,8 @@ export default function Abonnement({ embedded = false }: { embedded?: boolean })
   const [melding, setMelding] = useState("");
   const [fout, setFout] = useState("");
   const [web, setWeb] = useState<WebPrijzen | null>(null);
+  const [kp, setKp] = useState<Koppeling | null>(null);
+  const kortingActief = !!kp?.gekoppeld && !!kp.korting && kp.korting_centen > 0;
   const zoek = new URLSearchParams(window.location.search);
   const betaald = zoek.get("betaald") === "1";
   // Het plan dat op de website gekozen is, onthouden we ook als de ouder eerst nog een gezin moet aanmaken.
@@ -27,6 +31,9 @@ export default function Abonnement({ embedded = false }: { embedded?: boolean })
     if (!family) return;
     if (betaald) localStorage.removeItem("nestmundo_plan");
     (async () => {
+      // Aanbrengen: een meegebrachte code eerst koppelen, dan zien we meteen of er korting is.
+      await bewaardeRefKoppelen(family.id);
+      mijnKoppeling(family.id).then(setKp).catch(() => {});
       let server = await standServer(family.id);
       // Net terug van Stripe: het bericht van RevenueCat kan een paar seconden duren.
       for (let i = 0; betaald && !server.actief && i < 10; i++) {
@@ -58,7 +65,7 @@ export default function Abonnement({ embedded = false }: { embedded?: boolean })
   async function kies(p: Pakket) {
     setFout(""); setMelding(""); setBezig(true);
     try {
-      const s = await koop(family!.id, p);
+      const s = await koop(family!.id, p, kortingActief);
       if (s) { setStand(s); if (s.actief) { setLijst([]); setMelding(ui("ui.ouder.abonnement.gelukt")); } }
     } catch (e) { setFout(uiv("ui.ouder.abonnement.fout", { fout: (e as Error).message ?? "" })); }
     setBezig(false);
@@ -87,7 +94,9 @@ export default function Abonnement({ embedded = false }: { embedded?: boolean })
   }
   const webPlannen = web ? ([
     web.founder && web.founder_vrij > 0 ? { plan: "founder" as const, naam: ui("ui.ouder.abonnement.founder"), prijs: uiv("ui.ouder.abonnement.prijs_jaar", { bedrag: bedrag(web.founder.bedrag) }), uitleg: ui("ui.ouder.abonnement.founder_uitleg") } : null,
-    web.jaar ? { plan: "jaar" as const, naam: ui("ui.ouder.abonnement.per_jaar"), prijs: uiv("ui.ouder.abonnement.prijs_jaar", { bedrag: bedrag(web.jaar.bedrag) }), uitleg: "" } : null,
+    web.jaar ? { plan: "jaar" as const, naam: ui("ui.ouder.abonnement.per_jaar"),
+      prijs: uiv("ui.ouder.abonnement.prijs_jaar", { bedrag: bedrag(kortingActief ? web.jaar.bedrag - kp!.korting_centen : web.jaar.bedrag) }),
+      uitleg: kortingActief ? uiv("ui.ouder.aanbrengen.prijs_eerste_jaar", { bedrag: bedrag(web.jaar.bedrag) }) : "" } : null,
     web.maand ? { plan: "maand" as const, naam: ui("ui.ouder.abonnement.per_maand"), prijs: uiv("ui.ouder.abonnement.prijs_maand", { bedrag: bedrag(web.maand.bedrag) }), uitleg: "" } : null,
   ].filter(Boolean) as { plan: WebPlan; naam: string; prijs: string; uitleg: string }[])
     .sort((a, b) => Number(b.plan === gekozen) - Number(a.plan === gekozen)) : [];
@@ -112,13 +121,16 @@ export default function Abonnement({ embedded = false }: { embedded?: boolean })
             {stand.winkel === "STRIPE" && !androidApp() && <button className="secondary" disabled={bezig} onClick={webBeheer}>{ui("ui.ouder.abonnement.beheren")}</button>}
             {stand.winkel === "STRIPE" && androidApp() && <p className="muted">{ui("ui.ouder.abonnement.beheren_op_website")}</p>}
           </> : <p>{ui("ui.ouder.abonnement.geen")}</p>}
+          {stand && !stand.actief && kp && <AanbrengCode koppeling={kp} onChange={setKp}
+            kortingHier={!androidApp() || lijst.some((p) => !!aanbrengOptie(p))} />}
 
           {stand && !stand.actief && app && <>
             {lijst.length > 0 && <h2>{ui("ui.ouder.abonnement.kies")}</h2>}
             {lijst.map((p) => (
               <button key={p.identifier} disabled={bezig} onClick={() => kies(p)}
                 style={{ display: "flex", justifyContent: "space-between", width: "100%", marginTop: ".6rem" }}>
-                <span>{naam(p)}</span><b>{p.product.priceString}</b>
+                <span>{naam(p)}{kortingActief && aanbrengOptie(p) && <small style={{ display: "block", fontWeight: 400 }}>{ui("ui.ouder.aanbrengen.korting_eerste_jaar")}</small>}</span>
+                <b>{(kortingActief && aanbrengOptie(p)?.pricingPhases[0]?.price.formatted) || p.product.priceString}</b>
               </button>
             ))}
             <p className="muted" style={{ marginTop: "1rem" }}>{ui("ui.ouder.abonnement.betalen_via_play")}</p>
