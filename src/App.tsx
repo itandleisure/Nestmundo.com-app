@@ -78,8 +78,9 @@ function Home() {
 
 function ParentOnly({ children }: { children: React.ReactNode }) {
   const { loading, session, member } = useSession();
+  const loc = useLocation();
   if (loading) return <Loading />;
-  if (!session) return <Navigate to="/inloggen" replace />;
+  if (!session) return <Navigate to="/inloggen" replace state={{ from: loc.pathname + loc.search }} />;
   if (member && !isParent(member.role)) return <Navigate to="/" replace />;
   return <>{children}</>;
 }

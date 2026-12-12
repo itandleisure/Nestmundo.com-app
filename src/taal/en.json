@@ -7298,6 +7298,15 @@
     "ui.ouder.abonnement.beheren": "Change or cancel subscription",
     "ui.ouder.abonnement.via_play": "Paid through Google Play",
     "ui.ouder.abonnement.via_website": "Paid on the website",
-    "ui.ouder.abonnement.via_app_store": "Paid through the App Store"
+    "ui.ouder.abonnement.via_app_store": "Paid through the App Store",
+    "ui.ouder.abonnement.web_niet_klaar": "Paying on the website is not available yet. Please try again later.",
+    "ui.ouder.abonnement.founder": "Founding family",
+    "ui.ouder.abonnement.founder_uitleg": "For the first 250 families: the same low price for 3 years.",
+    "ui.ouder.abonnement.prijs_jaar": "{bedrag} per year",
+    "ui.ouder.abonnement.prijs_maand": "{bedrag} per month",
+    "ui.ouder.abonnement.beheren_op_website": "To change or cancel, go to app.nestmundo.com, Settings → Subscription.",
+    "ui.ouder.abonnement.betaling_verwerken": "Thank you! We are processing your payment. This usually takes less than a minute; refresh the page in a moment.",
+    "ui.ouder.abonnement.proef": "The first {dagen} days are free. Cancelling during that time costs nothing.",
+    "ui.ouder.abonnement.betalen_via_stripe": "You pay securely via Stripe, by card, iDEAL or another payment method. You can cancel at any time."
   }
 }

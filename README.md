@@ -99,7 +99,17 @@ voor spelletjes en filmpjes.
   voor de betaalmuur later). In te stellen: openbare Android-sleutel van RevenueCat (`goog_...`) in `src/lib/abonnement.ts`
   of als `VITE_REVENUECAT_ANDROID_KEY`; geheimen `REVENUECAT_WEBHOOK_AUTH` en `REVENUECAT_SECRET_KEY` (V1) in Supabase;
   webhook in RevenueCat naar `.../functions/v1/revenuecat-webhook`. Een nieuwe plugin betekent een nieuwe versie in Google Play
-  (een update via de website is niet genoeg). Betalen op de website (Stripe via RevenueCat) volgt later.
+  (een update via de website is niet genoeg).
+- **Abonnement via de website (Stripe)**: in de browser (app.nestmundo.com/abonnement, niet in de Android-app) kiest een ouder
+  per jaar, per maand of founder (zolang er van de 250 plekken over zijn). De serverfunctie `abonnement-stripe` maakt een
+  Stripe-klant met alleen het gezins-id (`metadata.app_user_id`) en een Stripe Checkout met 14 dagen proef (alleen de eerste keer),
+  btw via Stripe Tax (prijzen inclusief btw) en het klantportaal om op te zeggen. RevenueCat leest `app_user_id` uit de metadata
+  en stuurt het daarna via `revenuecat-webhook` naar `gezin_abonnement`, dus één abonnement geldt ook in de app. Prijzen staan in
+  Stripe (lookup keys `nestmundo_jaar`, `nestmundo_maand`, `nestmundo_founder`, en alvast `nestmundo_extra_kind_jaar|maand`);
+  de beheerder zet ze eenmalig klaar met actie `klaarzetten`. De website linkt naar `/abonnement?plan=jaar|maand|founder`.
+  In te stellen: geheim `STRIPE_SECRET_KEY` in Supabase; in Stripe het klantportaal; in RevenueCat de Stripe-app koppelen,
+  de drie producten aan het recht NestMundo Pro hangen en bij Stripe-instellingen als metadata-sleutel `app_user_id` invullen.
+  Founder: `founder_tot` (3 jaar na start) staat in de metadata van het Stripe-abonnement; daarna de prijs handmatig omzetten.
 - **Gratis speelvriendje**: een gezin met abonnement kan bij `/samenspelen` per kind een uitnodigingslink maken
   (`speelvriend_link_maken`, één keer te gebruiken, 30 dagen geldig, max 20 per dag) voor een vriendje zonder Nestmundo. De andere ouder
   opent `/speelvriend/<link>`, maakt een gratis account, een gezin (`families.soort = 'speelvriend'`) en een kind, en de kinderen zijn

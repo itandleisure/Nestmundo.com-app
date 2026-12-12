@@ -7300,6 +7300,15 @@
     "ui.ouder.abonnement.beheren": "Abo ändern oder kündigen",
     "ui.ouder.abonnement.via_play": "Bezahlt über Google Play",
     "ui.ouder.abonnement.via_website": "Bezahlt auf der Website",
-    "ui.ouder.abonnement.via_app_store": "Bezahlt über den App Store"
+    "ui.ouder.abonnement.via_app_store": "Bezahlt über den App Store",
+    "ui.ouder.abonnement.web_niet_klaar": "Bezahlen auf der Website ist noch nicht möglich. Versuche es später noch einmal.",
+    "ui.ouder.abonnement.founder": "Gründerfamilie",
+    "ui.ouder.abonnement.founder_uitleg": "Für die ersten 250 Familien: 3 Jahre lang derselbe niedrige Preis.",
+    "ui.ouder.abonnement.prijs_jaar": "{bedrag} pro Jahr",
+    "ui.ouder.abonnement.prijs_maand": "{bedrag} pro Monat",
+    "ui.ouder.abonnement.beheren_op_website": "Ändern oder kündigen kannst du auf app.nestmundo.com unter Verwaltung → Abo.",
+    "ui.ouder.abonnement.betaling_verwerken": "Danke! Wir verarbeiten deine Zahlung. Das dauert meist weniger als eine Minute; lade die Seite gleich neu.",
+    "ui.ouder.abonnement.proef": "Die ersten {dagen} Tage sind kostenlos. Kündigen in dieser Zeit kostet nichts.",
+    "ui.ouder.abonnement.betalen_via_stripe": "Du bezahlst sicher über Stripe, mit Karte oder einer anderen Zahlungsart. Kündigen ist jederzeit möglich."
   }
 }
