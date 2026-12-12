@@ -8,6 +8,7 @@ import { supabase } from "../../lib/supabase";
 import { flushPending, recordShift } from "../../lib/leerWachtrij";
 import StarReward, { type Reward } from "../../components/StarReward";
 import { speak } from "../../lib/words";
+import { haalVooraf, spreek } from "../../lib/stem";
 import { huidigeLeesTaal, taalnaam, ui, uiv } from "../../lib/taalpakket";
 import { bandInfo, MAX_LEVEL } from "../../lib/ageBands";
 import { passMark, sumQuestions, wordQuestions } from "../../lib/questions";
@@ -84,6 +85,15 @@ export default function Learn() {
     if (q?.say) speak(q.say, subject === "woordjes" ? lang : huidigeLeesTaal());
   }, [questions, i, subject, lang]);
 
+  // De opnames van deze les alvast ophalen (eerst de huidige vraag), zodat een woord meteen klinkt
+  // als het kind tikt, en niet pas als het volgende plaatje er al staat.
+  useEffect(() => {
+    if (subject !== "woordjes" || !stop) return;
+    const rest = questions.slice(i);
+    const teksten = rest.flatMap((q) => (q.say ? [q.say] : q.answers));
+    if (teksten.length) void haalVooraf([...new Set(teksten)], lang);
+  }, [questions, subject, stop, lang]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Vak kiezen: eerst het leerpad. Een stop op het pad kiezen: de les begint.
   function kiesVak(s: Subject) {
     setSubject(s); setStop(null); setNetKlaar(undefined);
@@ -98,13 +108,16 @@ export default function Learn() {
     setStop(null);
   }
 
-  function choose(a: string) {
+  // klank: het uitspreken van het gekozen woord. Het volgende plaatje komt pas als dat klaar is
+  // (hooguit een paar seconden), zodat het kind het woord nog bij het goede plaatje hoort.
+  function choose(a: string, klank?: Promise<void>) {
     if (picked) return;
     setPicked(a);
     const ok = a === questions[i].correct;
     const newScore = score + (ok ? 1 : 0);
     setScore(newScore);
-    setTimeout(async () => {
+    const wacht = (ms: number) => new Promise<void>((klaar) => setTimeout(klaar, ms));
+    void Promise.all([wacht(ok ? 600 : 1200), klank ? Promise.race([klank, wacht(4000)]) : null]).then(async () => {
       setPicked(null);
       if (i + 1 < questions.length) { setI(i + 1); return; }
       setAfloop(pad.afronden(stop!.nr, newScore, questions.length));
@@ -117,7 +130,7 @@ export default function Learn() {
         setLevels((l) => ({ ...l, [key(subject!)]: r.level }));
       }
       setI(questions.length);
-    }, ok ? 600 : 1200);
+    });
   }
 
   const on = (id: string) => isOn(member?.learn_subjects, id);
@@ -215,7 +228,7 @@ export default function Learn() {
         </>}
         <div className={`answer-grid${subject === "woordjes" && q.say ? " plaatjes" : ""}`} style={{ margin: "1.5rem auto" }}>
           {q.answers.map((a) => (
-            <button key={a} onClick={() => { choose(a); if (reverse) speak(a, lang); }}
+            <button key={a} onClick={() => { if (!picked) choose(a, reverse ? spreek(a, lang) : undefined); }}
               className={picked && a === q.correct ? "nm-goed" : picked && a === picked ? "nm-fout" : undefined}
               style={{ background: picked ? (a === q.correct ? "var(--groen)" : a === picked ? "var(--rood)" : "#fff") : "#fff",
                 color: picked && (a === q.correct || a === picked) ? "#fff" : "var(--ink)", border: "2px solid var(--lijn)",
