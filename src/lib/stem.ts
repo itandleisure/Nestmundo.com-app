@@ -147,6 +147,35 @@ export function stukken(tekst: string, max = 280): string[] {
   return uit;
 }
 
+// De opnames (menselijke stem) van een lange tekst, stuk voor stuk, als adressen op dit toestel (blob:), met de tekst
+// van elk stuk. Voor een speler die zelf afspeelt (zoals het voorleesboekje). Lukt één stuk niet (geen internet,
+// daglimiet), dan null: dan leest het toestel de hele tekst voor. Ruim de adressen op met URL.revokeObjectURL.
+export async function opnamesVoor(tekst: string, taal: string, karakter: StemKarakter = "nesto"): Promise<{ tekst: string; url: string }[] | null> {
+  const t = taal.slice(0, 2).toLowerCase();
+  if (!MENSELIJK.includes(t)) return null;
+  const delen = stukken(tekst);
+  if (!delen.length) return null;
+  const c = "caches" in window ? await caches.open(CACHE).catch(() => null) : null;
+  const uit: { tekst: string; url: string }[] = [];
+  try {
+    for (const d of delen) {
+      const url = await opnameVoor(d, t, karakter);
+      if (!url) throw new Error("geen opname");
+      let r = await c?.match(url);
+      if (!r) {
+        r = await fetch(url);
+        if (!r.ok) throw new Error("niet op te halen");
+        c?.put(url, r.clone()).catch(() => {});
+      }
+      uit.push({ tekst: d, url: URL.createObjectURL(await r.blob()) });
+    }
+  } catch {
+    uit.forEach((x) => URL.revokeObjectURL(x.url));
+    return null;
+  }
+  return uit;
+}
+
 // Lees een lange tekst voor met de menselijke stem, stuk voor stuk. Klaar als alles is uitgesproken (of gestopt).
 export function spreekLang(tekst: string, taal: string): Promise<void> {
   const delen = stukken(tekst);

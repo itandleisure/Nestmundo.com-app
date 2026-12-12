@@ -4,13 +4,14 @@ import { opnameUrl, type Opname, type Stem } from "../../../lib/voorlezen";
 import type { AgeBand } from "../../../lib/ageBands";
 import type { Boekje } from "./boekjes";
 import Plaatje from "./Plaatje";
-import { ui, uiv } from "../../../lib/taalpakket";
+import { huidigeLeesTaal, pakket, ui, uiv } from "../../../lib/taalpakket";
+import { haalVooraf, opnamesVoor } from "../../../lib/stem";
 
 // Het voorleesboekje zelf, als een rustige "luisterspeler": bovenaan wie er voorleest, dan een groot plaatje,
 // een balk die laat zien hoe ver het verhaal is, de knoppen (15 seconden terug, pauze, volgende) en de tekst
 // die meeloopt: de vorige bladzijde vaag erboven, de bladzijde van nu in een kaart, de volgende vaag eronder.
-// De stem is een opname van papa, mama, opa of oma (per bladzijde) of, als die er niet is, de voorleesstem van
-// het toestel. Is de stem klaar, dan licht 'volgende' op en slaat de bladzijde vanzelf om.
+// De stem is een opname van papa, mama, opa of oma (per bladzijde) of, als die er niet is, de voorleesstem
+// (de menselijke stem van ElevenLabs, zie src/lib/stem.ts; zonder internet of bij een fout de stem van het toestel). Is de stem klaar, dan licht 'volgende' op en slaat de bladzijde vanzelf om.
 // "Zelf lezen" (vanaf 6 jaar): niets gaat vanzelf, tik op een woord om het te horen.
 
 const PAUZE_MS = 2500;
@@ -58,6 +59,8 @@ export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor }: {
   const bron = useRef<"audio" | "tts" | null>(null);
   const klokken = useRef<ReturnType<typeof setTimeout>[]>([]);
   const url = useRef<string | null>(null);
+  const blobs = useRef<string[]>([]);
+  const taal = huidigeLeesTaal();
   const kaart = useRef<HTMLDivElement>(null);
 
   const totaal = boek.bladzijden.length;
@@ -76,6 +79,7 @@ export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor }: {
     if (a) { a.onended = null; a.onerror = null; a.ontimeupdate = null; a.pause(); }
     if (url.current?.startsWith("blob:")) URL.revokeObjectURL(url.current);
     url.current = null;
+    blobs.current.forEach((b) => URL.revokeObjectURL(b)); blobs.current = [];
     setWoord(-1);
     setUit(false);
   }, []);
@@ -130,16 +134,50 @@ export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor }: {
         }
         setMelding(uiv("ui.kind.voorlezen.lezer.de_opname_van_a_kon", { a: stem?.naam ?? ui("ui.kind.voorlezen.lezer.deze_stem") }));
       }
-      leesZelf();
+      leesMenselijk();
     }, 600));
+
+    // De voorleesstem: opnames met een menselijke stem, stuk voor stuk achter elkaar. Lukt dat niet, dan het toestel.
+    async function leesMenselijk() {
+      const delen = tekst ? await opnamesVoor(tekst, taal).catch(() => null) : null;
+      const a = audio.current;
+      if (mijn !== beurt.current || !delen || !a) {
+        delen?.forEach((d) => URL.revokeObjectURL(d.url));
+        if (mijn === beurt.current) leesZelf();
+        return;
+      }
+      blobs.current = delen.map((d) => d.url);
+      const lengte = delen.reduce((n, d) => n + d.tekst.length, 0) || 1;
+      bron.current = "audio";
+      const speelDeel = (i: number, voor: number) => {
+        if (mijn !== beurt.current) return;
+        if (i >= delen.length) { klaar(); return; }
+        a.src = delen[i].url;
+        a.ontimeupdate = () => {
+          if (Number.isFinite(a.duration) && a.duration > 0) setDeel(Math.min(1, (voor + (a.currentTime / a.duration) * delen[i].tekst.length) / lengte));
+        };
+        a.onended = () => speelDeel(i + 1, voor + delen[i].tekst.length);
+        a.onerror = () => { if (mijn !== beurt.current) return; a.onerror = null; a.ontimeupdate = null; bron.current = null; leesZelf(); };
+        a.play().catch((e: Error) => {
+          if (mijn !== beurt.current) return;
+          if (e?.name === "NotAllowedError") setSpeelt(false);
+          else a.onerror?.(new Event("error"));
+        });
+      };
+      speelDeel(0, 0);
+      // De volgende bladzijde alvast ophalen, zodat die meteen klinkt.
+      const straks = tekstVan(pagina + 1);
+      if (straks) haalVooraf([straks], taal).catch(() => {});
+    }
     // Voorleesstem van het toestel.
     function leesZelf() {
       bron.current = "tts";
       const schatting = tekst.length * 85 + 2500;
       if (!tekst || !("speechSynthesis" in window)) { klokken.current.push(setTimeout(klaar, tekst ? schatting : 4000)); return; }
       const u = new SpeechSynthesisUtterance(tekst);
-      u.lang = "nl-NL";
-      const v = nlStem(); if (v) u.voice = v;
+      u.lang = pakket(taal)?.stem ?? taal;
+      const v = taal === "nl" ? nlStem() : speechSynthesis.getVoices().find((x) => x.lang?.toLowerCase().startsWith(taal));
+      if (v) u.voice = v;
       u.rate = band === "3-5" ? 0.85 : 0.92;
       u.onboundary = (e) => {
         if (mijn !== beurt.current) return;
@@ -248,7 +286,7 @@ export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor }: {
             ? <div className="luister-kaart" ref={kaart}>
               {stukjes.map((s, j) => s.i < 0 ? s.d : (
                 <span key={j} className={`lw ${s.i === woord ? "nu" : ""} ${s.zin === zinNu ? "zin-nu" : ""} ${zelf ? "tik" : ""}`}
-                  onClick={zelf ? () => speak(s.d.replace(/[^\p{L}\p{N}'-]/gu, ""), "nl") : undefined}>{s.d}</span>
+                  onClick={zelf ? () => speak(s.d.replace(/[^\p{L}\p{N}'-]/gu, ""), taal) : undefined}>{s.d}</span>
               ))}
             </div>
             : <div className="luister-kaart luister-vrij" ref={kaart}>{stem ? `${stem.naam} vertelt dit stukje op een eigen manier.` : ""}</div>}
