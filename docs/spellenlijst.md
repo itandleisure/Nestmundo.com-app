@@ -32,13 +32,13 @@ Leeftijd: K = 3-5, B = 6-7, M = 8-9, G = 10-12
 | 20 | Lijnen verbinden (Flow) | Kleurdraadjes | K-G | ⬜ |
 | 21 | Kleurvlakken vullen (Flood-it) | Verfplas | K-G | 🆕 |
 | 22 | Mastermind | Kleurcode | B-G | 🆕 |
-| 23 | Vlakken verdelen | Vlakverdeler | M-G | 🟡 |
-| 24 | Kronkelpad | Kronkelpad | B-G | 🟡 |
+| 23 | Vlakken verdelen | Vlakverdeler (= Cijferkamers, staat er al) | M-G | ✅ |
+| 24 | Kronkelpad | Kronkelpad | B-G | 🆕 |
 | 25 | Toren van Hanoi | Nestjestoren | K-G | 🆕 |
 | 26 | Lucifer-puzzels | Takjespuzzel | M-G | ⬜ |
 | 27 | Getallenrij afmaken | Wat komt erna? | K-G | 🆕 |
 | 28 | Logigram | Wie woont waar? | M-G | ⬜ |
-| 29 | Jigsaw (legpuzzel) | Legpuzzel | K-G | 🟡 |
+| 29 | Jigsaw (legpuzzel) | Legpuzzel | K-G | 🆕 |
 | 30 | Spiegelpuzzel | Spiegeltje | B-G | ⬜ |
 
 ## Geheugen, kijken en reageren
@@ -47,13 +47,13 @@ Leeftijd: K = 3-5, B = 6-7, M = 8-9, G = 10-12
 | 31 | Memory | Paartjes zoeken | K-G | ✅ |
 | 32 | Simon (kleurenreeks) | Vogelzang | K-G | 🆕 |
 | 33 | Zoek de verschillen | Zoek de verschillen | K-G | ✅ |
-| 34 | Schaduw zoeken | Schaduw zoeken | K-B | 🟡 |
-| 35 | Wat hoort er niet bij? | Wat hoort er niet bij? | K-B | 🟡 |
-| 36 | Patroon afmaken | Patroon | K-B | 🟡 |
+| 34 | Schaduw zoeken | Schaduw zoeken | K-B | 🆕 |
+| 35 | Wat hoort er niet bij? | Wat hoort er niet bij? | K-B | 🆕 |
+| 36 | Patroon afmaken | Patroon | K-B | 🆕 |
 | 37 | Wat is er weg? | Wat is er weg? | K-M | ⬜ |
 | 38 | Kim-spel (onthoud de spullen) | Kofferkijken | K-G | ⬜ |
-| 39 | Klein en groot / sorteren | Sorteren | K | 🟡 |
-| 40 | Tellen | Tellen | K | 🟡 |
+| 39 | Klein en groot / sorteren | Sorteren | K | 🆕 |
+| 40 | Tellen | Tellen | K | 🆕 |
 | 41 | Whack-a-mole | Kiekeboe-mollen | K-G | 🆕 |
 | 42 | Reactietest | Snelle vogel | M-G | ⬜ |
 | 43 | Ik zie, ik zie | Zoekplaat | K-B | ⬜ |
@@ -65,9 +65,9 @@ Leeftijd: K = 3-5, B = 6-7, M = 8-9, G = 10-12
 |---|---|---|---|---|
 | 46 | Boter, kaas en eieren | Drie op een tak | K-G | 🆕 |
 | 47 | Vier op een rij | Vier in het nest | B-G | 🆕 |
-| 48 | Dammen | Dammen | M-G | 🟡 |
-| 49 | Schaken | Schaken | M-G | 🟡 |
-| 50 | Zeeslag | Zeeslag | B-G | 🟡 |
+| 48 | Dammen | Dammen | M-G | 🆕 |
+| 49 | Schaken | Schaken | M-G | 🆕 |
+| 50 | Zeeslag | Zeeslag (= Zeezoeker, staat er al) | B-G | ✅ |
 | 51 | Ganzenbord | Nestjesbord (dobbelpad) | K-B | ⬜ |
 | 52 | Slangen en ladders | Takken en touwtjes | K-G | 🆕 |
 | 53 | Mens-erger-je-niet | Vogelhuisjes race | B-G | ⬜ |
@@ -102,10 +102,10 @@ Leeftijd: K = 3-5, B = 6-7, M = 8-9, G = 10-12
 | # | Soort spel | Onze variant | Leeftijd | Status |
 |---|---|---|---|---|
 | 76 | Galgje | Raad het woord (ballon) | B-G | 🆕 |
-| 77 | Wordle | Vijf letters | M-G | 🟡 |
+| 77 | Wordle | Vijf letters | M-G | 🆕 |
 | 78 | Anagram | Letterhussel | B-G | ⬜ |
-| 79 | Rijmen | Rijmpjes | K-G | 🟡 |
-| 80 | Letters schrijven | Letters schrijven | K-B | 🟡 |
+| 79 | Rijmen | Rijmpjes | K-G | 🆕 |
+| 80 | Letters schrijven | Letters schrijven | K-B | 🆕 |
 | 81 | Woordslang | Woordslang | M-G | ⬜ |
 | 82 | Boggle | Letterbord | M-G | ⬜ |
 | 83 | Eerste letter | Welke letter? | K-B | ⬜ |
@@ -129,14 +129,15 @@ Leeftijd: K = 3-5, B = 6-7, M = 8-9, G = 10-12
 | 97 | Ballonnen prikken | Ballonnen prikken | K-B | ✅ |
 | 98 | Boerderijspel | Oogstmeester | K-G | ✅ |
 | 99 | Escape room | Ontsnap! | B-G | 🟡 |
-| 100 | Muziek maken | Xylofoon | K | 🟡 |
+| 100 | Muziek maken | Xylofoon | K | 🆕 |
 | 101 | Flipperkast | Bessenflipper | K-G | 🆕 |
 
 ## Volgorde
 1. Pakket 1 (gebouwd): Spellenkast met Drie op een tak, Vier in het nest, Raad het woord, Schelpenstrand, Nestjes stapelen, Kronkelworm, Schuifplaatje, Lantaarntjes, Vogelzang, Kiekeboe-mollen.
 2. Pakket 3 (gebouwd, 12 december): Bessenflipper, Takken en touwtjes, Nestjestoren, Verfplas, Hoger of lager, Wat komt erna?, Dag en Nacht, Zaadjes zaaien, Kleurcode.
    Stand: 32 spellen, samen ruim 110 versies over de vier leeftijdsgroepen.
-3. Pakket 2: de 🟡 spellen uit het prototype overzetten in de Nestmundo-look (ongeveer 20). Daarvoor is de code van games.vandokkumburg.com nodig.
+3. Pakket 2a (gebouwd, 12 december): uit het prototype overgezet, nu voor alle leeftijden met niveau 1-5: Tellen, Sorteren, Patroon, Wat hoort er niet bij?, Schaduw zoeken, Legpuzzel, Kronkelpad, Xylofoon, Rijmpjes, Letters schrijven, Vijf letters, Dammen en Schaken (tegen de vogel). Zeeslag en Vlakverdeler stonden er al (Zeezoeker, Cijferkamers).
+   Pakket 2b: de actiespellen uit het prototype (Blokstapel, Grijpmachine, Racen, Poolen, Voetbal, Ontsnap!).
 4. Pakket 4: kaartspellen (Kwartet, Wie heeft de koekoek?, Vissen, Kaartjestrap, Maak 21, Snel tikken).
 5. Pakket 5: bordspellen (Nestjesbord, Vogelhuisjes race, Molentje, Hokjes, Vijf op een rij, Domino, Vos en kippen, Pinnetjes springen).
 6. Pakket 6: actie (Muurtjesbreker, Fladdervogel, Bellenschieter, Vruchtenruil, Fruitzwaard, Snelle vogel).

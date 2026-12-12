@@ -27,8 +27,21 @@ import Kleurcode from "./Kleurcode";
 import HogerOfLager from "./HogerOfLager";
 import WatKomtErna from "./WatKomtErna";
 import Bessenflipper from "./Bessenflipper";
+import Tellen from "./Tellen";
+import Sorteren from "./Sorteren";
+import Patroon from "./Patroon";
+import WatHoortErNietBij from "./WatHoortErNietBij";
+import SchaduwZoeken from "./SchaduwZoeken";
+import Legpuzzel from "./Legpuzzel";
+import Kronkelpad from "./Kronkelpad";
+import Xylofoon from "./Xylofoon";
+import Rijmpjes from "./Rijmpjes";
+import LettersSchrijven from "./LettersSchrijven";
+import VijfLetters from "./VijfLetters";
+import { Dammen, Schaken } from "./Bordvogel";
 import "../puzzels/puzzels.css";
 import "./kast.css";
+import "./kast2.css";
 
 // De Spellenkast: bekende soorten spellen (zie docs/spellenlijst.md), elk met een eigen naam en eigen ontwerp.
 // Elk spel heeft een eigen niveau (1-5) binnen de leeftijdsgroep, in learn_levels met subject "spel-<id>".
@@ -54,6 +67,20 @@ const SPELLEN = [
   { id: "dagennacht", naam: vertaald("spel.spellenkast.dag-en-nacht"), C: DagEnNacht, groepen: "6+" },
   { id: "zaadjeszaaien", naam: vertaald("spel.spellenkast.zaadjes-zaaien"), C: ZaadjesZaaien, groepen: "6+" },
   { id: "kleurcode", naam: vertaald("spel.spellenkast.kleurcode"), C: Kleurcode, groepen: "6+" },
+  // Pakket 2: overgezet uit het oude spellenportaal, in de Nestmundo-look en voor alle leeftijden
+  { id: "tellen", naam: vertaald("spel.spellenkast.tellen"), C: Tellen, groepen: "alle" },
+  { id: "sorteren", naam: vertaald("spel.spellenkast.sorteren"), C: Sorteren, groepen: "alle" },
+  { id: "patroon", naam: vertaald("spel.spellenkast.patroon"), C: Patroon, groepen: "alle" },
+  { id: "nietbij", naam: vertaald("spel.spellenkast.wat-hoort-er-niet-bij"), C: WatHoortErNietBij, groepen: "alle" },
+  { id: "schaduw", naam: vertaald("spel.spellenkast.schaduw-zoeken"), C: SchaduwZoeken, groepen: "alle" },
+  { id: "legpuzzel", naam: vertaald("spel.spellenkast.legpuzzel"), C: Legpuzzel, groepen: "alle" },
+  { id: "xylofoon", naam: vertaald("spel.spellenkast.xylofoon"), C: Xylofoon, groepen: "alle" },
+  { id: "rijmpjes", naam: vertaald("spel.spellenkast.rijmpjes"), C: Rijmpjes, groepen: "alle" },
+  { id: "letters", naam: vertaald("spel.spellenkast.letters-schrijven"), C: LettersSchrijven, groepen: "alle" },
+  { id: "kronkelpad", naam: vertaald("spel.spellenkast.kronkelpad"), C: Kronkelpad, groepen: "alle" },
+  { id: "dammen", naam: vertaald("spel.spellenkast.dammen"), C: Dammen, groepen: "alle" },
+  { id: "schaken", naam: vertaald("spel.spellenkast.schaken"), C: Schaken, groepen: "6+" },
+  { id: "vijfletters", naam: vertaald("spel.spellenkast.vijf-letters"), C: VijfLetters, groepen: "6+" },
 ] as const;
 type Id = (typeof SPELLEN)[number]["id"];
 

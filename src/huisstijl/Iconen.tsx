@@ -595,6 +595,70 @@ const iconen: Record<string, () => React.ReactNode> = {
     {[[84, 24, 1], [84, 36, 0], [84, 54, 1], [84, 66, 1]].map(([x, y, vol], i) =>
       <circle key={i} cx={x} cy={y} r="4.5" fill={vol ? K.diep : "none"} stroke={K.diep} strokeWidth="2" />)}
   </>,
+  // Spellenkast pakket 2 (uit het oude spellenportaal)
+  tellen: () => <>
+    <rect x="10" y="14" width="76" height="68" rx="14" fill={K.luchtLicht} />
+    {[[28, 36], [48, 30], [68, 38], [36, 60], [60, 62]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="9" fill={i % 2 ? K.honing : K.terra} />)}
+    <path d="M24 33a5 5 0 0 1 5-4" stroke={K.wit} strokeWidth="3" {...S} fill="none" />
+  </>,
+  sorteren: () => <>
+    <rect x="12" y="58" width="16" height="24" rx="5" fill={K.lucht} /><rect x="32" y="44" width="16" height="38" rx="5" fill={K.blad} />
+    <rect x="52" y="30" width="16" height="52" rx="5" fill={K.honing} /><rect x="72" y="14" width="14" height="68" rx="5" fill={K.terra} />
+    <path d="M16 64v10" stroke={K.wit} strokeWidth="3" {...S} />
+  </>,
+  patroon: () => <>
+    <circle cx="18" cy="48" r="11" fill={K.terra} /><rect x="35" y="37" width="22" height="22" rx="4" fill={K.lucht} />
+    <circle cx="74" cy="48" r="11" fill={K.terra} />
+    <rect x="12" y="70" width="72" height="12" rx="6" fill={K.honing} /><path d="M20 76h20" stroke={K.wit} strokeWidth="3" {...S} />
+    <path d="M36 22c0-8 12-8 12 0 0 6-6 6-6 11M42 39v1" stroke={K.diep} strokeWidth="4" {...S} fill="none" transform="translate(6 -14)" />
+  </>,
+  nietbij: () => <>
+    <circle cx="26" cy="30" r="13" fill={K.blad} /><circle cx="70" cy="30" r="13" fill={K.blad} /><circle cx="26" cy="68" r="13" fill={K.blad} />
+    <rect x="57" y="55" width="26" height="26" rx="5" fill={K.terra} transform="rotate(12 70 68)" />
+    <path d="M21 26a6 6 0 0 1 6-4" stroke={K.wit} strokeWidth="3" {...S} fill="none" />
+  </>,
+  schaduw: () => <>
+    <circle cx="34" cy="44" r="22" fill={K.honing} /><circle cx="28" cy="38" r="3" fill={K.diep} /><circle cx="40" cy="38" r="3" fill={K.diep} />
+    <path d="M27 50q7 6 14 0" stroke={K.diep} strokeWidth="3" {...S} fill="none" />
+    <circle cx="66" cy="58" r="22" fill={K.diep} opacity=".85" />
+  </>,
+  legpuzzel: () => <>
+    <path d="M14 14h30v10a6 6 0 1 0 0 12v8H14z" fill={K.lucht} /><path d="M50 14h32v30H72a6 6 0 1 0-12 0h-10z" fill={K.honing} />
+    <path d="M14 50h22a6 6 0 1 1 12 0v32H14z" fill={K.blad} /><path d="M54 52h28v30H54z" fill={K.terra} transform="rotate(8 68 67)" />
+    <path d="M20 20h14" stroke={K.wit} strokeWidth="3" {...S} />
+  </>,
+  kronkelpad: () => <>
+    <rect x="10" y="10" width="76" height="76" rx="12" fill={K.zand} />
+    <path d="M26 26h44v22H26v22h44" stroke={K.terra} strokeWidth="9" fill="none" {...S} />
+    <circle cx="26" cy="26" r="9" fill={K.navy} /><circle cx="70" cy="70" r="9" fill={K.navy} />
+    <path d="M24 22v8M66 66h6v8" stroke={K.wit} strokeWidth="3" {...S} fill="none" />
+  </>,
+  xylofoon: () => <>
+    {[K.terra, K.honing, K.blad, K.lucht, K.navy].map((kl, i) => <rect key={i} x={12 + i * 15} y={16 + i * 6} width="12" height={64 - i * 12} rx="5" fill={kl} />)}
+    <path d="M60 84l22-26" stroke={K.diep} strokeWidth="4" {...S} /><circle cx="82" cy="56" r="6" fill={K.perzik} />
+    <path d="M16 22v10" stroke={K.wit} strokeWidth="3" {...S} />
+  </>,
+  rijmpjes: () => <>
+    <path d="M12 22a10 10 0 0 1 10-10h30a10 10 0 0 1 10 10v16a10 10 0 0 1-10 10H32l-10 8v-8a10 10 0 0 1-10-10z" fill={K.lucht} />
+    <path d="M36 56a10 10 0 0 1 10-10h28a10 10 0 0 1 10 10v14a10 10 0 0 1-10 10v8l-10-8H46a10 10 0 0 1-10-10z" fill={K.honing} />
+    <path d="M24 28q8-8 16 0t16 0M48 62q8-8 16 0t16 0" stroke={K.wit} strokeWidth="4" fill="none" {...S} />
+  </>,
+  letters: () => <>
+    <rect x="10" y="12" width="76" height="72" rx="12" fill={K.zand} />
+    <path d="M24 70l16-44 16 44M30 54h20" stroke={K.navy} strokeWidth="8" fill="none" {...S} />
+    <path d="M58 74l22-30" stroke={K.terra} strokeWidth="7" {...S} /><path d="M80 44l4-6" stroke={K.honing} strokeWidth="7" {...S} />
+  </>,
+  vijfletters: () => <>
+    {[K.blad, K.honing, K.zand, K.blad, K.zand].map((kl, i) => <ellipse key={i} cx={14 + i * 17} cy="38" rx="7.5" ry="10" fill={kl} stroke={kl === K.zand ? K.perzik : "none"} strokeWidth="2" />)}
+    {[K.blad, K.blad, K.blad, K.blad, K.blad].map((kl, i) => <ellipse key={i} cx={14 + i * 17} cy="64" rx="7.5" ry="10" fill={kl} />)}
+    <path d="M11 33v4" stroke={K.wit} strokeWidth="2.5" {...S} />
+  </>,
+  schaken: () => <>
+    <circle cx="48" cy="48" r="38" fill={K.luchtLicht} />
+    <path d="M30 80h36l-4-10H34z" fill={K.navy} /><path d="M36 70c2-12 4-22 2-30h20c-2 8 0 18 2 30z" fill={K.navy} />
+    <ellipse cx="48" cy="40" rx="14" ry="5" fill={K.diep} /><path d="M34 34l4-14 6 8 4-12 4 12 6-8 4 14z" fill={K.honing} />
+    <path d="M40 50v14" stroke={K.wit} strokeWidth="3" {...S} opacity=".5" />
+  </>,
   ster: () => <path d="M48 10l11 23 25 3-18 17 5 25-23-12-23 12 5-25-18-17 25-3z" fill={K.honing} />,
 };
 
