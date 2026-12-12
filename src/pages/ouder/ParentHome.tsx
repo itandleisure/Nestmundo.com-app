@@ -66,7 +66,7 @@ export default function ParentHome() {
     { id: "coach", icoon: "🗣️", label: ui("ui.ouder.parenthome.taalcoaches"), to: "/taalcoaches", extra: <TaalcoachesTegelTekst /> },
     { id: "community", icoon: "💬", label: ui("ui.ouder.parenthome.community"), to: "/community",
       extra: aantalNieuw > 0 ? <span className="tile-bolletje" aria-label={`${aantalNieuw} nieuw`}>{aantalNieuw}</span> : null },
-    { id: "bedrijven", icoon: "🤝", label: ui("ui.ouder.parenthome.aanbevolen_bedrijven"), to: "/bedrijven" },
+    { id: "bedrijven", icoon: "🤝", label: ui("ui.partners.tegel"), to: "/bedrijven" },
     { id: "prikbord", icoon: "📌", label: ui("ui.ouder.parenthome.prikbord"), to: "/prikbord",
       extra: prikbordNieuw > 0 ? <span className="tile-bolletje" aria-label={`${prikbordNieuw} nieuw`}>{prikbordNieuw}</span> : null },
     { id: "klusjes", icoon: "🧹", label: ui("ui.ouder.parenthome.klusjes_en_zakgeld"), to: "/klusjes",

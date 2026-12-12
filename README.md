@@ -218,17 +218,16 @@ voor spelletjes en filmpjes.
   telefoonnummers, e-mailadressen, links en de namen van het eigen gezin uit de tekst. Eén melding verbergt een bericht meteen;
   het gezin mag één keer terugzetten, daarna beslist de beheerder (beheer-app). Berichten worden vertaald naar de taal van de
   lezer via `vertaal-tips` (parameter `onderwerp`), met "Toon origineel".
-- **Aanbevolen bedrijven** (`/bedrijven`, tegel op het ouderscherm; alleen ouders; mobile first; laatste lijst ook zonder internet):
-  een gids met gestorías, belastingadviseurs, advocaten/notarissen, beëdigd vertalers, huisartsen, kinderartsen, tandartsen,
-  makelaars, verhuizers, verzekeringen, garages en vaklui, per land (Spanje, Italië, Nederland; standaard het land uit de
-  Verhuisgids). Zoeken op plaats of naam, filter per soort en "alleen waar ze Nederlands spreken". Per bedrijf: bellen, website,
-  route en de aanbevelingen van gezinnen (zonder naam, vertaald via `vertaal-tips` met `bedrijf_id`). **Nooit te koop**: geen
-  bedrijfsaccounts of betaalde plekken, de volgorde is alleen het aantal gezinnen dat aanraadt, een bedrijf staat er alleen zolang
-  minstens één gezin het aanraadt, elk gezin één keer per bedrijf en alleen met de vinkjes "zelf klant" en "krijg er niets voor".
-  Telefoonnummers, e-mail, links en eigen gezinsnamen gaan uit de tekst (`gids_tekst_opschonen`). Een aanbeveling verdwijnt na één
-  melding (gezin mag één keer terugzetten); een bedrijf verdwijnt meteen bij "reclame" of "privépersoon", andere meldingen gaan
-  naar de beheerder. Stappen in de Verhuisgids linken naar de passende soort (`src/lib/bedrijven.ts`). Database: `gids_bedrijven`,
-  `gids_aanbevelingen` (migratie `20261211100000_aanbevolen_bedrijven.sql`).
+- **Partners van NestMundo** (`/bedrijven`, tegel "Gestor, advocaat, accountant" op het ouderscherm; alleen ouders; mobile first;
+  laatste lijst ook zonder internet): per land en regio een paar betaalde partners die NestMundo zelf kiest (gestor, advocaat,
+  accountant), meestal één per soort per regio. Alleen de beheerder voegt ze toe, past ze aan of zet ze uit (beheer-app, tab
+  "Partners"); gezinnen kunnen niets toevoegen, aanraden of melden en er is geen ranglijst. Elke partner staat er met het label
+  "Betaalde partner". Per partner: korte tekst per taal (geschreven door de beheerder), talen, bellen, mailen, website en route.
+  Er gaat niets van het gezin naar de partner; het gezin neemt zelf contact op. Een partner is zichtbaar zolang hij actief is en
+  "betaald tot" niet voorbij is. Stappen in de Verhuisgids linken naar de passende soort (`src/lib/bedrijven.ts`).
+  Database: `partners` (migratie `20261213010000_partners.sql`). De oude open gids met aanbevelingen van gezinnen
+  (`gids_bedrijven`, `gids_aanbevelingen`, migratie `20261211100000_aanbevolen_bedrijven.sql`) staat nog in de database maar
+  wordt niet meer gebruikt.
 - **Gezin opheffen** (Beheer → Gezin, alleen de hoofdouder): na het overtypen van de gezinsnaam verwijdert serverfunctie
   `gezin-opheffen` alle bestanden (tekeningen, voorlezen, plekfoto's, supportfoto's), het gezin met alles wat eraan hangt en de
   inlogs van de gezinsleden (niet als iemand ook coach, beheerder of lid van een ander gezin is). Openbare plekken op de kaart
