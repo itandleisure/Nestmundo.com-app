@@ -7502,6 +7502,15 @@
     "ui.ouder.abonnement.beheren": "Abonnement wijzigen of opzeggen",
     "ui.ouder.abonnement.via_play": "Betaald via Google Play",
     "ui.ouder.abonnement.via_website": "Betaald via de website",
-    "ui.ouder.abonnement.via_app_store": "Betaald via de App Store"
+    "ui.ouder.abonnement.via_app_store": "Betaald via de App Store",
+    "ui.ouder.abonnement.web_niet_klaar": "Betalen via de website is nog niet beschikbaar. Probeer het later nog eens.",
+    "ui.ouder.abonnement.founder": "Founder-gezin",
+    "ui.ouder.abonnement.founder_uitleg": "Voor de eerste 250 gezinnen: 3 jaar lang dezelfde lage prijs.",
+    "ui.ouder.abonnement.prijs_jaar": "{bedrag} per jaar",
+    "ui.ouder.abonnement.prijs_maand": "{bedrag} per maand",
+    "ui.ouder.abonnement.beheren_op_website": "Wijzigen of opzeggen doe je op app.nestmundo.com, bij Beheer → Abonnement.",
+    "ui.ouder.abonnement.betaling_verwerken": "Bedankt! We verwerken je betaling. Dit duurt meestal minder dan een minuut; ververs de pagina straks nog eens.",
+    "ui.ouder.abonnement.proef": "De eerste {dagen} dagen zijn gratis. Opzeggen in die tijd kost niets.",
+    "ui.ouder.abonnement.betalen_via_stripe": "Je betaalt veilig via Stripe, met iDEAL, kaart of een andere betaalwijze. Opzeggen kan altijd."
   }
 }

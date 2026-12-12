@@ -60,3 +60,6 @@ verify_jwt = false
 [functions.revenuecat-webhook]
 # RevenueCat stuurt geen Supabase-token mee; de functie controleert zelf het wachtwoord in de Authorization-kop.
 verify_jwt = false
+
+[functions.abonnement-stripe]
+verify_jwt = true

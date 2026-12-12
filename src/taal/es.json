@@ -7302,6 +7302,15 @@
     "ui.ouder.abonnement.beheren": "Cambiar o cancelar la suscripción",
     "ui.ouder.abonnement.via_play": "Pagado a través de Google Play",
     "ui.ouder.abonnement.via_website": "Pagado en la web",
-    "ui.ouder.abonnement.via_app_store": "Pagado a través de la App Store"
+    "ui.ouder.abonnement.via_app_store": "Pagado a través de la App Store",
+    "ui.ouder.abonnement.web_niet_klaar": "Todavía no se puede pagar en la web. Inténtalo más tarde.",
+    "ui.ouder.abonnement.founder": "Familia fundadora",
+    "ui.ouder.abonnement.founder_uitleg": "Para las primeras 250 familias: el mismo precio bajo durante 3 años.",
+    "ui.ouder.abonnement.prijs_jaar": "{bedrag} al año",
+    "ui.ouder.abonnement.prijs_maand": "{bedrag} al mes",
+    "ui.ouder.abonnement.beheren_op_website": "Para cambiar o cancelar, entra en app.nestmundo.com, en Gestión → Suscripción.",
+    "ui.ouder.abonnement.betaling_verwerken": "¡Gracias! Estamos procesando tu pago. Suele tardar menos de un minuto; vuelve a cargar la página en un momento.",
+    "ui.ouder.abonnement.proef": "Los primeros {dagen} días son gratis. Cancelar en ese tiempo no cuesta nada.",
+    "ui.ouder.abonnement.betalen_via_stripe": "Pagas de forma segura con Stripe, con tarjeta u otro método de pago. Puedes cancelar cuando quieras."
   }
 }

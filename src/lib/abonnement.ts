@@ -79,3 +79,38 @@ export async function herstel(gezin: string): Promise<Stand> {
 
 /** Opzeggen of wijzigen gaat in Google Play zelf. */
 export const BEHEER_URL = "https://play.google.com/store/account/subscriptions?package=com.nestmundo.app";
+
+// ---- Betalen via de website (Stripe). Niet in de Android-app: daar gaat betalen via Google Play. ----
+// De serverfunctie `abonnement-stripe` maakt de betaalpagina van Stripe; RevenueCat koppelt het aan het gezin.
+
+export type WebPlan = "jaar" | "maand" | "founder";
+export interface WebPrijzen {
+  jaar: { bedrag: number; munt: string } | null;
+  maand: { bedrag: number; munt: string } | null;
+  founder: { bedrag: number; munt: string } | null;
+  founder_vrij: number;
+  proefdagen: number;
+}
+
+async function stripeActie<T>(body: Record<string, unknown>): Promise<T> {
+  const { data, error } = await supabase.functions.invoke("abonnement-stripe", { body });
+  if (error) {
+    const uitleg = await (error as { context?: Response }).context?.json?.().catch(() => null);
+    throw new Error((uitleg as { error?: string } | null)?.error ?? error.message);
+  }
+  return data as T;
+}
+
+export const webPrijzen = () => stripeActie<WebPrijzen>({ actie: "prijzen" });
+
+/** Naar de betaalpagina van Stripe. Na betalen komt de ouder terug op /abonnement?betaald=1. */
+export async function webAfrekenen(gezin: string, plan: WebPlan, taal: string) {
+  const { url } = await stripeActie<{ url: string }>({ actie: "afrekenen", family_id: gezin, plan, taal });
+  window.location.href = url;
+}
+
+/** Naar het klantportaal van Stripe: betaalwijze, facturen, opzeggen. */
+export async function webBeheren(gezin: string) {
+  const { url } = await stripeActie<{ url: string }>({ actie: "beheren", family_id: gezin });
+  window.location.href = url;
+}
