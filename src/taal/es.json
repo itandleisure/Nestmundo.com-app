@@ -5704,6 +5704,12 @@
     "klok.vraag.straks.een": "Es {p}. ¿Qué hora será dentro de {d}?",
     "ui.comp.plekreacties.woord.reactie": "comentario",
     "ui.comp.plekreacties.woord.bericht": "mensaje",
-    "ui.kind.games.pixels.pixels.nummer_n": "número {n}"
+    "ui.kind.games.pixels.pixels.nummer_n": "número {n}",
+    "ui.comp.gezinopheffen.lijst_prive": "dibujos, grabaciones de lectura, notas, consejos y mensajes del tablón",
+    "ui.comp.gezinopheffen.lijst_voortgang": "estrellas, tiempo de juego, ajustes y la guía de mudanza",
+    "ui.comp.gezinopheffen.gedeeld_blijft": "Lo que compartisteis con otras familias se queda, sin vuestro nombre: fotos y comentarios de excursiones, preguntas y respuestas en la comunidad y recomendaciones de empresas. Así otras familias pueden seguir aprovechándolo.",
+    "ui.comp.gezinopheffen.ook_gedeeld_wissen": "Borrar también todo lo que compartimos con otras familias",
+    "ui.comp.gezinopheffen.klaar_gedeeld_bewaard": "Vuestra familia y todos los datos privados se han borrado. Lo que compartisteis con otras familias se queda, sin nombre. Gracias por usar Nestmundo.",
+    "ui.comp.gezinopheffen.gedeeld_intern": "Solo Nestmundo sabe qué familia lo publicó, por si alguien informa de algo. Siempre podéis pedirnos que también borremos eso."
   }
 }
