@@ -1,6 +1,7 @@
 // Samen spelen voor ouders (mobile first): vriendjes toevoegen en goedkeuren, speelnaam, klassement aan of uit.
 // Een vriendje komt er alleen bij als beide ouders het willen: jij vult de code van het andere kind in,
 // de andere ouder keurt goed (of andersom).
+import { webOrigin } from "../../lib/webadres";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import TopBar from "../../components/TopBar";
@@ -115,7 +116,7 @@ function KindKaart({ k, taal, gratis, onVeranderd }: { k: Kind; taal: string; gr
     const token = await rpc("speelvriend_link_maken", { p_member: k.member_id });
     if (typeof token !== "string") return;
     setMsg("");
-    const link = `${location.origin}/speelvriend/${token}`;
+    const link = `${webOrigin}/speelvriend/${token}`;
     const tekst = uiv("ui.ouder.samenspelenouder.zullen_onze_kinderen_samen_spelletjes", { link });
     if (navigator.share) { try { await navigator.share({ text: tekst }); return; } catch { /* geannuleerd */ } }
     window.open(`https://wa.me/?text=${encodeURIComponent(tekst)}`, "_blank", "noopener");

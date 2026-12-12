@@ -1,3 +1,4 @@
+import { webOrigin } from "../lib/webadres";
 import { useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { errText, supabase, wachtwoordFout } from "../lib/supabase";
@@ -31,12 +32,12 @@ export default function Login() {
       } else if (mode === "nieuw") {
         { const f = wachtwoordFout(password); if (f) throw new Error(f); }
         const { data, error } = await supabase.auth.signUp({
-          email, password, options: { emailRedirectTo: `${location.origin}${from}`, captchaToken },
+          email, password, options: { emailRedirectTo: `${webOrigin}${from}`, captchaToken },
         });
         if (error) throw error;
         if (!data.session) setMsg(ui("ui.login.gelukt_kijk_in_je_mail"));
       } else {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/wachtwoord`, captchaToken });
+        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${webOrigin}/wachtwoord`, captchaToken });
         if (error) throw error;
         setMsg(ui("ui.login.als_dit_e_mailadres_bij"));
       }

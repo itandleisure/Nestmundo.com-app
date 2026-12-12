@@ -1,3 +1,4 @@
+import { webOrigin } from "../../lib/webadres";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import TopBar from "../../components/TopBar";
@@ -88,7 +89,7 @@ function Gastlinks({ familyId }: { familyId: string }) {
     setBezig(false);
     if (error) { setFout(error.message.includes("naam") ? ui("ui.ouder.inspreken.vul_een_naam_in") : error.message.includes("genoeg") ? ui("ui.ouder.inspreken.je_hebt_vandaag_al_genoeg") : ui("ui.ouder.inspreken.de_link_maken_lukte_niet")); return; }
     const token = (data as { token: string }).token;
-    setGemaakt({ naam: wie ?? naam.trim(), url: `${location.origin}/opname/${token}` });
+    setGemaakt({ naam: wie ?? naam.trim(), url: `${webOrigin}/opname/${token}` });
     setNaam(""); setOpen(false);
     laad();
   }
