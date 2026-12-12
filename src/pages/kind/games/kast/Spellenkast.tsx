@@ -39,6 +39,12 @@ import Rijmpjes from "./Rijmpjes";
 import LettersSchrijven from "./LettersSchrijven";
 import VijfLetters from "./VijfLetters";
 import { Dammen, Schaken } from "./Bordvogel";
+import Blokstapel from "./Blokstapel";
+import Grijpmachine from "./Grijpmachine";
+import Turbosprint from "./Turbosprint";
+import Poolen from "./Poolen";
+import Voetbal from "./Voetbal";
+import Ontsnap from "./Ontsnap";
 import "../puzzels/puzzels.css";
 import "./kast.css";
 import "./kast2.css";
@@ -81,6 +87,12 @@ const SPELLEN = [
   { id: "dammen", naam: vertaald("spel.spellenkast.dammen"), C: Dammen, groepen: "alle" },
   { id: "schaken", naam: vertaald("spel.spellenkast.schaken"), C: Schaken, groepen: "6+" },
   { id: "vijfletters", naam: vertaald("spel.spellenkast.vijf-letters"), C: VijfLetters, groepen: "6+" },
+  { id: "grijpmachine", naam: vertaald("spel.spellenkast.grijpmachine"), C: Grijpmachine, groepen: "alle" },
+  { id: "turbosprint", naam: vertaald("spel.spellenkast.turbosprint"), C: Turbosprint, groepen: "alle" },
+  { id: "voetbal", naam: vertaald("spel.spellenkast.voetbal"), C: Voetbal, groepen: "alle" },
+  { id: "ontsnap", naam: vertaald("spel.spellenkast.ontsnap"), C: Ontsnap, groepen: "alle" },
+  { id: "blokstapel", naam: vertaald("spel.spellenkast.blokstapel"), C: Blokstapel, groepen: "alle" },
+  { id: "poolen", naam: vertaald("spel.spellenkast.poolen"), C: Poolen, groepen: "alle" },
 ] as const;
 type Id = (typeof SPELLEN)[number]["id"];
 
