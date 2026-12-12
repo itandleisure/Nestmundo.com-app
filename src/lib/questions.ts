@@ -1,6 +1,7 @@
 // Vragen per leeftijdsgroep en niveau (1 t/m 5). Zie ageBands.ts voor de groepen.
 import type { AgeBand } from "./ageBands";
 import { WORDS } from "./words";
+import { heeftTekst } from "./taalpakket";
 
 export interface Q { prompt: string; say?: string; big?: boolean; answers: string[]; correct: string }
 
@@ -98,7 +99,10 @@ export function wordQuestions(band: AgeBand, level: number, lang: string): Q[] {
   const n = questionCount(band);
   const nOpts = band === "3-5" ? 3 : 4;
   const reverseShare = band === "8-9" ? 0.3 + level * 0.1 : band === "10-12" ? 0.6 + level * 0.08 : 0;
-  const pool = band === "3-5" && level <= 2 ? WORDS.slice(0, 15) : WORDS;
+  // Alleen woorden die echt vertaald zijn in de leertaal (een nieuw taalpakket kan nog onvolledig zijn).
+  const vertaald = WORDS.filter((w) => heeftTekst(lang, "woord." + w.id));
+  const alle = vertaald.length >= 15 ? vertaald : WORDS;
+  const pool = band === "3-5" && level <= 2 ? alle.slice(0, 15) : alle;
   return shuffle(pool).slice(0, n).map((w) => {
     const word = w[lang as "es" | "en" | "nl"] ?? w.es;
     const others = shuffle(pool.filter((x) => x !== w)).slice(0, nOpts - 1);

@@ -1,43 +1,48 @@
 import { spreek } from "./stem";
+import { meertalig, perTaal } from "./taalpakket";
 // Woordjes voor het leren van een taal. Werkt ook voor kinderen die nog niet lezen:
 // de app spreekt het woord uit en het kind kiest het juiste plaatje.
-export interface Word { emoji: string; nl: string; es: string; en: string }
+// De woorden zelf staan in de taalpakketten (src/taal/*.json, sleutel "woord.<id>").
+export interface Word { emoji: string; id: string; nl: string; es: string; en: string; [taal: string]: string }
 
-export const WORDS: Word[] = [
-  { emoji: "🐶", nl: "hond", es: "perro", en: "dog" },
-  { emoji: "🐱", nl: "kat", es: "gato", en: "cat" },
-  { emoji: "🏠", nl: "huis", es: "casa", en: "house" },
-  { emoji: "☀️", nl: "zon", es: "sol", en: "sun" },
-  { emoji: "🌙", nl: "maan", es: "luna", en: "moon" },
-  { emoji: "🍎", nl: "appel", es: "manzana", en: "apple" },
-  { emoji: "🍌", nl: "banaan", es: "plátano", en: "banana" },
-  { emoji: "💧", nl: "water", es: "agua", en: "water" },
-  { emoji: "🍞", nl: "brood", es: "pan", en: "bread" },
-  { emoji: "🥛", nl: "melk", es: "leche", en: "milk" },
-  { emoji: "🚗", nl: "auto", es: "coche", en: "car" },
-  { emoji: "🌳", nl: "boom", es: "árbol", en: "tree" },
-  { emoji: "🌸", nl: "bloem", es: "flor", en: "flower" },
-  { emoji: "🐟", nl: "vis", es: "pez", en: "fish" },
-  { emoji: "🐦", nl: "vogel", es: "pájaro", en: "bird" },
-  { emoji: "⚽", nl: "bal", es: "pelota", en: "ball" },
-  { emoji: "📚", nl: "boek", es: "libro", en: "book" },
-  { emoji: "🏫", nl: "school", es: "escuela", en: "school" },
-  { emoji: "🌊", nl: "zee", es: "mar", en: "sea" },
-  { emoji: "🏖️", nl: "strand", es: "playa", en: "beach" },
-  { emoji: "🍦", nl: "ijsje", es: "helado", en: "ice cream" },
-  { emoji: "🐴", nl: "paard", es: "caballo", en: "horse" },
-  { emoji: "🐮", nl: "koe", es: "vaca", en: "cow" },
-  { emoji: "🐭", nl: "muis", es: "ratón", en: "mouse" },
-  { emoji: "👟", nl: "schoen", es: "zapato", en: "shoe" },
-  { emoji: "🛏️", nl: "bed", es: "cama", en: "bed" },
-  { emoji: "🚲", nl: "fiets", es: "bicicleta", en: "bicycle" },
-  { emoji: "🍕", nl: "pizza", es: "pizza", en: "pizza" },
-  { emoji: "👋", nl: "hallo", es: "hola", en: "hello" },
-  { emoji: "🙏", nl: "dankjewel", es: "gracias", en: "thank you" },
+const LIJST: [emoji: string, id: string][] = [
+  ["🐶", "hond"],
+  ["🐱", "kat"],
+  ["🏠", "huis"],
+  ["☀️", "zon"],
+  ["🌙", "maan"],
+  ["🍎", "appel"],
+  ["🍌", "banaan"],
+  ["💧", "water"],
+  ["🍞", "brood"],
+  ["🥛", "melk"],
+  ["🚗", "auto"],
+  ["🌳", "boom"],
+  ["🌸", "bloem"],
+  ["🐟", "vis"],
+  ["🐦", "vogel"],
+  ["⚽", "bal"],
+  ["📚", "boek"],
+  ["🏫", "school"],
+  ["🌊", "zee"],
+  ["🏖️", "strand"],
+  ["🍦", "ijsje"],
+  ["🐴", "paard"],
+  ["🐮", "koe"],
+  ["🐭", "muis"],
+  ["👟", "schoen"],
+  ["🛏️", "bed"],
+  ["🚲", "fiets"],
+  ["🍕", "pizza"],
+  ["👋", "hallo"],
+  ["🙏", "dankjewel"],
 ];
 
-export const VOICE: Record<string, string> = { es: "es-ES", en: "en-GB", nl: "nl-NL" };
-export const LANG_NAME: Record<string, string> = { es: "Spaans", en: "Engels", nl: "Nederlands" };
+export const WORDS: Word[] = LIJST.map(([emoji, id]) => meertalig("woord." + id, { emoji, id }) as Word);
+
+// Taalcode voor de stem van het toestel en de naam van de taal in het Nederlands, uit de taalpakketten.
+export const VOICE = perTaal((p) => p.stem);
+export const LANG_NAME = perTaal((p) => p.naam_nl);
 
 export function speak(text: string, lang: string) {
   void spreek(text, lang);

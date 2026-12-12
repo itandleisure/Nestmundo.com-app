@@ -1,27 +1,32 @@
+import { meertalig } from "../../../../lib/taalpakket";
 // Pixelnest: eigen plaatjes, getekend met eenvoudige vormen in een vierkant van 0 tot 1.
 // Omdat het vormen zijn en geen vaste pixels, kan elk plaatje op elke grootte worden gemaakt:
 // 8x8 voor kleuters, 32x32 of groter voor de oudste kinderen. De rand en schaduw maakt de code zelf.
 
-export type Kleur = { hex: string; nl: string; es: string; en: string };
+// De namen van kleuren en plaatjes staan in de taalpakketten (src/taal/*.json, "kleur.<id>" en "plaatje.<id>").
+export type Kleur = { hex: string; nl: string; es: string; en: string; [taal: string]: string };
+type Namen = { nl: string; es: string; en: string; [taal: string]: string };
+const kleur = (id: string, hex: string) => meertalig("kleur." + id, { hex }) as Kleur;
+const naam = (id: string) => meertalig("plaatje." + id, {}) as Namen;
 
 export const KLEUREN = {
-  rood: { hex: "#e5484d", nl: "rood", es: "rojo", en: "red" },
-  oranje: { hex: "#f08c2e", nl: "oranje", es: "naranja", en: "orange" },
-  geel: { hex: "#f7c948", nl: "geel", es: "amarillo", en: "yellow" },
-  groen: { hex: "#46a758", nl: "groen", es: "verde", en: "green" },
-  donkergroen: { hex: "#2b7a3d", nl: "donkergroen", es: "verde oscuro", en: "dark green" },
-  lichtgroen: { hex: "#9bd38a", nl: "lichtgroen", es: "verde claro", en: "light green" },
-  lichtblauw: { hex: "#9fd8f2", nl: "lichtblauw", es: "azul claro", en: "light blue" },
-  blauw: { hex: "#3e7fd6", nl: "blauw", es: "azul", en: "blue" },
-  nachtblauw: { hex: "#26386b", nl: "nachtblauw", es: "azul noche", en: "night blue" },
-  paars: { hex: "#8e5cc4", nl: "paars", es: "morado", en: "purple" },
-  roze: { hex: "#f29bc0", nl: "roze", es: "rosa", en: "pink" },
-  bruin: { hex: "#9a6236", nl: "bruin", es: "marrón", en: "brown" },
-  lichtbruin: { hex: "#d9a066", nl: "lichtbruin", es: "marrón claro", en: "light brown" },
-  wit: { hex: "#ffffff", nl: "wit", es: "blanco", en: "white" },
-  creme: { hex: "#fff0cf", nl: "crème", es: "crema", en: "cream" },
-  grijs: { hex: "#a3abb5", nl: "grijs", es: "gris", en: "grey" },
-  zwart: { hex: "#30303a", nl: "zwart", es: "negro", en: "black" },
+  rood: kleur("rood", "#e5484d"),
+  oranje: kleur("oranje", "#f08c2e"),
+  geel: kleur("geel", "#f7c948"),
+  groen: kleur("groen", "#46a758"),
+  donkergroen: kleur("donkergroen", "#2b7a3d"),
+  lichtgroen: kleur("lichtgroen", "#9bd38a"),
+  lichtblauw: kleur("lichtblauw", "#9fd8f2"),
+  blauw: kleur("blauw", "#3e7fd6"),
+  nachtblauw: kleur("nachtblauw", "#26386b"),
+  paars: kleur("paars", "#8e5cc4"),
+  roze: kleur("roze", "#f29bc0"),
+  bruin: kleur("bruin", "#9a6236"),
+  lichtbruin: kleur("lichtbruin", "#d9a066"),
+  wit: kleur("wit", "#ffffff"),
+  creme: kleur("creme", "#fff0cf"),
+  grijs: kleur("grijs", "#a3abb5"),
+  zwart: kleur("zwart", "#30303a"),
 } satisfies Record<string, Kleur>;
 export type KleurNaam = keyof typeof KLEUREN;
 export const RANDKLEUR = "#1d1d26";
@@ -35,7 +40,7 @@ export type Vorm =
 
 export interface Plaatje {
   id: string;
-  naam: { nl: string; es: string; en: string };
+  naam: Namen;
   emoji: string;
   achtergrond?: KleurNaam;
   binnenlijnen?: boolean; // false: geen lijntjes tussen de vormen (bijv. dunne banen van een regenboog)
@@ -49,7 +54,7 @@ const p = (k: KleurNaam, pts: number[], extra: Partial<Basis> = {}): Vorm => ({ 
 
 export const PLAATJES: Plaatje[] = [
   {
-    id: "vogeltje", emoji: "🐣", naam: { nl: "een vogeltje in het nest", es: "un pajarito en el nido", en: "a bird in its nest" },
+    id: "vogeltje", emoji: "🐣", naam: naam("vogeltje"),
     vormen: [
       e(0.5, 0.76, 0.42, 0.17, "bruin"),
       p("geel", [0.44, 0.27, 0.5, 0.15, 0.57, 0.27]),
@@ -61,7 +66,7 @@ export const PLAATJES: Plaatje[] = [
     ],
   },
   {
-    id: "vis", emoji: "🐟", naam: { nl: "een vis", es: "un pez", en: "a fish" }, achtergrond: "lichtblauw",
+    id: "vis", emoji: "🐟", naam: naam("vis"), achtergrond: "lichtblauw",
     vormen: [
       p("oranje", [0.68, 0.5, 0.94, 0.28, 0.94, 0.72]),
       p("geel", [0.38, 0.33, 0.52, 0.17, 0.6, 0.34]),
@@ -73,7 +78,7 @@ export const PLAATJES: Plaatje[] = [
     ],
   },
   {
-    id: "paddenstoel", emoji: "🍄", naam: { nl: "een paddenstoel", es: "una seta", en: "a mushroom" }, achtergrond: "lichtblauw",
+    id: "paddenstoel", emoji: "🍄", naam: naam("paddenstoel"), achtergrond: "lichtblauw",
     vormen: [
       r(0, 0.86, 1, 0.14, "groen", { geenRand: true }),
       r(0.38, 0.5, 0.24, 0.37, "creme"),
@@ -85,7 +90,7 @@ export const PLAATJES: Plaatje[] = [
     ],
   },
   {
-    id: "huisje", emoji: "🏠", naam: { nl: "een huisje", es: "una casita", en: "a little house" }, achtergrond: "lichtblauw",
+    id: "huisje", emoji: "🏠", naam: naam("huisje"), achtergrond: "lichtblauw",
     vormen: [
       c(0.86, 0.14, 0.1, "geel", { geenRand: true }),
       r(0, 0.85, 1, 0.15, "groen", { geenRand: true }),
@@ -98,7 +103,7 @@ export const PLAATJES: Plaatje[] = [
     ],
   },
   {
-    id: "appel", emoji: "🍎", naam: { nl: "een appel", es: "una manzana", en: "an apple" },
+    id: "appel", emoji: "🍎", naam: naam("appel"),
     vormen: [
       r(0.48, 0.12, 0.05, 0.2, "bruin"),
       e(0.64, 0.19, 0.13, 0.06, "groen"),
@@ -109,7 +114,7 @@ export const PLAATJES: Plaatje[] = [
     ],
   },
   {
-    id: "raket", emoji: "🚀", naam: { nl: "een raket", es: "un cohete", en: "a rocket" }, achtergrond: "nachtblauw",
+    id: "raket", emoji: "🚀", naam: naam("raket"), achtergrond: "nachtblauw",
     vormen: [
       c(0.14, 0.15, 0.03, "geel", { stip: true, geenRand: true }),
       c(0.86, 0.26, 0.03, "geel", { stip: true, geenRand: true }),
@@ -126,7 +131,7 @@ export const PLAATJES: Plaatje[] = [
     ],
   },
   {
-    id: "kat", emoji: "🐱", naam: { nl: "een poes", es: "un gato", en: "a cat" },
+    id: "kat", emoji: "🐱", naam: naam("kat"),
     vormen: [
       p("oranje", [0.16, 0.45, 0.2, 0.08, 0.46, 0.3]),
       p("oranje", [0.84, 0.45, 0.8, 0.08, 0.54, 0.3]),
@@ -142,7 +147,7 @@ export const PLAATJES: Plaatje[] = [
     ],
   },
   {
-    id: "bloem", emoji: "🌸", naam: { nl: "een bloem", es: "una flor", en: "a flower" },
+    id: "bloem", emoji: "🌸", naam: naam("bloem"),
     vormen: [
       r(0.47, 0.45, 0.06, 0.5, "groen"),
       e(0.36, 0.76, 0.12, 0.055, "groen"),
@@ -152,7 +157,7 @@ export const PLAATJES: Plaatje[] = [
     ],
   },
   {
-    id: "ijsje", emoji: "🍦", naam: { nl: "een ijsje", es: "un helado", en: "an ice cream" },
+    id: "ijsje", emoji: "🍦", naam: naam("ijsje"),
     vormen: [
       p("lichtbruin", [0.3, 0.52, 0.7, 0.52, 0.5, 0.96]),
       c(0.5, 0.45, 0.21, "roze"),
@@ -161,7 +166,7 @@ export const PLAATJES: Plaatje[] = [
     ],
   },
   {
-    id: "schildpad", emoji: "🐢", naam: { nl: "een schildpad", es: "una tortuga", en: "a turtle" },
+    id: "schildpad", emoji: "🐢", naam: naam("schildpad"),
     vormen: [
       p("groen", [0.14, 0.58, 0.04, 0.64, 0.16, 0.66]),
       e(0.3, 0.7, 0.07, 0.11, "groen"),
@@ -176,7 +181,7 @@ export const PLAATJES: Plaatje[] = [
     ],
   },
   {
-    id: "regenboog", emoji: "🌈", naam: { nl: "een regenboog", es: "un arcoíris", en: "a rainbow" }, achtergrond: "lichtblauw", binnenlijnen: false,
+    id: "regenboog", emoji: "🌈", naam: naam("regenboog"), achtergrond: "lichtblauw", binnenlijnen: false,
     vormen: [
       c(0.5, 0.86, 0.46, "rood"),
       c(0.5, 0.86, 0.4, "oranje"),
@@ -192,7 +197,7 @@ export const PLAATJES: Plaatje[] = [
     ],
   },
   {
-    id: "boot", emoji: "⛵", naam: { nl: "een zeilboot", es: "un velero", en: "a sailing boat" }, achtergrond: "lichtblauw",
+    id: "boot", emoji: "⛵", naam: naam("boot"), achtergrond: "lichtblauw",
     vormen: [
       c(0.15, 0.15, 0.08, "geel", { geenRand: true }),
       r(0, 0.74, 1, 0.26, "blauw", { geenRand: true }),
@@ -203,7 +208,7 @@ export const PLAATJES: Plaatje[] = [
     ],
   },
   {
-    id: "uil", emoji: "🦉", naam: { nl: "een uil", es: "un búho", en: "an owl" },
+    id: "uil", emoji: "🦉", naam: naam("uil"),
     vormen: [
       p("bruin", [0.22, 0.32, 0.26, 0.1, 0.42, 0.26]),
       p("bruin", [0.78, 0.32, 0.74, 0.1, 0.58, 0.26]),
@@ -219,7 +224,7 @@ export const PLAATJES: Plaatje[] = [
     ],
   },
   {
-    id: "vlinder", emoji: "🦋", naam: { nl: "een vlinder", es: "una mariposa", en: "a butterfly" },
+    id: "vlinder", emoji: "🦋", naam: naam("vlinder"),
     vormen: [
       c(0.29, 0.34, 0.21, "paars"),
       c(0.71, 0.34, 0.21, "paars"),
@@ -231,7 +236,7 @@ export const PLAATJES: Plaatje[] = [
     ],
   },
   {
-    id: "taart", emoji: "🎂", naam: { nl: "een taart", es: "una tarta", en: "a cake" },
+    id: "taart", emoji: "🎂", naam: naam("taart"),
     vormen: [
       e(0.5, 0.88, 0.44, 0.06, "grijs"),
       r(0.17, 0.5, 0.66, 0.38, "lichtbruin"),
@@ -242,7 +247,7 @@ export const PLAATJES: Plaatje[] = [
     ],
   },
   {
-    id: "auto", emoji: "🚗", naam: { nl: "een auto", es: "un coche", en: "a car" },
+    id: "auto", emoji: "🚗", naam: naam("auto"),
     vormen: [
       r(0, 0.84, 1, 0.16, "grijs", { geenRand: true }),
       p("rood", [0.24, 0.52, 0.33, 0.3, 0.66, 0.3, 0.77, 0.52]),

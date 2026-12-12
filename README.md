@@ -262,6 +262,23 @@ een plaatje en optioneel het geboortejaar. Geen locatie.
 - `supabase/functions/` – serverfuncties: `child-login` (inloggen met plaatjescode), `samenspelen` (online spellen), `voorlees-gast` (inspreken met een link) en `youtube-lookup`
   (kanaal opzoeken). Ook automatisch uitgerold vanaf `main`.
 
+## Taalpakketten (meer talen)
+
+Alle teksten van één taal staan in één taalpakket: `src/taal/nl.json`, `es.json`, `en.json`. De code kent alleen vaste
+sleutels (`woord.hond`, `kassa.appel`, `woordzoeker.dieren.hond`, `kleur.rood`, `plaatje.vis`), zie `src/lib/taalpakket.ts`.
+Nu op pakketten: de woordjes, het winkeltje, de woordzoeker (ook Raad het woord en de puzzels die die woorden gebruiken)
+en Pixelnest. Nog niet: klokkijken (grammatica per taal in code), de zinnen voor ouders en de knoppen van de spelletjes.
+
+- **Database**: tabel `taalpakketten` (migratie `20261212100000_taalpakketten.sql`). Lezen mag iedereen, wijzigen alleen
+  de beheerder. Elke wijziging krijgt vanzelf een nieuwe `versie`; de app haalt bij het opstarten alleen nieuwere pakketten op
+  en bewaart ze op het toestel, dus alles werkt ook zonder internet. De database wint van de ingebouwde tekst.
+- **Nieuwe taal**: een rij toevoegen met `taal` (bijv. `pt`), `naam`, `naam_nl`, `vlag`, `stem` (bijv. `pt-PT`) en de
+  `teksten` met dezelfde sleutels. De taal staat dan meteen in de keuzes bij Talen. Ontbrekende teksten vallen terug op
+  Engels en daarna Nederlands; bij de woordjes overhoort de app alleen woorden die echt vertaald zijn.
+- **Nieuwe sleutels in de app**: toevoegen in `src/taal/*.json` en daarna
+  `node scripts/taalpakketten/naar-sql.mjs > supabase/migrations/<tijd>_taalpakketten_bijwerken.sql`.
+  Nieuwe sleutels komen erbij; verbeteringen die al in de database staan blijven staan.
+
 ## Menselijke stemmen (ElevenLabs)
 Voorlezen in Leren, de spelletjes, tekenen en het verhuisverhaal gaat via `spreek()` in `src/lib/stem.ts`:
 1. De serverfunctie `stem` laat een zin één keer inspreken door ElevenLabs (model Eleven v4; Daantje voor Nederlands,
