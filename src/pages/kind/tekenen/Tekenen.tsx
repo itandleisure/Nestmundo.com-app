@@ -14,7 +14,7 @@ import Scene from "./Scene";
 import { knipUit, laadCanvas } from "./uitknippen";
 import Welkom from "../../../huisstijl/Welkom";
 import { VakIcoon } from "../../../huisstijl/Iconen";
-import { ui } from "../../../lib/taalpakket";
+import { ui, huidigeLeesTaal } from "../../../lib/taalpakket";
 
 type Fase = "kijk" | "jij";
 
@@ -53,11 +53,11 @@ export default function Tekenen() {
   useEffect(() => {
     if (!les || foto || !huidig) return;
     setFase("kijk");
-    speak(huidig.zeg, "nl");
+    speak(huidig.zeg, huidigeLeesTaal());
     const duur = tekenDuur(huidig.lijnen.length, huidig.vol?.length ?? 0);
     const t = setTimeout(() => {
       setFase("jij");
-      if (huidig.lijnen.length) speak(ui("ui.kind.tekenen.tekenen.teken_jij_het_nu_na"), "nl");
+      if (huidig.lijnen.length) speak(ui("ui.kind.tekenen.tekenen.teken_jij_het_nu_na"), huidigeLeesTaal());
     }, Math.max(duur, 1.5) * 1000);
     return () => clearTimeout(t);
   }, [les, stap, herhaal, foto]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -66,7 +66,7 @@ export default function Tekenen() {
   function stoppen() { stilte(); setLes(null); setFoto(false); }
   function volgende() {
     if (stap + 1 < stappen.length) setStap(stap + 1);
-    else { setFoto(true); speak(ui("ui.kind.tekenen.tekenen.klaar_maak_nu_een_foto"), "nl"); }
+    else { setFoto(true); speak(ui("ui.kind.tekenen.tekenen.klaar_maak_nu_een_foto"), huidigeLeesTaal()); }
   }
 
   async function fotoGekozen(file?: File) {
@@ -87,7 +87,7 @@ export default function Tekenen() {
         }
       }
       setLevend({ les, src, tekst });
-      speak(les.klaar, "nl");
+      speak(les.klaar, huidigeLeesTaal());
       setLes(null); setFoto(false);
     } catch (e) {
       setFout(e instanceof Error ? e.message : ui("ui.kind.tekenen.tekenen.die_foto_lukte_niet_probeer"));
@@ -105,7 +105,7 @@ export default function Tekenen() {
     try {
       const c = await laadCanvas(url);
       setLevend({ les: l, src: l.uitknippen ? knipUit(c) : url });
-      speak(l.klaar, "nl");
+      speak(l.klaar, huidigeLeesTaal());
     } catch {
       setFout(ui("ui.kind.tekenen.tekenen.deze_tekening_kon_niet_worden"));
     } finally { setBezig(""); }
@@ -145,7 +145,7 @@ export default function Tekenen() {
       <GameHeader onStop={stoppen} step={stap} total={stappen.length + 1} right={<span>{les.emoji}</span>} />
       <LesTekening les={les} band={band} tot={stap} animeer sleutel={herhaal * 100 + stap} />
       <p className="les-zeg">
-        <button className="link" aria-label={ui("ui.kind.tekenen.tekenen.nog_eens_voorlezen")} onClick={() => speak(huidig.zeg, "nl")}>🔊</button> {huidig.zeg}
+        <button className="link" aria-label={ui("ui.kind.tekenen.tekenen.nog_eens_voorlezen")} onClick={() => speak(huidig.zeg, huidigeLeesTaal())}>🔊</button> {huidig.zeg}
       </p>
       {fase === "kijk"
         ? <p className="les-wacht"><span className="teken-potlood">✏️</span>{" "}{ui("ui.kind.tekenen.tekenen.kijk_goed_hoe_het_gaat")}</p>

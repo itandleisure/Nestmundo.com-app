@@ -9,7 +9,7 @@ import { supabase } from "../../../lib/supabase";
 import { speak } from "../../../lib/words";
 import "../../../components/belscherm.css";
 import { verversInBeeld } from "../../../lib/verversen";
-import { ui, uiv } from "../../../lib/taalpakket";
+import { ui, uiv, huidigeLeesTaal } from "../../../lib/taalpakket";
 
 export default function KindBellen() {
   const { member, preview } = useSession();
@@ -36,8 +36,8 @@ export default function KindBellen() {
       const g = await opaOma<Gesprek>(wie, { actie: "bel", ander: id });
       setGesprek(g.id);
     } catch (e) {
-      const m = (e as Error).message === "bezet" ? `${naam} is al aan het bellen. Probeer het straks nog eens.` : (e as Error).message;
-      setMelding(m); speak(m, "nl");
+      const m = (e as Error).message === "bezet" ? uiv("ui.kind.bellen.bellen.naam_is_al_aan_het_bellen", { naam }) : (e as Error).message;
+      setMelding(m); speak(m, huidigeLeesTaal());
     } finally { setBezig(false); }
   }
 
@@ -74,7 +74,7 @@ export function OpaOmaOpStart({ data, wie, onSpeeltijd }: { data: Overzicht | nu
   useBelgeluid(!!toon);
   const gezegd = useRef<string | null>(null);
   useEffect(() => {
-    if (toon && gezegd.current !== toon.id) { gezegd.current = toon.id; speak(`${toon.ander.naam} belt!`, "nl"); }
+    if (toon && gezegd.current !== toon.id) { gezegd.current = toon.id; speak(uiv("ui.comp.belscherm.naam_belt", { naam: toon.ander.naam }), huidigeLeesTaal()); }
   }, [toon]);
 
   // Groetjes
@@ -97,8 +97,8 @@ export function OpaOmaOpStart({ data, wie, onSpeeltijd }: { data: Overzicht | nu
 
   async function bekeken() {
     if (!member) return;
-    const tekst = groeten.map((x) => x.soort === "speeltijd" ? `${x.van} geeft je ${x.minuten} minuten extra speeltijd!` : `${x.van} stuurt je een ${naamVan(x.soort)}!`).join(" ");
-    speak(tekst, "nl");
+    const tekst = groeten.map((x) => x.soort === "speeltijd" ? uiv("ui.kind.bellen.bellen.van_geeft_je_min_minuten", { van: x.van, min: x.minuten }) : uiv("ui.kind.bellen.bellen.van_stuurt_je_een_ding", { van: x.van, ding: naamVan(x.soort) })).join(" ");
+    speak(tekst, huidigeLeesTaal());
     if (groeten.some((x) => x.soort === "speeltijd" || x.soort === "sticker")) onSpeeltijd();
     setGroeten([]);
     await supabase.rpc("kind_groeten_gezien", { p_member_id: member.id });
@@ -122,15 +122,15 @@ export function OpaOmaOpStart({ data, wie, onSpeeltijd }: { data: Overzicht | nu
   </>;
 }
 
-const naamVan = (s: Groet) => ({ duim: "duimpje", hart: "hartje", ster: "ster", knuffel: "knuffel", speeltijd: ui("ui.kind.bellen.bellen.extra_speeltijd"),
+const naamVan = (s: Groet) => ({ duim: ui("ui.kind.bellen.bellen.groet_duim"), hart: ui("ui.kind.bellen.bellen.groet_hart"), ster: ui("ui.kind.bellen.bellen.groet_ster"), knuffel: ui("ui.kind.bellen.bellen.groet_knuffel"), speeltijd: ui("ui.kind.bellen.bellen.extra_speeltijd"),
   sticker: ui("ui.kind.bellen.bellen.sticker_voor_je_stickerboek") }[s]);
 
 function groetZin(lijst: { soort: Groet; minuten: number | null; van: string }[]) {
   const van = [...new Set(lijst.map((x) => x.van))].join(" en ");
   const min = lijst.filter((x) => x.soort === "speeltijd").reduce((a, x) => a + (x.minuten ?? 0), 0);
   const rest = lijst.filter((x) => x.soort !== "speeltijd");
-  if (min && !rest.length) return `${van} geeft je ${min} minuten extra speeltijd!`;
-  if (min) return `${van} stuurt je groetjes en ${min} minuten extra speeltijd!`;
-  if (rest.length === 1) return `${van} stuurt je een ${naamVan(rest[0].soort)}!`;
-  return `${van} stuurt je groetjes!`;
+  if (min && !rest.length) return uiv("ui.kind.bellen.bellen.van_geeft_je_min_minuten", { van, min });
+  if (min) return uiv("ui.kind.bellen.bellen.van_stuurt_groetjes_en_min", { van, min });
+  if (rest.length === 1) return uiv("ui.kind.bellen.bellen.van_stuurt_je_een_ding", { van, ding: naamVan(rest[0].soort) });
+  return uiv("ui.kind.bellen.bellen.van_stuurt_je_groetjes", { van });
 }

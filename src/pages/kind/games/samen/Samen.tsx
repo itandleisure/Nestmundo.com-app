@@ -17,7 +17,7 @@ import {
 } from "../../../../lib/samen";
 import { DrieBord, Eitje, HokjesBord, VierBord, Vogeltje, ZeeBord } from "./Borden";
 import "./samen.css";
-import { ui, uiv } from "../../../../lib/taalpakket";
+import { ui, uiv, huidigeLeesTaal } from "../../../../lib/taalpakket";
 
 const ALLE: SamenSpelId[] = ["vier", "zee", "hokjes", "drie"];
 type Zet = Record<string, unknown>;
@@ -111,7 +111,7 @@ export function LokaalSpel({ spel, band, memberId, onSluit, onOnline }: {
     <SpelKop id={spel} titel={info.naam} niveau={stand === "vogel" ? level : undefined}
       links={<button className="nest-terug sm-terug" onClick={() => setStand("kies")}>←</button>} />
     <Spelers spel={spel} namen={namen} beurt={beurt} klaar={u.klaar} staat={staat} />
-    {tekst && <SpelUitleg voorlezen={() => speak(tekst, "nl")}>{tekst}</SpelUitleg>}
+    {tekst && <SpelUitleg voorlezen={() => speak(tekst, huidigeLeesTaal())}>{tekst}</SpelUitleg>}
     <Bord spel={spel} staat={stand === "vogel" ? R.zicht(staat, 0) : staat} ik={stand === "vogel" ? 0 : beurt}
       magZetten={!u.klaar && !vogelBeurt} onZet={zet} />
     {u.klaar && <SpelKlaar compact geluid={u.winnaar !== 1 || stand === "samen"} rustig={stand === "vogel" && u.winnaar === 1}
@@ -235,7 +235,7 @@ export function SamenSpelen({ memberId, band, taal, preview, startSpel, onSluit 
       </>}
 
       <h2>{ui("ui.kind.games.samen.samen.nieuw_spel")}</h2>
-      {tegen === null ? <p className="muted">{ui("ui.kind.games.samen.samen.even_kijken")}</p> : tegen.length === 0 ? <SpelUitleg voorlezen={() => speak(ui("ui.kind.games.samen.samen.vraag_papa_of_mama_om"), "nl")}>{ui("ui.kind.games.samen.samen.nog_niemand_om_mee_te")}</SpelUitleg> : !kiesTegen ? <>
+      {tegen === null ? <p className="muted">{ui("ui.kind.games.samen.samen.even_kijken")}</p> : tegen.length === 0 ? <SpelUitleg voorlezen={() => speak(ui("ui.kind.games.samen.samen.vraag_papa_of_mama_om"), huidigeLeesTaal())}>{ui("ui.kind.games.samen.samen.nog_niemand_om_mee_te")}</SpelUitleg> : !kiesTegen ? <>
         <p className="muted">{ui("ui.kind.games.samen.samen.met_wie_wil_je_spelen")}</p>
         <div className="sm-tegen">
           {tegen.map((t) => (
@@ -332,7 +332,7 @@ function KlassementView({ memberId, taal, land }: { memberId: string; taal: stri
     </div>
     <p className="muted">{ui("ui.kind.games.samen.samen.winnen_3_punten_gelijk_2")}</p>
     {k === null ? <p className="muted">{ui("ui.kind.games.samen.samen.even_kijken")}</p> : <>
-      {k.bereik === "land" && !k.doe_mee && <SpelUitleg voorlezen={() => speak(ui("ui.kind.games.samen.samen.wil_je_ook_in_het"), "nl")}>{uiv("ui.kind.games.samen.samen.wil_jij_ook_in_het", { naam: l.naam })}</SpelUitleg>}
+      {k.bereik === "land" && !k.doe_mee && <SpelUitleg voorlezen={() => speak(ui("ui.kind.games.samen.samen.wil_je_ook_in_het"), huidigeLeesTaal())}>{uiv("ui.kind.games.samen.samen.wil_jij_ook_in_het", { naam: l.naam })}</SpelUitleg>}
       {k.rijen.length === 0 ? <p className="muted">{ui("ui.kind.games.samen.samen.nog_niemand_heeft_punten_speel")}</p> :
         <ol className="sm-stand">
           {k.rijen.map((r, i) => (

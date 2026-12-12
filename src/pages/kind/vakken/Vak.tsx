@@ -27,7 +27,7 @@ import { vakInfo, vakSubject, VRAGEN_PER_RONDE, type Vak, type VakId, type VakVr
 import Leerpad, { PadAfloop, RondeTitel, Tijdbalk } from "../../../huisstijl/Leerpad";
 import { niveauVan, padSleutel, SNEL_SECONDEN, SOORT_UITLEG, useLeerpad, type Afloop, type Stop } from "../../../lib/leerpad";
 import "./vakken.css";
-import { ui, uiv } from "../../../lib/taalpakket";
+import { ui, uiv, huidigeLeesTaal } from "../../../lib/taalpakket";
 
 const BANKEN: Record<Exclude<VakId, "topografie">, Bank> = { aardrijkskunde: AARDRIJKSKUNDE, geschiedenis: GESCHIEDENIS, natuur: NATUUR };
 
@@ -39,7 +39,7 @@ export function maakRonde(vak: VakId, groep: AgeLevel, niveau: number): VakVraag
 
 function zeg(text: string, cancel = true) {
   if (!text) return;
-  void spreek(text.replace(/\p{Regional_Indicator}|\u200D/gu, ""), "nl", { wacht: !cancel, snelheid: 0.9 });
+  void spreek(text.replace(/\p{Regional_Indicator}|\u200D/gu, ""), huidigeLeesTaal(), { wacht: !cancel, snelheid: 0.9 });
 }
 
 const GOED = [ui("ui.kind.vakken.vak.goed_zo"), ui("ui.kind.vakken.vak.super"), ui("ui.kind.vakken.vak.knap_gedaan"), ui("ui.kind.vakken.vak.helemaal_goed"), ui("ui.kind.vakken.vak.top")];
@@ -172,7 +172,7 @@ function VakSpel({ vak }: { vak: Vak }) {
       <div className={nestThema(eigen)}>
         <div className="wrap vk">
           <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind/leren">{ui("ui.kind.vakken.vak.terug")}</Link></p>
-          <Welkom tekst={groet} sub={`${l.groep}: ${l.themas}`} voorlezen={() => zeg(`${groet}. ${l.themas}. Druk op start!`)}
+          <Welkom tekst={groet} sub={`${l.groep}: ${l.themas}`} voorlezen={() => zeg(`${groet}. ${l.themas}. ${ui("ui.kind.vakken.vak.druk_op_start")}`)}
             rechts={<span className={`vk-kop-icoon vt-${stijl.kleur}`}><VakIcoon naam={stijl.icoon} size={64} /></span>} />
           {synced > 0 && <div className="ok">{uiv("ui.kind.vakken.vak.je_rondes_van_zonet_zijn", { a: synced === 1 ? ui("ui.kind.vakken.vak.je_hebt_een_nieuwe_sticker") : uiv("ui.kind.vakken.vak.je_hebt_synced_nieuwe_stickers", { synced }) })}</div>}
           <div className="vk-groepen" role="group" aria-label={ui("ui.kind.vakken.vak.kies_je_leerlijn")}>
@@ -183,7 +183,7 @@ function VakSpel({ vak }: { vak: Vak }) {
                 <button key={g} type="button" className={`vk-groep ${g === groep ? "aan" : ""}`} aria-pressed={g === groep}
                   onClick={() => { setGroep(g); setNetKlaar(undefined); zeg(ll.groep); }}>
                   <strong>{ll.groep}</strong>
-                  <span className="vk-groep-bouw">{ll.bouw}{g === eigen ? " · jouw groep" : ""}</span>
+                  <span className="vk-groep-bouw">{ll.bouw}{g === eigen ? " · " + ui("ui.kind.vakken.vak.jouw_groep") : ""}</span>
                   <span className="vk-groep-sterren" aria-label={uiv("ui.kind.vakken.vak.niveau_lv_van_max_level", { lv, MAX_LEVEL })}>{"★".repeat(lv)}<i>{"★".repeat(MAX_LEVEL - lv)}</i></span>
                 </button>
               );

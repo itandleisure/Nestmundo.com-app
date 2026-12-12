@@ -71,22 +71,22 @@ const HOOFDSTAD_EU: Record<string, string> = {
   Amsterdam: ui("ui.kind.vakken.topografie.nederland"), Madrid: ui("ui.kind.vakken.topografie.spanje"), Parijs: ui("ui.kind.vakken.topografie.frankrijk"), Berlijn: ui("ui.kind.vakken.topografie.duitsland"), Londen: ui("ui.kind.vakken.topografie.verenigd_koninkrijk"),
   Rome: ui("ui.kind.vakken.topografie.italie"), Brussel: ui("ui.kind.vakken.topografie.belgie"), Lissabon: ui("ui.kind.vakken.topografie.portugal"), Wenen: ui("ui.kind.vakken.topografie.oostenrijk"), Kopenhagen: ui("ui.kind.vakken.topografie.denemarken"), Oslo: ui("ui.kind.vakken.topografie.noorwegen"),
   Stockholm: ui("ui.kind.vakken.topografie.zweden"), Helsinki: ui("ui.kind.vakken.topografie.finland"), Warschau: ui("ui.kind.vakken.topografie.polen"), Athene: ui("ui.kind.vakken.topografie.griekenland"), Dublin: ui("ui.kind.vakken.topografie.ierland"), Praag: ui("ui.kind.vakken.topografie.tsjechie"),
-  Boedapest: ui("ui.kind.vakken.topografie.hongarije"), Bern: ui("ui.kind.vakken.topografie.zwitserland"), Reykjavik: "IJsland",
+  Boedapest: ui("ui.kind.vakken.topografie.hongarije"), Bern: ui("ui.kind.vakken.topografie.zwitserland"), Reykjavik: ui("ui.kind.vakken.topografie.ijsland"),
 };
 
 // --- Kleuters: plaatjes en voorlezen ---
 const KLEUTER: BankVraag[] = [
   [1, ui("ui.kind.vakken.topografie.welke_vlag_is_van_nederland"), ["🇳🇱", "🇪🇸", "🇩🇪"], ui("ui.kind.vakken.topografie.de_vlag_van_nederland_is")],
-  [1, ui("ui.kind.vakken.topografie.welke_kleur_heeft_water_op"), ["🔵 blauw", "🔴 rood", "🟤 bruin"], ui("ui.kind.vakken.topografie.op_een_kaart_is_water")],
+  [1, ui("ui.kind.vakken.topografie.welke_kleur_heeft_water_op"), ["🔵 " + ui("kleur.blauw"), "🔴 " + ui("kleur.rood"), "🟤 " + ui("kleur.bruin")], ui("ui.kind.vakken.topografie.op_een_kaart_is_water")],
   [2, ui("ui.kind.vakken.topografie.welke_vlag_is_van_spanje"), ["🇪🇸", "🇳🇱", "🇧🇪"], ui("ui.kind.vakken.topografie.de_vlag_van_spanje_is")],
   [2, ui("ui.kind.vakken.topografie.hoe_ziet_de_aarde_eruit"), [ui("ui.kind.vakken.topografie.rond_als_een_bal"), ui("ui.kind.vakken.topografie.plat_als_een_vierkant"), ui("ui.kind.vakken.topografie.als_een_driehoek")], ui("ui.kind.vakken.topografie.de_aarde_is_rond_daarom")],
-  [3, ui("ui.kind.vakken.topografie.wat_zie_je_als_je"), [ui("ui.kind.vakken.topografie.daken_van_huizen"), "🚪 deuren", ui("ui.kind.vakken.topografie.ramen_van_opzij")], ui("ui.kind.vakken.topografie.van_bovenaf_zie_je_de")],
+  [3, ui("ui.kind.vakken.topografie.wat_zie_je_als_je"), [ui("ui.kind.vakken.topografie.daken_van_huizen"), ui("ui.kind.vakken.topografie.deuren"), ui("ui.kind.vakken.topografie.ramen_van_opzij")], ui("ui.kind.vakken.topografie.van_bovenaf_zie_je_de")],
   [1, ui("ui.kind.vakken.topografie.wat_gebruik_je_als_je"), [ui("ui.kind.vakken.topografie.een_kaart"), ui("ui.kind.vakken.topografie.een_knuffel"), ui("ui.kind.vakken.topografie.een_banaan")], ui("ui.kind.vakken.topografie.op_een_kaart_zie_je")],
-  [1, ui("ui.kind.vakken.topografie.welke_kleur_heeft_land_op"), ["🟢 groen", "🔵 blauw", "⚫ zwart"], ui("ui.kind.vakken.topografie.land_is_op_een_kaart")],
+  [1, ui("ui.kind.vakken.topografie.welke_kleur_heeft_land_op"), ["🟢 " + ui("kleur.groen"), "🔵 " + ui("kleur.blauw"), "⚫ " + ui("kleur.zwart")], ui("ui.kind.vakken.topografie.land_is_op_een_kaart")],
   [2, ui("ui.kind.vakken.topografie.wat_is_groter"), [ui("ui.kind.vakken.topografie.de_wereld"), ui("ui.kind.vakken.topografie.je_huis"), ui("ui.kind.vakken.topografie.je_school")], ui("ui.kind.vakken.topografie.de_wereld_is_het_grootst")],
-  [2, ui("ui.kind.vakken.topografie.waarmee_ga_je_over_de"), ["🚢 boot", "🚲 fiets", "🛴 step"], ui("ui.kind.vakken.topografie.met_een_boot_of_een")],
+  [2, ui("ui.kind.vakken.topografie.waarmee_ga_je_over_de"), [ui("ui.kind.vakken.topografie.boot"), ui("ui.kind.vakken.topografie.fiets"), ui("ui.kind.vakken.topografie.step")], ui("ui.kind.vakken.topografie.met_een_boot_of_een")],
   [3, ui("ui.kind.vakken.topografie.welke_vlag_is_van_belgie"), ["🇧🇪", "🇳🇱", "🇪🇸"], ui("ui.kind.vakken.topografie.de_vlag_van_belgie_is")],
-  [3, ui("ui.kind.vakken.topografie.wat_zie_je_op_de"), [ui("ui.kind.vakken.topografie.straten_en_huizen"), "🦒 giraffen", "🚀 raketten"], ui("ui.kind.vakken.topografie.op_een_kaart_van_de")],
+  [3, ui("ui.kind.vakken.topografie.wat_zie_je_op_de"), [ui("ui.kind.vakken.topografie.straten_en_huizen"), ui("ui.kind.vakken.topografie.giraffen"), ui("ui.kind.vakken.topografie.raketten")], ui("ui.kind.vakken.topografie.op_een_kaart_van_de")],
   [4, ui("ui.kind.vakken.topografie.waar_woon_je_op_de"), [ui("ui.kind.vakken.topografie.op_het_land"), ui("ui.kind.vakken.topografie.in_de_zee"), ui("ui.kind.vakken.topografie.in_de_wolken")], ui("ui.kind.vakken.topografie.mensen_wonen_op_het_land")],
   [4, ui("ui.kind.vakken.topografie.hoe_kom_je_snel_naar"), ["✈️ vliegtuig", "🐢 schildpad", "🛷 slee"], ui("ui.kind.vakken.topografie.met_het_vliegtuig_vlieg_je")],
   [5, ui("ui.kind.vakken.topografie.welke_vlag_is_van_duitsland"), ["🇩🇪", "🇧🇪", "🇳🇱"], ui("ui.kind.vakken.topografie.de_vlag_van_duitsland_is")],
