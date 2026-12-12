@@ -149,9 +149,9 @@ export function doeZet(s: Staat, zet: Zet): Staat {
     const na = trek(s, wie, 1);
     const nieuweKaart = na.spelers[wie].hand[na.spelers[wie].hand.length - 1];
     const kanLeggen = nieuweKaart && na.spelers[wie].hand.length > speler.hand.length && pastOp(na, nieuweKaart);
-    if (kanLeggen) return { ...na, getrokken: true, melding: `${speler.naam} pakt een kaart.` };
+    if (kanLeggen) return { ...na, getrokken: true, melding: uiv("ui.kind.games.vlieguit.engine.naam_pakt_kaart", { naam: speler.naam }) };
     // Gepakte kaart past niet: beurt is voorbij.
-    return { ...na, getrokken: false, beurt: volgende(na), melding: `${speler.naam} pakt een kaart.` };
+    return { ...na, getrokken: false, beurt: volgende(na), melding: uiv("ui.kind.games.vlieguit.engine.naam_pakt_kaart", { naam: speler.naam }) };
   }
 
   if (zet.type === "pas") {
@@ -191,7 +191,7 @@ export function doeZet(s: Staat, zet: Zet): Staat {
     melding += ` ${n.spelers[beurt].naam} pakt 1 kaart.`;
   } else if (kaart.soort === "dubbel") {
     beurt = wie;
-    melding += ` ${speler.naam} mag nog een keer.`;
+    melding += uiv("ui.kind.games.vlieguit.engine.naam_nog_een_keer", { naam: speler.naam });
   }
   return { ...n, beurt, melding };
 }

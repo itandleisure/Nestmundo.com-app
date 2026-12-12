@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { errText, supabase } from "../../lib/supabase";
-import { ui, uiv } from "../../lib/taalpakket";
+import { ui, uiv, datumTaal } from "../../lib/taalpakket";
 
 // Weekrooster voor coaches: per uur een vakje om aan of uit te tikken (blok van 60 minuten).
 // Daarnaast een standaardweek die je op deze week of de komende weken toepast, en een week kopiëren.
@@ -60,7 +60,7 @@ export default function Weekrooster({ tijden, herlaad }: { tijden: Tijd[]; herla
   const voegToe = (starts: Date[], wat: string) => doe(async () => {
     const { data, error } = await supabase.rpc("voeg_coachuren_toe", { p_starts: starts.map((d) => d.toISOString()) });
     if (error) throw error;
-    return `${data} ${data === 1 ? "uur" : "uren"} vrijgegeven ${wat}.`;
+    return data === 1 ? uiv("ui.coach.weekrooster.een_uur_vrijgegeven", { wat }) : uiv("ui.coach.weekrooster.n_uren_vrijgegeven", { n: data, wat });
   });
 
   const standaardVoorWeken = (van: Date, aantal: number) => {
@@ -77,7 +77,7 @@ export default function Weekrooster({ tijden, herlaad }: { tijden: Tijd[]; herla
 
   const nu = Date.now();
   const dezeWeek = maandag(new Date()).getTime() === week.getTime();
-  const weekTekst = `${week.toLocaleDateString("nl-NL", { day: "numeric", month: "short" })} - ${plusDagen(week, 6).toLocaleDateString("nl-NL", { day: "numeric", month: "short" })}`;
+  const weekTekst = `${week.toLocaleDateString(datumTaal(), { day: "numeric", month: "short" })} - ${plusDagen(week, 6).toLocaleDateString(datumTaal(), { day: "numeric", month: "short" })}`;
 
   return (
     <>

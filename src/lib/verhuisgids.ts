@@ -1,4 +1,4 @@
-import { ui } from "./taalpakket";
+import { huidigeLeesTaal, ui } from "./taalpakket";
 // Verhuisgids: emigratie-checklist voor ouders, per land van vertrek en land van bestemming.
 // De inhoud staat hier in de app; in de database bewaren we alleen per gezin de route, de vertrekdatum en wat bezig/klaar is.
 // Regels veranderen: pas GECONTROLEERD aan als je de lijst nakijkt, en verwijs altijd naar de officiële bron.
@@ -27,6 +27,9 @@ export const landNaam = (l: Vertrekland) => (l === "anders" ? ui("ui.lib.verhuis
 export const landVlag = (l: Vertrekland) => (l === "anders" ? "🌍" : LANDEN[l].vlag);
 export type Route = { van: Vertrekland; naar: Land };
 export const STANDAARD_ROUTE: Route = { van: "NL", naar: "ES" };
+// Zonder gekozen route: een gezin dat de app in het Duits gebruikt, komt meestal uit Duitsland.
+const VAN_PER_TAAL: Record<string, Vertrekland> = { nl: "NL", de: "DE" };
+export const standaardRoute = (): Route => ({ van: VAN_PER_TAAL[huidigeLeesTaal()] ?? STANDAARD_ROUTE.van, naar: STANDAARD_ROUTE.naar });
 
 export type Fase = "voor" | "aankomst" | "later";
 const FASES_BASIS: { id: Fase; label: string; uitleg: string }[] = [
@@ -53,6 +56,8 @@ export type Stap = {
   bron?: { naam: string; url: string };
   // Link naar een onderdeel van de app zelf.
   app?: { label: string; pad: string };
+  // Andere tekst of bron bij vertrek uit een bepaald land (bijv. het S1-formulier via de Krankenkasse in plaats van het CAK).
+  perVan?: Partial<Record<Vertrekland, Partial<Pick<Stap, "titel" | "kort" | "uitleg" | "tip" | "bron">>>>;
 };
 
 const ALLE_STAPPEN: Stap[] = [
@@ -70,6 +75,7 @@ const ALLE_STAPPEN: Stap[] = [
     uitleg: ui("ui.lib.verhuisgids.aanmelden_voor_openbare_scholen_gaat"),
     tip: ui("ui.lib.verhuisgids.anders_dan_in_nederland_en"),
     bron: { naam: "educacionfpydeportes.gob.es", url: "https://www.educacionfpydeportes.gob.es/" },
+    perVan: { DE: { tip: ui("ui.lib.verhuisgids.school_kiezen.de.tip") } },
   },
   {
     id: "spaans-kinderen", naar: ["ES"], fase: "voor", dag: -180, titel: ui("ui.lib.verhuisgids.kinderen_alvast_spaans_laten_oefenen"),
@@ -96,6 +102,7 @@ const ALLE_STAPPEN: Stap[] = [
     kort: ui("ui.lib.verhuisgids.begin_3_maanden_van_tevoren"),
     uitleg: ui("ui.lib.verhuisgids.ga_je_in_spanje_werken"),
     bron: { naam: "hetcak.nl", url: "https://hetcak.nl/zorgverzekering-buitenland/pensioen-uitkering/emigreren" },
+    perVan: { DE: { uitleg: ui("ui.lib.verhuisgids.zorg_regelen.de.uitleg"), bron: { naam: "dvka.de", url: "https://www.dvka.de/" } } },
   },
   {
     id: "verhuizer", fase: "voor", dag: -90, titel: ui("ui.lib.verhuisgids.verhuizer_boeken"),
@@ -114,6 +121,7 @@ const ALLE_STAPPEN: Stap[] = [
     kort: ui("ui.lib.verhuisgids.chip_eu_dierenpaspoort_en_rabiesprik"),
     uitleg: ui("ui.lib.verhuisgids.honden_katten_en_fretten_hebben"),
     bron: { naam: "nvwa.nl", url: "https://www.nvwa.nl/" },
+    perVan: { DE: { bron: { naam: "europa.eu", url: "https://europa.eu/youreurope/citizens/travel/carry/animal-plant/index_de.htm" } } },
   },
   {
     id: "leerplicht", van: ["NL"], fase: "voor", dag: -30, titel: ui("ui.lib.verhuisgids.kinderen_afmelden_bij_school"),
@@ -268,6 +276,7 @@ const ALLE_STAPPEN: Stap[] = [
     kort: ui("ui.lib.verhuisgids.als_je_nederlandse_rijbewijs_verloopt"),
     uitleg: ui("ui.lib.verhuisgids.een_rijbewijs_uit_een_eu"),
     bron: { naam: "nederlandwereldwijd.nl", url: "https://www.nederlandwereldwijd.nl/rijbewijs-buitenland/verlengen-spanje" },
+    perVan: { DE: { kort: ui("ui.lib.verhuisgids.rijbewijs.de.kort"), uitleg: ui("ui.lib.verhuisgids.rijbewijs.de.uitleg"), bron: { naam: "dgt.es", url: "https://www.dgt.es/" } } },
   },
   {
     id: "paspoort-buitenland", van: ["NL"], fase: "later", dag: 365, titel: ui("ui.lib.verhuisgids.paspoort_verlengen_vanuit_naar"),
@@ -307,7 +316,7 @@ const ALLE_STAPPEN: Stap[] = [
   },
   {
     id: "es-auto-uit", van: ["ES"], fase: "voor", dag: -30, titel: ui("ui.lib.verhuisgids.auto_meenemen_of_verkopen"),
-    kort: "Meenemen = in {naar} inschrijven en in Spanje afmelden",
+    kort: ui("ui.lib.verhuisgids.es_auto_uit.kort"),
     uitleg: ui("ui.lib.verhuisgids.neem_je_de_auto_mee_2"),
     bron: { naam: "dgt.es", url: "https://www.dgt.es/" },
   },
@@ -422,7 +431,7 @@ const ALLE_STAPPEN: Stap[] = [
   },
   {
     id: "nl-school", naar: ["NL"], fase: "voor", dag: -90, titel: ui("ui.lib.verhuisgids.school_kiezen_en_aanmelden"),
-    kort: "Je kiest zelf een school; vanaf 5 jaar leerplichtig",
+    kort: ui("ui.lib.verhuisgids.nl_school.kort"),
     uitleg: ui("ui.lib.verhuisgids.in_nederland_kies_je_zelf"),
     bron: { naam: ui("ui.lib.verhuisgids.rijksoverheid_nl_leerplicht"), url: "https://www.rijksoverheid.nl/onderwerpen/leerplicht" },
   },
@@ -435,7 +444,7 @@ const ALLE_STAPPEN: Stap[] = [
   },
   {
     id: "nl-zorgverzekering", naar: ["NL"], fase: "aankomst", dag: 14, titel: ui("ui.lib.verhuisgids.zorgverzekering_afsluiten"),
-    kort: "Verplicht; kinderen tot 18 zijn gratis meeverzekerd",
+    kort: ui("ui.lib.verhuisgids.nl_zorgverzekering.kort"),
     uitleg: ui("ui.lib.verhuisgids.woon_of_werk_je_in"),
     bron: { naam: ui("ui.lib.verhuisgids.rijksoverheid_nl_zorgverzekering"), url: "https://www.rijksoverheid.nl/onderwerpen/zorgverzekering" },
   },
@@ -506,6 +515,12 @@ const ALLE_STAPPEN: Stap[] = [
   { id: "de-familienkasse", van: ["DE"], fase: "voor", dag: -30, titel: ui("ui.lib.verhuisgids.de_familienkasse.titel"), kort: ui("ui.lib.verhuisgids.de_familienkasse.kort"), uitleg: ui("ui.lib.verhuisgids.de_familienkasse.uitleg"), bron: { naam: "arbeitsagentur.de", url: "https://www.arbeitsagentur.de/familie-und-kinder" } },
   { id: "de-vertraege", van: ["DE"], fase: "voor", dag: -14, titel: ui("ui.lib.verhuisgids.de_vertraege.titel"), kort: ui("ui.lib.verhuisgids.de_vertraege.kort"), uitleg: ui("ui.lib.verhuisgids.de_vertraege.uitleg"), bron: { naam: "rundfunkbeitrag.de", url: "https://www.rundfunkbeitrag.de/buergerinnen-und-buerger/formulare" } },
   { id: "de-abmeldung", van: ["DE"], fase: "voor", dag: -5, titel: ui("ui.lib.verhuisgids.de_abmeldung.titel"), kort: ui("ui.lib.verhuisgids.de_abmeldung.kort"), uitleg: ui("ui.lib.verhuisgids.de_abmeldung.uitleg"), tip: ui("ui.lib.verhuisgids.de_abmeldung.tip"), bron: { naam: "service.berlin.de", url: "https://service.berlin.de/dienstleistung/356639/" } },
+  { id: "de-rente-uit", van: ["DE"], fase: "voor", dag: -30, titel: ui("ui.lib.verhuisgids.de_rente_uit.titel"), kort: ui("ui.lib.verhuisgids.de_rente_uit.kort"), uitleg: ui("ui.lib.verhuisgids.de_rente_uit.uitleg"), bron: { naam: "deutsche-rentenversicherung.de", url: "https://www.deutsche-rentenversicherung.de/" } },
+  { id: "de-online-zugaenge", van: ["DE"], fase: "voor", dag: -14, titel: ui("ui.lib.verhuisgids.de_online_zugaenge.titel"), kort: ui("ui.lib.verhuisgids.de_online_zugaenge.kort"), uitleg: ui("ui.lib.verhuisgids.de_online_zugaenge.uitleg"), bron: { naam: "elster.de", url: "https://www.elster.de/" } },
+  { id: "de-post-nachsenden", van: ["DE"], fase: "voor", dag: -14, titel: ui("ui.lib.verhuisgids.de_post_nachsenden.titel"), kort: ui("ui.lib.verhuisgids.de_post_nachsenden.kort"), uitleg: ui("ui.lib.verhuisgids.de_post_nachsenden.uitleg"), bron: { naam: "deutschepost.de", url: "https://www.deutschepost.de/" } },
+  { id: "de-steuer-wegzug", van: ["DE"], fase: "later", dag: 120, titel: ui("ui.lib.verhuisgids.de_steuer_wegzug.titel"), kort: ui("ui.lib.verhuisgids.de_steuer_wegzug.kort"), uitleg: ui("ui.lib.verhuisgids.de_steuer_wegzug.uitleg"), bron: { naam: "elster.de", url: "https://www.elster.de/" } },
+  { id: "de-deutsch-bijhouden", van: ["DE"], fase: "later", dag: 120, titel: ui("ui.lib.verhuisgids.de_deutsch_bijhouden.titel"), kort: ui("ui.lib.verhuisgids.gewoon_hier_in_nestmundo"), uitleg: ui("ui.lib.verhuisgids.de_deutsch_bijhouden.uitleg"), tip: ui("ui.lib.verhuisgids.de_deutsch_bijhouden.tip"), app: { label: ui("ui.lib.verhuisgids.leertaal_kiezen_in_beheer"), pad: "/beheer" }, bron: { naam: "auslandsschulwesen.de", url: "https://www.auslandsschulwesen.de/" } },
+  { id: "de-pass-ausland", van: ["DE"], fase: "later", dag: 365, titel: ui("ui.lib.verhuisgids.paspoort_verlengen_vanuit_naar"), kort: ui("ui.lib.verhuisgids.de_pass_ausland.kort"), uitleg: ui("ui.lib.verhuisgids.de_pass_ausland.uitleg"), tip: ui("ui.lib.verhuisgids.de_pass_ausland.tip"), bron: { naam: "auswaertiges-amt.de", url: "https://www.auswaertiges-amt.de/" } },
   // ================= Engeland (Verenigd Koninkrijk) =================
   { id: "gb-taal-kinderen", naar: ["GB"], fase: "voor", dag: -180, titel: ui("ui.lib.verhuisgids.gb_taal_kinderen.titel"), kort: ui("ui.lib.verhuisgids.gb_taal_kinderen.kort"), uitleg: ui("ui.lib.verhuisgids.gb_taal_kinderen.uitleg"), app: { label: ui("ui.lib.verhuisgids.naar_beheer"), pad: "/beheer" } },
   { id: "gb-visum", naar: ["GB"], fase: "voor", dag: -180, titel: ui("ui.lib.verhuisgids.gb_visum.titel"), kort: ui("ui.lib.verhuisgids.gb_visum.kort"), uitleg: ui("ui.lib.verhuisgids.gb_visum.uitleg"), tip: ui("ui.lib.verhuisgids.gb_visum.tip"), bron: { naam: "gov.uk", url: "https://www.gov.uk/browse/visas-immigration" } },
@@ -541,6 +556,7 @@ function vulIn(t: string, r: Route) {
 export function stappenVoor(r: Route): Stap[] {
   return ALLE_STAPPEN
     .filter((s) => (!s.van || s.van.includes(r.van)) && (!s.naar || s.naar.includes(r.naar)))
+    .map((s) => ({ ...s, ...s.perVan?.[r.van] }))
     .map((s) => ({ ...s, titel: vulIn(s.titel, r), kort: vulIn(s.kort, r), uitleg: vulIn(s.uitleg, r), tip: s.tip && vulIn(s.tip, r) }));
 }
 

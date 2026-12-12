@@ -35,7 +35,7 @@ export const omschrijvingVan = (p: Partner, taal: string) =>
 // Bij welke stap van de Verhuisgids past welke soort partner?
 const PER_STAP: Record<string, PartnerSoort> = {
   gestoria: "gestoria", nie: "gestoria", "registro-ue": "gestoria", "auto-es": "gestoria", rijbewijs: "gestoria",
-  renta: "accountant", "m-formulier": "accountant", "es-hacienda": "accountant", "it-tasse": "accountant", "it-hulp": "accountant",
+  renta: "accountant", "m-formulier": "accountant", "de-steuer-wegzug": "accountant", "es-hacienda": "accountant", "it-tasse": "accountant", "it-hulp": "accountant",
   "nl-aangifte": "accountant", "anders-belasting": "accountant",
   hypotheek: "advocaat",
 };

@@ -289,7 +289,7 @@ export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor }: {
                   onClick={zelf ? () => speak(s.d.replace(/[^\p{L}\p{N}'-]/gu, ""), taal) : undefined}>{s.d}</span>
               ))}
             </div>
-            : <div className="luister-kaart luister-vrij" ref={kaart}>{stem ? `${stem.naam} vertelt dit stukje op een eigen manier.` : ""}</div>}
+            : <div className="luister-kaart luister-vrij" ref={kaart}>{stem ? uiv("ui.kind.voorlezen.lezer.naam_vertelt_eigen_manier", { naam: stem.naam }) : ""}</div>}
           {volgendeTekst && <p className="luister-ander" onClick={() => naar(pagina + 1)}>{volgendeTekst}</p>}
           {lezer && <p style={{ textAlign: "center", margin: ".6rem 0 0" }}>
             <button className={`luister-chip ${zelf ? "on" : ""}`} onClick={() => setZelf((z) => !z)}>

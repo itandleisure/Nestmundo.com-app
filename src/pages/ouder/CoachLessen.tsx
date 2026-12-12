@@ -80,7 +80,7 @@ function LesKaart({ les: l, nu, herlaad }: { les: Les; nu: number; herlaad: () =
       </div>
       <p className="muted" style={{ margin: ".25rem 0" }}>
         {l.soort === "kennismaking" ? ui("ui.ouder.coachlessen.kennismaking_gratis") : l.betaalwijze === "pakket" ? ui("ui.ouder.coachlessen.les_van_het_tegoed") : uiv("ui.ouder.coachlessen.les_a", { a: euro(l.prijs_cent) })}
-        {l.status === "wacht_op_betaling" && " · nog niet betaald"}
+        {l.status === "wacht_op_betaling" && ui("ui.ouder.coachlessen.nog_niet_betaald")}
         {l.status === "geannuleerd" && ` · geannuleerd${l.geannuleerd_door === "coach" ? " door de coach" : ""}${l.terugbetaald ? ui("ui.ouder.coachlessen.geld_teruggestort") : ""}`}
         {l.doel && ` · ${l.doel}`}
       </p>

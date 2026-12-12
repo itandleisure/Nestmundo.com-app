@@ -136,7 +136,7 @@ export default function Prikbord() {
         {err && <div className="error">{err}</div>}
         {!online && <p className="muted">{uiv("ui.ouder.prikbord.geen_internet_a", { a: offlineSinds ? ui("ui.ouder.prikbord.je_ziet_het_prikbord_van") : ui("ui.ouder.prikbord.open_het_prikbord_een_keer") })}</p>}
         {geladen && online && berichten.length === 0 && <div className="card pb-leeg">
-          <p><strong>{uiv("ui.ouder.prikbord.nog_niets_op_het_prikborda", { a: filter === "alle" ? "" : ` bij ${soortVan(filter)?.kort.toLowerCase()}` })}</strong></p>
+          <p><strong>{uiv("ui.ouder.prikbord.nog_niets_op_het_prikborda", { a: filter === "alle" ? "" : uiv("ui.ouder.prikbord.bij_soort", { soort: soortVan(filter)?.kort.toLowerCase() }) })}</strong></p>
           <p className="muted">{uiv("ui.ouder.prikbord.zet_er_als_eerste_iets", { titel: VOORBEELD[(filter === "alle" ? "samen" : filter) as Soort].titel })}</p>
         </div>}
         {berichten.map((b) => (
@@ -239,10 +239,10 @@ function Kaart({ b, reacties, open, online, wissel, melden, klaar, fout }: {
         <Regel x={b} />
         <Verborgen x={b} />
         {b.verlopen && b.van_ons && <p className="muted">{ui("ui.ouder.prikbord.dit_bericht_is_verlopen_en")}{" "}{online &&
-          <button className="link" onClick={() => rpc("verleng_prikbord_bericht", { p_id: b.id }, "Het bericht staat weer 60 dagen op het prikbord.")}>{ui("ui.ouder.prikbord.nog_60_dagen_laten_staan")}</button>}</p>}
+          <button className="link" onClick={() => rpc("verleng_prikbord_bericht", { p_id: b.id }, ui("ui.ouder.prikbord.weer_60_dagen"))}>{ui("ui.ouder.prikbord.nog_60_dagen_laten_staan")}</button>}</p>}
         {online && b.van_ons && b.status === "zichtbaar" && !b.verlopen && <button className="gv-volg gv-oplos"
           onClick={() => rpc("zet_prikbord_geregeld", { p_id: b.id, p_geregeld: !b.geregeld },
-            b.geregeld ? "Het bericht staat weer open voor reacties." : "Fijn dat het geregeld is! Er kunnen geen nieuwe reacties meer bij.")}>
+            b.geregeld ? ui("ui.ouder.prikbord.weer_open") : ui("ui.ouder.prikbord.fijn_geregeld"))}>
           {b.geregeld ? ui("ui.ouder.prikbord.weer_openzetten") : ui("ui.ouder.prikbord.geregeld_sluit_bericht")}
         </button>}
 

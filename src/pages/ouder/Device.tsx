@@ -7,7 +7,7 @@ import { clearDevice, getDevice, setDevice } from "../../lib/device";
 import TabletVastzetten from "../../components/Vastzetten";
 import { OuderpincodeKaart, OuderpincodeKiezen } from "../../components/Kindermodus";
 import { heeftOuderpincode, kindermodusMogelijk } from "../../lib/kindermodus";
-import { ui, uiv } from "../../lib/taalpakket";
+import { ui, uiv, datumTaal } from "../../lib/taalpakket";
 
 interface Dev { id: string; name: string; last_used_at: string | null; revoked_at: string | null; created_at: string }
 
@@ -58,8 +58,7 @@ export default function Device({ embedded = false }: { embedded?: boolean }) {
             <input id="dn" type="text" value={name} onChange={(e) => setName(e.target.value)} />
             {err && <div className="error">{err}</div>}
             {pinNodig ? <>
-              <p style={{ marginTop: "1rem" }}>Kies eerst een <b>ouderpincode</b>. Daarmee zet je straks de kindermodus van deze tablet
-                aan of uit. Eén pincode voor het hele gezin; vertel hem niet aan de kinderen.</p>
+              <p style={{ marginTop: "1rem" }}>{ui("ui.ouder.device.kies_eerst_een")} <b>{ui("ui.ouder.device.ouderpincode")}</b>{ui("ui.ouder.device.daarmee_zet_je_de_kindermodus")}</p>
               <OuderpincodeKiezen familyId={family!.id} knop={ui("ui.ouder.device.pincode_opslaan_en_verder")} onKlaar={() => setPinNodig(false)} />
             </> : <button style={{ marginTop: "1rem" }} onClick={register}>{ui("ui.ouder.device.dit_apparaat_instellen_voor_de")}</button>}
           </>}
@@ -71,7 +70,7 @@ export default function Device({ embedded = false }: { embedded?: boolean }) {
           <h2>{ui("ui.ouder.device.toegestane_apparaten")}</h2>
           {list.map((d) => (
             <div className="row" key={d.id} style={{ justifyContent: "space-between" }}>
-              <span>📱 {d.name} <span className="muted">{d.last_used_at ? uiv("ui.ouder.device.laatst_gebruikt_a", { a: new Date(d.last_used_at).toLocaleDateString("nl-NL") }) : ui("ui.ouder.device.nog_niet_gebruikt")}</span></span>
+              <span>📱 {d.name} <span className="muted">{d.last_used_at ? uiv("ui.ouder.device.laatst_gebruikt_a", { a: new Date(d.last_used_at).toLocaleDateString(datumTaal()) }) : ui("ui.ouder.device.nog_niet_gebruikt")}</span></span>
               <button className="link" onClick={() => revoke(d.id)}>{ui("ui.ouder.device.intrekken")}</button>
             </div>
           ))}

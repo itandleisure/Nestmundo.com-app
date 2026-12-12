@@ -9,7 +9,7 @@ import { lesById } from "../kind/tekenen/lessen";
 import LesTekening from "../kind/tekenen/LesTekening";
 import Scene from "../kind/tekenen/Scene";
 import { knipUit, laadCanvas } from "../kind/tekenen/uitknippen";
-import { ui, uiv } from "../../lib/taalpakket";
+import { ui, uiv, datumTaal } from "../../lib/taalpakket";
 
 interface Kind { id: string; display_name: string; avatar: string }
 
@@ -84,7 +84,7 @@ function Vergelijk({ t, url }: { t: Tekening; url?: string }) {
 
 function Kop({ t, kind }: { t: Tekening; kind?: Kind }) {
   const les = lesById(t.les);
-  const wanneer = new Date(t.created_at).toLocaleString("nl-NL", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const wanneer = new Date(t.created_at).toLocaleString(datumTaal(), { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   return <h3>{kind?.avatar} {kind?.display_name ?? ui("ui.ouder.tekeningen.kind")} · {les?.emoji} {les?.naam ?? t.les} <span className="muted" style={{ fontWeight: 400 }}>· {wanneer}</span></h3>;
 }
 
@@ -128,7 +128,7 @@ function Bekeken({ t, kind, url, klaar, fout }: { t: Tekening; kind?: Kind; url?
     if (error) fout(errText(error)); else klaar();
   }
   async function weg() {
-    if (!window.confirm("Deze tekening definitief verwijderen?")) return;
+    if (!window.confirm(ui("ui.ouder.tekeningen.definitief_verwijderen"))) return;
     try { await verwijderTekening(t); klaar(); } catch (e) { fout(errText(e)); }
   }
   async function delen() {

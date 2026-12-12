@@ -86,7 +86,7 @@ export default function PlekFotoToevoegen({ plekRef, onGeplaatst }: Props) {
     const nieuw: Gekozen[] = [];
     setBezig("zoeken");
     for (const [i, file] of lijst.slice(0, Math.max(0, ruimte)).entries()) {
-      setVoortgang(`${i + 1} van ${Math.min(lijst.length, ruimte)}`);
+      setVoortgang(uiv("ui.algemeen.a_van_b", { a: i + 1, b: Math.min(lijst.length, ruimte) }));
       try {
         const b = await bereidVoor(file);
         nieuw.push({ id: crypto.randomUUID(), bw: b, bekeken: false, duim: duimVan(b) });
@@ -159,7 +159,7 @@ export default function PlekFotoToevoegen({ plekRef, onGeplaatst }: Props) {
     let controle = 0;
     const over: Gekozen[] = [];
     for (const [i, f] of fotos.entries()) {
-      setVoortgang(`${i + 1} van ${fotos.length}`);
+      setVoortgang(uiv("ui.algemeen.a_van_b", { a: i + 1, b: fotos.length }));
       const pad = `${family.id}/${crypto.randomUUID()}.jpg`;
       try {
         const jpeg = await naarJpeg(f.bw);

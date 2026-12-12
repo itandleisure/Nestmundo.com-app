@@ -10,24 +10,26 @@ import { landVan, onderwerpVan, onderwerpVanStap } from "../../lib/community";
 const communityLand = (naar: string) => landVan(naar.toLowerCase())?.id ?? null;
 import { bewaarOffline, isNetwerkFout, leesOffline, metLimiet } from "../../lib/offline";
 import {
-  BESTEMMINGEN, dagenTot, datumVanStap, fasesVoor, GECONTROLEERD, huidigeFase, LANDEN, landNaam, landVlag, STANDAARD_ROUTE,
+  BESTEMMINGEN, dagenTot, datumVanStap, fasesVoor, GECONTROLEERD, huidigeFase, LANDEN, landNaam, landVlag, standaardRoute,
   stappenVoor, telling, VERTREKLANDEN, type Fase, type Land, type Route, type Stap, type StapStatus, type Vertrekland, type Voortgang,
 } from "../../lib/verhuisgids";
 import { situatieVanStap } from "../../lib/zinnen";
 import { partnerSoortVanStap } from "../../lib/bedrijven";
-import { ui, uiv } from "../../lib/taalpakket";
+import { ui, uiv, datumTaal } from "../../lib/taalpakket";
 
 type Gids = { vertrekdatum: string | null; stappen: Voortgang; van_land?: string | null; naar_land?: string | null };
 
 // Route van het gezin; zonder keuze (of met een land dat deze versie van de app niet kent) de oorspronkelijke route NL -> ES.
+// Zonder gekozen vertrekland: het land dat bij de taal van de app hoort (Duits = vanuit Duitsland).
 export function routeVan(g: Gids | null): Route {
-  const naar = BESTEMMINGEN.includes(g?.naar_land as Land) ? (g!.naar_land as Land) : STANDAARD_ROUTE.naar;
-  const van = VERTREKLANDEN.includes(g?.van_land as Vertrekland) ? (g!.van_land as Vertrekland) : STANDAARD_ROUTE.van;
-  return van === naar ? STANDAARD_ROUTE : { van, naar };
+  const standaard = standaardRoute();
+  const naar = BESTEMMINGEN.includes(g?.naar_land as Land) ? (g!.naar_land as Land) : standaard.naar;
+  const van = VERTREKLANDEN.includes(g?.van_land as Vertrekland) ? (g!.van_land as Vertrekland) : standaard.van;
+  return van === naar ? standaard : { van, naar };
 }
 const OFFLINE_NAAM = "verhuisgids";
-const kortTekst = (d: Date) => d.toLocaleDateString("nl-NL", { day: "numeric", month: "short" });
-const dagTekst = (d: Date) => d.toLocaleDateString("nl-NL", { day: "numeric", month: "long" });
+const kortTekst = (d: Date) => d.toLocaleDateString(datumTaal(), { day: "numeric", month: "short" });
+const dagTekst = (d: Date) => d.toLocaleDateString(datumTaal(), { day: "numeric", month: "long" });
 
 // Haalt de voortgang van het gezin op, met een kopie op het toestel voor als er geen internet is.
 export function useVerhuisgids() {
@@ -231,7 +233,7 @@ export default function Verhuisgids() {
             <span className="vg-vertrek-icoon" aria-hidden="true">📅</span>
             <div>
               <strong className="vg-vertrek-label">{vertrek ? ui("ui.ouder.verhuisgids.jullie_vertrekdatum") : ui("ui.ouder.verhuisgids.wanneer_vertrekken_jullie")}</strong>
-              {vertrek && !datumOpen && <div className="vg-vertrek-datum">{new Date(vertrek + "T12:00:00").toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</div>}
+              {vertrek && !datumOpen && <div className="vg-vertrek-datum">{new Date(vertrek + "T12:00:00").toLocaleDateString(datumTaal(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</div>}
             </div>
           </div>
           {(!vertrek || datumOpen) ? <>

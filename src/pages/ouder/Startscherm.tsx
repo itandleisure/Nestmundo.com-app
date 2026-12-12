@@ -5,7 +5,7 @@ import { useOnline } from "../../lib/online";
 import { errText, supabase } from "../../lib/supabase";
 import HomeIcoon from "../../huisstijl/HomeIcoon";
 import "../../huisstijl/huisstijl.css";
-import { ui } from "../../lib/taalpakket";
+import { ui, uiv } from "../../lib/taalpakket";
 
 export interface Tegel {
   id: string; icoon: string; label: string; extra?: ReactNode;
@@ -78,10 +78,10 @@ export default function Startscherm({ tegels, snelkoppelingen }: { tegels: Tegel
           if (bewerk) return (
             <div key={t.id} className="hometile" data-app={app}>
               {inhoud}
-              {isSnel(t.id) && <button className="tile-weg" aria-label={`${t.label} van het startscherm halen`} onClick={() => haalWeg(t.id)}>✕</button>}
+              {isSnel(t.id) && <button className="tile-weg" aria-label={uiv("ui.ouder.startscherm.label_weghalen", { label: t.label })} onClick={() => haalWeg(t.id)}>✕</button>}
               <div className="tile-schuif">
-                <button aria-label={`${t.label} naar voren`} disabled={i === 0} onClick={() => schuif(i, -1)}>◀</button>
-                <button aria-label={`${t.label} naar achteren`} disabled={i === lijst.length - 1} onClick={() => schuif(i, 1)}>▶</button>
+                <button aria-label={uiv("ui.ouder.startscherm.label_naar_voren", { label: t.label })} disabled={i === 0} onClick={() => schuif(i, -1)}>◀</button>
+                <button aria-label={uiv("ui.ouder.startscherm.label_naar_achteren", { label: t.label })} disabled={i === lijst.length - 1} onClick={() => schuif(i, 1)}>▶</button>
               </div>
             </div>
           );

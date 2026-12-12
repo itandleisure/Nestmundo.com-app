@@ -1,4 +1,4 @@
-import { vertaald } from "../../../../lib/taalpakket";
+import { vertaald, vertaaldMet } from "../../../../lib/taalpakket";
 import { useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import type { RoundResult } from "../../../../lib/gameLevel";
@@ -11,11 +11,7 @@ import { useRonde } from "./ronde";
 // in een echt, gekleurd plaatje van wat je getekend hebt (een ijsje, een zeilboot...).
 
 const UITLEG = vertaald("spel.verbind.tik-de-stippen-aan-in-de-goede-volgorde");
-const SPRONG = {
-  nl: (s: number, terug: boolean) => terug ? ` Tel terug in sprongen van ${s}.` : ` Tel in sprongen van ${s}.`,
-  en: (s: number, terug: boolean) => terug ? ` Count backwards in steps of ${s}.` : ` Count in steps of ${s}.`,
-  es: (s: number, terug: boolean) => terug ? ` Cuenta hacia atrás de ${s} en ${s}.` : ` Cuenta de ${s} en ${s}.`,
-};
+const sprongTekst = (s: number, terug: boolean) => vertaaldMet(terug ? "spel.verbind.sprong-terug" : "spel.verbind.sprong", { s });
 const HET_IS = vertaald("spel.verbind.het-is");
 
 export default function Verbind({ lang = "nl", band = "6-7", startLevel = 1, onRound }: {
@@ -25,7 +21,7 @@ export default function Verbind({ lang = "nl", band = "6-7", startLevel = 1, onR
   const p = ronde.p;
   const sprong = Math.abs(p.labels[1] - p.labels[0]);
   const terug = p.labels[1] < p.labels[0];
-  const extra = sprong > 1 || terug ? (SPRONG as Record<string, (s: number, t: boolean) => string>)[lang]?.(sprong, terug) ?? SPRONG.nl(sprong, terug) : "";
+  const extra = sprong > 1 || terug ? tx(lang, sprongTekst(sprong, terug)) : "";
   return (
     <Kader lang={lang} id="verbind" titel={tx(lang, vertaald("spel.verbind.verbind-de-stippen"))} lvl={ronde.lvl}
       uitleg={tx(lang, UITLEG) + extra} voorlezen={band === "3-5" || band === "6-7"}

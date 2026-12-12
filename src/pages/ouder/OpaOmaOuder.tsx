@@ -7,7 +7,7 @@ import TopBar from "../../components/TopBar";
 import { groetTeken, uren, type Groet, type Tegoed } from "../../lib/opaOma";
 import { errText, supabase } from "../../lib/supabase";
 import "../../components/belscherm.css";
-import { ui, uiv } from "../../lib/taalpakket";
+import { ui, uiv, datumTaal } from "../../lib/taalpakket";
 
 interface Beheer {
   opas: { id: string; naam: string; avatar: string; account: boolean; link: boolean }[];
@@ -19,12 +19,11 @@ interface Beheer {
 }
 
 const AVATARS = ["👵", "👴", "🧓", "👩", "👨", "👩‍🦰", "👨‍🦱", "🧔", "👱‍♀️", "🧑"];
-const wanneer = (s: string) => new Date(s).toLocaleString("nl-NL", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const wanneer = (s: string) => new Date(s).toLocaleString(datumTaal(), { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 export function opaLinkTekst(naam: string, url: string) {
-  return `Hoi ${naam}! Met deze link kun je met de kinderen bellen (met een spelletje erbij), zien wat ze leren en ze een duimpje sturen. `
-    + `Ook kun je een verhaaltje voorlezen:\n${url}\n\n`
-    + "Je hebt geen account nodig. De eerste keer bellen vraagt je telefoon of de camera en microfoon aan mogen: kies Toestaan. "
+  return `${uiv("ui.ouder.opaomaouder.opalink_hoi", { naam })}\n${url}\n\n`
+    + ui("ui.ouder.opaomaouder.opalink_geen_account")
     + ui("ui.ouder.opaomaouder.deze_link_is_alleen_voor");
 }
 

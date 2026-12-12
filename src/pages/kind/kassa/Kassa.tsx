@@ -7,7 +7,7 @@ import { useSession } from "../../../lib/session";
 import { spreek } from "../../../lib/stem";
 import { euro } from "./products";
 import { AGE_LEVELS } from "../../../lib/ageLevel";
-import { LEVELS, levelForMember, boostForLevel, makeCustomer, productName, splitMoney, type Customer, type Level } from "./game";
+import { LEVELS, levelForMember, boostForLevel, makeCustomer, productName, leesNaam, splitMoney, type Customer, type Level } from "./game";
 import { supabase } from "../../../lib/supabase";
 import { flushPending, recordShift, type RecordResult } from "../../../lib/leerWachtrij";
 import "./kassa.css";
@@ -47,7 +47,7 @@ const oops = () => tone([330, 220], 0.12);
 function Money({ cents }: { cents: number }) {
   const note = cents >= 500;
   const label = cents >= 100 ? `€${cents / 100}` : `${cents}c`;
-  return <span className={`geld ${note ? "briefje" : cents >= 100 ? ui("ui.kind.kassa.kassa.munt_goud") : ui("ui.kind.kassa.kassa.munt_koper")} m${cents}`}>{label}</span>;
+  return <span className={`geld ${note ? "briefje" : cents >= 100 ? "munt goud" : "munt koper"} m${cents}`}>{label}</span>;
 }
 
 function MoneyPad({ denoms, showSum, icons, onDone }: { denoms: number[]; showSum: boolean; icons: boolean; onDone: (total: number, pieces: number[]) => void }) {
@@ -235,7 +235,7 @@ export default function Kassa() {
           {cust.lines.map((l, i) => (
             <button key={`${n}-${i}`} className={`kassa-product ${scanned.includes(i) ? "gescand" : ""}`}
               style={{ animationDelay: `${i * 0.35}s` }} onClick={() => scan(i)} disabled={scanned.includes(i) || phase !== "scan"}
-              aria-label={`scan ${l.product.nl}`}>
+              aria-label={uiv("ui.kind.kassa.kassa.scan_naam", { naam: leesNaam(l.product) })}>
               {l.product.emoji}
               {info.prices !== "none" && <span className="kassa-prijs">{price(l.price)}</span>}
             </button>

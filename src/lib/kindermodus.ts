@@ -3,6 +3,7 @@
 // Uitzetten kan alleen met de ouderpincode van het gezin.
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { supabase } from "./supabase";
+import { ui, uiv } from "./taalpakket";
 
 export interface KindermodusStatus {
   aan: boolean;
@@ -78,16 +79,16 @@ export async function controleerOuderpincode(deviceToken: string, pin: string): 
     // Geen internet: dan de kopie op deze tablet.
     const kopie = await klooptKopie(pin);
     if (kopie === true) return { ok: true };
-    if (kopie === false) return { ok: false, fout: "Die pincode klopt niet." };
-    return { ok: false, fout: "Controleren lukt nu niet. Is er internet?" };
+    if (kopie === false) return { ok: false, fout: ui("ui.lib.kindermodus.pincode_klopt_niet") };
+    return { ok: false, fout: ui("ui.lib.kindermodus.controleren_lukt_niet") };
   }
   const r = data as { ok: boolean; reason?: string; attempts_left?: number };
   if (r.ok) {
     await bewaarKopie(pin);
     return { ok: true };
   }
-  if (r.reason === "locked") return { ok: false, fout: "Te vaak geprobeerd. Probeer het over een kwartier opnieuw." };
-  if (r.reason === "nopin") return { ok: false, fout: "Er is nog geen ouderpincode. Stel die in op je telefoon: Beheer, Tablet." };
-  if (r.reason === "device") return { ok: false, fout: "Deze tablet is niet meer klaargezet voor het gezin." };
-  return { ok: false, fout: `Die pincode klopt niet.${r.attempts_left != null ? ` Nog ${r.attempts_left} keer proberen.` : ""}` };
+  if (r.reason === "locked") return { ok: false, fout: ui("ui.lib.kindermodus.te_vaak_geprobeerd") };
+  if (r.reason === "nopin") return { ok: false, fout: ui("ui.lib.kindermodus.geen_ouderpincode") };
+  if (r.reason === "device") return { ok: false, fout: ui("ui.lib.kindermodus.tablet_niet_meer_klaargezet") };
+  return { ok: false, fout: ui("ui.lib.kindermodus.pincode_klopt_niet") + (r.attempts_left != null ? uiv("ui.lib.kindermodus.nog_n_keer", { n: r.attempts_left }) : "") };
 }

@@ -8,7 +8,7 @@ import { DOEL_PICTOS, KLUS_PICTOS, KlusPicto } from "../../huisstijl/KlusPicto";
 import {
   DAG_LANG, DAGEN, euro, haalSpaarpot, POT_NAAM, VORMEN, type Band, type Vorm, type Klus, type Pot, type Spaarpot,
 } from "../../lib/klusjes";
-import { ui, uiv } from "../../lib/taalpakket";
+import { ui, uiv, datumTaal } from "../../lib/taalpakket";
 
 interface Kind { id: string; display_name: string; avatar: string; age_band: Band | null }
 interface Melding {
@@ -99,7 +99,7 @@ function Bekijken({ wacht, klaar, kind, opnieuw, tijd }: { wacht: Melding[]; kla
         <div>
           <strong>{kind(m.member_id)?.avatar} {kind(m.member_id)?.display_name}: {m.klusjes?.titel ?? ui("ui.ouder.klusjesouder.klusje")}</strong>
           <div className="muted">{m.status === "goed" ? `✅ ${beloning(m.bedrag_cent, m.minuten, m.stickers ?? 0)}` : ui("ui.ouder.klusjesouder.nog_een_keer_gevraagd")}
-            {m.bericht ? ` · “${m.bericht}”` : ""} · {new Date(m.dag).toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "short" })}</div>
+            {m.bericht ? ` · “${m.bericht}”` : ""} · {new Date(m.dag).toLocaleDateString(datumTaal(), { weekday: "short", day: "numeric", month: "short" })}</div>
         </div>
       </div>)}
     </>}
@@ -114,7 +114,7 @@ function Beoordeel({ m, kind, klaar, alleenTijd }: { m: Melding; kind?: Kind; kl
   const [st, setSt] = useState(m.klusjes?.stickers ?? 0);
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState("");
-  const wanneer = new Date(m.created_at).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
+  const wanneer = new Date(m.created_at).toLocaleTimeString(datumTaal(), { hour: "2-digit", minute: "2-digit" });
 
   async function geef(goed: boolean) {
     setBezig(true); setFout("");
@@ -132,7 +132,7 @@ function Beoordeel({ m, kind, klaar, alleenTijd }: { m: Melding; kind?: Kind; kl
       <div>
         <strong>{kind?.avatar}{"  "}{uiv("ui.ouder.klusjesouder.a_is_klaar_met_b", { a: kind?.display_name ?? ui("ui.ouder.klusjesouder.kind"), b: m.klusjes?.titel ?? ui("ui.ouder.klusjesouder.een_klusje") })}</strong>
         <div className="muted">{uiv("ui.ouder.klusjesouder.om_wanneer_b", { wanneer, b: beloning(alleenTijd ? 0 : aanpassen ? cent : m.klusjes?.bedrag_cent ?? 0, aanpassen ? min : m.klusjes?.minuten ?? 0,
-          aanpassen ? st : m.klusjes?.stickers ?? 0) })}{alleenTijd && " (alleen speeltijd voor dit kind)"}</div>
+          aanpassen ? st : m.klusjes?.stickers ?? 0) })}{alleenTijd && ui("ui.ouder.klusjesouder.alleen_speeltijd_voor_dit_kind")}</div>
       </div>
     </div>
     <div className="ko-rij" style={{ marginTop: ".6rem" }}>
@@ -235,7 +235,7 @@ function KlusBewerken({ klus, kinderen, klaar, annuleer }: { klus: Klus | null; 
     if (error) setFout(errText(error)); else klaar();
   }
   async function weg() {
-    if (!klus || !window.confirm(`"${klus.titel}" verwijderen? Het zakgeld dat al verdiend is, blijft staan.`)) return;
+    if (!klus || !window.confirm(uiv("ui.ouder.klusjesouder.klus_verwijderen", { titel: klus.titel }))) return;
     const { error } = await supabase.rpc("klus_verwijderen", { p_id: klus.id });
     if (error) setFout(errText(error)); else klaar();
   }
@@ -301,7 +301,7 @@ function ZakgeldKind({ kind }: { kind: Kind }) {
   }
   async function bewaarWeek() {
     await rpc("zakgeld_weekgeld", { p_member_id: kind.id, p_week_cent: Math.min(naarCent(week), 5000), p_weekdag: dag },
-      naarCent(week) ? `Elke ${DAG_LANG[dag - 1]} komt er ${euro(naarCent(week))} bij.` : "Geen vast zakgeld meer.");
+      naarCent(week) ? uiv("ui.ouder.klusjesouder.elke_dag_komt_er_bij", { dag: DAG_LANG[dag - 1], bedrag: euro(naarCent(week)) }) : ui("ui.ouder.klusjesouder.geen_vast_zakgeld_meer"));
   }
   async function boek() {
     const cent = naarCent(bedrag);
@@ -362,7 +362,7 @@ function ZakgeldKind({ kind }: { kind: Kind }) {
     {pot.boekingen.length > 0 && <details style={{ marginTop: ".6rem" }}>
       <summary>{ui("ui.ouder.klusjesouder.laatste_boekingen")}</summary>
       {pot.boekingen.slice(0, 12).map((b) => <div key={b.id} className="sp-regel">
-        <span className="muted">{new Date(b.created_at).toLocaleDateString("nl-NL", { day: "numeric", month: "short" })}</span>
+        <span className="muted">{new Date(b.created_at).toLocaleDateString(datumTaal(), { day: "numeric", month: "short" })}</span>
         <span className="sp-oms">{b.soort === "verplaatst" ? uiv("ui.ouder.klusjesouder.verplaatst_a", { a: POT_NAAM[b.pot] }) : b.omschrijving ?? b.soort}{groot && b.soort !== "verplaatst" && <span className="sp-pot-label">{POT_NAAM[b.pot]}</span>}</span>
         <b className={b.bedrag_cent < 0 ? "min" : "plus"}>{euro(b.bedrag_cent)}</b>
       </div>)}
@@ -393,7 +393,7 @@ function Ouderbank({ kind, pot, bezig, rpc }: { kind: Kind; pot: Spaarpot; bezig
     {pct > 0 && <p className="muted" style={{ margin: ".2rem 0" }}>{uiv("ui.ouder.klusjesouder.met_wat_er_nu_in", { a: euro(voorbeeld) })}</p>}
     <div className="row">
       <button disabled={bezig} onClick={async () => { if (await rpc("zakgeld_rente", { p_member_id: kind.id, p_pct: pct, p_max_cent: Math.max(1, Math.min(naarCent(max) || 500, 10000)) },
-        pct ? `Ouderbank: ${pct}% rente per maand.` : "Geen rente meer.")) setOpen(false); }}>{ui("ui.ouder.klusjesouder.bewaar_2")}</button>
+        pct ? uiv("ui.ouder.klusjesouder.ouderbank_pct_rente", { pct }) : ui("ui.ouder.klusjesouder.geen_rente_meer"))) setOpen(false); }}>{ui("ui.ouder.klusjesouder.bewaar_2")}</button>
       <button className="secondary" onClick={() => setOpen(false)}>{ui("ui.ouder.klusjesouder.annuleer")}</button>
     </div>
   </div>;

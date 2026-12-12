@@ -538,7 +538,7 @@ function Speelveld(props: {
           <button className="opnieuw" onClick={props.onTerug}>{ui("ui.kind.games.pixels.pixels.nog_een_plaatje")}</button>
           <button className="secondary" onClick={opnieuw}>{ui("ui.kind.games.pixels.pixels.opnieuw_kleuren")}</button>
         </>}>
-          <span>{s.fouten === 0 ? ui("ui.kind.games.pixels.pixels.helemaal_zonder_foutjes_knap") : `${s.fouten} ${s.fouten === 1 ? "foutje" : "foutjes"} verbeterd. Goed gedaan!`}</span>
+          <span>{s.fouten === 0 ? ui("ui.kind.games.pixels.pixels.helemaal_zonder_foutjes_knap") : (s.fouten === 1 ? ui("ui.kind.games.pixels.pixels.een_foutje_verbeterd") : uiv("ui.kind.games.pixels.pixels.n_foutjes_verbeterd", { n: s.fouten }))}</span>
         </SpelKlaar>
       ) : (
         <div className="px-potjes" role="group" aria-label={ui("ui.kind.games.pixels.pixels.verfpotjes")}>
