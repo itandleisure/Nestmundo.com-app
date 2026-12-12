@@ -1,5 +1,6 @@
 import type { Session } from "@supabase/supabase-js";
 import { ui } from "./taalpakket";
+import { Capacitor } from "@capacitor/core";
 
 // Hulp voor gebruik zonder internet. Alleen gegevens van de eigen gebruiker blijven op dit toestel.
 
@@ -74,6 +75,7 @@ export function wisOffline() {
 
 // Service worker aanmelden, zodat de app ook zonder internet opent (alleen in de echte app, niet tijdens ontwikkelen).
 export function startOffline() {
-  if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return;
+  // In de Android/iOS-app zit alles al op het toestel en regelt appUpdate.ts nieuwe versies; daar geen service worker.
+  if (!import.meta.env.PROD || !("serviceWorker" in navigator) || Capacitor.isNativePlatform()) return;
   window.addEventListener("load", () => { navigator.serviceWorker.register("/sw.js").catch(() => {}); });
 }

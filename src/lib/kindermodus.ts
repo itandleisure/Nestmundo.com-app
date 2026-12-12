@@ -18,6 +18,7 @@ interface KindermodusPlugin {
   vraagOverAndereApps(): Promise<void>;
   zetAan(): Promise<void>;
   zetUit(): Promise<void>;
+  appInfo(): Promise<{ niveau: number }>;
 }
 
 export const Kindermodus = registerPlugin<KindermodusPlugin>("Kindermodus");

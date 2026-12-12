@@ -19,6 +19,12 @@ import android.provider.Settings;
  */
 final class Kindermodus {
 
+    /**
+     * Wat deze app van de telefoon kan. Moet gelijk lopen met NIVEAU in scripts/app-bundel.mjs: een nieuwe versie
+     * van de webapp met een hoger niveau wordt pas gebruikt na een update van de app in de winkel.
+     */
+    static final int NIVEAU = 1;
+
     private static final String PREFS = "nestmundo.kindermodus";
     private static final String AAN = "aan";
 

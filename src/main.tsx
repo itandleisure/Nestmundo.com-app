@@ -8,10 +8,12 @@ import "./styles.css";
 import { startUpdateControle } from "./lib/updates";
 import { startOffline } from "./lib/offline";
 import { laadTaalpakketten } from "./lib/taalpakket";
+import { startAppUpdates } from "./lib/appUpdate";
 
 startUpdateControle();
 startOffline();
 void laadTaalpakketten();
+void startAppUpdates();
 
 // Foto's en afbeeldingen in de app: geen rechtermuisknop-menu (opslaan, openen in nieuw venster, kopiëren)
 // en niet wegslepen naar het bureaublad. Een screenshot houdt dit niet tegen; daarvoor staat het logo op de foto's.

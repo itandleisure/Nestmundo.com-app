@@ -9,6 +9,7 @@
 
 import type { FaceDetector } from "@mediapipe/tasks-vision";
 import { ui } from "./taalpakket";
+import { webBestand } from "./webadres";
 
 export const MAX_ZIJDE = 1600;
 
@@ -87,9 +88,9 @@ function laadDetector(): Promise<FaceDetector> {
     detector = (async () => {
       const { FaceDetector } = await import("@mediapipe/tasks-vision");
       return FaceDetector.createFromOptions(
-        { wasmLoaderPath: "/gezichten/vision_wasm_internal.js", wasmBinaryPath: "/gezichten/vision_wasm_internal.wasm" },
+        { wasmLoaderPath: webBestand("/gezichten/vision_wasm_internal.js"), wasmBinaryPath: webBestand("/gezichten/vision_wasm_internal.wasm") },
         {
-          baseOptions: { modelAssetPath: "/gezichten/blaze_face_full_range.tflite", delegate: "CPU" },
+          baseOptions: { modelAssetPath: webBestand("/gezichten/blaze_face_full_range.tflite"), delegate: "CPU" },
           runningMode: "IMAGE",
           minDetectionConfidence: 0.35,
           minSuppressionThreshold: 0.3,

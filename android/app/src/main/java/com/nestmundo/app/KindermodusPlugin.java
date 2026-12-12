@@ -21,6 +21,14 @@ public class KindermodusPlugin extends Plugin {
         Kindermodus.startBewakerAlsAan(getContext());
     }
 
+    /** Welk niveau deze app heeft (voor updates zonder de winkel, zie src/lib/appUpdate.ts). */
+    @PluginMethod
+    public void appInfo(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("niveau", Kindermodus.NIVEAU);
+        call.resolve(r);
+    }
+
     @PluginMethod
     public void status(PluginCall call) {
         Context c = getContext();

@@ -34,7 +34,10 @@ jobs:
           npm run build
 
       - name: Webapp in het Android-project zetten
-        run: npx cap sync android
+        # Luisterverhalen en gezichtsherkenning haalt de app van de website (houdt de app klein).
+        run: |
+          rm -rf dist/verhalen dist/gezichten dist/app-bundel
+          npx cap sync android
 
       - name: Uploadsleutel klaarzetten
         id: sleutel
