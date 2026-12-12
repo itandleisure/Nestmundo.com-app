@@ -1,4 +1,4 @@
-import { vertaaldMet } from "../../../../lib/taalpakket";
+import { vertaald, vertaaldMet } from "../../../../lib/taalpakket";
 // Rebus: een plaatje plus letterwijzigingen geeft een nieuw woord (PEER met P=B wordt BEER).
 // De rebussen worden gemaakt uit de gedeelde woordenschat, dus in elke taal en elke keer anders.
 import type { AgeLevel } from "../../../../lib/ageLevel";
@@ -72,11 +72,7 @@ export function notatie(r: Rebus): string[] {
 
 // Uitleg om voor te lezen (kleuters en beginnende lezers).
 export function uitspraak(r: Rebus, taal: Taal): string {
-  const zin = {
-    nl: { dit: `Dit is: ${r.bron.tekst}.`, wat: "Wat wordt het?" },
-    en: { dit: `This is: ${r.bron.tekst}.`, wat: "What does it become?" },
-    es: { dit: `Esto es: ${r.bron.tekst}.`, wat: "¿Qué palabra sale?" },
-  }[taal];
+  const zin = { dit: vertaaldMet("spel.rebus.dit-is", { a: r.bron.tekst })[taal], wat: vertaald("spel.rebus.wat-wordt-het")[taal] };
   const delen = r.stappen.map((s) => {
     const l = (x: string) => x.toLowerCase();
     if (s.soort === "vervang") return vertaaldMet("spel.rebus.maak-van-de-een", { a: l(s.oud), b: l(s.nieuw) })[taal];

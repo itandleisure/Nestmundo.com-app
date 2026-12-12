@@ -5,6 +5,7 @@ import { opnameFormaat, type InspreekApi, type Opname, type Stem } from "../../l
 import { BOEKJES, type Boekje } from "../kind/voorlezen/boekjes";
 import Plaatje from "../kind/voorlezen/Plaatje";
 import Lezer from "../kind/voorlezen/Lezer";
+import { ui, uiv } from "../../lib/taalpakket";
 
 // Maximaal 10 minuten per opname. Een groot boek spreek je in per hoofdstuk of bladzijde.
 const MAX_MS = 10 * 60 * 1000;
@@ -84,7 +85,7 @@ export default function InspreekStudio({ api, ik, anderen, boven }: {
       setTijd(0);
       setOpnemer(o);
     } catch {
-      setFout("De microfoon kon niet aan. Tik op het slotje of de instellingen van je browser, sta de microfoon toe en probeer het opnieuw.");
+      setFout(ui("ui.ouder.inspreekstudio.de_microfoon_kon_niet_aan"));
     }
   }
 
@@ -94,14 +95,14 @@ export default function InspreekStudio({ api, ik, anderen, boven }: {
     const a = speler.current;
     if (!a) return;
     const u = o ? await api.url(o.bestand, o).catch(() => null) : nieuw?.url;
-    if (!u) { setFout("Afspelen lukte niet."); return; }
+    if (!u) { setFout(ui("ui.ouder.inspreekstudio.afspelen_lukte_niet")); return; }
     a.src = u;
-    a.play().catch(() => setFout("Afspelen lukte niet."));
+    a.play().catch(() => setFout(ui("ui.ouder.inspreekstudio.afspelen_lukte_niet")));
   }
 
   async function bewaar() {
     if (!nieuw || !boek) return;
-    setBezig("Bewaren…"); setFout("");
+    setBezig(ui("ui.ouder.inspreekstudio.bewaren")); setFout("");
     const origineel = boek.bladzijden[pagina].tekst;
     const tekst = eigenModus && eigenTekst.trim() !== origineel ? eigenTekst.trim() : null;
     try {
@@ -111,14 +112,14 @@ export default function InspreekStudio({ api, ik, anderen, boven }: {
       await herlaad();
       if (pagina + 1 < boek.bladzijden.length) setPagina(pagina + 1);
     } catch (e) {
-      setFout(e instanceof Error && e.message !== "link" ? e.message : "Bewaren lukte niet. Probeer het nog eens.");
+      setFout(e instanceof Error && e.message !== "link" ? e.message : ui("ui.ouder.inspreekstudio.bewaren_lukte_niet_probeer_het"));
     } finally { setBezig(""); }
   }
 
   async function weg(o: Opname) {
-    setBezig("Weghalen…"); setFout("");
+    setBezig(ui("ui.ouder.inspreekstudio.weghalen")); setFout("");
     try { await api.wis(o); await herlaad(); setZeker(false); }
-    catch { setFout("Weghalen lukte niet."); }
+    catch { setFout(ui("ui.ouder.inspreekstudio.weghalen_lukte_niet")); }
     finally { setBezig(""); }
   }
 
@@ -140,60 +141,59 @@ export default function InspreekStudio({ api, ik, anderen, boven }: {
     const toonTekst = eigenModus ? eigenTekst : blad.tekst;
     return (
       <div className="wrap">
-        <p><button className="link" onClick={() => { stop(); naarPagina(0); setBoek(null); }}>← Alle boekjes</button></p>
+        <p><button className="link" onClick={() => { stop(); naarPagina(0); setBoek(null); }}>{ui("ui.ouder.inspreekstudio.alle_boekjes")}</button></p>
         <h1 style={{ marginBottom: ".2rem" }}>{boek.titel}</h1>
-        <p className="muted" style={{ marginTop: 0 }}>Bladzijde {pagina + 1} van {boek.bladzijden.length} · {klaar.size} ingesproken</p>
+        <p className="muted" style={{ marginTop: 0 }}>{uiv("ui.ouder.inspreekstudio.bladzijde_a_van_length_size", { a: pagina + 1, length: boek.bladzijden.length, size: klaar.size })}</p>
         <div className="insp-paginas">
           {boek.bladzijden.map((_, p) => (
             <button key={p} className={`${klaar.has(p) ? "klaar" : ""} ${p === pagina ? "nu" : ""}`} onClick={() => naarPagina(p)}
-              aria-label={`Bladzijde ${p + 1}${klaar.has(p) ? " (ingesproken)" : ""}`}>{p + 1}</button>
+              aria-label={uiv("ui.ouder.inspreekstudio.bladzijde_ab", { a: p + 1, b: klaar.has(p) ? " (ingesproken)" : "" })}>{p + 1}</button>
           ))}
         </div>
         <Plaatje p={blad.plaatje} klein />
 
         <div className="row" style={{ gap: ".4rem", margin: ".7rem 0 0" }}>
-          <button className={`chip ${!eigenModus ? "on" : ""}`} disabled={!!opnemer} onClick={() => setEigenModus(false)}>📖 Tekst van het boekje</button>
-          <button className={`chip ${eigenModus ? "on" : ""}`} disabled={!!opnemer} onClick={() => setEigenModus(true)}>✏️ Op mijn eigen manier</button>
+          <button className={`chip ${!eigenModus ? "on" : ""}`} disabled={!!opnemer} onClick={() => setEigenModus(false)}>{ui("ui.ouder.inspreekstudio.tekst_van_het_boekje")}</button>
+          <button className={`chip ${eigenModus ? "on" : ""}`} disabled={!!opnemer} onClick={() => setEigenModus(true)}>{ui("ui.ouder.inspreekstudio.op_mijn_eigen_manier")}</button>
         </div>
         {eigenModus && !opnemer ? <>
           <textarea className="insp-tekst" value={eigenTekst} maxLength={800} onChange={(e) => setEigenTekst(e.target.value)}
-            aria-label="Jouw eigen tekst" style={{ width: "100%", minHeight: 110 }} />
-          <p className="muted" style={{ marginTop: "-.4rem" }}>Pas de tekst aan, of maak hem leeg en vertel het helemaal zelf.
-            Het kind ziet jouw tekst als jij voorleest.</p>
+            aria-label={ui("ui.ouder.inspreekstudio.jouw_eigen_tekst")} style={{ width: "100%", minHeight: 110 }} />
+          <p className="muted" style={{ marginTop: "-.4rem" }}>{ui("ui.ouder.inspreekstudio.pas_de_tekst_aan_of")}</p>
         </> : toonTekst
           ? <p className="insp-tekst">{toonTekst}</p>
-          : <p className="insp-tekst muted">Vertel bij dit plaatje wat jij wilt. Het kind ziet alleen het plaatje.</p>}
+          : <p className="insp-tekst muted">{ui("ui.ouder.inspreekstudio.vertel_bij_dit_plaatje_wat")}</p>}
 
         <div className="insp-knoppen">
           {opnemer ? (
-            <button className="insp-rec bezig" onClick={stop}>⏹ Stop ({Math.floor(sec / 60)}:{String(sec % 60).padStart(2, "0")})</button>
+            <button className="insp-rec bezig" onClick={stop}>{uiv("ui.ouder.inspreekstudio.stop_a_b", { a: Math.floor(sec / 60), b: String(sec % 60).padStart(2, "0") })}</button>
           ) : nieuw ? <>
-            <button className="secondary" onClick={() => luister()}>▶️ Luister</button>
-            <button className="secondary" onClick={start}>🔁 Opnieuw</button>
-            <button style={{ background: "var(--groen)" }} disabled={!!bezig} onClick={bewaar}>✅ Bewaren</button>
+            <button className="secondary" onClick={() => luister()}>{ui("ui.ouder.inspreekstudio.luister")}</button>
+            <button className="secondary" onClick={start}>{ui("ui.ouder.inspreekstudio.opnieuw")}</button>
+            <button style={{ background: "var(--groen)" }} disabled={!!bezig} onClick={bewaar}>{ui("ui.ouder.inspreekstudio.bewaren_2")}</button>
           </> : huidige ? <>
-            <button className="secondary" onClick={() => luister(huidige)}>▶️ Luister</button>
-            <button className="insp-rec" onClick={start}>🎙️ Opnieuw inspreken</button>
+            <button className="secondary" onClick={() => luister(huidige)}>{ui("ui.ouder.inspreekstudio.luister")}</button>
+            <button className="insp-rec" onClick={start}>{ui("ui.ouder.inspreekstudio.opnieuw_inspreken")}</button>
             {zeker
-              ? <button className="secondary" style={{ color: "var(--rood)" }} disabled={!!bezig} onClick={() => weg(huidige)}>Ja, weghalen</button>
-              : <button className="secondary" onClick={() => setZeker(true)} aria-label="Opname weghalen">🗑️</button>}
+              ? <button className="secondary" style={{ color: "var(--rood)" }} disabled={!!bezig} onClick={() => weg(huidige)}>{ui("ui.ouder.inspreekstudio.ja_weghalen")}</button>
+              : <button className="secondary" onClick={() => setZeker(true)} aria-label={ui("ui.ouder.inspreekstudio.opname_weghalen")}>🗑️</button>}
           </> : (
-            <button className="insp-rec" onClick={start}>🎙️ Opnemen</button>
+            <button className="insp-rec" onClick={start}>{ui("ui.ouder.inspreekstudio.opnemen")}</button>
           )}
         </div>
-        {huidige && !nieuw && !opnemer && <p className="ok">✓ Deze bladzijde heb je ingesproken.</p>}
-        {opnemer && <p className="muted">Lees rustig voor. Druk op stop als je klaar bent. Na 10 minuten stopt de opname vanzelf.</p>}
-        {nieuw && !bezig && <p className="muted">Goed zo? Druk op Bewaren. Dan ga je door naar de volgende bladzijde.</p>}
+        {huidige && !nieuw && !opnemer && <p className="ok">{ui("ui.ouder.inspreekstudio.deze_bladzijde_heb_je_ingesproken")}</p>}
+        {opnemer && <p className="muted">{ui("ui.ouder.inspreekstudio.lees_rustig_voor_druk_op")}</p>}
+        {nieuw && !bezig && <p className="muted">{ui("ui.ouder.inspreekstudio.goed_zo_druk_op_bewaren")}</p>}
         {bezig && <p className="muted">{bezig}</p>}
         {fout && <div className="error">{fout}</div>}
         <audio ref={speler} />
 
         <div className="row" style={{ justifyContent: "space-between", marginTop: "1rem" }}>
-          <button className="secondary" disabled={pagina === 0 || !!opnemer} onClick={() => naarPagina(pagina - 1)}>← Vorige</button>
-          <button className="secondary" disabled={pagina + 1 >= boek.bladzijden.length || !!opnemer} onClick={() => naarPagina(pagina + 1)}>Volgende →</button>
+          <button className="secondary" disabled={pagina === 0 || !!opnemer} onClick={() => naarPagina(pagina - 1)}>{ui("ui.ouder.inspreekstudio.vorige")}</button>
+          <button className="secondary" disabled={pagina + 1 >= boek.bladzijden.length || !!opnemer} onClick={() => naarPagina(pagina + 1)}>{ui("ui.ouder.inspreekstudio.volgende")}</button>
         </div>
         {klaar.size > 0 && <p style={{ marginTop: "1rem" }}>
-          <button onClick={() => { stop(); setLuisterAlles(true); }}>📖 Bekijk het boekje met jouw stem</button>
+          <button onClick={() => { stop(); setLuisterAlles(true); }}>{ui("ui.ouder.inspreekstudio.bekijk_het_boekje_met_jouw")}</button>
         </p>}
       </div>
     );
@@ -218,8 +218,8 @@ export default function InspreekStudio({ api, ik, anderen, boven }: {
                   <Plaatje p={b.bladzijden[0].plaatje} klein />
                   <span>
                     <strong>{b.titel}</strong>
-                    <span className="muted">{n === 0 ? `${b.bladzijden.length} bladzijden` : n >= b.bladzijden.length ? "✅ Helemaal ingesproken" : `${n} van ${b.bladzijden.length} ingesproken`}</span>
-                    {ook.length > 0 && <span className="muted" style={{ display: "block" }}>Ook: {ook.join(", ")}</span>}
+                    <span className="muted">{n === 0 ? `${b.bladzijden.length} bladzijden` : n >= b.bladzijden.length ? ui("ui.ouder.inspreekstudio.helemaal_ingesproken") : `${n} van ${b.bladzijden.length} ingesproken`}</span>
+                    {ook.length > 0 && <span className="muted" style={{ display: "block" }}>{uiv("ui.ouder.inspreekstudio.ook_a", { a: ook.join(", ") })}</span>}
                   </span>
                 </button>
               );

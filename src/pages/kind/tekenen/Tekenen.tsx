@@ -14,6 +14,7 @@ import Scene from "./Scene";
 import { knipUit, laadCanvas } from "./uitknippen";
 import Welkom from "../../../huisstijl/Welkom";
 import { VakIcoon } from "../../../huisstijl/Iconen";
+import { ui } from "../../../lib/taalpakket";
 
 type Fase = "kijk" | "jij";
 
@@ -56,7 +57,7 @@ export default function Tekenen() {
     const duur = tekenDuur(huidig.lijnen.length, huidig.vol?.length ?? 0);
     const t = setTimeout(() => {
       setFase("jij");
-      if (huidig.lijnen.length) speak("Teken jij het nu na. Klaar? Druk dan op de groene knop.", "nl");
+      if (huidig.lijnen.length) speak(ui("ui.kind.tekenen.tekenen.teken_jij_het_nu_na"), "nl");
     }, Math.max(duur, 1.5) * 1000);
     return () => clearTimeout(t);
   }, [les, stap, herhaal, foto]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -65,31 +66,31 @@ export default function Tekenen() {
   function stoppen() { stilte(); setLes(null); setFoto(false); }
   function volgende() {
     if (stap + 1 < stappen.length) setStap(stap + 1);
-    else { setFoto(true); speak("Klaar! Maak nu een foto van je tekening.", "nl"); }
+    else { setFoto(true); speak(ui("ui.kind.tekenen.tekenen.klaar_maak_nu_een_foto"), "nl"); }
   }
 
   async function fotoGekozen(file?: File) {
     if (!file || !les || !member) return;
-    setFout(""); setBezig("Even kijken naar je tekening…");
+    setFout(""); setBezig(ui("ui.kind.tekenen.tekenen.even_kijken_naar_je_tekening"));
     try {
       const { canvas, blob } = await maakTekeningFoto(file);
       const src = les.uitknippen ? knipUit(canvas) : canvas.toDataURL("image/jpeg", 0.85);
       let tekst: string | undefined;
-      if (preview) tekst = "Je kijkt mee: deze tekening wordt niet verstuurd.";
+      if (preview) tekst = ui("ui.kind.tekenen.tekenen.je_kijkt_mee_deze_tekening");
       else {
-        setBezig("Versturen naar papa en mama…");
+        setBezig(ui("ui.kind.tekenen.tekenen.versturen_naar_papa_en_mama"));
         try {
           await stuurTekening(member.family_id, member.id, les.id, band, blob);
-          tekst = "Verstuurd naar papa en mama! 📬";
+          tekst = ui("ui.kind.tekenen.tekenen.verstuurd_naar_papa_en_mama");
         } catch (e) {
-          tekst = e instanceof Error ? e.message : "Versturen lukte niet.";
+          tekst = e instanceof Error ? e.message : ui("ui.kind.tekenen.tekenen.versturen_lukte_niet");
         }
       }
       setLevend({ les, src, tekst });
       speak(les.klaar, "nl");
       setLes(null); setFoto(false);
     } catch (e) {
-      setFout(e instanceof Error ? e.message : "Die foto lukte niet. Probeer het nog eens.");
+      setFout(e instanceof Error ? e.message : ui("ui.kind.tekenen.tekenen.die_foto_lukte_niet_probeer"));
     } finally {
       setBezig("");
       if (invoer.current) invoer.current.value = "";
@@ -100,13 +101,13 @@ export default function Tekenen() {
     const l = lesById(t.les);
     const url = links[t.bestand];
     if (!l || !url) return;
-    setBezig("Even laden…");
+    setBezig(ui("ui.kind.tekenen.tekenen.even_laden"));
     try {
       const c = await laadCanvas(url);
       setLevend({ les: l, src: l.uitknippen ? knipUit(c) : url });
       speak(l.klaar, "nl");
     } catch {
-      setFout("Deze tekening kon niet worden geladen.");
+      setFout(ui("ui.kind.tekenen.tekenen.deze_tekening_kon_niet_worden"));
     } finally { setBezig(""); }
   }
 
@@ -116,8 +117,8 @@ export default function Tekenen() {
       <Scene soort={levend.les.scene} src={levend.src} lesId={levend.les.id} />
       {levend.tekst && <p className="ok" style={{ display: "inline-block", marginTop: "1rem" }}>{levend.tekst}</p>}
       <div className="les-knoppen">
-        <button className="terra" onClick={() => setLevend(null)}>🎨 Nog een tekening</button>
-        <Link className="btn secondary" to="/kind/leren">Klaar</Link>
+        <button className="terra" onClick={() => setLevend(null)}>{ui("ui.kind.tekenen.tekenen.nog_een_tekening")}</button>
+        <Link className="btn secondary" to="/kind/leren">{ui("ui.kind.tekenen.tekenen.klaar")}</Link>
       </div>
     </div>
   );
@@ -125,17 +126,17 @@ export default function Tekenen() {
   if (les && foto) return (
     <div className="wrap" style={{ textAlign: "center" }}>
       <GameHeader onStop={stoppen} step={stappen.length} total={stappen.length + 1} />
-      <h1>📷 Maak een foto van je tekening</h1>
-      <p className="les-zeg">Leg je tekening op tafel en houd de tablet recht erboven. Zorg dat je alleen het papier ziet.</p>
+      <h1>{ui("ui.kind.tekenen.tekenen.maak_een_foto_van_je")}</h1>
+      <p className="les-zeg">{ui("ui.kind.tekenen.tekenen.leg_je_tekening_op_tafel")}</p>
       <LesTekening les={les} band={band} klein />
       <input ref={invoer} type="file" accept="image/*" capture="environment" hidden onChange={(e) => fotoGekozen(e.target.files?.[0])} />
       <div className="les-knoppen">
-        <button className="terra" disabled={!!bezig} onClick={() => invoer.current?.click()}>📷 Maak een foto</button>
-        <button className="secondary" disabled={!!bezig} onClick={() => setFoto(false)}>← Terug</button>
+        <button className="terra" disabled={!!bezig} onClick={() => invoer.current?.click()}>{ui("ui.kind.tekenen.tekenen.maak_een_foto")}</button>
+        <button className="secondary" disabled={!!bezig} onClick={() => setFoto(false)}>{ui("ui.kind.tekenen.tekenen.terug")}</button>
       </div>
       {bezig && <p className="les-wacht">{bezig}</p>}
       {fout && <div className="error">{fout}</div>}
-      {preview && <p className="muted">Je kijkt mee als ouder: de foto wordt niet verstuurd.</p>}
+      {preview && <p className="muted">{ui("ui.kind.tekenen.tekenen.je_kijkt_mee_als_ouder")}</p>}
     </div>
   );
 
@@ -144,29 +145,29 @@ export default function Tekenen() {
       <GameHeader onStop={stoppen} step={stap} total={stappen.length + 1} right={<span>{les.emoji}</span>} />
       <LesTekening les={les} band={band} tot={stap} animeer sleutel={herhaal * 100 + stap} />
       <p className="les-zeg">
-        <button className="link" aria-label="Nog eens voorlezen" onClick={() => speak(huidig.zeg, "nl")}>🔊</button> {huidig.zeg}
+        <button className="link" aria-label={ui("ui.kind.tekenen.tekenen.nog_eens_voorlezen")} onClick={() => speak(huidig.zeg, "nl")}>🔊</button> {huidig.zeg}
       </p>
       {fase === "kijk"
-        ? <p className="les-wacht"><span className="teken-potlood">✏️</span> Kijk goed hoe het gaat…</p>
+        ? <p className="les-wacht"><span className="teken-potlood">✏️</span>{" "}{ui("ui.kind.tekenen.tekenen.kijk_goed_hoe_het_gaat")}</p>
         : <>
-          {huidig.lijnen.length > 0 && <p className="les-wacht">Nu jij! Teken het na op je papier.</p>}
+          {huidig.lijnen.length > 0 && <p className="les-wacht">{ui("ui.kind.tekenen.tekenen.nu_jij_teken_het_na")}</p>}
           <div className="les-knoppen">
-            <button className="secondary" onClick={() => setHerhaal((h) => h + 1)}>🔁 Nog eens kijken</button>
-            {stap > 0 && <button className="secondary" onClick={() => setStap(stap - 1)}>← Vorige</button>}
+            <button className="secondary" onClick={() => setHerhaal((h) => h + 1)}>{ui("ui.kind.tekenen.tekenen.nog_eens_kijken")}</button>
+            {stap > 0 && <button className="secondary" onClick={() => setStap(stap - 1)}>{ui("ui.kind.tekenen.tekenen.vorige")}</button>}
             <button style={{ background: "var(--groen)" }} onClick={volgende}>
-              {stap + 1 < stappen.length ? "✅ Klaar! Volgende stap" : "✅ Mijn tekening is klaar"}</button>
+              {stap + 1 < stappen.length ? ui("ui.kind.tekenen.tekenen.klaar_volgende_stap") : ui("ui.kind.tekenen.tekenen.mijn_tekening_is_klaar")}</button>
           </div>
         </>}
     </div>
   );
 
-  const statusTekst = (t: Tekening) => t.status === "nieuw" ? "⏳ Papa of mama kijkt nog"
+  const statusTekst = (t: Tekening) => t.status === "nieuw" ? ui("ui.kind.tekenen.tekenen.papa_of_mama_kijkt_nog")
     : [t.minuten ? `+${t.minuten} min` : "", t.sterren ? `+${t.sterren} ⭐` : "", t.bericht ? `“${t.bericht}”` : "🎉"].filter(Boolean).join(" ");
 
   return (
     <div className="wrap">
-      <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind/leren">← Terug</Link></p>
-      <Welkom tekst="Wat wil je tekenen?" sub="Pak een papier en een potlood. Ik teken het stap voor stap voor, en jij tekent het na!"
+      <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind/leren">{ui("ui.kind.tekenen.tekenen.terug")}</Link></p>
+      <Welkom tekst={ui("ui.kind.tekenen.tekenen.wat_wil_je_tekenen")} sub={ui("ui.kind.tekenen.tekenen.pak_een_papier_en_een")}
         rechts={<VakIcoon naam="tekenen" size={64} />} />
       <div className="tiles">
         {lessenVoor(band).map((l) => (
@@ -179,17 +180,17 @@ export default function Tekenen() {
       {bezig && <p className="les-wacht">{bezig}</p>}
       {fout && <div className="error">{fout}</div>}
       {mijn.length > 0 && <>
-        <h2 style={{ marginTop: "1.5rem" }}>Mijn tekeningen</h2>
+        <h2 style={{ marginTop: "1.5rem" }}>{ui("ui.kind.tekenen.tekenen.mijn_tekeningen")}</h2>
         <div className="tekening-grid">
           {mijn.map((t) => (
             <button key={t.id} className="tekening-kaart" onClick={() => bekijk(t)}>
-              {links[t.bestand] ? <img src={links[t.bestand]} alt={lesById(t.les)?.naam ?? "Tekening"} /> : <span className="big-emoji">{lesById(t.les)?.emoji}</span>}
+              {links[t.bestand] ? <img src={links[t.bestand]} alt={lesById(t.les)?.naam ?? ui("ui.kind.tekenen.tekenen.tekening")} /> : <span className="big-emoji">{lesById(t.les)?.emoji}</span>}
               <span className="tekening-status">{statusTekst(t)}</span>
             </button>
           ))}
         </div>
       </>}
-      <p style={{ marginTop: "1rem" }}><Link to="/kind/tekenboek">📒 Ons tekenboek bekijken</Link></p>
+      <p style={{ marginTop: "1rem" }}><Link to="/kind/tekenboek">{ui("ui.kind.tekenen.tekenen.ons_tekenboek_bekijken")}</Link></p>
     </div>
   );
 }

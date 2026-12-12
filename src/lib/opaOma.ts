@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { functionsUrl, publishableKey, supabase } from "./supabase";
 import { LEARN_SUBJECTS } from "./sections";
 import type { BelSpelId as SamenSpelId, Speler } from "../../supabase/functions/_shared/samen/index.ts";
+import { ui } from "./taalpakket";
 
 export interface Contact { id: string; naam: string; avatar: string; bellen: boolean; leren: boolean }
 export interface Tegoed { gebruikt: number; max: number; over: number }
@@ -23,8 +24,8 @@ export interface Kleinkind {
 }
 export type Groet = "duim" | "hart" | "ster" | "knuffel" | "speeltijd" | "sticker";
 export const GROETEN: { id: Exclude<Groet, "speeltijd" | "sticker">; teken: string; naam: string }[] = [
-  { id: "duim", teken: "👍", naam: "Duimpje" }, { id: "hart", teken: "❤️", naam: "Hartje" },
-  { id: "ster", teken: "⭐", naam: "Ster" }, { id: "knuffel", teken: "🤗", naam: "Knuffel" },
+  { id: "duim", teken: "👍", naam: ui("ui.lib.opaoma.duimpje") }, { id: "hart", teken: "❤️", naam: ui("ui.lib.opaoma.hartje") },
+  { id: "ster", teken: "⭐", naam: ui("ui.lib.opaoma.ster") }, { id: "knuffel", teken: "🤗", naam: ui("ui.lib.opaoma.knuffel") },
 ];
 export const groetTeken = (s: Groet) => (s === "speeltijd" ? "⏰" : s === "sticker" ? "🏅" : GROETEN.find((g) => g.id === s)?.teken ?? "💛");
 
@@ -43,7 +44,7 @@ export async function opaOma<T>(wie: Wie, body: Record<string, unknown>): Promis
     body: JSON.stringify({ ...wie, ...body }),
   });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(j.error ?? "Dat lukte niet. Is er internet?"), { status: r.status });
+  if (!r.ok) throw Object.assign(new Error(j.error ?? ui("ui.lib.opaoma.dat_lukte_niet_is_er")), { status: r.status });
   return j as T;
 }
 

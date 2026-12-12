@@ -7,6 +7,7 @@ import TopBar from "../../components/TopBar";
 import { groetTeken, uren, type Groet, type Tegoed } from "../../lib/opaOma";
 import { errText, supabase } from "../../lib/supabase";
 import "../../components/belscherm.css";
+import { ui, uiv } from "../../lib/taalpakket";
 
 interface Beheer {
   opas: { id: string; naam: string; avatar: string; account: boolean; link: boolean }[];
@@ -24,7 +25,7 @@ export function opaLinkTekst(naam: string, url: string) {
   return `Hoi ${naam}! Met deze link kun je met de kinderen bellen (met een spelletje erbij), zien wat ze leren en ze een duimpje sturen. `
     + `Ook kun je een verhaaltje voorlezen:\n${url}\n\n`
     + "Je hebt geen account nodig. De eerste keer bellen vraagt je telefoon of de camera en microfoon aan mogen: kies Toestaan. "
-    + "Deze link is alleen voor jou, stuur hem niet door.";
+    + ui("ui.ouder.opaomaouder.deze_link_is_alleen_voor");
 }
 
 export default function OpaOmaOuder() {
@@ -62,102 +63,95 @@ export default function OpaOmaOuder() {
     setBezig(true); setFout("");
     const { data, error } = await supabase.rpc("maak_voorlees_gastlink", { p_naam: wie, p_avatar: avatar, p_member_id: memberId });
     setBezig(false);
-    if (error) { setFout(error.message.includes("naam") ? "Vul een naam in." : error.message.includes("genoeg") ? "Je hebt vandaag al genoeg links gemaakt." : "De link maken lukte niet."); return; }
+    if (error) { setFout(error.message.includes("naam") ? ui("ui.ouder.opaomaouder.vul_een_naam_in") : error.message.includes("genoeg") ? ui("ui.ouder.opaomaouder.je_hebt_vandaag_al_genoeg") : ui("ui.ouder.opaomaouder.de_link_maken_lukte_niet")); return; }
     setLink({ naam: wie, url: `${webOrigin}/opa/${(data as { token: string }).token}` });
     setNieuw(false); setNaam("");
     laad();
   }
 
-  if (!b) return <><TopBar /><div className="wrap">{fout ? <div className="error">{fout}</div> : <p className="muted">Even laden…</p>}</div></>;
+  if (!b) return <><TopBar /><div className="wrap">{fout ? <div className="error">{fout}</div> : <p className="muted">{ui("ui.ouder.opaomaouder.even_laden")}</p>}</div></>;
   const pct = Math.min(100, Math.round((b.tegoed.gebruikt / b.tegoed.max) * 100));
 
   return <>
     <TopBar />
     <div className="wrap">
-      <p><Link to="/">← Terug</Link></p>
-      <h1>👵 Familie en vrienden</h1>
+      <p><Link to="/">{ui("ui.ouder.opaomaouder.terug")}</Link></p>
+      <h1>{ui("ui.ouder.opaomaouder.familie_en_vrienden")}</h1>
       <div className="card">
-        <p style={{ marginTop: 0 }}>Opa en oma, maar ook een oom, tante, peetoom of een vriend van de familie kunnen met de kinderen <strong>videobellen en tijdens het bellen samen een spelletje doen</strong>,
-          zien wat de kinderen deze week hebben geleerd en ze een <strong>duimpje, hartje, ster of knuffel</strong> sturen, of wat extra speeltijd.</p>
-        <p className="muted" style={{ marginBottom: 0 }}>Jij bepaalt per kind wat mag; alles staat eerst uit. Zij zien alleen welke vakken
-          er geoefend zijn en hoe vaak, geen antwoorden of fouten. Er wordt niets opgenomen en er is geen chat. Jij ziet hieronder wie wanneer belde.</p>
+        <p style={{ marginTop: 0 }}>{ui("ui.ouder.opaomaouder.opa_en_oma_maar_ook")}{" "}<strong>{ui("ui.ouder.opaomaouder.videobellen_en_tijdens_het_bellen")}</strong>{ui("ui.ouder.opaomaouder.zien_wat_de_kinderen_deze")}{" "}<strong>{ui("ui.ouder.opaomaouder.duimpje_hartje_ster_of_knuffel")}</strong>{" "}{ui("ui.ouder.opaomaouder.sturen_of_wat_extra_speeltijd")}</p>
+        <p className="muted" style={{ marginBottom: 0 }}>{ui("ui.ouder.opaomaouder.jij_bepaalt_per_kind_wat")}</p>
       </div>
 
       {fout && <div className="error">{fout}</div>}
 
       {link && <div className="ok" style={{ color: "var(--ink)" }}>
-        <p style={{ marginTop: 0 }}><strong>De link voor {link.naam} staat klaar.</strong> Stuur hem nu door: hij is alleen nu te zien.
-          Een eerdere link van {link.naam} werkt niet meer.</p>
+        <p style={{ marginTop: 0 }}><strong>{uiv("ui.ouder.opaomaouder.de_link_voor_naam_staat", { naam: link.naam })}</strong>{" "}{uiv("ui.ouder.opaomaouder.stuur_hem_nu_door_hij", { naam: link.naam })}</p>
         <p style={{ wordBreak: "break-all", fontSize: ".85rem" }}>{link.url}</p>
         <div className="row" style={{ gap: ".4rem" }}>
           <a className="btn" style={{ background: "#25d366" }} target="_blank" rel="noreferrer"
-            href={`https://wa.me/?text=${encodeURIComponent(opaLinkTekst(link.naam, link.url))}`}>💬 Stuur via WhatsApp</a>
-          {"share" in navigator && <button className="secondary" onClick={() => navigator.share({ text: opaLinkTekst(link.naam, link.url) }).catch(() => {})}>📤 Delen</button>}
+            href={`https://wa.me/?text=${encodeURIComponent(opaLinkTekst(link.naam, link.url))}`}>{ui("ui.ouder.opaomaouder.stuur_via_whatsapp")}</a>
+          {"share" in navigator && <button className="secondary" onClick={() => navigator.share({ text: opaLinkTekst(link.naam, link.url) }).catch(() => {})}>{ui("ui.ouder.opaomaouder.delen")}</button>}
         </div>
       </div>}
 
-      {!b.kinderen.length && <div className="card"><p style={{ margin: 0 }}>Voeg eerst een kind toe.</p></div>}
+      {!b.kinderen.length && <div className="card"><p style={{ margin: 0 }}>{ui("ui.ouder.opaomaouder.voeg_eerst_een_kind_toe")}</p></div>}
 
       {b.opas.map((o) => <div key={o.id} className="card">
         <div className="row" style={{ justifyContent: "space-between" }}>
           <h2 style={{ margin: 0 }}>{o.avatar} {o.naam}</h2>
-          <span className="muted">{o.account ? "Logt in met een account" : o.link ? "Heeft een werkende link" : "Nog geen werkende link"}</span>
+          <span className="muted">{o.account ? ui("ui.ouder.opaomaouder.logt_in_met_een_account") : o.link ? ui("ui.ouder.opaomaouder.heeft_een_werkende_link") : ui("ui.ouder.opaomaouder.nog_geen_werkende_link")}</span>
         </div>
         {b.kinderen.map((k) => {
           const t = toegang(o.id, k.id);
           return <div key={k.id} style={{ borderTop: "1px solid var(--lijn)", marginTop: ".5rem", paddingTop: ".4rem" }}>
             <strong>{k.avatar} {k.naam}</strong>
-            <label className="oo-schakel"><input type="checkbox" checked={t.bellen} onChange={(e) => zet(o.id, k.id, { bellen: e.target.checked })} />
-              📞 Bellen met {o.naam} (met spelletjes)</label>
-            <label className="oo-schakel"><input type="checkbox" checked={t.leren} onChange={(e) => zet(o.id, k.id, { leren: e.target.checked })} />
-              ⭐ {o.naam} ziet wat {k.naam} leert en mag iets sturen</label>
+            <label className="oo-schakel"><input type="checkbox" checked={t.bellen} onChange={(e) => zet(o.id, k.id, { bellen: e.target.checked })} />{uiv("ui.ouder.opaomaouder.bellen_met_naam_met_spelletjes", { naam: o.naam })}</label>
+            <label className="oo-schakel"><input type="checkbox" checked={t.leren} onChange={(e) => zet(o.id, k.id, { leren: e.target.checked })} />{uiv("ui.ouder.opaomaouder.naam_ziet_wat_naam2_leert", { naam: o.naam, naam2: k.naam })}</label>
           </div>;
         })}
         {!o.account && <button className="secondary" style={{ marginTop: ".6rem" }} disabled={bezig} onClick={() => maakLink(o.id, o.naam)}>
-          🔗 {o.link ? "Nieuwe link sturen" : "Link maken"}</button>}
+          🔗 {o.link ? ui("ui.ouder.opaomaouder.nieuwe_link_sturen") : ui("ui.ouder.opaomaouder.link_maken")}</button>}
       </div>)}
 
       <div className="card">
         {nieuw ? <>
-          <label>Naam (zo ziet het kind het)<input type="text" value={naam} maxLength={40} placeholder="Bijvoorbeeld Oma Ria of Tante Ans" onChange={(e) => setNaam(e.target.value)} /></label>
+          <label>{ui("ui.ouder.opaomaouder.naam_zo_ziet_het_kind")}<input type="text" value={naam} maxLength={40} placeholder={ui("ui.ouder.opaomaouder.bijvoorbeeld_oma_ria_of_tante")} onChange={(e) => setNaam(e.target.value)} /></label>
           <div className="row" style={{ gap: ".4rem", margin: ".5rem 0" }}>
             {AVATARS.map((a) => <button key={a} className={`chip ${avatar === a ? "on" : ""}`} style={{ fontSize: "1.4rem" }} onClick={() => setAvatar(a)}>{a}</button>)}
           </div>
           <div className="row" style={{ gap: ".4rem" }}>
-            <button disabled={bezig || !naam.trim()} onClick={() => maakLink(null, naam.trim())}>Link maken</button>
-            <button className="secondary" onClick={() => setNieuw(false)}>Annuleren</button>
+            <button disabled={bezig || !naam.trim()} onClick={() => maakLink(null, naam.trim())}>{ui("ui.ouder.opaomaouder.link_maken")}</button>
+            <button className="secondary" onClick={() => setNieuw(false)}>{ui("ui.ouder.opaomaouder.annuleren")}</button>
           </div>
         </> : <>
-          <button onClick={() => { setNieuw(true); setLink(null); }}>➕ Iemand toevoegen (met een link)</button>
-          <p className="muted" style={{ marginBottom: 0 }}>Met een link is geen account nodig. Liever met een eigen account?
-            Gebruik <Link to="/uitnodigen">Uitnodigen</Link>.</p>
+          <button onClick={() => { setNieuw(true); setLink(null); }}>{ui("ui.ouder.opaomaouder.iemand_toevoegen_met_een_link")}</button>
+          <p className="muted" style={{ marginBottom: 0 }}>{ui("ui.ouder.opaomaouder.met_een_link_is_geen")}{" "}<Link to="/uitnodigen">{ui("ui.ouder.opaomaouder.uitnodigen")}</Link>.</p>
         </>}
       </div>
 
       {b.kinderen.length > 0 && <div className="card">
-        <h2 style={{ marginTop: 0 }}>⏰ Extra speeltijd van familie en vrienden</h2>
-        <p className="muted" style={{ marginTop: 0 }}>Hoeveel minuten zij samen per dag extra mogen geven.</p>
+        <h2 style={{ marginTop: 0 }}>{ui("ui.ouder.opaomaouder.extra_speeltijd_van_familie_en")}</h2>
+        <p className="muted" style={{ marginTop: 0 }}>{ui("ui.ouder.opaomaouder.hoeveel_minuten_zij_samen_per")}</p>
         {b.kinderen.map((k) => <label key={k.id} className="row" style={{ justifyContent: "space-between", fontWeight: 500 }}>
           <span>{k.avatar} {k.naam}</span>
           <select style={{ width: "auto" }} value={k.speeltijd} onChange={(e) => speeltijd(k.id, Number(e.target.value))}>
-            {[0, 5, 10, 15, 20, 30].map((m) => <option key={m} value={m}>{m === 0 ? "Niet" : `Tot ${m} min per dag`}</option>)}
+            {[0, 5, 10, 15, 20, 30].map((m) => <option key={m} value={m}>{m === 0 ? ui("ui.ouder.opaomaouder.niet") : uiv("ui.ouder.opaomaouder.tot_m_min_per_dag", { m })}</option>)}
           </select>
         </label>)}
       </div>}
 
       <div className="card">
-        <h2 style={{ marginTop: 0 }}>🎥 Videobellen deze maand</h2>
+        <h2 style={{ marginTop: 0 }}>{ui("ui.ouder.opaomaouder.videobellen_deze_maand")}</h2>
         <div className="oo-balk"><span style={{ width: `${pct}%` }} /></div>
-        <p className="muted" style={{ marginBottom: 0 }}>{uren(b.tegoed.gebruikt)} van {uren(b.tegoed.max)} video gebruikt. Bij jullie abonnement hoort tot
-          5 uur video per maand; daarna gaat bellen gewoon door met alleen geluid.</p>
+        <p className="muted" style={{ marginBottom: 0 }}>{uiv("ui.ouder.opaomaouder.a_van_b_video_gebruikt", { a: uren(b.tegoed.gebruikt), b: uren(b.tegoed.max) })}</p>
       </div>
 
       {(b.gesprekken.length > 0 || b.groeten.length > 0) && <div className="card">
-        <h2 style={{ marginTop: 0 }}>Laatste gesprekken en groetjes</h2>
+        <h2 style={{ marginTop: 0 }}>{ui("ui.ouder.opaomaouder.laatste_gesprekken_en_groetjes")}</h2>
         <table className="oo-tabel"><tbody>
           {b.gesprekken.map((x) => <tr key={x.id}>
             <td>📞 {x.kind_belde ? `${x.kind} belde ${x.opa}` : `${x.opa} belde ${x.kind}`}<br /><span className="muted">{wanneer(x.created_at)}</span></td>
-            <td style={{ textAlign: "right" }} className="muted">{x.status === "klaar" ? uren(x.duur) : x.status === "bezig" ? "nu bezig" : x.status === "belt" ? "belt nu" : "niet opgenomen"}</td>
+            <td style={{ textAlign: "right" }} className="muted">{x.status === "klaar" ? uren(x.duur) : x.status === "bezig" ? ui("ui.ouder.opaomaouder.nu_bezig") : x.status === "belt" ? ui("ui.ouder.opaomaouder.belt_nu") : ui("ui.ouder.opaomaouder.niet_opgenomen")}</td>
           </tr>)}
           {b.groeten.map((x, i) => <tr key={`g${i}`}>
             <td>{groetTeken(x.soort)} {x.opa} → {x.kind}{x.soort === "speeltijd" ? ` (+${x.minuten} min speeltijd)` : ""}<br /><span className="muted">{wanneer(x.created_at)}</span></td>

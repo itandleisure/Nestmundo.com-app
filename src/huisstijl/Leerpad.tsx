@@ -3,6 +3,7 @@ import Nesto from "./Nesto";
 import { K, type TegelKleur } from "./kleuren";
 import { AANTAL_STOPS, STOPS, STUKKEN, volgendeBijzonder, type Afloop, type Stop, type StopSoort } from "../lib/leerpad";
 import "./leerpad.css";
+import { ui, uiv } from "../lib/taalpakket";
 
 // Het leerpad: een slingerend pad van het nest naar de bergtop, met de lessen als stapstenen.
 // Nesto zit in zijn nest bij de les waar je nu bent. Vooruit zie je al de snelle ronde en de kroonronde liggen.
@@ -74,10 +75,10 @@ export default function Leerpad({ klaar, kleur, onKies, onDicht, netKlaar }: {
           {STUKKEN.map((_, i) => <span key={i} className={i < kroonen ? "aan" : ""}><SoortIcoon soort="kroon" kleur={i < kroonen ? K.honing : "#d8d3cc"} size={30} /></span>)}
         </div>
         <div className="lp-vooruit">
-          {alles ? <strong>Je hebt het hele pad gelopen! Alles mag je opnieuw doen.</strong>
+          {alles ? <strong>{ui("ui.huisstijl.leerpad.je_hebt_het_hele_pad")}</strong>
             : vooruit && vooruit.lessenTussen > 0 ? <><SoortIcoon soort={vooruit.stop.soort} kleur={vooruit.stop.soort === "kroon" ? K.honingDonker : K.honingDonker} size={28} />
-              <span>Nog <strong>{vooruit.lessenTussen} {vooruit.lessenTussen === 1 ? "les" : "lessen"}</strong> tot de <strong>{vooruit.stop.titel.toLowerCase()}</strong>!</span></>
-            : vooruit ? <><SoortIcoon soort={vooruit.stop.soort} kleur={K.honingDonker} size={28} /><span>Nu: de <strong>{vooruit.stop.titel.toLowerCase()}</strong>!</span></>
+              <span>{ui("ui.huisstijl.leerpad.nog")}{" "}<strong>{vooruit.lessenTussen} {vooruit.lessenTussen === 1 ? "les" : "lessen"}</strong>{" "}{ui("ui.huisstijl.leerpad.tot_de")}{" "}<strong>{vooruit.stop.titel.toLowerCase()}</strong>!</span></>
+            : vooruit ? <><SoortIcoon soort={vooruit.stop.soort} kleur={K.honingDonker} size={28} /><span>{ui("ui.huisstijl.leerpad.nu_de")}{" "}<strong>{vooruit.stop.titel.toLowerCase()}</strong>!</span></>
             : null}
         </div>
       </div>
@@ -94,7 +95,7 @@ export default function Leerpad({ klaar, kleur, onKies, onDicht, netKlaar }: {
           const st = STUKKEN[b.stuk - 1];
           return <div key={b.stuk} className="lp-bord" style={{ top: b.y }}>
             <span className="lp-bord-decor"><Decor soort={st.decor} /></span>
-            <span><small>Stuk {b.stuk}</small>{st.naam}</span>
+            <span><small>{uiv("ui.huisstijl.leerpad.stuk_stuk", { stuk: b.stuk })}</small>{st.naam}</span>
           </div>;
         })}
 
@@ -107,14 +108,14 @@ export default function Leerpad({ klaar, kleur, onKies, onDicht, netKlaar }: {
           const links = p.x < 50; // Nesto en het decor aan de buitenkant van de bocht
           return <div key={s.nr} className={`lp-stop lp-${status} lp-${s.soort}${net ? " lp-net" : ""}`} style={{ left: `${p.x}%`, top: p.y }}>
             <button ref={status === "nu" ? nu : undefined} type="button" className="lp-steen"
-              aria-label={`${s.titel}${status === "klaar" ? ", klaar" : status === "dicht" ? ", nog dicht" : ", hier ben je"}`}
+              aria-label={`${s.titel}${status === "klaar" ? ", klaar" : status === "dicht" ? ui("ui.huisstijl.leerpad.nog_dicht") : ui("ui.huisstijl.leerpad.hier_ben_je")}`}
               onClick={() => (status === "dicht" ? onDicht?.(s) : onKies(s))}>
               <SoortIcoon soort={icoon} kleur={ik} size={s.soort === "les" ? 36 : 42} />
               {status === "dicht" && s.soort === "les" && <span className="lp-slotje"><SoortIcoon soort="slot" kleur="#b9b2a8" size={18} /></span>}
             </button>
             <span className="lp-naam">{s.titel}</span>
             {status === "nu" && <span className={`lp-pip ${links ? "links" : "rechts"}`}><Nesto size={84} stemming="zwaai" onClick={() => onKies(s)} />
-              <span className="lp-start">Start!</span></span>}
+              <span className="lp-start">{ui("ui.huisstijl.leerpad.start")}</span></span>}
             {status !== "nu" && i % 2 === 1 && <span className={`lp-decor ${links ? "links" : "rechts"}`}><Decor soort={STUKKEN[s.stuk - 1].decor} /></span>}
           </div>;
         })}
@@ -146,11 +147,11 @@ export function RondeTitel({ stop }: { stop: Stop }) {
 // Wat er na een les op het pad gebeurde, in één zinnetje.
 export function PadAfloop({ afloop }: { afloop: Afloop }) {
   const volgende = STOPS[afloop.klaarNa];
-  const tekst = afloop.kroon ? "Je hebt een kroon verdiend! Op naar het volgende stuk van het pad."
-    : afloop.sprong ? "Alles goed! Je mag een les overslaan: sprong vooruit!"
-    : afloop.klaarNa > afloop.klaarVoor ? (volgende ? `Op naar ${volgende.titel.toLowerCase()}!` : "Je hebt het hele pad gelopen!")
-    : afloop.gehaald ? "Goed geoefend!"
-    : afloop.makkelijker ? "Deze les doen we nog een keer, een beetje makkelijker." : "Nog één keer, dan lukt het vast!";
+  const tekst = afloop.kroon ? ui("ui.huisstijl.leerpad.je_hebt_een_kroon_verdiend")
+    : afloop.sprong ? ui("ui.huisstijl.leerpad.alles_goed_je_mag_een")
+    : afloop.klaarNa > afloop.klaarVoor ? (volgende ? uiv("ui.huisstijl.leerpad.op_naar_a", { a: volgende.titel.toLowerCase() }) : ui("ui.huisstijl.leerpad.je_hebt_het_hele_pad_2"))
+    : afloop.gehaald ? ui("ui.huisstijl.leerpad.goed_geoefend")
+    : afloop.makkelijker ? ui("ui.huisstijl.leerpad.deze_les_doen_we_nog") : ui("ui.huisstijl.leerpad.nog_een_keer_dan_lukt");
   const icoon = afloop.kroon ? "kroon" : afloop.sprong ? "snel" : afloop.klaarNa > afloop.klaarVoor ? "klaar" : "les";
   return <p className="lp-afloop"><SoortIcoon soort={icoon} kleur={afloop.kroon ? K.honingDonker : K.blad} size={28} />{tekst}</p>;
 }

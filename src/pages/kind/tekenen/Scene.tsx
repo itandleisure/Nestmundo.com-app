@@ -1,4 +1,5 @@
 import type { Scene as SceneSoort } from "./lessen";
+import { ui } from "../../../lib/taalpakket";
 
 // De tekening komt tot leven: een vis zwemt in de zee, een beer wandelt door het bos, een huis staat in een
 // tuin met rook uit de schoorsteen, een vogel vliegt door de lucht, een landschap krijgt wolken en vogels.
@@ -70,7 +71,7 @@ export default function Scene({ soort, src, lesId }: { soort: SceneSoort; src: s
       <svg className="sc-planeet" viewBox="0 0 100 60"><ellipse cx="50" cy="30" rx="46" ry="9" fill="none" stroke="#f6c177" strokeWidth="4" /><circle cx="50" cy="30" r="20" fill="#e17055" /><path d="M8 32 Q50 46 92 32" fill="none" stroke="#f6c177" strokeWidth="4" /></svg>
       <svg className="sc-maan" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#dfe6e9" /><circle cx="22" cy="22" r="5" fill="#b2bec3" /><circle cx="38" cy="36" r="7" fill="#b2bec3" /></svg>
       <span className="sc-komeet" />
-      <div className="sc-hoofd sc-raket"><img src={src} alt="Jouw tekening" className="sc-tril" /></div>
+      <div className="sc-hoofd sc-raket"><img src={src} alt={ui("ui.kind.tekenen.scene.jouw_tekening")} className="sc-tril" /></div>
     </div>
   );
 
@@ -82,7 +83,7 @@ export default function Scene({ soort, src, lesId }: { soort: SceneSoort; src: s
       <div className="sc-heuvels" />
       {[0, 1, 2].map((i) => <div key={i} className="sc-langs" style={{ animationDelay: `${-i * 2}s` }}><Boom x={0} h={100} kleur={["#2f8f4e", "#27ae60", "#1e8449"][i]} /></div>)}
       <div className="sc-asfalt"><div className="sc-strepen" /></div>
-      <div className="sc-hoofd sc-rijd"><img src={src} alt="Jouw tekening" className="sc-hobbel-auto" /></div>
+      <div className="sc-hoofd sc-rijd"><img src={src} alt={ui("ui.kind.tekenen.scene.jouw_tekening")} className="sc-hobbel-auto" /></div>
     </div>
   );
 
@@ -91,7 +92,7 @@ export default function Scene({ soort, src, lesId }: { soort: SceneSoort; src: s
       <Wolk y={4} duur={50} vertraging={-10} />
       <Boom x={4} h={50} kleur="#1e6f4a" /><Boom x={80} h={58} kleur="#1e6f4a" />
       <div className="sc-sneeuwgrond" />
-      <div className="sc-huis"><img src={src} alt="Jouw tekening" className="sc-adem" /></div>
+      <div className="sc-huis"><img src={src} alt={ui("ui.kind.tekenen.scene.jouw_tekening")} className="sc-adem" /></div>
       {Array.from({ length: 30 }, (_, i) => <span key={i} className="sc-vlok" style={{ left: `${(i * 31) % 100}%`, animationDelay: `${-(i * 0.7) % 8}s`, animationDuration: `${6 + (i % 5)}s`, fontSize: `${0.6 + (i % 3) * 0.35}rem` }}>❄</span>)}
     </div>
   );
@@ -102,7 +103,7 @@ export default function Scene({ soort, src, lesId }: { soort: SceneSoort; src: s
       <Visje kleur="#f39c12" y={14} duur={14} vertraging={-3} klein />
       <Visje kleur="#e84393" y={62} duur={18} vertraging={-9} klein />
       <Visje kleur="#00b894" y={40} duur={22} vertraging={-15} klein />
-      <div className="sc-hoofd sc-zwem"><div className="sc-draai"><img src={src} alt="Jouw tekening" className="sc-wiebel" /></div></div>
+      <div className="sc-hoofd sc-zwem"><div className="sc-draai"><img src={src} alt={ui("ui.kind.tekenen.scene.jouw_tekening")} className="sc-wiebel" /></div></div>
       <div className="sc-zand" />
       {[6, 18, 78, 90].map((x, i) => (
         <svg key={x} className="sc-wier" viewBox="0 0 30 100" style={{ left: `${x}%`, animationDelay: `${i * 0.7}s` }}>
@@ -118,7 +119,7 @@ export default function Scene({ soort, src, lesId }: { soort: SceneSoort; src: s
       <Boom x={2} h={62} /><Boom x={20} h={48} kleur="#27ae60" /><Boom x={72} h={55} kleur="#1e8449" /><Boom x={86} h={66} />
       {[10, 50, 80].map((x, i) => <span key={x} className="sc-vlinder" style={{ left: `${x}%`, animationDelay: `${i * 1.7}s` }}>🦋</span>)}
       <div className="sc-gras" />
-      <div className="sc-hoofd sc-loop"><div className="sc-draai"><img src={src} alt="Jouw tekening" className="sc-hobbel" /></div></div>
+      <div className="sc-hoofd sc-loop"><div className="sc-draai"><img src={src} alt={ui("ui.kind.tekenen.scene.jouw_tekening")} className="sc-hobbel" /></div></div>
     </div>
   );
 
@@ -132,7 +133,7 @@ export default function Scene({ soort, src, lesId }: { soort: SceneSoort; src: s
       <div className="sc-gras" />
       <div className="sc-huis">
         {lesId === "huis" && [0, 1.2, 2.4].map((d) => <span key={d} className="sc-rook" style={{ animationDelay: `${d}s` }} />)}
-        <img src={src} alt="Jouw tekening" className="sc-adem" />
+        <img src={src} alt={ui("ui.kind.tekenen.scene.jouw_tekening")} className="sc-adem" />
       </div>
       {[5, 14, 24, 74, 84, 93].map((x, i) => <Bloem key={x} x={x} kleur={["#e84393", "#e17055", "#6c5ce7"][i % 3]} vertraging={i * 0.4} />)}
     </div>
@@ -146,13 +147,13 @@ export default function Scene({ soort, src, lesId }: { soort: SceneSoort; src: s
       <Wolk y={75} duur={38} vertraging={-11} schaal={0.8} />
       <Vogeltje y={20} duur={18} vertraging={-6} />
       <Vogeltje y={70} duur={24} vertraging={-15} />
-      <div className="sc-hoofd sc-vlieg"><div className="sc-draai"><img src={src} alt="Jouw tekening" className="sc-flap" /></div></div>
+      <div className="sc-hoofd sc-vlieg"><div className="sc-draai"><img src={src} alt={ui("ui.kind.tekenen.scene.jouw_tekening")} className="sc-flap" /></div></div>
     </div>
   );
 
   return (
     <div className="scene sc-schilderij">
-      <img src={src} alt="Jouw tekening" className="sc-doek" />
+      <img src={src} alt={ui("ui.kind.tekenen.scene.jouw_tekening")} className="sc-doek" />
       <Wolk y={4} duur={28} vertraging={-6} schaal={0.8} />
       <Wolk y={14} duur={40} vertraging={-25} schaal={0.6} />
       <Vogeltje y={8} duur={14} vertraging={-3} />

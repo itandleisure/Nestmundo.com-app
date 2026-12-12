@@ -4,16 +4,17 @@ import { COMPUTER_SPELERS, KLEUREN, KLEUR_INFO, type Kleur, type Leeftijd } from
 import Opzet, { type Instellingen } from "../spelbasis/Opzet";
 import { ACTIE_INFO, bovenste, computerZet, doeZet, nieuwSpel, pastOp, regelsVoor, type Kaart, type Staat } from "./engine";
 import "../spelbasis/spellen.css";
+import { ui } from "../../../../lib/taalpakket";
 
 export function regelTekst(l: Leeftijd): string[] {
   const r = regelsVoor(l);
   const lijst = [
-    "Leg een kaart met dezelfde kleur of hetzelfde cijfer op de stapel.",
-    "Past er niets? Tik op de stapel en pak een kaart.",
+    ui("ui.kind.games.vlieguit.vlieguit.leg_een_kaart_met_dezelfde"),
+    ui("ui.kind.games.vlieguit.vlieguit.past_er_niets_tik_op"),
   ];
   for (const a of r.acties) lijst.push(`${ACTIE_INFO[a].icoon} ${ACTIE_INFO[a].naam}: ${ACTIE_INFO[a].uitleg}`);
-  if (r.tjilpRegel) lijst.push("🐣 Nog 2 kaarten? Tik op \"Tjilp!\" voordat je legt. Vergeten = 1 kaart pakken.");
-  lijst.push("Wie als eerste alle kaarten kwijt is, vliegt uit en wint!");
+  if (r.tjilpRegel) lijst.push(ui("ui.kind.games.vlieguit.vlieguit.nog_2_kaarten_tik_op"));
+  lijst.push(ui("ui.kind.games.vlieguit.vlieguit.wie_als_eerste_alle_kaarten"));
   return lijst;
 }
 
@@ -44,7 +45,7 @@ function Spel({ inst, onSluit }: { inst: Instellingen; onSluit: () => void }) {
   const regels = regelsVoor(inst.leeftijd);
   const maak = () =>
     nieuwSpel(
-      [{ naam: "Jij", icoon: "🙂", mens: true }, ...COMPUTER_SPELERS.slice(0, inst.tegenstanders).map((c) => ({ ...c, mens: false }))],
+      [{ naam: ui("ui.kind.games.vlieguit.vlieguit.jij"), icoon: "🙂", mens: true }, ...COMPUTER_SPELERS.slice(0, inst.tegenstanders).map((c) => ({ ...c, mens: false }))],
       regels,
     );
   const [staat, setStaat] = useState<Staat>(maak);
@@ -93,17 +94,17 @@ function Spel({ inst, onSluit }: { inst: Instellingen; onSluit: () => void }) {
 
       <div className="vu-tafel">
         <button className={`vu-kaart vu-rug ${mijnBeurt && !staat.getrokken && !kanIets ? "vu-licht" : ""}`}
-          onClick={() => mijnBeurt && setStaat(doeZet(staat, { type: "pak" }))} disabled={!mijnBeurt || staat.getrokken} aria-label="Pak een kaart">
+          onClick={() => mijnBeurt && setStaat(doeZet(staat, { type: "pak" }))} disabled={!mijnBeurt || staat.getrokken} aria-label={ui("ui.kind.games.vlieguit.vlieguit.pak_een_kaart")}>
           <span className="vu-midden"><b className="vu-actie">🪺</b></span>
         </button>
         <KaartView kaart={top} />
-        <div className="vu-kleur" style={{ background: KLEUR_INFO[staat.kleur].kleur }} title="Deze kleur is aan de beurt">
+        <div className="vu-kleur" style={{ background: KLEUR_INFO[staat.kleur].kleur }} title={ui("ui.kind.games.vlieguit.vlieguit.deze_kleur_is_aan_de")}>
           {KLEUR_INFO[staat.kleur].icoon}
         </div>
       </div>
 
       <p className="nm-melding" aria-live="polite">
-        {staat.winnaar === null ? (mijnBeurt ? (staat.getrokken ? "Leg de nieuwe kaart, of tik op Pas." : "Jij bent aan de beurt!") : `${aanDeBeurt.icoon} ${aanDeBeurt.naam} denkt na…`) : ""}
+        {staat.winnaar === null ? (mijnBeurt ? (staat.getrokken ? ui("ui.kind.games.vlieguit.vlieguit.leg_de_nieuwe_kaart_of") : ui("ui.kind.games.vlieguit.vlieguit.jij_bent_aan_de_beurt")) : `${aanDeBeurt.icoon} ${aanDeBeurt.naam} denkt na…`) : ""}
         <br /><span className="muted">{staat.melding}</span>
       </p>
 
@@ -116,16 +117,16 @@ function Spel({ inst, onSluit }: { inst: Instellingen; onSluit: () => void }) {
       </div>
 
       <div className="row" style={{ justifyContent: "center", marginTop: ".8rem" }}>
-        {mijnBeurt && staat.getrokken && <button className="secondary" onClick={() => setStaat(doeZet(staat, { type: "pas" }))}>Pas</button>}
+        {mijnBeurt && staat.getrokken && <button className="secondary" onClick={() => setStaat(doeZet(staat, { type: "pas" }))}>{ui("ui.kind.games.vlieguit.vlieguit.pas")}</button>}
         {mijnBeurt && regels.tjilpRegel && ik.hand.length === 2 && (
-          <button className={tjilp ? "terra" : "secondary"} onClick={() => setTjilp(true)}>🐣 Tjilp!</button>
+          <button className={tjilp ? "terra" : "secondary"} onClick={() => setTjilp(true)}>{ui("ui.kind.games.vlieguit.vlieguit.tjilp")}</button>
         )}
       </div>
 
       {kiesKleurVoor !== null && (
         <div className="overlay">
           <div className="card" style={{ textAlign: "center" }}>
-            <h2>🌈 Kies een kleur</h2>
+            <h2>{ui("ui.kind.games.vlieguit.vlieguit.kies_een_kleur")}</h2>
             <div className="row" style={{ justifyContent: "center" }}>
               {KLEUREN.map((c) => (
                 <button key={c} className="nm-kleurknop" style={{ background: KLEUR_INFO[c].kleur }}
@@ -134,16 +135,16 @@ function Spel({ inst, onSluit }: { inst: Instellingen; onSluit: () => void }) {
                 </button>
               ))}
             </div>
-            <button className="link" onClick={() => setKiesKleurVoor(null)}>Toch niet</button>
+            <button className="link" onClick={() => setKiesKleurVoor(null)}>{ui("ui.kind.games.vlieguit.vlieguit.toch_niet")}</button>
           </div>
         </div>
       )}
 
       {staat.winnaar !== null && (
         <div className="overlay">
-          <SpelKlaar titel={staat.winnaar === 0 ? "Jij vliegt uit! Gewonnen!" : `${staat.spelers[staat.winnaar].naam} wint dit keer`} rustig={staat.winnaar !== 0} knoppen={<>
-            <button className="opnieuw" onClick={() => setStaat(maak())}>Nog een keer</button>
-            <button className="secondary" onClick={onSluit}>Sluiten</button>
+          <SpelKlaar titel={staat.winnaar === 0 ? ui("ui.kind.games.vlieguit.vlieguit.jij_vliegt_uit_gewonnen") : `${staat.spelers[staat.winnaar].naam} wint dit keer`} rustig={staat.winnaar !== 0} knoppen={<>
+            <button className="opnieuw" onClick={() => setStaat(maak())}>{ui("ui.kind.games.vlieguit.vlieguit.nog_een_keer")}</button>
+            <button className="secondary" onClick={onSluit}>{ui("ui.kind.games.vlieguit.vlieguit.sluiten")}</button>
           </>}><span className="muted">{staat.melding}</span></SpelKlaar>
         </div>
       )}
@@ -153,6 +154,6 @@ function Spel({ inst, onSluit }: { inst: Instellingen; onSluit: () => void }) {
 
 export default function VliegUit({ standaardLeeftijd, onSluit }: { standaardLeeftijd: Leeftijd; onSluit: () => void }) {
   const [inst, setInst] = useState<Instellingen | null>(null);
-  if (!inst) return <Opzet titel="Vlieg Uit!" icoon="🪺" vak="vlieguit" regels={regelTekst} standaardLeeftijd={standaardLeeftijd} onStart={setInst} />;
+  if (!inst) return <Opzet titel={ui("ui.kind.games.vlieguit.vlieguit.vlieg_uit")} icoon="🪺" vak="vlieguit" regels={regelTekst} standaardLeeftijd={standaardLeeftijd} onStart={setInst} />;
   return <Spel inst={inst} onSluit={onSluit} />;
 }

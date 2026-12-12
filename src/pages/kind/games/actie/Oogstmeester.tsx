@@ -1,4 +1,4 @@
-import { vertaald } from "../../../../lib/taalpakket";
+import { vertaald, ui, uiv } from "../../../../lib/taalpakket";
 import { useEffect, useRef, useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import { useGameLevel, type RoundResult } from "../../../../lib/gameLevel";
@@ -19,9 +19,9 @@ const GEWAS: Record<Soort, { naam: string; munt: number; cent: number }> = {
 };
 type Upgrade = "bak" | "motor" | "maaier";
 const UPG: { id: Upgrade; icoon: string; naam: string }[] = [
-  { id: "bak", icoon: "🧺", naam: "Grotere bak" },
-  { id: "motor", icoon: "⚡", naam: "Snellere motor" },
-  { id: "maaier", icoon: "🌾", naam: "Bredere maaier" },
+  { id: "bak", icoon: "🧺", naam: ui("ui.kind.games.actie.oogstmeester.grotere_bak") },
+  { id: "motor", icoon: "⚡", naam: ui("ui.kind.games.actie.oogstmeester.snellere_motor") },
+  { id: "maaier", icoon: "🌾", naam: ui("ui.kind.games.actie.oogstmeester.bredere_maaier") },
 ];
 
 interface Cfg { bw: number; bh: number; euro: boolean; doel: number; spaar: boolean; tijd: number; diesel: boolean; kosten: number[]; groei: number; bak: number }
@@ -322,7 +322,7 @@ class Wereld {
     const stand = this.cfg.spaar ? this.geld : this.verdiend;
     const dx = 200;
     ctx.fillStyle = tekst; ctx.font = "700 15px system-ui";
-    ctx.fillText(kleuter ? "🏆" : w < 600 ? `🏆 ${bedrag(this.cfg.euro, this.cfg.doel)}` : `🏆 ${this.cfg.spaar ? "Sparen" : "Verdienen"}: ${bedrag(this.cfg.euro, this.cfg.doel)}`, dx, 30);
+    ctx.fillText(kleuter ? "🏆" : w < 600 ? `🏆 ${bedrag(this.cfg.euro, this.cfg.doel)}` : `🏆 ${this.cfg.spaar ? ui("ui.kind.games.actie.oogstmeester.sparen") : ui("ui.kind.games.actie.oogstmeester.verdienen")}: ${bedrag(this.cfg.euro, this.cfg.doel)}`, dx, 30);
     ctx.fillStyle = s ? "#2d3a50" : "#eee6da"; rondRect(ctx, dx, 50, 150, 14, 7); ctx.fill();
     ctx.fillStyle = s ? "#36e0a0" : "#2aa876"; rondRect(ctx, dx, 50, 150 * Math.min(1, Math.max(0, stand / this.cfg.doel)), 14, 7); ctx.fill();
     // Klok en diesel rechtsboven
@@ -358,12 +358,12 @@ function Spel({ band, niveau, taal, onEinde }: { band: AgeLevel; niveau: number;
   useEffect(() => () => { knop.current = false; }, []);
   return (
     <>
-      <SpelDoek className={stoer ? "ac-stoer" : ""} label="Oogstmeester: tik waar de maaier heen moet."
+      <SpelDoek className={stoer ? "ac-stoer" : ""} label={ui("ui.kind.games.actie.oogstmeester.oogstmeester_tik_waar_de_maaier")}
         stap={(ctx, cw, ch, dt) => w.stap(ctx, cw, ch, dt)}
         onDown={(x, y, cw, ch) => { knop.current = true; w.doel = w.naarWereld(x, y, cw, ch); }}
         onMove={(x, y, cw, ch) => { if (knop.current) w.doel = w.naarWereld(x, y, cw, ch); }}
         onUp={() => { knop.current = false; }} />
-      <div className="ac-balk" role="group" aria-label="Winkel">
+      <div className="ac-balk" role="group" aria-label={ui("ui.kind.games.actie.oogstmeester.winkel")}>
         {UPG.map((u) => {
           const p = w.prijs(u.id);
           const kan = p !== null && w.geld >= p;
@@ -391,13 +391,13 @@ export default function Oogstmeester({ memberId, band, lang, onSluit }: { member
   const stoer = isStoer(band);
   const cfg = cfgVoor(band, niveau);
   const regels = [
-    "Tik of sleep op het veld: daar rijdt de Kevermaaier heen. Pijltjestoetsen kan ook.",
-    "Rijd door de tarwe 🌾, wortels 🥕 en pompoenen 🎃. Pompoenen zijn het meeste waard.",
-    "Is de bak vol? Rijd naar de rode schuur om alles te verkopen.",
-    "Koop in de winkel een grotere bak, een snellere motor of een bredere maaier.",
+    ui("ui.kind.games.actie.oogstmeester.tik_of_sleep_op_het"),
+    ui("ui.kind.games.actie.oogstmeester.rijd_door_de_tarwe_wortels"),
+    ui("ui.kind.games.actie.oogstmeester.is_de_bak_vol_rijd"),
+    ui("ui.kind.games.actie.oogstmeester.koop_in_de_winkel_een"),
     cfg.spaar
-      ? `Spaar ${bedrag(true, cfg.doel)} in ${cfg.tijd / 60} minuten. Let op: diesel tanken bij de schuur kost geld (1 cent per liter). Is een upgrade het geld waard?`
-      : cfg.tijd ? `Verdien ${bedrag(true, cfg.doel)} in ${cfg.tijd / 60} minuten.` : `Verdien ${bedrag(false, cfg.doel)}.`,
+      ? uiv("ui.kind.games.actie.oogstmeester.spaar_a_in_b_minuten", { a: bedrag(true, cfg.doel), b: cfg.tijd / 60 })
+      : cfg.tijd ? uiv("ui.kind.games.actie.oogstmeester.verdien_a_in_b_minuten", { a: bedrag(true, cfg.doel), b: cfg.tijd / 60 }) : uiv("ui.kind.games.actie.oogstmeester.verdien_a", { a: bedrag(false, cfg.doel) }),
   ];
   function klaar(g: boolean, w: Wereld) {
     let r: RoundResult = "same";
@@ -405,12 +405,12 @@ export default function Oogstmeester({ memberId, band, lang, onSluit }: { member
     else r = (cfg.spaar ? w.geld : w.verdiend) < cfg.doel * 0.6 ? "down" : "same";
     bewaar(r);
     const tekst = g
-      ? `${T.gewonnen[taal]} ${cfg.spaar ? `Gespaard: ${bedrag(true, w.geld)} (uitgegeven: ${bedrag(true, w.uitgegeven)})` : `${bedrag(cfg.euro, w.verdiend)}`}`
-      : `De tijd is op. ${cfg.spaar ? `Gespaard: ${bedrag(true, w.geld)} van ${bedrag(true, cfg.doel)}` : `Verdiend: ${bedrag(true, w.verdiend)} van ${bedrag(true, cfg.doel)}`}`;
+      ? `${T.gewonnen[taal]} ${cfg.spaar ? uiv("ui.kind.games.actie.oogstmeester.gespaard_a_uitgegeven_b", { a: bedrag(true, w.geld), b: bedrag(true, w.uitgegeven) }) : `${bedrag(cfg.euro, w.verdiend)}`}`
+      : uiv("ui.kind.games.actie.oogstmeester.de_tijd_is_op_a", { a: cfg.spaar ? uiv("ui.kind.games.actie.oogstmeester.gespaard_a_van_b", { a: bedrag(true, w.geld), b: bedrag(true, cfg.doel) }) : uiv("ui.kind.games.actie.oogstmeester.verdiend_a_van_b", { a: bedrag(true, w.verdiend), b: bedrag(true, cfg.doel) }) });
     setEinde({ gewonnen: g, tekst });
   }
   if (!speelt) {
-    return <StartScherm titel="Oogstmeester" icoon="🚜" vak="oogst" band={band} taal={taal} niveau={niveau} stoer={stoer} regels={regels}
+    return <StartScherm titel={ui("ui.kind.games.actie.oogstmeester.oogstmeester")} icoon="🚜" vak="oogst" band={band} taal={taal} niveau={niveau} stoer={stoer} regels={regels}
       plaatjes={["👆", "🐞", "🌾", "🏠", "🪙"]} voorlezen={T.uitleg} onStart={() => setSpeelt(true)} />;
   }
   return (

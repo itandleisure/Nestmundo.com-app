@@ -13,11 +13,12 @@ import {
   geldVoorKind, haalKlusjesVandaag, weergave, haalSpaarpot, nieuwGoedgekeurd, type Band, type KlusVandaag, type Spaarpot,
 } from "../../../lib/klusjes";
 import { verversInBeeld } from "../../../lib/verversen";
+import { ui, uiv } from "../../../lib/taalpakket";
 
 // Wat je krijgt, in woorden om voor te lezen.
 function beloningZin(cent: number, min: number, band: Band | null | undefined, st = 0) {
   const delen = [cent > 0 ? geldVoorKind(cent, band) : "", min > 0 ? `${min} minuten extra spelen` : "",
-    st > 0 ? (st === 1 ? "een sticker voor je stickerboek" : `${st} stickers voor je stickerboek`) : ""].filter(Boolean);
+    st > 0 ? (st === 1 ? ui("ui.kind.klusjes.klusjes.een_sticker_voor_je_stickerboek") : `${st} stickers voor je stickerboek`) : ""].filter(Boolean);
   return delen.join(" en ");
 }
 
@@ -66,7 +67,7 @@ export default function Klusjes() {
         setFeest(true);
         const k = nieuw[0];
         const zin = beloningZin(k.kreeg_cent ?? 0, k.kreeg_minuten ?? 0, b, k.kreeg_stickers ?? 0);
-        void spreek(`Papa of mama vindt het goed gedaan!${zin ? ` Je krijgt ${zin}.` : ""}`, "nl", { wacht: true });
+        void spreek(uiv("ui.kind.klusjes.klusjes.papa_of_mama_vindt_het", { a: zin ? ` Je krijgt ${zin}.` : "" }), "nl", { wacht: true });
       }
     }
   }, [member, preview]);
@@ -80,9 +81,9 @@ export default function Klusjes() {
 
   function lees(k: KlusVandaag) {
     const zin = beloningZin(tijd ? 0 : k.bedrag_cent, k.minuten, band, k.stickers ?? 0);
-    const uitleg = k.status === "wacht" ? "Papa of mama komt kijken."
-      : k.status === "goed" ? "Dit klusje is klaar. Goed gedaan!"
-      : zin ? `Dan krijg je ${zin}. Druk op het groene vinkje als je klaar bent.` : "Druk op het groene vinkje als je klaar bent.";
+    const uitleg = k.status === "wacht" ? ui("ui.kind.klusjes.klusjes.papa_of_mama_komt_kijken")
+      : k.status === "goed" ? ui("ui.kind.klusjes.klusjes.dit_klusje_is_klaar_goed")
+      : zin ? uiv("ui.kind.klusjes.klusjes.dan_krijg_je_zin_druk", { zin }) : ui("ui.kind.klusjes.klusjes.druk_op_het_groene_vinkje");
     // Een eigen naam van het klusje leest het toestel voor; die gaat niet naar de gedeelde stem.
     void spreek(`${k.titel}.`, "nl", { toestel: k.eigen_titel });
     void spreek(uitleg, "nl", { wacht: true });
@@ -93,28 +94,28 @@ export default function Klusjes() {
     setFout("");
     const { error } = await supabase.rpc("klus_klaar", { p_klus_id: k.id, p_member_id: member.id });
     if (error) { setFout(errText(error)); return; }
-    void spreek("Goed zo! Papa of mama komt kijken.", "nl");
+    void spreek(ui("ui.kind.klusjes.klusjes.goed_zo_papa_of_mama"), "nl");
     setLijst((l) => l?.map((x) => (x.id === k.id ? { ...x, status: "wacht", bericht: null } : x)) ?? l);
   }
 
   const open = lijst?.filter((k) => k.status !== "goed" && k.status !== "wacht").length ?? 0;
-  const kop = !lijst ? "Mijn klusjes" : !lijst.length ? "Vandaag geen klusjes" : open ? `Nog ${open} ${open === 1 ? "klusje" : "klusjes"} te doen` : "Alles gedaan!";
-  const sub = !lijst?.length ? "Papa of mama zet klusjes voor je klaar." : "Tik op een plaatje om het te horen.";
+  const kop = !lijst ? ui("ui.kind.klusjes.klusjes.mijn_klusjes") : !lijst.length ? ui("ui.kind.klusjes.klusjes.vandaag_geen_klusjes") : open ? uiv("ui.kind.klusjes.klusjes.nog_open_b_te_doen", { open, b: open === 1 ? "klusje" : "klusjes" }) : ui("ui.kind.klusjes.klusjes.alles_gedaan");
+  const sub = !lijst?.length ? ui("ui.kind.klusjes.klusjes.papa_of_mama_zet_klusjes") : ui("ui.kind.klusjes.klusjes.tik_op_een_plaatje_om");
 
   return (
       <div className="wrap">
-        <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind">← Terug</Link></p>
+        <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind">{ui("ui.kind.klusjes.klusjes.terug")}</Link></p>
         <Welkom tekst={kop} sub={sub} stemming={lijst?.length && !open ? "blij" : "zwaai"}
           voorlezen={() => spreek(`${kop}. ${sub}`, "nl")} rechts={<VakIcoon naam="klusjes" size={64} />} />
         {feest && <Confetti geluid />}
-        {!online && <div className="card"><p>Klusjes werken alleen met internet. Vraag papa of mama om de wifi aan te zetten.</p></div>}
-        {preview && <p className="muted" style={{ textAlign: "center" }}>Je kijkt mee als ouder: "Klaar!" werkt hier niet.</p>}
+        {!online && <div className="card"><p>{ui("ui.kind.klusjes.klusjes.klusjes_werken_alleen_met_internet")}</p></div>}
+        {preview && <p className="muted" style={{ textAlign: "center" }}>{ui("ui.kind.klusjes.klusjes.je_kijkt_mee_als_ouder")}</p>}
         {fout && <div className="error">{fout}</div>}
 
         {pot?.actief && !tijd && <Link to="/kind/spaarpot" className="kl-spaarbalk">
           <VakIcoon naam="spaarpot" size={56} />
-          <span><strong>Mijn spaarpot</strong>
-            <span>{band === "3-5" ? "Kijk hoeveel muntjes erin zitten" : geldVoorKind(pot.totaal, band)}</span></span>
+          <span><strong>{ui("ui.kind.klusjes.klusjes.mijn_spaarpot")}</strong>
+            <span>{band === "3-5" ? ui("ui.kind.klusjes.klusjes.kijk_hoeveel_muntjes_erin_zitten") : geldVoorKind(pot.totaal, band)}</span></span>
           <span className="kl-pijl">→</span>
         </Link>}
 
@@ -131,15 +132,15 @@ export default function Klusjes() {
                   ? <Beloning cent={k.kreeg_cent ?? 0} min={k.kreeg_minuten ?? 0} st={k.kreeg_stickers ?? 0} band={band} />
                   : <Beloning cent={tijd ? 0 : k.bedrag_cent} min={k.minuten} st={k.stickers ?? 0} band={band} />}
                 {k.bericht && <span className="kl-bericht">💬 {k.bericht}</span>}
-                {k.status === "opnieuw" && !k.bericht && <span className="kl-bericht">🔁 Nog een keer proberen</span>}
+                {k.status === "opnieuw" && !k.bericht && <span className="kl-bericht">{ui("ui.kind.klusjes.klusjes.nog_een_keer_proberen")}</span>}
               </div>
               <div className="kl-knop">
-                {k.status === "goed" && <span className="kl-klaar" aria-label="Goedgekeurd">🎉</span>}
-                {k.status === "wacht" && <span className="kl-wacht" aria-label="Papa of mama kijkt">⏳</span>}
+                {k.status === "goed" && <span className="kl-klaar" aria-label={ui("ui.kind.klusjes.klusjes.goedgekeurd")}>🎉</span>}
+                {k.status === "wacht" && <span className="kl-wacht" aria-label={ui("ui.kind.klusjes.klusjes.papa_of_mama_kijkt")}>⏳</span>}
                 {(k.status === null || k.status === "opnieuw") &&
-                  <button className="kl-vink" disabled={!online || !!preview} onClick={() => klaar(k)} aria-label="Klaar!">
+                  <button className="kl-vink" disabled={!online || !!preview} onClick={() => klaar(k)} aria-label={ui("ui.kind.klusjes.klusjes.klaar")}>
                     <svg viewBox="0 0 40 40" width="44" height="44" aria-hidden="true"><path d="M9 21l8 8 15-17" stroke="#fff" strokeWidth="6" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                    {!kleuter && <span>Klaar!</span>}
+                    {!kleuter && <span>{ui("ui.kind.klusjes.klusjes.klaar")}</span>}
                   </button>}
               </div>
             </div>

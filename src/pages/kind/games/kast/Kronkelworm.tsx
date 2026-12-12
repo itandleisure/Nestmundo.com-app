@@ -1,4 +1,4 @@
-import { vertaald, vertaaldMet } from "../../../../lib/taalpakket";
+import { vertaald, vertaaldMet, ui } from "../../../../lib/taalpakket";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Kader, { tx } from "../puzzels/Kader";
 import { useRonde } from "../puzzels/ronde";
@@ -81,11 +81,11 @@ export default function Kronkelworm({ lang = "nl", band = "6-7", startLevel = 1,
       uitleg={tx(lang, vertaaldMet("spel.kronkelworm.veeg-of-tik-op-de-pijlen-om-de-worm-te-s", { a: c.doel, b: c.muren ? " Bots niet tegen de rand of tegen jezelf." : " Bots niet tegen jezelf.", c: c.muren ? " Don't hit the edge or yourself." : " Don't bite yourself.", d: c.muren ? " No choques con el borde ni contigo." : " No te muerdas." }))}
       voorlezen={leest(band)} klaar={eind !== null} result={ronde.result} onNieuw={ronde.nieuw} rustig={eind === "bots"}
       klaarTitel={eind === "win" ? tx(lang, vertaald("spel.kronkelworm.de-worm-is-lekker-vol")) : tx(lang, vertaaldMet("spel.kronkelworm.botsing-je-at-bessen-nog-een-keer", { a: gegeten }))}
-      extra={<div className="ns-pijlen" role="group" aria-label="Sturen">
-        <button onClick={() => stuur("op")} aria-label="omhoog">▲</button>
-        <button onClick={() => stuur("links")} aria-label="links">◀</button>
-        <button onClick={() => stuur("neer")} aria-label="omlaag">▼</button>
-        <button onClick={() => stuur("rechts")} aria-label="rechts">▶</button>
+      extra={<div className="ns-pijlen" role="group" aria-label={ui("ui.kind.games.kast.kronkelworm.sturen")}>
+        <button onClick={() => stuur("op")} aria-label={ui("ui.kind.games.kast.kronkelworm.omhoog")}>▲</button>
+        <button onClick={() => stuur("links")} aria-label={ui("ui.kind.games.kast.kronkelworm.links")}>◀</button>
+        <button onClick={() => stuur("neer")} aria-label={ui("ui.kind.games.kast.kronkelworm.omlaag")}>▼</button>
+        <button onClick={() => stuur("rechts")} aria-label={ui("ui.kind.games.kast.kronkelworm.rechts")}>▶</button>
       </div>}>
       <div className="kw-teller">{Array.from({ length: c.doel }, (_, i) => <i key={i} className={i < gegeten ? "aan" : ""} />)}</div>
       <div className={`ks-bord kw-veld ${c.muren ? "muren" : ""}`}

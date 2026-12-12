@@ -1,5 +1,6 @@
 import { supabase } from "./supabase";
 import { bewaarOffline, leesOffline, metLimiet } from "./offline";
+import { ui } from "./taalpakket";
 
 // Opnames bij de voorleesboekjes: papa, mama, opa of oma spreken een boekje in, bladzijde voor bladzijde.
 // Alleen het eigen gezin hoort ze (privé opslag). Op de tablet worden beluisterde opnames bewaard, zodat het
@@ -36,7 +37,7 @@ export function stemmenVoor(opnames: Opname[], boek: string, leden: { id: string
   for (const o of opnames) {
     if (o.boek !== boek) continue;
     const lid = leden.find((l) => l.id === o.member_id);
-    per[o.member_id] ??= { member_id: o.member_id, naam: lid?.display_name ?? "Iemand", avatar: lid?.avatar ?? "🙂", paginas: {} };
+    per[o.member_id] ??= { member_id: o.member_id, naam: lid?.display_name ?? ui("ui.lib.voorlezen.iemand"), avatar: lid?.avatar ?? "🙂", paginas: {} };
     per[o.member_id].paginas[o.pagina] = o;
   }
   return Object.values(per);
@@ -79,20 +80,20 @@ export async function bewaarOpname(familyId: string, memberId: string, boek: str
     : blob.type.includes("ogg") ? { ext: "ogg", type: "audio/ogg" } : { ext: "webm", type: "audio/webm" };
   const naam = `${familyId}/${memberId}/${boek}-${pagina}-${crypto.randomUUID().slice(0, 8)}.${type.ext}`;
   const { error } = await supabase.storage.from(BUCKET).upload(naam, blob, { contentType: type.type });
-  if (error) throw new Error("Bewaren lukte niet. Is er internet?");
+  if (error) throw new Error(ui("ui.lib.voorlezen.bewaren_lukte_niet_is_er"));
   const { data: oud, error: e2 } = await supabase.rpc("bewaar_voorlees_opname", {
     p_member_id: memberId, p_boek: boek, p_pagina: pagina, p_bestand: naam, p_duur_ms: Math.min(600000, Math.round(duurMs)), p_tekst: tekst,
   });
   if (e2) {
     await supabase.storage.from(BUCKET).remove([naam]);
-    throw new Error("Bewaren lukte niet. Probeer het nog eens.");
+    throw new Error(ui("ui.lib.voorlezen.bewaren_lukte_niet_probeer_het"));
   }
   if (oud) await supabase.storage.from(BUCKET).remove([oud as string]);
 }
 
 export async function wisOpname(o: Opname) {
   const { data: bestand, error } = await supabase.rpc("wis_voorlees_opname", { p_id: o.id });
-  if (error) throw new Error("Weghalen lukte niet.");
+  if (error) throw new Error(ui("ui.lib.voorlezen.weghalen_lukte_niet"));
   if (bestand) await supabase.storage.from(BUCKET).remove([bestand as string]);
 }
 
@@ -120,7 +121,7 @@ async function gast<T>(body: Record<string, unknown> | FormData): Promise<T> {
   const { data, error } = await supabase.functions.invoke("voorlees-gast", { body });
   if (error) {
     const status = (error as { context?: { status?: number } }).context?.status;
-    throw new Error(status === 401 ? "link" : "Dat lukte niet. Is er internet?");
+    throw new Error(status === 401 ? "link" : ui("ui.lib.voorlezen.dat_lukte_niet_is_er"));
   }
   return data as T;
 }

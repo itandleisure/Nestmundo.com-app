@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import TopBar from "../../components/TopBar";
 import { MeldReactie } from "../../components/PlekReacties";
 import { useSession } from "../../lib/session";
-import { taalnaam } from "../../lib/taalpakket";
+import { taalnaam, ui, uiv } from "../../lib/taalpakket";
 import { errText, supabase } from "../../lib/supabase";
 import { bewaarUitje, isNetwerkFout, leesUitje, metLimiet } from "../../lib/offline";
 import {
@@ -89,12 +89,12 @@ export default function Bedrijven() {
       klaar={(id, tekst) => { laad(); naar({ id }); setMelding(tekst); }} />;
   } else if (bewerk && gekozen) {
     inhoud = <GegevensAanpassen bedrijf={gekozen} terug={() => naar({ id: gekozen.id })}
-      klaar={() => { laad(); naar({ id: gekozen.id }); setMelding("De gegevens zijn aangepast."); }} />;
+      klaar={() => { laad(); naar({ id: gekozen.id }); setMelding(ui("ui.ouder.bedrijven.de_gegevens_zijn_aangepast")); }} />;
   } else if (open && gekozen) {
     inhoud = <Detail bedrijf={gekozen} online={online} taal={taal} terug={naarLijst} melding={melding} setMelding={setMelding}
       aanraden={() => naar({ aanraden: gekozen.id })} bewerk={() => naar({ bewerk: gekozen.id })} opnieuw={laad} />;
   } else if ((open || aanraden || bewerk) && geladen) {
-    inhoud = <div className="card"><p>Dit bedrijf staat niet (meer) in de gids.</p><button onClick={naarLijst}>Naar de lijst</button></div>;
+    inhoud = <div className="card"><p>{ui("ui.ouder.bedrijven.dit_bedrijf_staat_niet_meer")}</p><button onClick={naarLijst}>{ui("ui.ouder.bedrijven.naar_de_lijst")}</button></div>;
   } else {
     inhoud = <Lijst lijst={lijst} geladen={geladen} online={online} offlineSinds={offlineSinds} land={land} setLand={setLand}
       soort={q.get("soort") ?? ""} setSoort={(s) => setQ(s ? { soort: s } : {}, { replace: true })}
@@ -105,7 +105,7 @@ export default function Bedrijven() {
     <>
       <TopBar />
       <div className="wrap bg-pagina">
-        {!open && !nieuw && !aanraden && !bewerk && <p><Link to="/">← Terug</Link></p>}
+        {!open && !nieuw && !aanraden && !bewerk && <p><Link to="/">{ui("ui.ouder.bedrijven.terug")}</Link></p>}
         {melding && !open && <div className="ok">{melding}</div>}
         {err && <div className="error">{err}</div>}
         {inhoud}
@@ -118,14 +118,13 @@ function NooitTeKoop() {
   const [open, setOpen] = useState(false);
   return (
     <div className="bg-eerlijk">
-      <button className="bg-eerlijk-knop" aria-expanded={open} onClick={() => setOpen(!open)}>
-        🤝 Aanbevelingen zijn nooit te koop <span aria-hidden>{open ? "▲" : "▼"}</span>
+      <button className="bg-eerlijk-knop" aria-expanded={open} onClick={() => setOpen(!open)}>{ui("ui.ouder.bedrijven.aanbevelingen_zijn_nooit_te_koop")}{" "}<span aria-hidden>{open ? "▲" : "▼"}</span>
       </button>
       {open && <ul>
-        <li>Alleen gezinnen raden aan. Bedrijven kunnen zichzelf niet toevoegen en niet betalen voor een plek of om hoger te staan.</li>
-        <li>De volgorde is alleen het aantal gezinnen dat een bedrijf aanraadt. Nestmundo verdient niets aan de bedrijven in deze gids.</li>
-        <li>Elk gezin kan een bedrijf één keer aanraden, en alleen als jullie er zelf klant waren en er niets voor krijgen.</li>
-        <li>Een bedrijf staat er alleen zolang minstens één gezin het aanraadt. Klopt iets niet? Met 🚩 meld je het.</li>
+        <li>{ui("ui.ouder.bedrijven.alleen_gezinnen_raden_aan_bedrijven")}</li>
+        <li>{ui("ui.ouder.bedrijven.de_volgorde_is_alleen_het")}</li>
+        <li>{ui("ui.ouder.bedrijven.elk_gezin_kan_een_bedrijf")}</li>
+        <li>{ui("ui.ouder.bedrijven.een_bedrijf_staat_er_alleen")}</li>
       </ul>}
     </div>
   );
@@ -153,10 +152,10 @@ function Lijst({ lijst, geladen, online, offlineSinds, land, setLand, soort, set
 
   return (
     <>
-      <h1 className="bg-titel">🤝 Aanbevolen bedrijven</h1>
-      <p className="muted" style={{ marginTop: 0 }}>Gestorías, artsen, makelaars en meer, aangeraden door gezinnen die er zelf klant waren.</p>
+      <h1 className="bg-titel">{ui("ui.ouder.bedrijven.aanbevolen_bedrijven")}</h1>
+      <p className="muted" style={{ marginTop: 0 }}>{ui("ui.ouder.bedrijven.gestorias_artsen_makelaars_en_meer")}</p>
       <NooitTeKoop />
-      <div className="bg-landen" role="tablist" aria-label="Land">
+      <div className="bg-landen" role="tablist" aria-label={ui("ui.ouder.bedrijven.land")}>
         {GIDS_LANDEN.map((l) => (
           <button key={l.id} role="tab" aria-selected={land === l.id} className={`chip ${land === l.id ? "on" : ""}`} onClick={() => setLand(l.id)}>
             {l.vlag} {l.naam}
@@ -164,9 +163,9 @@ function Lijst({ lijst, geladen, online, offlineSinds, land, setLand, soort, set
         ))}
       </div>
       <input type="search" className="bg-zoek" value={zoek} onChange={(e) => setZoek(e.target.value)}
-        placeholder="🔍 Zoek op plaats of naam, bijv. Málaga" aria-label="Zoek op plaats of naam" />
-      <div className="soortknoppen" role="tablist" aria-label="Soort bedrijf">
-        <button role="tab" aria-selected={!soort} className={`chip ${!soort ? "on" : ""}`} onClick={() => setSoort("")}>✨ Alles</button>
+        placeholder={ui("ui.ouder.bedrijven.zoek_op_plaats_of_naam")} aria-label={ui("ui.ouder.bedrijven.zoek_op_plaats_of_naam_2")} />
+      <div className="soortknoppen" role="tablist" aria-label={ui("ui.ouder.bedrijven.soort_bedrijf")}>
+        <button role="tab" aria-selected={!soort} className={`chip ${!soort ? "on" : ""}`} onClick={() => setSoort("")}>{ui("ui.ouder.bedrijven.alles")}</button>
         {BEDRIJF_SOORTEN.map((x) => (
           <button key={x.id} role="tab" aria-selected={soort === x.id} className={`chip ${soort === x.id ? "on" : ""}`} onClick={() => setSoort(soort === x.id ? "" : x.id)}>
             {x.icoon} {x.label}{perSoort[x.id] ? ` (${perSoort[x.id]})` : ""}
@@ -174,18 +173,16 @@ function Lijst({ lijst, geladen, online, offlineSinds, land, setLand, soort, set
         ))}
       </div>
       <label className="kaart-osm">
-        <input type="checkbox" checked={nederlands} onChange={(e) => setNederlands(e.target.checked)} />
-        🇳🇱 Alleen waar ze Nederlands spreken
-      </label>
+        <input type="checkbox" checked={nederlands} onChange={(e) => setNederlands(e.target.checked)} />{ui("ui.ouder.bedrijven.alleen_waar_ze_nederlands_spreken")}</label>
 
-      {!online && <p className="muted">📴 Geen internet. {offlineSinds ? "Je ziet de lijst van de laatste keer." : "Open dit een keer met internet om de gids te zien."}</p>}
-      {!geladen && <p className="muted">Even laden…</p>}
+      {!online && <p className="muted">{uiv("ui.ouder.bedrijven.geen_internet_a", { a: offlineSinds ? ui("ui.ouder.bedrijven.je_ziet_de_lijst_van") : ui("ui.ouder.bedrijven.open_dit_een_keer_met") })}</p>}
+      {!geladen && <p className="muted">{ui("ui.ouder.bedrijven.even_laden")}</p>}
       {geladen && gefilterd.length === 0 && <div className="card bg-leeg">
         <p style={{ marginTop: 0 }}><strong>{lijst.length === 0
-          ? `Nog geen aanbevolen bedrijven in ${landNaam}.`
-          : `Geen ${s ? s.meervoud : "bedrijven"} gevonden${z ? ` voor "${zoek}"` : ""}.`}</strong></p>
-        <p className="muted">Ken jij een goede {s ? s.label.toLowerCase() : "gestoría, arts of makelaar"}? Raad het aan, dan helpt je ervaring het volgende gezin.</p>
-        {online && <button onClick={nieuw}>➕ Bedrijf aanraden</button>}
+          ? uiv("ui.ouder.bedrijven.nog_geen_aanbevolen_bedrijven_in", { landNaam })
+          : uiv("ui.ouder.bedrijven.geen_a_gevondenb", { a: s ? s.meervoud : "bedrijven", b: z ? ` voor "${zoek}"` : "" })}</strong></p>
+        <p className="muted">{uiv("ui.ouder.bedrijven.ken_jij_een_goede_a", { a: s ? s.label.toLowerCase() : ui("ui.ouder.bedrijven.gestoria_arts_of_makelaar") })}</p>
+        {online && <button onClick={nieuw}>{ui("ui.ouder.bedrijven.bedrijf_aanraden")}</button>}
       </div>}
 
       <div className="bg-lijst">
@@ -196,11 +193,11 @@ function Lijst({ lijst, geladen, online, offlineSinds, land, setLand, soort, set
               <span className="bg-icoon" aria-hidden>{so?.icoon ?? "✨"}</span>
               <span className="bg-kaart-tekst">
                 <strong>{b.naam}</strong>
-                <span className="muted">{so?.label ?? "Bedrijf"} · {b.plaats}
+                <span className="muted">{so?.label ?? ui("ui.ouder.bedrijven.bedrijf")} · {b.plaats}
                   {b.talen.length > 0 && <> · {b.talen.map((t) => GIDS_TALEN.find((x) => x.id === t)?.vlag).join(" ")}</>}</span>
                 {b.status === "verborgen"
-                  ? <span className="bg-verborgen">Verborgen na een melding. Nestmundo bekijkt het.</span>
-                  : <span className="bg-aantal">👍 Aanbevolen door {gezinnen(b.aantal)}{b.door_ons ? " (ook jullie)" : ""}</span>}
+                  ? <span className="bg-verborgen">{ui("ui.ouder.bedrijven.verborgen_na_een_melding_nestmundo")}</span>
+                  : <span className="bg-aantal">{uiv("ui.ouder.bedrijven.aanbevolen_door_ab", { a: gezinnen(b.aantal), b: b.door_ons ? " (ook jullie)" : "" })}</span>}
                 {b.tip && <span className="bg-tip">"{b.tip_vertaling ?? b.tip}"</span>}
               </span>
             </button>
@@ -208,19 +205,19 @@ function Lijst({ lijst, geladen, online, offlineSinds, land, setLand, soort, set
         })}
       </div>
       {online && lijst.length > 0 && <div className="bg-onder">
-        <button onClick={nieuw}>➕ Bedrijf aanraden</button>
+        <button onClick={nieuw}>{ui("ui.ouder.bedrijven.bedrijf_aanraden")}</button>
       </div>}
-      <p className="muted" style={{ marginTop: "1rem" }}>Dit zijn ervaringen van andere gezinnen, geen advies van Nestmundo. Andere gezinnen zien niet wie iets aanraadt.</p>
+      <p className="muted" style={{ marginTop: "1rem" }}>{ui("ui.ouder.bedrijven.dit_zijn_ervaringen_van_andere")}</p>
     </>
   );
 }
 
 const REDENEN_BEDRIJF = [
-  { id: "bestaat_niet", tekst: "Dit bedrijf bestaat niet meer of is verhuisd" },
-  { id: "klopt_niet", tekst: "Het telefoonnummer, de website of het adres klopt niet" },
-  { id: "reclame", tekst: "Reclame: het bedrijf raadt zichzelf aan, of iemand krijgt er iets voor" },
-  { id: "prive", tekst: "Dit is een privépersoon, geen bedrijf" },
-  { id: "anders", tekst: "Iets anders" },
+  { id: "bestaat_niet", tekst: ui("ui.ouder.bedrijven.dit_bedrijf_bestaat_niet_meer") },
+  { id: "klopt_niet", tekst: ui("ui.ouder.bedrijven.het_telefoonnummer_de_website_of") },
+  { id: "reclame", tekst: ui("ui.ouder.bedrijven.reclame_het_bedrijf_raadt_zichzelf") },
+  { id: "prive", tekst: ui("ui.ouder.bedrijven.dit_is_een_privepersoon_geen") },
+  { id: "anders", tekst: ui("ui.ouder.bedrijven.iets_anders") },
 ];
 
 function MeldBedrijf({ bedrijf, sluit, gemeld }: { bedrijf: GidsBedrijf; sluit: () => void; gemeld: (verborgen: boolean) => void }) {
@@ -229,7 +226,7 @@ function MeldBedrijf({ bedrijf, sluit, gemeld }: { bedrijf: GidsBedrijf; sluit: 
   const [err, setErr] = useState("");
   const [bezig, setBezig] = useState(false);
   async function verstuur() {
-    if (!reden) return setErr("Kies wat er niet klopt.");
+    if (!reden) return setErr(ui("ui.ouder.bedrijven.kies_wat_er_niet_klopt"));
     setBezig(true);
     const { data, error } = await supabase.rpc("meld_gids_bedrijf", { p_id: bedrijf.id, p_reden: reden, p_toelichting: toelichting || null });
     setBezig(false);
@@ -239,21 +236,21 @@ function MeldBedrijf({ bedrijf, sluit, gemeld }: { bedrijf: GidsBedrijf; sluit: 
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="meldbedrijf-titel">
       <div className="card plekfoto-meld">
-        <h2 id="meldbedrijf-titel">Klopt er iets niet?</h2>
-        <p className="muted">{bedrijf.naam}, {bedrijf.plaats}. Bij reclame of een privépersoon verdwijnt het bedrijf meteen uit de gids. Anders kijkt iemand van Nestmundo ernaar. Niemand ziet wie meldde.</p>
+        <h2 id="meldbedrijf-titel">{ui("ui.ouder.bedrijven.klopt_er_iets_niet")}</h2>
+        <p className="muted">{uiv("ui.ouder.bedrijven.naam_plaats_bij_reclame_of", { naam: bedrijf.naam, plaats: bedrijf.plaats })}</p>
         {REDENEN_BEDRIJF.map((r) => (
           <label key={r.id} className="plekfoto-vinkje">
             <input type="radio" name="reden" value={r.id} checked={reden === r.id} onChange={() => setReden(r.id)} />
             <span>{r.tekst}</span>
           </label>
         ))}
-        <label htmlFor="mb-toel">Toelichting (niet verplicht)</label>
+        <label htmlFor="mb-toel">{ui("ui.ouder.bedrijven.toelichting_niet_verplicht")}</label>
         <textarea id="mb-toel" maxLength={300} value={toelichting} onChange={(e) => setToelichting(e.target.value)} style={{ minHeight: 70 }}
-          placeholder="Bijv. het nieuwe telefoonnummer staat op hun website" />
+          placeholder={ui("ui.ouder.bedrijven.bijv_het_nieuwe_telefoonnummer_staat")} />
         {err && <div className="error">{err}</div>}
         <div className="row" style={{ marginTop: ".75rem" }}>
-          <button className="terra" disabled={bezig} onClick={verstuur}>Melden</button>
-          <button className="secondary" onClick={sluit}>Annuleren</button>
+          <button className="terra" disabled={bezig} onClick={verstuur}>{ui("ui.ouder.bedrijven.melden")}</button>
+          <button className="secondary" onClick={sluit}>{ui("ui.ouder.bedrijven.annuleren")}</button>
         </div>
       </div>
     </div>
@@ -292,10 +289,10 @@ function Detail({ bedrijf: b, online, taal, terug, melding, setMelding, aanraden
   useEffect(() => { laad(); }, [laad]);
 
   async function weg(a: Aanbeveling) {
-    if (!confirm("Jullie aanbeveling verwijderen? Raadt geen ander gezin dit bedrijf aan, dan verdwijnt het uit de gids.")) return;
+    if (!confirm(ui("ui.ouder.bedrijven.jullie_aanbeveling_verwijderen_raadt_gee"))) return;
     const { error } = await supabase.rpc("verwijder_gids_aanbeveling", { p_id: a.id });
     if (error) return setErr(errText(error));
-    setMelding("Jullie aanbeveling is verwijderd.");
+    setMelding(ui("ui.ouder.bedrijven.jullie_aanbeveling_is_verwijderd"));
     laad(false); opnieuw();
   }
   async function terugzetten(a: Aanbeveling) {
@@ -309,71 +306,69 @@ function Detail({ bedrijf: b, online, taal, terug, melding, setMelding, aanraden
 
   return (
     <>
-      <p><button className="link" onClick={terug}>← Alle bedrijven</button></p>
+      <p><button className="link" onClick={terug}>{ui("ui.ouder.bedrijven.alle_bedrijven")}</button></p>
       {melding && <div className="ok">{melding}</div>}
       <div className="card bg-detail">
         <div className="bg-detail-kop">
           <span className="bg-icoon groot" aria-hidden>{so?.icoon ?? "✨"}</span>
           <div>
             <h1 style={{ margin: 0 }}>{b.naam}</h1>
-            <p className="muted" style={{ margin: ".15rem 0 0" }}>{so?.label ?? "Bedrijf"}{so ? ` (${so.uitleg})` : ""}</p>
+            <p className="muted" style={{ margin: ".15rem 0 0" }}>{so?.label ?? ui("ui.ouder.bedrijven.bedrijf")}{so ? ` (${so.uitleg})` : ""}</p>
           </div>
         </div>
         <p style={{ margin: ".75rem 0 .25rem" }}>📍 {b.adres ? `${b.adres}, ` : ""}{b.plaats}</p>
-        {talen.length > 0 && <p style={{ margin: ".25rem 0" }}>🗣️ Spreekt {talen.map((t) => `${t!.vlag} ${t!.naam}`).join(", ")}</p>}
+        {talen.length > 0 && <p style={{ margin: ".25rem 0" }}>{uiv("ui.ouder.bedrijven.spreekt_a", { a: talen.map((t) => `${t!.vlag} ${t!.naam}`).join(", ") })}</p>}
         <div className="bg-acties">
-          {b.telefoon && <a className="btn" href={belLink(b.telefoon)}>📞 Bellen</a>}
-          {website && <a className="btn secondary" href={website} target="_blank" rel="noopener noreferrer">🌐 Website</a>}
-          <a className="btn secondary" href={routeNaarBedrijf(b)} target="_blank" rel="noopener noreferrer">🗺️ Route</a>
+          {b.telefoon && <a className="btn" href={belLink(b.telefoon)}>{ui("ui.ouder.bedrijven.bellen")}</a>}
+          {website && <a className="btn secondary" href={website} target="_blank" rel="noopener noreferrer">{ui("ui.ouder.bedrijven.website")}</a>}
+          <a className="btn secondary" href={routeNaarBedrijf(b)} target="_blank" rel="noopener noreferrer">{ui("ui.ouder.bedrijven.route")}</a>
         </div>
         {b.telefoon && <p className="muted" style={{ margin: ".25rem 0 0", fontSize: ".9rem" }}>{b.telefoon}</p>}
-        {b.status === "verborgen" && <p className="error">Verborgen na een melding. Alleen jullie zien dit nu; iemand van Nestmundo bekijkt het.</p>}
+        {b.status === "verborgen" && <p className="error">{ui("ui.ouder.bedrijven.verborgen_na_een_melding_alleen")}</p>}
       </div>
 
-      <h2 className="bg-h2">👍 Aanbevolen door {gezinnen(b.aantal)}</h2>
+      <h2 className="bg-h2">{uiv("ui.ouder.bedrijven.aanbevolen_door_a", { a: gezinnen(b.aantal) })}</h2>
       {err && <div className="error">{err}</div>}
       <div className="card">
-        {lijst.length === 0 && <p className="muted" style={{ margin: 0 }}>{online ? "Even laden…" : "Open dit een keer met internet om de aanbevelingen te zien."}</p>}
+        {lijst.length === 0 && <p className="muted" style={{ margin: 0 }}>{online ? ui("ui.ouder.bedrijven.even_laden") : ui("ui.ouder.bedrijven.open_dit_een_keer_met_2")}</p>}
         {lijst.map((a) => (
           <div key={a.id} className="bg-aanbeveling">
             <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{a.vertaling && !origineel.has(a.id) ? a.vertaling : a.tekst}</p>
             {a.vertaling && <p className="muted" style={{ margin: ".15rem 0 0", fontSize: ".85rem" }}>
-              {origineel.has(a.id) ? "Origineel" : `Vertaald uit ${taalnaam(a.taal, "nl", true) ?? "een andere taal"}`}{" · "}
+              {origineel.has(a.id) ? ui("ui.ouder.bedrijven.origineel") : uiv("ui.ouder.bedrijven.vertaald_uit_a", { a: taalnaam(a.taal, "nl", true) ?? ui("ui.ouder.bedrijven.een_andere_taal") })}{" · "}
               <button className="link" onClick={() => setOrigineel((s) => { const n = new Set(s); if (n.has(a.id)) n.delete(a.id); else n.add(a.id); return n; })}>
-                {origineel.has(a.id) ? "Toon vertaling" : "Toon origineel"}
+                {origineel.has(a.id) ? ui("ui.ouder.bedrijven.toon_vertaling") : ui("ui.ouder.bedrijven.toon_origineel")}
               </button>
             </p>}
             <p className="muted" style={{ margin: ".2rem 0 0", fontSize: ".85rem" }}>
-              {a.van_ons ? "Jullie" : "Een gezin"} · {datum(a.bijgewerkt_at ?? a.created_at)}
+              {a.van_ons ? ui("ui.ouder.bedrijven.jullie") : ui("ui.ouder.bedrijven.een_gezin")} · {datum(a.bijgewerkt_at ?? a.created_at)}
               {online && <>{" · "}{a.van_ons
-                ? <><button className="link" onClick={aanraden}>Aanpassen</button>{" · "}<button className="link" onClick={() => weg(a)}>Verwijderen</button></>
-                : <button className="link" onClick={() => { setMelding(""); setMelden(a); }}>🚩 Melden</button>}</>}
+                ? <><button className="link" onClick={aanraden}>{ui("ui.ouder.bedrijven.aanpassen")}</button>{" · "}<button className="link" onClick={() => weg(a)}>{ui("ui.ouder.bedrijven.verwijderen")}</button></>
+                : <button className="link" onClick={() => { setMelding(""); setMelden(a); }}>{ui("ui.ouder.bedrijven.melden_2")}</button>}</>}
             </p>
-            {a.status === "verborgen" && <p className="error" style={{ margin: ".3rem 0" }}>
-              Verborgen na een melding. Alleen jullie zien dit nu.
-              {a.mag_terugzetten && <> <button className="link" onClick={() => terugzetten(a)}>Terugzetten</button></>}
+            {a.status === "verborgen" && <p className="error" style={{ margin: ".3rem 0" }}>{ui("ui.ouder.bedrijven.verborgen_na_een_melding_alleen_2")}{a.mag_terugzetten && <> <button className="link" onClick={() => terugzetten(a)}>{ui("ui.ouder.bedrijven.terugzetten")}</button></>}
             </p>}
           </div>
         ))}
       </div>
 
-      {online && b.status === "zichtbaar" && !b.door_ons && <button className="bg-groot" onClick={aanraden}>👍 Wij raden dit ook aan</button>}
+      {online && b.status === "zichtbaar" && !b.door_ons && <button className="bg-groot" onClick={aanraden}>{ui("ui.ouder.bedrijven.wij_raden_dit_ook_aan")}</button>}
       {online && <p className="bg-links">
-        {b.van_ons && <><button className="link" onClick={bewerk}>✏️ Gegevens aanpassen</button>{" · "}</>}
-        <button className="link" onClick={() => { setMelding(""); setMeldBedrijf(true); }}>🚩 Klopt er iets niet?</button>
+        {b.van_ons && <><button className="link" onClick={bewerk}>{ui("ui.ouder.bedrijven.gegevens_aanpassen")}</button>{" · "}</>}
+        <button className="link" onClick={() => { setMelding(""); setMeldBedrijf(true); }}>{ui("ui.ouder.bedrijven.klopt_er_iets_niet_2")}</button>
       </p>}
-      <p className="muted">Ervaringen van andere gezinnen, geen advies van Nestmundo. Aanbevelingen zijn nooit te koop.</p>
+      <p className="muted">{ui("ui.ouder.bedrijven.ervaringen_van_andere_gezinnen_geen")}</p>
 
       {melden && <MeldReactie reactie={melden} rpc="meld_gids_aanbeveling" wat="aanbeveling" sluit={() => setMelden(null)} gemeld={() => {
         setMelden(null);
-        setMelding("Bedankt voor je melding. De aanbeveling is meteen verborgen en wordt bekeken.");
+        setMelding(ui("ui.ouder.bedrijven.bedankt_voor_je_melding_de"));
         laad(false); opnieuw();
       }} />}
       {meldBedrijf && <MeldBedrijf bedrijf={b} sluit={() => setMeldBedrijf(false)} gemeld={(verborgen) => {
         setMeldBedrijf(false);
         setMelding(verborgen
-          ? "Bedankt voor je melding. Het bedrijf is meteen uit de gids gehaald en iemand van Nestmundo bekijkt het."
-          : "Bedankt voor je melding. Iemand van Nestmundo kijkt ernaar.");
+          ? ui("ui.ouder.bedrijven.bedankt_voor_je_melding_het")
+          : ui("ui.ouder.bedrijven.bedankt_voor_je_melding_iemand"));
         opnieuw();
       }} />}
     </>
@@ -385,25 +380,25 @@ type Velden = { naam: string; soort: string; plaats: string; adres: string; tele
 function BedrijfVelden({ v, zet }: { v: Velden; zet: (p: Partial<Velden>) => void }) {
   return (
     <>
-      <label htmlFor="bg-naam">Naam van het bedrijf of de praktijk</label>
-      <input id="bg-naam" value={v.naam} maxLength={120} onChange={(e) => zet({ naam: e.target.value })} placeholder="Bijv. Gestoría Costa" autoComplete="off" />
-      <label>Wat voor bedrijf?</label>
-      <div className="bg-soortkeuze" role="radiogroup" aria-label="Soort bedrijf">
+      <label htmlFor="bg-naam">{ui("ui.ouder.bedrijven.naam_van_het_bedrijf_of")}</label>
+      <input id="bg-naam" value={v.naam} maxLength={120} onChange={(e) => zet({ naam: e.target.value })} placeholder={ui("ui.ouder.bedrijven.bijv_gestoria_costa")} autoComplete="off" />
+      <label>{ui("ui.ouder.bedrijven.wat_voor_bedrijf")}</label>
+      <div className="bg-soortkeuze" role="radiogroup" aria-label={ui("ui.ouder.bedrijven.soort_bedrijf")}>
         {BEDRIJF_SOORTEN.map((x) => (
           <button key={x.id} type="button" role="radio" aria-checked={v.soort === x.id} className={`chip ${v.soort === x.id ? "on" : ""}`}
             onClick={() => zet({ soort: x.id })}>{x.icoon} {x.label}</button>
         ))}
       </div>
-      <label htmlFor="bg-plaats">Plaats</label>
-      <input id="bg-plaats" value={v.plaats} maxLength={80} onChange={(e) => zet({ plaats: e.target.value })} placeholder="Bijv. Málaga" autoComplete="off" />
-      <label htmlFor="bg-adres">Adres (niet verplicht)</label>
-      <input id="bg-adres" value={v.adres} maxLength={200} onChange={(e) => zet({ adres: e.target.value })} placeholder="Straat en nummer van het bedrijf" autoComplete="off" />
-      <label htmlFor="bg-tel">Telefoon van het bedrijf (niet verplicht)</label>
+      <label htmlFor="bg-plaats">{ui("ui.ouder.bedrijven.plaats")}</label>
+      <input id="bg-plaats" value={v.plaats} maxLength={80} onChange={(e) => zet({ plaats: e.target.value })} placeholder={ui("ui.ouder.bedrijven.bijv_malaga")} autoComplete="off" />
+      <label htmlFor="bg-adres">{ui("ui.ouder.bedrijven.adres_niet_verplicht")}</label>
+      <input id="bg-adres" value={v.adres} maxLength={200} onChange={(e) => zet({ adres: e.target.value })} placeholder={ui("ui.ouder.bedrijven.straat_en_nummer_van_het")} autoComplete="off" />
+      <label htmlFor="bg-tel">{ui("ui.ouder.bedrijven.telefoon_van_het_bedrijf_niet")}</label>
       <input id="bg-tel" type="tel" inputMode="tel" value={v.telefoon} maxLength={25} onChange={(e) => zet({ telefoon: e.target.value })} placeholder="+34 …" autoComplete="off" />
-      <label htmlFor="bg-web">Website (niet verplicht)</label>
+      <label htmlFor="bg-web">{ui("ui.ouder.bedrijven.website_niet_verplicht")}</label>
       <input id="bg-web" type="url" inputMode="url" value={v.website} maxLength={300} onChange={(e) => zet({ website: e.target.value })}
         onBlur={() => { const w = v.website.trim(); if (w && !/^https?:\/\//i.test(w)) zet({ website: `https://${w}` }); }} placeholder="https://…" autoComplete="off" />
-      <label>Welke talen spreken ze?</label>
+      <label>{ui("ui.ouder.bedrijven.welke_talen_spreken_ze")}</label>
       <div className="bg-soortkeuze">
         {GIDS_TALEN.map((t) => {
           const aan = v.talen.includes(t.id);
@@ -452,13 +447,13 @@ function Aanraden({ land, lijst, bestaand, terug, klaar, openBestaand }: {
     if (!family) return;
     setErr("");
     if (!bestaand) {
-      if (v.naam.trim().length < 2) return setErr("Vul de naam van het bedrijf in.");
-      if (!v.soort) return setErr("Kies wat voor bedrijf het is.");
-      if (v.plaats.trim().length < 2) return setErr("Vul de plaats in.");
-      if (!isBedrijf) return setErr("Alleen bedrijven en praktijken kunnen in de gids. Zet het vinkje als dit een bedrijf is.");
+      if (v.naam.trim().length < 2) return setErr(ui("ui.ouder.bedrijven.vul_de_naam_van_het"));
+      if (!v.soort) return setErr(ui("ui.ouder.bedrijven.kies_wat_voor_bedrijf_het"));
+      if (v.plaats.trim().length < 2) return setErr(ui("ui.ouder.bedrijven.vul_de_plaats_in"));
+      if (!isBedrijf) return setErr(ui("ui.ouder.bedrijven.alleen_bedrijven_en_praktijken_kunnen"));
     }
-    if (tekst.trim().length < 20) return setErr("Vertel in een paar zinnen waarom je het aanraadt.");
-    if (!klant || !niets) return setErr("Zet beide vinkjes. Alleen zo blijven aanbevelingen eerlijk.");
+    if (tekst.trim().length < 20) return setErr(ui("ui.ouder.bedrijven.vertel_in_een_paar_zinnen"));
+    if (!klant || !niets) return setErr(ui("ui.ouder.bedrijven.zet_beide_vinkjes_alleen_zo"));
     const web = v.website.trim() && !/^https?:\/\//i.test(v.website.trim()) ? `https://${v.website.trim()}` : v.website.trim();
     setBezig(true);
     const { data, error } = await supabase.rpc("raad_bedrijf_aan", {
@@ -469,44 +464,43 @@ function Aanraden({ land, lijst, bestaand, terug, klaar, openBestaand }: {
       }),
     });
     setBezig(false);
-    if (error) return setErr(isNetwerkFout(error) ? "Geen internet: niet geplaatst. Probeer het straks opnieuw." : errText(error));
+    if (error) return setErr(isNetwerkFout(error) ? ui("ui.ouder.bedrijven.geen_internet_niet_geplaatst_probeer") : errText(error));
     const r = (data as { bedrijf_id: string; aangepast: boolean; bestond_al: boolean }[] | null)?.[0];
     if (!r) return;
     klaar(r.bedrijf_id, [
-      bestaand?.door_ons ? "Jullie aanbeveling is aangepast." : "Bedankt! Jullie aanbeveling staat in de gids.",
-      r.bestond_al ? "Dit bedrijf stond er al in; jullie aanbeveling telt nu mee." : "",
-      r.aangepast ? "We hebben namen, nummers, e-mailadressen of links uit je tekst gehaald, voor jullie privacy." : "",
+      bestaand?.door_ons ? ui("ui.ouder.bedrijven.jullie_aanbeveling_is_aangepast") : ui("ui.ouder.bedrijven.bedankt_jullie_aanbeveling_staat_in"),
+      r.bestond_al ? ui("ui.ouder.bedrijven.dit_bedrijf_stond_er_al") : "",
+      r.aangepast ? ui("ui.ouder.bedrijven.we_hebben_namen_nummers_e") : "",
     ].filter(Boolean).join(" "));
   }
 
   const so = bedrijfSoortVan(bestaand?.soort);
   return (
     <>
-      <p><button className="link" onClick={terug}>← Terug</button></p>
-      <h1 className="bg-titel">{bestaand ? (bestaand.door_ons ? "Jullie aanbeveling aanpassen" : "Wij raden dit ook aan") : "Bedrijf aanraden"}</h1>
+      <p><button className="link" onClick={terug}>{ui("ui.ouder.bedrijven.terug")}</button></p>
+      <h1 className="bg-titel">{bestaand ? (bestaand.door_ons ? ui("ui.ouder.bedrijven.jullie_aanbeveling_aanpassen") : ui("ui.ouder.bedrijven.wij_raden_dit_ook_aan_2")) : ui("ui.ouder.bedrijven.bedrijf_aanraden_2")}</h1>
       {bestaand && <p className="muted" style={{ marginTop: 0 }}>{so?.icoon} {bestaand.naam}, {bestaand.plaats}</p>}
-      {!bestaand && <p className="muted" style={{ marginTop: 0 }}>In {GIDS_LANDEN.find((l) => l.id === land)!.vlag} {GIDS_LANDEN.find((l) => l.id === land)!.naam}. Alleen bedrijven waar jullie zelf klant of patiënt waren.</p>}
+      {!bestaand && <p className="muted" style={{ marginTop: 0 }}>{uiv("ui.ouder.bedrijven.in_vlag_naam_alleen_bedrijven", { vlag: GIDS_LANDEN.find((l) => l.id === land)!.vlag, naam: GIDS_LANDEN.find((l) => l.id === land)!.naam })}</p>}
       <div className="card bg-formulier">
         {!bestaand && <BedrijfVelden v={v} zet={zet} />}
         {dubbel.length > 0 && <div className="bg-dubbel">
-          <strong>Staat het er al?</strong>
+          <strong>{ui("ui.ouder.bedrijven.staat_het_er_al")}</strong>
           {dubbel.map((b) => <button key={b.id} className="link" onClick={() => openBestaand?.(b.id)}>
-            {bedrijfSoortVan(b.soort)?.icoon} {b.naam}, {b.plaats}: raad het daar aan →
-          </button>)}
+            {bedrijfSoortVan(b.soort)?.icoon}{"  "}{uiv("ui.ouder.bedrijven.naam_plaats_raad_het_daar", { naam: b.naam, plaats: b.plaats })}</button>)}
         </div>}
-        <label htmlFor="bg-tekst">Waarom raden jullie het aan?</label>
+        <label htmlFor="bg-tekst">{ui("ui.ouder.bedrijven.waarom_raden_jullie_het_aan")}</label>
         <textarea id="bg-tekst" value={tekst} maxLength={800} onChange={(e) => setTekst(e.target.value)} style={{ minHeight: 110 }}
-          placeholder="Bijv. snel geholpen met de NIE, legt alles rustig uit, vaste prijs vooraf, spreekt Engels." />
-        <p className="muted bg-teller">{tekst.trim().length < 20 ? `Nog ${20 - tekst.trim().length} tekens` : `${tekst.length} / 800`}</p>
+          placeholder={ui("ui.ouder.bedrijven.bijv_snel_geholpen_met_de")} />
+        <p className="muted bg-teller">{tekst.trim().length < 20 ? uiv("ui.ouder.bedrijven.nog_a_tekens", { a: 20 - tekst.trim().length }) : `${tekst.length} / 800`}</p>
         <label className="plekfoto-vinkje"><input type="checkbox" checked={klant} onChange={(e) => setKlant(e.target.checked)} />
-          <span>Wij waren hier zelf klant of patiënt</span></label>
+          <span>{ui("ui.ouder.bedrijven.wij_waren_hier_zelf_klant")}</span></label>
         <label className="plekfoto-vinkje"><input type="checkbox" checked={niets} onChange={(e) => setNiets(e.target.checked)} />
-          <span>Ik krijg niets voor deze aanbeveling en werk niet voor dit bedrijf</span></label>
+          <span>{ui("ui.ouder.bedrijven.ik_krijg_niets_voor_deze")}</span></label>
         {!bestaand && <label className="plekfoto-vinkje"><input type="checkbox" checked={isBedrijf} onChange={(e) => setIsBedrijf(e.target.checked)} />
-          <span>Dit is een bedrijf of praktijk, geen privépersoon</span></label>}
-        <p className="muted" style={{ fontSize: ".9rem" }}>Andere gezinnen zien niet wie dit aanraadt. Telefoonnummers, e-mailadressen, links en de namen uit jullie gezin halen we uit je tekst. Gezinnen met een andere taal lezen het vertaald.</p>
+          <span>{ui("ui.ouder.bedrijven.dit_is_een_bedrijf_of")}</span></label>}
+        <p className="muted" style={{ fontSize: ".9rem" }}>{ui("ui.ouder.bedrijven.andere_gezinnen_zien_niet_wie")}</p>
         {err && <div className="error">{err}</div>}
-        <button className="bg-groot" disabled={bezig} onClick={plaats}>{bezig ? "Bezig…" : bestaand?.door_ons ? "Opslaan" : "👍 Aanraden"}</button>
+        <button className="bg-groot" disabled={bezig} onClick={plaats}>{bezig ? ui("ui.ouder.bedrijven.bezig") : bestaand?.door_ons ? ui("ui.ouder.bedrijven.opslaan") : "👍 Aanraden"}</button>
       </div>
     </>
   );
@@ -531,12 +525,12 @@ function GegevensAanpassen({ bedrijf: b, terug, klaar }: { bedrijf: GidsBedrijf;
   }
   return (
     <>
-      <p><button className="link" onClick={terug}>← Terug</button></p>
-      <h1 className="bg-titel">Gegevens aanpassen</h1>
+      <p><button className="link" onClick={terug}>{ui("ui.ouder.bedrijven.terug")}</button></p>
+      <h1 className="bg-titel">{ui("ui.ouder.bedrijven.gegevens_aanpassen_2")}</h1>
       <div className="card bg-formulier">
         <BedrijfVelden v={v} zet={zet} />
         {err && <div className="error">{err}</div>}
-        <button className="bg-groot" disabled={bezig} onClick={opslaan}>Opslaan</button>
+        <button className="bg-groot" disabled={bezig} onClick={opslaan}>{ui("ui.ouder.bedrijven.opslaan")}</button>
       </div>
     </>
   );

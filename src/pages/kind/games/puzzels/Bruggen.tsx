@@ -1,4 +1,4 @@
-import { vertaald } from "../../../../lib/taalpakket";
+import { vertaald, ui } from "../../../../lib/taalpakket";
 import { useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import type { RoundResult } from "../../../../lib/gameLevel";
@@ -75,7 +75,7 @@ function Bord({ lang, p, stippen, onBegin, onKlaar }: {
 
   return (
     <>
-      <svg className="pz-svg br-svg" viewBox={`0 0 ${n * S} ${n * S}`} role="img" aria-label="Eilanden">
+      <svg className="pz-svg br-svg" viewBox={`0 0 ${n * S} ${n * S}`} role="img" aria-label={ui("ui.kind.games.puzzels.bruggen.eilanden")}>
         <rect x="0" y="0" width={n * S} height={n * S} rx="30" fill="#dcf3f5" />
         {Array.from({ length: 14 }, (_, i) => (
           <path key={i} d={`M ${(i * 137) % (n * S)} ${(i * 211) % (n * S)} q 12 -10 24 0 q 12 10 24 0`} stroke="#b5e3e8" strokeWidth="5" fill="none" />

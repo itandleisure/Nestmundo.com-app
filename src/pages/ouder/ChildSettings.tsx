@@ -8,6 +8,7 @@ import { STICKERS } from "../../lib/pictures";
 import AgeBandPicker from "../../components/AgeBandPicker";
 import ProfielEdit from "../../components/ProfielEdit";
 import { bandInfo, type AgeBand } from "../../lib/ageBands";
+import { ui, uiv } from "../../lib/taalpakket";
 
 interface Settings {
   daily_base_minutes: number; max_earn_minutes: number; minutes_per_sticker: number; youtube_kids_mode: boolean;
@@ -74,17 +75,17 @@ export default function ChildSettings({ memberId, embedded = false, onChanged }:
   }
 
   async function saveCode() {
-    if (code.length < 3) return setErr("Kies minstens 3 plaatjes.");
+    if (code.length < 3) return setErr(ui("ui.ouder.childsettings.kies_minstens_3_plaatjes"));
     const { error } = await supabase.rpc("set_child_picture_code", { p_member_id: id, p_picture_code: code.join("-") });
     if (error) return setErr(errText(error));
-    setCode([]); setMsg("Nieuwe plaatjescode opgeslagen.");
+    setCode([]); setMsg(ui("ui.ouder.childsettings.nieuwe_plaatjescode_opgeslagen"));
   }
 
   async function setBand(b: AgeBand) {
     setErr(""); setMsg("");
     const { error } = await supabase.from("family_members").update({ age_band: b }).eq("id", id);
     if (error) return setErr(errText(error));
-    setMsg(`Leeftijdsgroep is nu ${bandInfo(b).label}.`);
+    setMsg(uiv("ui.ouder.childsettings.leeftijdsgroep_is_nu_label", { label: bandInfo(b).label }));
     load();
   }
 
@@ -95,7 +96,7 @@ export default function ChildSettings({ memberId, embedded = false, onChanged }:
     nav("/");
   }
 
-  if (!kid || !s) return <>{!embedded && <TopBar />}<div className={embedded ? "" : "wrap"}><p className="muted">Even laden…</p></div></>;
+  if (!kid || !s) return <>{!embedded && <TopBar />}<div className={embedded ? "" : "wrap"}><p className="muted">{ui("ui.ouder.childsettings.even_laden")}</p></div></>;
   const num = (v: string) => Math.max(0, Math.min(600, Number(v) || 0));
 
   return (
@@ -104,91 +105,85 @@ export default function ChildSettings({ memberId, embedded = false, onChanged }:
       <div className={embedded ? "" : "wrap"}>
         <div className="row" style={{ justifyContent: "space-between" }}>
           <h1>{kid.avatar} {kid.display_name}</h1>
-          <button className="secondary" onClick={() => { startPreview(kid.id); nav("/kind"); }}>👀 Bekijk als kind</button>
+          <button className="secondary" onClick={() => { startPreview(kid.id); nav("/kind"); }}>{ui("ui.ouder.childsettings.bekijk_als_kind")}</button>
         </div>
         {status && <div className="card">
-          <h2>Speeltijd vandaag</h2>
-          <p>{Math.round(status.used_seconds / 60)} van {status.total_minutes} minuten gebruikt.
-            Basis {status.base_minutes} min + verdiend {status.earned_minutes} min{status.bonus_minutes ? ` + extra ${status.bonus_minutes} min` : ""}.</p>
+          <h2>{ui("ui.ouder.childsettings.speeltijd_vandaag")}</h2>
+          <p>{uiv("ui.ouder.childsettings.a_van_total_minutes_minuten", { a: Math.round(status.used_seconds / 60), total_minutes: status.total_minutes, base_minutes: status.base_minutes, earned_minutes: status.earned_minutes, e: status.bonus_minutes ? ` + extra ${status.bonus_minutes} min` : "" })}</p>
           <div className="row">
-            <button className="secondary" onClick={() => bonus(10)}>+10 min extra</button>
-            <button className="secondary" onClick={() => bonus(-10)}>−10 min</button>
+            <button className="secondary" onClick={() => bonus(10)}>{ui("ui.ouder.childsettings.10_min_extra")}</button>
+            <button className="secondary" onClick={() => bonus(-10)}>{ui("ui.ouder.childsettings.10_min")}</button>
           </div>
         </div>}
 
         <div className="card">
-          <h2>Speeltijd en stickerboek instellen</h2>
-          <label htmlFor="base">Speeltijd per dag zonder leren (minuten)</label>
+          <h2>{ui("ui.ouder.childsettings.speeltijd_en_stickerboek_instellen")}</h2>
+          <label htmlFor="base">{ui("ui.ouder.childsettings.speeltijd_per_dag_zonder_leren")}</label>
           <input id="base" type="number" value={s.daily_base_minutes} onChange={(e) => setS({ ...s, daily_base_minutes: num(e.target.value) })} />
-          <label htmlFor="earn">Maximaal te verdienen met leren per dag (minuten)</label>
+          <label htmlFor="earn">{ui("ui.ouder.childsettings.maximaal_te_verdienen_met_leren")}</label>
           <input id="earn" type="number" value={s.max_earn_minutes} onChange={(e) => setS({ ...s, max_earn_minutes: num(e.target.value) })} />
 
-          <h3 style={{ marginTop: "1.25rem" }}>⭐ Stickerboek</h3>
-          <p className="muted">Elk goed antwoord in Leren is een ster. Met genoeg sterren krijgt {kid.display_name} een sticker.
-            Pas als het stickerboek vol is, krijgt {kid.display_name} extra speeltijd. Nooit meer dan het maximum hierboven per dag.</p>
-          <label htmlFor="stars">Een sticker na</label>
+          <h3 style={{ marginTop: "1.25rem" }}>{ui("ui.ouder.childsettings.stickerboek")}</h3>
+          <p className="muted">{uiv("ui.ouder.childsettings.elk_goed_antwoord_in_leren", { display_name: kid.display_name, display_name2: kid.display_name })}</p>
+          <label htmlFor="stars">{ui("ui.ouder.childsettings.een_sticker_na")}</label>
           <select id="stars" value={s.stars_per_sticker} onChange={(e) => setS({ ...s, stars_per_sticker: Number(e.target.value) })}>
-            {STAR_CHOICES.map((n) => <option key={n} value={n}>{n} goede antwoorden</option>)}
+            {STAR_CHOICES.map((n) => <option key={n} value={n}>{uiv("ui.ouder.childsettings.n_goede_antwoorden", { n })}</option>)}
           </select>
-          <label htmlFor="book">Stickerboek vol na</label>
+          <label htmlFor="book">{ui("ui.ouder.childsettings.stickerboek_vol_na")}</label>
           <select id="book" value={s.stickers_per_book} onChange={(e) => setS({ ...s, stickers_per_book: Number(e.target.value) })}>
-            {BOOK_CHOICES.map((n) => <option key={n} value={n}>{n} stickers</option>)}
+            {BOOK_CHOICES.map((n) => <option key={n} value={n}>{uiv("ui.ouder.childsettings.n_stickers", { n })}</option>)}
           </select>
-          <label htmlFor="bonus">Extra speeltijd voor een vol stickerboek</label>
+          <label htmlFor="bonus">{ui("ui.ouder.childsettings.extra_speeltijd_voor_een_vol")}</label>
           <select id="bonus" value={s.book_bonus_minutes} onChange={(e) => setS({ ...s, book_bonus_minutes: Number(e.target.value) })}>
-            {BONUS_CHOICES.map((n) => <option key={n} value={n}>{n} minuten</option>)}
+            {BONUS_CHOICES.map((n) => <option key={n} value={n}>{uiv("ui.ouder.childsettings.n_minuten", { n })}</option>)}
           </select>
-          <p className="muted">Dus {s.stars_per_sticker * s.stickers_per_book} goede antwoorden voor een vol boek en {s.book_bonus_minutes} minuten extra speeltijd.</p>
+          <p className="muted">{uiv("ui.ouder.childsettings.dus_a_goede_antwoorden_voor", { a: s.stars_per_sticker * s.stickers_per_book, b: s.book_bonus_minutes })}</p>
 
-          <h3 style={{ marginTop: "1.25rem" }}>Per onderdeel</h3>
-          <table><thead><tr><th>Onderdeel</th><th>Aan</th><th>Maximum per dag</th></tr></thead><tbody>
+          <h3 style={{ marginTop: "1.25rem" }}>{ui("ui.ouder.childsettings.per_onderdeel")}</h3>
+          <table><thead><tr><th>{ui("ui.ouder.childsettings.onderdeel")}</th><th>{ui("ui.ouder.childsettings.aan")}</th><th>{ui("ui.ouder.childsettings.maximum_per_dag")}</th></tr></thead><tbody>
             {sections.map((sec, i) => (
               <tr key={sec.section}>
                 <td>{SECTION_LABEL[sec.section]}</td>
                 <td><input type="checkbox" checked={sec.enabled} onChange={(e) => setSections(sections.map((x, j) => j === i ? { ...x, enabled: e.target.checked } : x))} /></td>
-                <td>{sec.section === "learn" ? <span className="muted">onbeperkt</span> :
-                  <input type="number" placeholder="geen" style={{ maxWidth: 110 }} value={sec.daily_limit_minutes ?? ""}
+                <td>{sec.section === "learn" ? <span className="muted">{ui("ui.ouder.childsettings.onbeperkt")}</span> :
+                  <input type="number" placeholder={ui("ui.ouder.childsettings.geen")} style={{ maxWidth: 110 }} value={sec.daily_limit_minutes ?? ""}
                     onChange={(e) => setSections(sections.map((x, j) => j === i ? { ...x, daily_limit_minutes: e.target.value === "" ? null : num(e.target.value) } : x))} />}</td>
               </tr>
             ))}
           </tbody></table>
 
           <label style={{ display: "flex", gap: ".5rem", alignItems: "center" }}>
-            <input type="checkbox" checked={s.youtube_kids_mode} onChange={(e) => setS({ ...s, youtube_kids_mode: e.target.checked })} />
-            YouTube Kids-stand: alleen filmpjes van de kanalen die jij kiest, zonder zoeken
-          </label>
+            <input type="checkbox" checked={s.youtube_kids_mode} onChange={(e) => setS({ ...s, youtube_kids_mode: e.target.checked })} />{ui("ui.ouder.childsettings.youtube_kids_stand_alleen_filmpjes")}</label>
           {err && <div className="error">{err}</div>}
           {msg && <div className="ok">{msg}</div>}
-          <button style={{ marginTop: "1rem" }} onClick={save}>Opslaan</button>
+          <button style={{ marginTop: "1rem" }} onClick={save}>{ui("ui.ouder.childsettings.opslaan")}</button>
         </div>
 
         {!embedded && <div className="card">
-          <h2>Leeftijdsgroep</h2>
-          <p className="muted">Bepaalt welke oefeningen en spelletjes {kid.display_name} krijgt. Binnen de groep gaat het niveau
-            vanzelf omhoog of omlaag. Als je de groep wijzigt, begint het niveau opnieuw.</p>
+          <h2>{ui("ui.ouder.childsettings.leeftijdsgroep")}</h2>
+          <p className="muted">{uiv("ui.ouder.childsettings.bepaalt_welke_oefeningen_en_spelletjes", { display_name: kid.display_name })}</p>
           <AgeBandPicker value={(kid.age_band ?? "6-7") as AgeBand} onChange={setBand} />
         </div>}
 
         <div className="card">
-          <h2>Stickerboek</h2>
-          <p>Nu: {s.stickers_in_book} van {s.stickers_per_book} stickers in dit boek, {s.stars} van {s.stars_per_sticker} sterren
-            naar de volgende sticker{s.books_full ? `, al ${s.books_full} ${s.books_full === 1 ? "boek" : "boeken"} vol` : ""}.</p>
-          {stickers.length === 0 ? <p className="muted">Nog geen stickers verdiend.</p> :
+          <h2>{ui("ui.ouder.childsettings.stickerboek_2")}</h2>
+          <p>{uiv("ui.ouder.childsettings.nu_a_van_b_stickers", { a: s.stickers_in_book, b: s.stickers_per_book, stars: s.stars, d: s.stars_per_sticker, e: s.books_full ? uiv("ui.ouder.childsettings.al_books_full_b_vol", { books_full: s.books_full, b: s.books_full === 1 ? "boek" : "boeken" }) : "" })}</p>
+          {stickers.length === 0 ? <p className="muted">{ui("ui.ouder.childsettings.nog_geen_stickers_verdiend")}</p> :
             <div className="stickers">{stickers.map((x, i) => <div key={i} className="sticker got">{STICKERS[x.sticker_key] ?? "⭐"}</div>)}</div>}
         </div>
 
-        <ProfielEdit key={kid.id} member={kid} title="Naam en plaatje" onSaved={() => { load(); onChanged?.(); }} />
+        <ProfielEdit key={kid.id} member={kid} title={ui("ui.ouder.childsettings.naam_en_plaatje")} onSaved={() => { load(); onChanged?.(); }} />
 
         <div className="card">
-          <h2>Plaatjescode wijzigen</h2>
+          <h2>{ui("ui.ouder.childsettings.plaatjescode_wijzigen")}</h2>
           <PictureCodeInput value={code} onChange={setCode} />
-          <button style={{ marginTop: ".75rem" }} onClick={saveCode} disabled={code.length < 3}>Nieuwe code opslaan</button>
+          <button style={{ marginTop: ".75rem" }} onClick={saveCode} disabled={code.length < 3}>{ui("ui.ouder.childsettings.nieuwe_code_opslaan")}</button>
         </div>
 
         <div className="card">
-          <h2>Verwijderen</h2>
-          <p className="muted">Verwijdert dit kind met alle stickers en speeltijdgegevens.</p>
-          <button className="terra" onClick={remove}>{kid.display_name} verwijderen</button>
+          <h2>{ui("ui.ouder.childsettings.verwijderen")}</h2>
+          <p className="muted">{ui("ui.ouder.childsettings.verwijdert_dit_kind_met_alle")}</p>
+          <button className="terra" onClick={remove}>{uiv("ui.ouder.childsettings.display_name_verwijderen", { display_name: kid.display_name })}</button>
         </div>
       </div>
     </>

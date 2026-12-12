@@ -9,6 +9,7 @@ import { laadLeden, type Lid } from "../kind/voorlezen/Voorlezen";
 import InspreekStudio from "./InspreekStudio";
 import { BOEKJES } from "../kind/voorlezen/boekjes";
 import { deelOfDownload, maakGeluidsbestand } from "../../lib/herinnering";
+import { ui, uiv } from "../../lib/taalpakket";
 
 // Voorlezen inspreken met een account (ouders en opa/oma). Ouders kunnen hier ook een inspreeklink maken
 // voor opa of oma zonder account.
@@ -25,20 +26,18 @@ export default function Inspreken() {
     laadLeden(uid, member.family_id).then(setLeden);
   }, [uid, member]);
 
-  if (!api || !member) return <><TopBar /><div className="wrap"><p className="muted">Even laden…</p></div></>;
+  if (!api || !member) return <><TopBar /><div className="wrap"><p className="muted">{ui("ui.ouder.inspreken.even_laden")}</p></div></>;
   return (
     <>
       <TopBar />
       <InspreekStudio api={api} ik={{ member_id: member.id, naam: member.display_name, avatar: member.avatar }}
         anderen={(boek) => stemmenVoor(alle, boek, leden).filter((s) => s.member_id !== member.id).map((s) => `${s.avatar} ${s.naam}`)}
         boven={<>
-          <p><Link to="/">← Terug</Link></p>
-          <h1>🎙️ Voorlezen inspreken</h1>
+          <p><Link to="/">{ui("ui.ouder.inspreken.terug")}</Link></p>
+          <h1>{ui("ui.ouder.inspreken.voorlezen_inspreken")}</h1>
           <div className="card">
-            <p style={{ marginTop: 0 }}>Lees een boekje voor met je eigen stem, of vertel het op je eigen manier. Op de tablet kiest het
-              kind daarna wie er voorleest, en de bladzijden slaan vanzelf om als jouw stem klaar is.</p>
-            <p className="muted" style={{ marginBottom: 0 }}>Tip: zoek een stille plek, houd de telefoon op een hand afstand en wacht na
-              het drukken een tel voor je begint. Alleen jullie gezin hoort de opnames.</p>
+            <p style={{ marginTop: 0 }}>{ui("ui.ouder.inspreken.lees_een_boekje_voor_met")}</p>
+            <p className="muted" style={{ marginBottom: 0 }}>{ui("ui.ouder.inspreken.tip_zoek_een_stille_plek")}</p>
           </div>
           {isParent(member.role) && <Gastlinks familyId={member.family_id} />}
           {isParent(member.role) && <Herinneringen opnames={alle} leden={leden} />}
@@ -58,7 +57,7 @@ export function gastLinkTekst(naam: string, url: string) {
     + "1. Kies een boekje.\n2. Druk op 🎙️ Opnemen en lees de tekst voor. Druk daarna op Stop.\n"
     + "3. Druk op ✅ Bewaren. Dan ga je vanzelf naar de volgende bladzijde.\n\n"
     + "Je hebt geen account nodig. Je telefoon vraagt één keer of de microfoon aan mag: kies Toestaan. "
-    + "De kinderen horen jouw stem op hun tablet. Deze link is alleen voor jou, stuur hem niet door.";
+    + ui("ui.ouder.inspreken.de_kinderen_horen_jouw_stem");
 }
 
 // Opa of oma laten inspreken met alleen een link (geen account). De link werkt alleen voor de inspreekpagina.
@@ -88,7 +87,7 @@ function Gastlinks({ familyId }: { familyId: string }) {
     setBezig(true); setFout(""); setGekopieerd(false);
     const { data, error } = await supabase.rpc("maak_voorlees_gastlink", { p_naam: naam.trim(), p_avatar: avatar, p_member_id: memberId ?? null });
     setBezig(false);
-    if (error) { setFout(error.message.includes("naam") ? "Vul een naam in." : error.message.includes("genoeg") ? "Je hebt vandaag al genoeg links gemaakt." : "De link maken lukte niet."); return; }
+    if (error) { setFout(error.message.includes("naam") ? ui("ui.ouder.inspreken.vul_een_naam_in") : error.message.includes("genoeg") ? ui("ui.ouder.inspreken.je_hebt_vandaag_al_genoeg") : ui("ui.ouder.inspreken.de_link_maken_lukte_niet")); return; }
     const token = (data as { token: string }).token;
     setGemaakt({ naam: wie ?? naam.trim(), url: `${webOrigin}/opname/${token}` });
     setNaam(""); setOpen(false);
@@ -97,7 +96,7 @@ function Gastlinks({ familyId }: { familyId: string }) {
 
   async function intrekken(id: string) {
     const { error } = await supabase.rpc("trek_voorlees_gastlink_in", { p_id: id });
-    if (error) setFout("Intrekken lukte niet."); else { setGemaakt(null); laad(); }
+    if (error) setFout(ui("ui.ouder.inspreken.intrekken_lukte_niet")); else { setGemaakt(null); laad(); }
   }
 
   // Opa/oma helemaal weghalen: eerst alle opnames uit de opslag, dan het gezinslid (opnames en links gaan dan mee).
@@ -114,28 +113,26 @@ function Gastlinks({ familyId }: { familyId: string }) {
       const { error } = await supabase.from("family_members").delete().eq("id", g.id);
       if (error) throw error;
       setWeg(null); setGemaakt(null); laad();
-    } catch { setFout("Verwijderen lukte niet. Probeer het nog eens."); }
+    } catch { setFout(ui("ui.ouder.inspreken.verwijderen_lukte_niet_probeer_het")); }
     finally { setBezig(false); }
   }
 
   async function kopieer(url: string) {
-    try { await navigator.clipboard.writeText(url); setGekopieerd(true); } catch { setFout("Kopiëren lukte niet. Houd de link ingedrukt om hem te kopiëren."); }
+    try { await navigator.clipboard.writeText(url); setGekopieerd(true); } catch { setFout(ui("ui.ouder.inspreken.kopieren_lukte_niet_houd_de")); }
   }
 
   return (
     <div className="card">
-      <h2 style={{ marginTop: 0 }}>👵 Opa of oma laten inspreken</h2>
-      <p className="muted" style={{ marginTop: 0 }}>Stuur opa of oma een link via WhatsApp. Ze hoeven geen account te maken: ze openen de link,
-        kiezen een boekje en spreken het in, ook op hun eigen manier. Met de link zien ze verder niets van jullie gezin, tenzij je bij <Link to="/opa-oma">Familie en vrienden</Link> bellen of meekijken aanzet.
-        De link blijft werken zolang hij gebruikt wordt (tot 90 dagen na de laatste keer). Je kunt hem altijd intrekken.</p>
+      <h2 style={{ marginTop: 0 }}>{ui("ui.ouder.inspreken.opa_of_oma_laten_inspreken")}</h2>
+      <p className="muted" style={{ marginTop: 0 }}>{ui("ui.ouder.inspreken.stuur_opa_of_oma_een")}{" "}<Link to="/opa-oma">{ui("ui.ouder.inspreken.familie_en_vrienden")}</Link>{" "}{ui("ui.ouder.inspreken.bellen_of_meekijken_aanzet_de")}</p>
 
       {gemaakt && <div className="ok" style={{ color: "var(--ink)" }}>
-        <p style={{ marginTop: 0 }}><strong>De link voor {gemaakt.naam} staat klaar.</strong> Stuur hem nu door: hij is alleen nu te zien.</p>
+        <p style={{ marginTop: 0 }}><strong>{uiv("ui.ouder.inspreken.de_link_voor_naam_staat", { naam: gemaakt.naam })}</strong>{" "}{ui("ui.ouder.inspreken.stuur_hem_nu_door_hij")}</p>
         <p style={{ wordBreak: "break-all", fontSize: ".85rem" }}>{gemaakt.url}</p>
         <div className="insp-knoppen">
           <a className="btn" style={{ background: "#25d366", textAlign: "center" }} target="_blank" rel="noreferrer"
-            href={`https://wa.me/?text=${encodeURIComponent(gastLinkTekst(gemaakt.naam, gemaakt.url))}`}>💬 Stuur via WhatsApp</a>
-          {"share" in navigator && <button className="secondary" onClick={() => navigator.share({ text: gastLinkTekst(gemaakt.naam, gemaakt.url) }).catch(() => {})}>📤 Delen</button>}
+            href={`https://wa.me/?text=${encodeURIComponent(gastLinkTekst(gemaakt.naam, gemaakt.url))}`}>{ui("ui.ouder.inspreken.stuur_via_whatsapp")}</a>
+          {"share" in navigator && <button className="secondary" onClick={() => navigator.share({ text: gastLinkTekst(gemaakt.naam, gemaakt.url) }).catch(() => {})}>{ui("ui.ouder.inspreken.delen")}</button>}
           <button className="secondary" onClick={() => kopieer(gemaakt.url)}>{gekopieerd ? "✓ Gekopieerd" : "📋 Kopiëren"}</button>
         </div>
       </div>}
@@ -145,30 +142,30 @@ function Gastlinks({ familyId }: { familyId: string }) {
         return (
           <div key={g.id} className="row" style={{ justifyContent: "space-between", borderTop: "1px solid var(--lijn)", padding: ".6rem 0", gap: ".4rem" }}>
             <span><strong>{g.avatar} {g.display_name}</strong><br />
-              <span className="muted">{l ? `Link werkt tot ${datum(l.verloopt_at)}${l.laatst_gebruikt_at ? ` · laatst gebruikt ${datum(l.laatst_gebruikt_at)}` : " · nog niet gebruikt"}` : "Geen werkende link"}</span>
+              <span className="muted">{l ? uiv("ui.ouder.inspreken.link_werkt_tot_ab", { a: datum(l.verloopt_at), b: l.laatst_gebruikt_at ? ` · laatst gebruikt ${datum(l.laatst_gebruikt_at)}` : " · nog niet gebruikt" }) : ui("ui.ouder.inspreken.geen_werkende_link")}</span>
             </span>
             <span className="row" style={{ gap: ".4rem" }}>
-              <button className="secondary" disabled={bezig} onClick={() => maak(g.id, g.display_name)}>{l ? "Nieuwe link" : "Link maken"}</button>
-              {l && <button className="secondary" onClick={() => intrekken(l.id)}>Intrekken</button>}
+              <button className="secondary" disabled={bezig} onClick={() => maak(g.id, g.display_name)}>{l ? ui("ui.ouder.inspreken.nieuwe_link") : ui("ui.ouder.inspreken.link_maken")}</button>
+              {l && <button className="secondary" onClick={() => intrekken(l.id)}>{ui("ui.ouder.inspreken.intrekken")}</button>}
               {weg === g.id
-                ? <button className="secondary" style={{ color: "var(--rood)" }} disabled={bezig} onClick={() => verwijder(g)}>Ja, alles weg</button>
+                ? <button className="secondary" style={{ color: "var(--rood)" }} disabled={bezig} onClick={() => verwijder(g)}>{ui("ui.ouder.inspreken.ja_alles_weg")}</button>
                 : <button className="secondary" onClick={() => setWeg(g.id)} aria-label={`${g.display_name} verwijderen`}>🗑️</button>}
             </span>
-            {weg === g.id && <p className="muted" style={{ width: "100%", margin: 0 }}>{g.display_name} en alle opnames van {g.display_name} worden verwijderd.</p>}
+            {weg === g.id && <p className="muted" style={{ width: "100%", margin: 0 }}>{uiv("ui.ouder.inspreken.display_name_en_alle_opnames", { display_name: g.display_name, display_name2: g.display_name })}</p>}
           </div>
         );
       })}
 
       {open ? <div style={{ borderTop: gasten.length ? "1px solid var(--lijn)" : undefined, paddingTop: ".6rem" }}>
-        <label>Naam (zo ziet het kind het)<input type="text" value={naam} maxLength={40} placeholder="Bijvoorbeeld Oma Ria" onChange={(e) => setNaam(e.target.value)} /></label>
+        <label>{ui("ui.ouder.inspreken.naam_zo_ziet_het_kind")}<input type="text" value={naam} maxLength={40} placeholder={ui("ui.ouder.inspreken.bijvoorbeeld_oma_ria")} onChange={(e) => setNaam(e.target.value)} /></label>
         <div className="row" style={{ gap: ".4rem", margin: ".5rem 0" }}>
           {AVATARS.map((a) => <button key={a} className={`chip ${avatar === a ? "on" : ""}`} style={{ fontSize: "1.4rem" }} onClick={() => setAvatar(a)}>{a}</button>)}
         </div>
         <div className="row" style={{ gap: ".4rem" }}>
-          <button disabled={bezig || !naam.trim()} onClick={() => maak()}>Link maken</button>
-          <button className="secondary" onClick={() => setOpen(false)}>Annuleren</button>
+          <button disabled={bezig || !naam.trim()} onClick={() => maak()}>{ui("ui.ouder.inspreken.link_maken")}</button>
+          <button className="secondary" onClick={() => setOpen(false)}>{ui("ui.ouder.inspreken.annuleren")}</button>
         </div>
-      </div> : <button onClick={() => { setOpen(true); setGemaakt(null); }}>➕ Link voor opa of oma</button>}
+      </div> : <button onClick={() => { setOpen(true); setGemaakt(null); }}>{ui("ui.ouder.inspreken.link_voor_opa_of_oma")}</button>}
       {fout && <div className="error">{fout}</div>}
     </div>
   );
@@ -185,22 +182,21 @@ function Herinneringen({ opnames, leden }: { opnames: Opname[]; leden: Lid[] }) 
   async function bewaar(sleutel: string, titel: string, naam: string, lijst: Opname[]) {
     setBezig(sleutel); setFout("");
     try { await deelOfDownload(await maakGeluidsbestand(lijst), `${titel} - voorgelezen door ${naam}.wav`); }
-    catch (e) { setFout(e instanceof Error ? e.message : "Bewaren lukte niet."); }
+    catch (e) { setFout(e instanceof Error ? e.message : ui("ui.ouder.inspreken.bewaren_lukte_niet")); }
     finally { setBezig(""); }
   }
 
   return (
     <div className="card">
-      <h2 style={{ marginTop: 0 }}>💾 Stemmen bewaren</h2>
-      <p className="muted" style={{ marginTop: 0 }}>Bewaar een ingesproken boekje als één geluidsbestand op je telefoon of computer.
-        Een mooie herinnering aan de stem van opa of oma, ook als jullie ooit stoppen met Nestmundo.</p>
+      <h2 style={{ marginTop: 0 }}>{ui("ui.ouder.inspreken.stemmen_bewaren")}</h2>
+      <p className="muted" style={{ marginTop: 0 }}>{ui("ui.ouder.inspreken.bewaar_een_ingesproken_boekje_als")}</p>
       {rijen.map(({ b, s, n }) => {
         const k = `${b.id}-${s.member_id}`;
         return (
           <div key={k} className="row" style={{ justifyContent: "space-between", borderTop: "1px solid var(--lijn)", padding: ".5rem 0", gap: ".4rem" }}>
-            <span>{s.avatar} <strong>{s.naam}</strong> · {b.titel}<br /><span className="muted">{n} van {b.bladzijden.length} bladzijden</span></span>
+            <span>{s.avatar} <strong>{s.naam}</strong> · {b.titel}<br /><span className="muted">{uiv("ui.ouder.inspreken.n_van_length_bladzijden", { n, length: b.bladzijden.length })}</span></span>
             <button className="secondary" disabled={!!bezig} onClick={() => bewaar(k, b.titel, s.naam, Object.values(s.paginas))}>
-              {bezig === k ? "Even geduld…" : "💾 Bewaren"}</button>
+              {bezig === k ? ui("ui.ouder.inspreken.even_geduld") : "💾 Bewaren"}</button>
           </div>
         );
       })}

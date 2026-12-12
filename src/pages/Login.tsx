@@ -4,6 +4,7 @@ import { Link, Navigate, useLocation } from "react-router-dom";
 import { errText, supabase, wachtwoordFout } from "../lib/supabase";
 import { useSession } from "../lib/session";
 import { ROBOT_WACHT, useRobotcheck } from "../components/Robotcheck";
+import { ui } from "../lib/taalpakket";
 
 export default function Login() {
   const { session, loading } = useSession();
@@ -34,11 +35,11 @@ export default function Login() {
           email, password, options: { emailRedirectTo: `${webOrigin}${from}`, captchaToken },
         });
         if (error) throw error;
-        if (!data.session) setMsg("Gelukt! Kijk in je mail en klik op de bevestigingslink.");
+        if (!data.session) setMsg(ui("ui.login.gelukt_kijk_in_je_mail"));
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${webOrigin}/wachtwoord`, captchaToken });
         if (error) throw error;
-        setMsg("Als dit e-mailadres bij ons bekend is, krijg je een mail met een link.");
+        setMsg(ui("ui.login.als_dit_e_mailadres_bij"));
       }
     } catch (e) {
       setErr(errText(e));
@@ -52,36 +53,36 @@ export default function Login() {
     <div className="wrap" style={{ maxWidth: 440 }}>
       <div style={{ textAlign: "center", margin: "2rem 0 1rem" }}>
         <h1><img src="/logo.svg" alt="Nestmundo" className="login-logo" /></h1>
-        <p className="muted">De gezinsapp voor leren, spelen en samen zijn.</p>
+        <p className="muted">{ui("ui.login.de_gezinsapp_voor_leren_spelen")}</p>
       </div>
       <form className="card" onSubmit={submit}>
-        <h2>{mode === "in" ? "Inloggen als ouder" : mode === "nieuw" ? "Account maken" : "Wachtwoord vergeten"}</h2>
-        <label htmlFor="email">E-mailadres</label>
+        <h2>{mode === "in" ? ui("ui.login.inloggen_als_ouder") : mode === "nieuw" ? ui("ui.login.account_maken") : ui("ui.login.wachtwoord_vergeten")}</h2>
+        <label htmlFor="email">{ui("ui.login.e_mailadres")}</label>
         <input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         {mode !== "vergeten" && <>
-          <label htmlFor="pw">Wachtwoord</label>
+          <label htmlFor="pw">{ui("ui.login.wachtwoord")}</label>
           <input id="pw" type="password" autoComplete={mode === "in" ? "current-password" : "new-password"} required
             value={password} onChange={(e) => setPassword(e.target.value)} />
-          {mode === "nieuw" && <p className="muted" style={{ fontSize: ".85rem", margin: ".25rem 0 0" }}>Minstens 10 tekens, met een hoofdletter, een kleine letter en een cijfer.</p>}
+          {mode === "nieuw" && <p className="muted" style={{ fontSize: ".85rem", margin: ".25rem 0 0" }}>{ui("ui.login.minstens_10_tekens_met_een")}</p>}
         </>}
         {rc.element}
         {err && <div className="error">{err}</div>}
         {msg && <div className="ok">{msg}</div>}
         <div className="row" style={{ marginTop: "1rem" }}>
-          <button disabled={busy}>{mode === "in" ? "Inloggen" : mode === "nieuw" ? "Account maken" : "Stuur link"}</button>
+          <button disabled={busy}>{mode === "in" ? ui("ui.login.inloggen") : mode === "nieuw" ? ui("ui.login.account_maken") : ui("ui.login.stuur_link")}</button>
         </div>
         <div className="row" style={{ marginTop: "1rem" }}>
-          {mode !== "in" && <button type="button" className="link" onClick={() => setMode("in")}>Ik heb al een account</button>}
-          {mode !== "nieuw" && <button type="button" className="link" onClick={() => setMode("nieuw")}>Nieuw gezin aanmelden</button>}
-          {mode !== "vergeten" && <button type="button" className="link" onClick={() => setMode("vergeten")}>Wachtwoord vergeten</button>}
+          {mode !== "in" && <button type="button" className="link" onClick={() => setMode("in")}>{ui("ui.login.ik_heb_al_een_account")}</button>}
+          {mode !== "nieuw" && <button type="button" className="link" onClick={() => setMode("nieuw")}>{ui("ui.login.nieuw_gezin_aanmelden")}</button>}
+          {mode !== "vergeten" && <button type="button" className="link" onClick={() => setMode("vergeten")}>{ui("ui.login.wachtwoord_vergeten")}</button>}
         </div>
       </form>
       <div className="card" style={{ textAlign: "center" }}>
-        <p>Ben je een kind?</p>
-        <Link className="btn terra" to="/kinderen">Inloggen met je plaatjescode</Link>
+        <p>{ui("ui.login.ben_je_een_kind")}</p>
+        <Link className="btn terra" to="/kinderen">{ui("ui.login.inloggen_met_je_plaatjescode")}</Link>
       </div>
-      <p className="muted" style={{ textAlign: "center" }}>Ben je taalcoach? <Link to="/coach">Naar de coachpagina</Link></p>
-      <p className="muted" style={{ textAlign: "center" }}>Alleen ouders hebben een e-mailadres nodig.</p>
+      <p className="muted" style={{ textAlign: "center" }}>{ui("ui.login.ben_je_taalcoach")}{" "}<Link to="/coach">{ui("ui.login.naar_de_coachpagina")}</Link></p>
+      <p className="muted" style={{ textAlign: "center" }}>{ui("ui.login.alleen_ouders_hebben_een_e")}</p>
     </div>
   );
 }

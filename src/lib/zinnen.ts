@@ -17,7 +17,7 @@
 // Een zin-id nooit hergebruiken voor iets anders (bewaarde zinnen staan op id).
 
 import type { AgeBand } from "./ageBands";
-import { meertalig, tekst } from "./taalpakket";
+import { meertalig, tekst, ui } from "./taalpakket";
 
 // Uitleg, tips en uitspraak staan in de taal van wie leest; nu altijd Nederlands.
 const LEZER = "nl";
@@ -272,9 +272,9 @@ export function vulZin(z: Zin, k: Keuze = {}) {
 
 // Welke situaties passen nu bij het gezin, op basis van de fase in de Verhuisgids.
 export const VOOR_FASE: Record<"voor" | "aankomst" | "later", { ids: string[]; waarom: string }> = {
-  voor: { ids: ["basis", "gemeente", "huis", "school"], waarom: "Jullie bereiden de verhuizing voor. Dit heb je in de eerste weken het eerst nodig:" },
-  aankomst: { ids: ["gemeente", "huisarts", "school", "bank"], waarom: "Jullie zitten in de eerste maanden. Hier heb je nu het meest aan:" },
-  later: { ids: ["school", "buren", "huisarts", "telefoon"], waarom: "Jullie wonen er nu. Voor het dagelijks leven en nieuwe vrienden:" },
+  voor: { ids: ["basis", "gemeente", "huis", "school"], waarom: ui("ui.lib.zinnen.jullie_bereiden_de_verhuizing_voor") },
+  aankomst: { ids: ["gemeente", "huisarts", "school", "bank"], waarom: ui("ui.lib.zinnen.jullie_zitten_in_de_eerste") },
+  later: { ids: ["school", "buren", "huisarts", "telefoon"], waarom: ui("ui.lib.zinnen.jullie_wonen_er_nu_voor") },
 };
 
 // Welke situatie past bij een stap van de Verhuisgids (alleen als jullie naar Spanje gaan).

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { errText, supabase, type Family, type Member } from "../lib/supabase";
 import { talen } from "../lib/lang";
-import { taalCodes } from "../lib/taalpakket";
+import { taalCodes, ui, uiv } from "../lib/taalpakket";
 
 const name = (k?: string | null) => talen().find((l) => l.key === k);
 const label = (k?: string | null) => { const l = name(k); return l ? `${l.flag} ${l.label}` : "—"; };
@@ -36,11 +36,11 @@ export function GezinTalen({ family, onSaved }: { family: Family; onSaved: () =>
   }
   return (
     <div className="card">
-      <h2>🌍 Talen van het gezin</h2>
-      <p className="muted">Geldt voor iedereen, behalve voor wie hieronder of bij Leerstof een eigen taal heeft gekozen.</p>
-      <label>Taal van de app (voorlezen, spelletjes)</label>
+      <h2>{ui("ui.comp.talen.talen_van_het_gezin")}</h2>
+      <p className="muted">{ui("ui.comp.talen.geldt_voor_iedereen_behalve_voor")}</p>
+      <label>{ui("ui.comp.talen.taal_van_de_app_voorlezen")}</label>
       <Keuze value={lang} onChange={(v) => save(v ?? "nl", learn)} opties={taalCodes()} />
-      <label style={{ marginTop: ".75rem" }}>Taal die jullie leren (woordjes, winkeltje)</label>
+      <label style={{ marginTop: ".75rem" }}>{ui("ui.comp.talen.taal_die_jullie_leren_woordjes")}</label>
       <Keuze value={learn} onChange={(v) => save(lang, v)} opties={leerOpties()} />
       {err && <div className="error">{err}</div>}
       {msg && <div className="ok">{msg}</div>}
@@ -63,10 +63,10 @@ export function PersoonTalen({ member, family, title, onSaved }: { member: Membe
   return (
     <div className="card">
       <h2>{title}</h2>
-      <label>Taal van de app (voorlezen, spelletjes)</label>
-      <Keuze value={lang} onChange={(v) => save(v, learn)} opties={taalCodes()} leeg={`Zoals het gezin (${label(family?.language)})`} />
-      <label style={{ marginTop: ".75rem" }}>Leert</label>
-      <Keuze value={learn} onChange={(v) => save(lang, v)} opties={leerOpties()} leeg={`Zoals het gezin (${label(family?.learn_language)})`} />
+      <label>{ui("ui.comp.talen.taal_van_de_app_voorlezen")}</label>
+      <Keuze value={lang} onChange={(v) => save(v, learn)} opties={taalCodes()} leeg={uiv("ui.comp.talen.zoals_het_gezin_a", { a: label(family?.language) })} />
+      <label style={{ marginTop: ".75rem" }}>{ui("ui.comp.talen.leert")}</label>
+      <Keuze value={learn} onChange={(v) => save(lang, v)} opties={leerOpties()} leeg={uiv("ui.comp.talen.zoals_het_gezin_a", { a: label(family?.learn_language) })} />
       {err && <div className="error">{err}</div>}
       {msg && <div className="ok">{msg}</div>}
     </div>

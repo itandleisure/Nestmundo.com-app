@@ -17,6 +17,7 @@ import Nesto from "../../../huisstijl/Nesto";
 import { VakIcoon } from "../../../huisstijl/Iconen";
 import { Confetti, SterrenRij } from "../../../huisstijl/Feest";
 import { passMark } from "../../../lib/questions";
+import { ui, uiv } from "../../../lib/taalpakket";
 
 const TAAL_KEY = "nm-klok-taal";
 const subject = (g: AgeLevel) => `klok-${g}`;
@@ -130,18 +131,18 @@ export default function Klok() {
 
   if (!vragen) return (
     <div className="wrap klok">
-      <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind/leren">← Terug</Link></p>
-      <Welkom tekst="Hoe laat is het?" sub="Lees de klok, zet de wijzers goed en reken met tijd."
-        rechts={<VakIcoon naam="klok" size={64} />} voorlezen={() => say("Hoe laat is het? Kies je klok en druk op start.", "nl")} />
-      {synced > 0 && <div className="ok">Je rondes van zonet zijn bewaard. {synced === 1 ? "Je hebt een nieuwe sticker!" : `Je hebt ${synced} nieuwe stickers!`}</div>}
-      <div className="klok-talen" role="group" aria-label="Taal">
+      <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind/leren">{ui("ui.kind.klok.klok.terug")}</Link></p>
+      <Welkom tekst={ui("ui.kind.klok.klok.hoe_laat_is_het")} sub={ui("ui.kind.klok.klok.lees_de_klok_zet_de")}
+        rechts={<VakIcoon naam="klok" size={64} />} voorlezen={() => say(ui("ui.kind.klok.klok.hoe_laat_is_het_kies"), "nl")} />
+      {synced > 0 && <div className="ok">{uiv("ui.kind.klok.klok.je_rondes_van_zonet_zijn", { a: synced === 1 ? ui("ui.kind.klok.klok.je_hebt_een_nieuwe_sticker") : uiv("ui.kind.klok.klok.je_hebt_synced_nieuwe_stickers", { synced }) })}</div>}
+      <div className="klok-talen" role="group" aria-label={ui("ui.kind.klok.klok.taal")}>
         {talen().map((t) => (
           <button key={t} className={`klok-vlag ${t === taal ? "aan" : ""}`} aria-pressed={t === taal} onClick={() => { setTaal(t); say(taalNaam(t), t); }}>
             {VLAG[t]}
           </button>
         ))}
       </div>
-      <h2 style={{ marginTop: "1rem" }}>Kies je klok</h2>
+      <h2 style={{ marginTop: "1rem" }}>{ui("ui.kind.klok.klok.kies_je_klok")}</h2>
       <div className="klok-groepen">
         {AGE_LEVELS.map((g) => (
           <button key={g} className={`tile ${g === groep ? "klok-gekozen" : ""}`} aria-pressed={g === groep} onClick={() => setGroep(g)}>
@@ -152,9 +153,9 @@ export default function Klok() {
       </div>
       <p className="muted" style={{ textAlign: "center" }}>{GROEPEN[groep].uitleg}</p>
       <p style={{ textAlign: "center", marginTop: "1rem" }}>
-        <button className="opnieuw" style={{ fontSize: "1.3rem", padding: "1rem 2rem" }} onClick={start}>Start! ⏰</button>
+        <button className="opnieuw" style={{ fontSize: "1.3rem", padding: "1rem 2rem" }} onClick={start}>{ui("ui.kind.klok.klok.start")}</button>
       </p>
-      <p className="muted" style={{ textAlign: "center" }}>Elk goed antwoord is een ⭐. Verzamel sterren voor stickers. Stickerboek vol = extra speeltijd!</p>
+      <p className="muted" style={{ textAlign: "center" }}>{ui("ui.kind.klok.klok.elk_goed_antwoord_is_een")}</p>
     </div>
   );
 
@@ -166,18 +167,18 @@ export default function Klok() {
       <div className="wrap nest-feest">
         {score >= passMark(vragen.length) && <Confetti geluid={score === vragen.length} />}
         <Nesto size={130} stemming={score >= passMark(vragen.length) ? "blij" : "rustig"} />
-        <h1>{score} van de {vragen.length} goed!</h1>
+        <h1>{uiv("ui.kind.klok.klok.score_van_de_length_goed", { score, length: vragen.length })}</h1>
         <SterrenRij aantal={score} van={vragen.length} />
-        {result == null && <p>Even opslaan…</p>}
-        {result === "offline" && <p style={{ fontSize: "1.2rem" }}>Je speelt zonder internet. {"Je sterren komen in je stickerboek zodra er weer internet is."}</p>}
-        {result === "error" && <div className="error">Opslaan lukte niet. Probeer het later nog eens.</div>}
+        {result == null && <p>{ui("ui.kind.klok.klok.even_opslaan")}</p>}
+        {result === "offline" && <p style={{ fontSize: "1.2rem" }}>{ui("ui.kind.klok.klok.je_speelt_zonder_internet_je")}</p>}
+        {result === "error" && <div className="error">{ui("ui.kind.klok.klok.opslaan_lukte_niet_probeer_het")}</div>}
         {r && <StarReward r={r} correct={scoreRef.current} />}
-        {up && <p className="ok" style={{ display: "inline-block" }}>🚀 Knap! Volgende keer wordt het iets moeilijker.</p>}
-        {down && <p className="muted">Volgende keer wordt het iets makkelijker.</p>}
+        {up && <p className="ok" style={{ display: "inline-block" }}>{ui("ui.kind.klok.klok.knap_volgende_keer_wordt_het")}</p>}
+        {down && <p className="muted">{ui("ui.kind.klok.klok.volgende_keer_wordt_het_iets")}</p>}
         <div className="row" style={{ justifyContent: "center", marginTop: "1rem" }}>
-          <button className="opnieuw" onClick={start}>Nog een keer</button>
-          <button className="secondary" onClick={() => setVragen(null)}>Andere klok</button>
-          <Link className="btn secondary" to="/kind">Klaar</Link>
+          <button className="opnieuw" onClick={start}>{ui("ui.kind.klok.klok.nog_een_keer")}</button>
+          <button className="secondary" onClick={() => setVragen(null)}>{ui("ui.kind.klok.klok.andere_klok")}</button>
+          <Link className="btn secondary" to="/kind">{ui("ui.kind.klok.klok.klaar")}</Link>
         </div>
       </div>
     );
@@ -191,10 +192,10 @@ export default function Klok() {
   return (
     <div className="wrap klok">
       <GameHeader onStop={() => { window.clearTimeout(timer.current); setVragen(null); }} step={i} total={vragen.length}
-        right={<span title="Niveau">{"⭐".repeat(niveau)}{"☆".repeat(MAX_LEVEL - niveau)}</span>} />
+        right={<span title={ui("ui.kind.klok.klok.niveau")}>{"⭐".repeat(niveau)}{"☆".repeat(MAX_LEVEL - niveau)}</span>} />
 
       <p className="klok-vraag">
-        <button className="klok-luister" aria-label="Nog een keer horen" onClick={() => say(v.zeg, taal)}>🔊</button>
+        <button className="klok-luister" aria-label={ui("ui.kind.klok.klok.nog_een_keer_horen")} onClick={() => say(v.zeg, taal)}>🔊</button>
         <span className={kleuter ? "klok-vraag-klein" : ""}>{v.vraag}</span>
       </p>
 
@@ -210,9 +211,9 @@ export default function Klok() {
           ? kt(taal, "klok.hint.uur")
           : kt(taal, "klok.hint.wijzers")}</p>
         {!klaar && <div className="row" style={{ justifyContent: "center" }}>
-          <button className="secondary klok-stap" aria-label="Terug" onClick={() => { tik(); setStand((s) => (s - (v.stap ?? 5) + 720) % 720); }}>◀</button>
-          <button className="terra klok-stap" onClick={zetKlaar}>Klaar ✓</button>
-          <button className="secondary klok-stap" aria-label="Verder" onClick={() => { tik(); setStand((s) => (s + (v.stap ?? 5)) % 720); }}>▶</button>
+          <button className="secondary klok-stap" aria-label={ui("ui.kind.klok.klok.terug_2")} onClick={() => { tik(); setStand((s) => (s - (v.stap ?? 5) + 720) % 720); }}>◀</button>
+          <button className="terra klok-stap" onClick={zetKlaar}>{ui("ui.kind.klok.klok.klaar_2")}</button>
+          <button className="secondary klok-stap" aria-label={ui("ui.kind.klok.klok.verder")} onClick={() => { tik(); setStand((s) => (s + (v.stap ?? 5)) % 720); }}>▶</button>
         </div>}
       </>}
 
@@ -236,7 +237,7 @@ export default function Klok() {
         <div style={{ textAlign: "center" }}>
           <Feedback good={goed} title={goed ? goedZo(taal, 0) : kt(taal, "klok.bijna")}>{v.uitleg}</Feedback>
           {!goed && <button className="opnieuw" style={{ marginTop: ".6rem", fontSize: "1.2rem" }} onClick={volgende}>
-            {i + 1 < vragen.length ? "Volgende ▶" : "Klaar 🏁"}</button>}
+            {i + 1 < vragen.length ? ui("ui.kind.klok.klok.volgende") : ui("ui.kind.klok.klok.klaar_3")}</button>}
         </div>
       )}
     </div>

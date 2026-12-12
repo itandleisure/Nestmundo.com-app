@@ -12,6 +12,7 @@ import {
   SOORTEN, soortKort, soortVan, standaardPrijs, START, START_ZOOM, TEGELS, TEGELS_BRON, uitKaartLink, veiligeLink,
   zoekOpNaam, type KaartPlek, type OsmPlek, type Prijs,
 } from "../../lib/kaart";
+import { ui, uiv } from "../../lib/taalpakket";
 
 const FILTER_KEY = "kaart.filter";
 const WEERGAVE_KEY = "kaart.weergave";
@@ -154,7 +155,7 @@ export default function Uitjes() {
 
   const zichtbaar = useMemo(() => metPlek.filter((p) =>
     (!alleen.size || alleen.has(p.soort) || ookSoorten(p).some((s) => alleen.has(s))) && pastExtra(p)), [metPlek, alleen, pastExtra]);
-  const OSM_SOORTEN = ["Speeltuin", "Minigolf", "Bowling"];
+  const OSM_SOORTEN = [ui("ui.ouder.uitjes.speeltuin"), ui("ui.ouder.uitjes.minigolf"), ui("ui.ouder.uitjes.bowling")];
   const osmSoorten = metOsm && !kenmerken.size
     ? OSM_SOORTEN.filter((id) => (!alleen.size || alleen.has(id)) && (!prijs || standaardPrijs(id) === prijs))
     : [];
@@ -217,20 +218,20 @@ export default function Uitjes() {
       timer = setTimeout(async () => {
         g.clearLayers();
         if (!soorten.length) { setOsm([]); setOsmTekst(""); return; }
-        if (m.getZoom() < OSM_ZOOM) { setOsm([]); setOsmTekst("Zoom in voor meer speeltuinen, minigolf en bowling"); return; }
+        if (m.getZoom() < OSM_ZOOM) { setOsm([]); setOsmTekst(ui("ui.ouder.uitjes.zoom_in_voor_meer_speeltuinen")); return; }
         const b = m.getBounds();
         try {
           const lijst = (await osmPlekken(b.getSouth(), b.getWest(), b.getNorth(), b.getEast()))
             .filter((o) => soorten.includes(o.soort));
           setOsm(lijst);
-          setOsmTekst(lijst.length ? `${lijst.length} uit OpenStreetMap in beeld.` : "Niets uit OpenStreetMap in beeld.");
+          setOsmTekst(lijst.length ? `${lijst.length} uit OpenStreetMap in beeld.` : ui("ui.ouder.uitjes.niets_uit_openstreetmap_in_beeld"));
           for (const o of lijst) {
             const s = soortVan(o.soort);
             L.marker([o.lat, o.lng], { icon: pin(s.icoon, s.kleur + "bb", true), title: o.naam })
               .on("click", () => setGekozen({ osm: o })).addTo(g);
           }
         } catch {
-          setOsmTekst("OpenStreetMap lukte even niet.");
+          setOsmTekst(ui("ui.ouder.uitjes.openstreetmap_lukte_even_niet"));
         }
       }, 500);
     };
@@ -276,7 +277,7 @@ export default function Uitjes() {
   function zetOsm(aan: boolean) { setMetOsm(aan); localStorage.setItem(OSM_KEY, aan ? "aan" : "uit"); }
 
   function waarBenIk(gebruik?: (ll: [number, number]) => void) {
-    if (!navigator.geolocation) return setErr("Je toestel kan je plek niet bepalen.");
+    if (!navigator.geolocation) return setErr(ui("ui.ouder.uitjes.je_toestel_kan_je_plek"));
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const ll: [number, number] = [pos.coords.latitude, pos.coords.longitude];
@@ -284,7 +285,7 @@ export default function Uitjes() {
         kaart.current?.setView(ll, 14);
         gebruik?.(ll);
       },
-      () => setErr("Je plek is niet gedeeld. Je kunt ook op de kaart tikken."),
+      () => setErr(ui("ui.ouder.uitjes.je_plek_is_niet_gedeeld")),
       { enableHighAccuracy: true, timeout: 10000 },
     );
   }
@@ -300,7 +301,7 @@ export default function Uitjes() {
   async function terugzetten(p: KaartPlek) {
     const { error } = await supabase.rpc("zet_plek_terug", { p_id: p.id });
     if (error) return setErr(errText(error));
-    setMelding("De plek staat weer op de kaart.");
+    setMelding(ui("ui.ouder.uitjes.de_plek_staat_weer_op"));
     laad();
   }
 
@@ -334,29 +335,27 @@ export default function Uitjes() {
     <div className="uitjes">
       <TopBar />
       <div className="uitjes-kop">
-        <Link to="/" className="uitjes-terug" aria-label="Terug">←</Link>
-        <h1>Uitjes</h1>
+        <Link to="/" className="uitjes-terug" aria-label={ui("ui.ouder.uitjes.terug")}>←</Link>
+        <h1>{ui("ui.ouder.uitjes.uitjes")}</h1>
         <div className="uitjes-wissel" role="tablist">
-          <button role="tab" aria-selected={weergave === "kaart"} onClick={() => zetWeergave("kaart")}>🗺️ Kaart</button>
-          <button role="tab" aria-selected={weergave === "lijst"} onClick={() => zetWeergave("lijst")}>☰ Lijst</button>
+          <button role="tab" aria-selected={weergave === "kaart"} onClick={() => zetWeergave("kaart")}>{ui("ui.ouder.uitjes.kaart")}</button>
+          <button role="tab" aria-selected={weergave === "lijst"} onClick={() => zetWeergave("lijst")}>{ui("ui.ouder.uitjes.lijst")}</button>
         </div>
       </div>
 
       <div className="uitjes-balk">
-        <button className={`uitjes-filterknop ${aantalFilters ? "aan" : ""}`} onClick={() => setFilterOpen(true)}>
-          ⚙︎ Filter{aantalFilters ? ` · ${aantalFilters}` : ""}
-        </button>
+        <button className={`uitjes-filterknop ${aantalFilters ? "aan" : ""}`} onClick={() => setFilterOpen(true)}>{uiv("ui.ouder.uitjes.filtera", { a: aantalFilters ? ` · ${aantalFilters}` : "" })}</button>
         <div className="uitjes-gekozen">
           {prijs && <button className="chip on" onClick={() => zetPrijs("")} aria-label={`${prijsTekst(prijs)} weghalen`}>
             {prijs === "gratis" ? "🆓" : "💶"} {prijsTekst(prijs)} ✕</button>}
-          {leeftijd && <button className="chip on" onClick={() => zetLeeftijd("")} aria-label="Leeftijd weghalen">
+          {leeftijd && <button className="chip on" onClick={() => zetLeeftijd("")} aria-label={ui("ui.ouder.uitjes.leeftijd_weghalen")}>
             {LEEFTIJDSGROEPEN.find((x) => x.id === leeftijd)?.tekst} ✕</button>}
           {[...kenmerken].map((k) => (
             <button key={k} className="chip on" onClick={() => wisselKenmerk(k)} aria-label={`${kenmerkVan(k)?.tekst} weghalen`}>
               {kenmerkVan(k)?.icoon} {kenmerkVan(k)?.tekst} ✕</button>
           ))}
           {gekozenSoorten.length === 0
-            ? !prijs && !leeftijd && !kenmerken.size && <span className="muted">Alle uitjes</span>
+            ? !prijs && !leeftijd && !kenmerken.size && <span className="muted">{ui("ui.ouder.uitjes.alle_uitjes")}</span>
             : <>
               {gekozenSoorten.slice(0, 2).map((s) => (
                 <button key={s.id} className="chip on" onClick={() => wissel(s.id)} aria-label={`${s.id} weghalen`}>{s.icoon} {soortKort(s)} ✕</button>
@@ -367,11 +366,9 @@ export default function Uitjes() {
       </div>
 
       {offline && (
-        <div className="uitjes-melding uitjes-offline">
-          📴 Geen internet.{" "}
-          {offlineSinds
-            ? <>Je ziet de uitjes zoals ze op {datumTekst(offlineSinds)} waren. Tik op een uitje voor de route. Foto's zie je weer als je internet hebt.</>
-            : <>Open Uitjes een keer met internet, dan blijven de uitjes daarna ook zonder internet op je telefoon staan.</>}
+        <div className="uitjes-melding uitjes-offline">{ui("ui.ouder.uitjes.geen_internet")}{" "}{offlineSinds
+            ? <>{uiv("ui.ouder.uitjes.je_ziet_de_uitjes_zoals", { a: datumTekst(offlineSinds) })}</>
+            : <>{ui("ui.ouder.uitjes.open_uitjes_een_keer_met")}</>}
         </div>
       )}
       {err && <div className="error uitjes-melding" onClick={() => setErr("")}>{err}</div>}
@@ -379,35 +376,35 @@ export default function Uitjes() {
 
       <div className="uitjes-kaartvak" style={{ display: weergave === "kaart" ? "block" : "none" }}>
         <div ref={kaartDiv} className="kaart" />
-        {formOpen && <div className="uitjes-tip">Tik op de kaart waar het is. Je kunt de speld verslepen.</div>}
+        {formOpen && <div className="uitjes-tip">{ui("ui.ouder.uitjes.tik_op_de_kaart_waar")}</div>}
         {osmAan && osmTekst && !formOpen && !gekozen && <div className="uitjes-tip zacht">{osmTekst}</div>}
         {!formOpen && <>
-          <button className="uitjes-fab links" onClick={() => waarBenIk()} aria-label="Bij mij in de buurt" title="Bij mij in de buurt">📍</button>
-          {!offline && <button className="uitjes-fab terra" onClick={nieuw}>＋ Uitje</button>}
+          <button className="uitjes-fab links" onClick={() => waarBenIk()} aria-label={ui("ui.ouder.uitjes.bij_mij_in_de_buurt")} title={ui("ui.ouder.uitjes.bij_mij_in_de_buurt")}>📍</button>
+          {!offline && <button className="uitjes-fab terra" onClick={nieuw}>{ui("ui.ouder.uitjes.uitje")}</button>}
         </>}
 
         {g && !formOpen && (
           <div className="uitjes-sheet">
-            <button className="uitjes-sluit" onClick={() => setGekozen(null)} aria-label="Sluiten">✕</button>
+            <button className="uitjes-sluit" onClick={() => setGekozen(null)} aria-label={ui("ui.ouder.uitjes.sluiten")}>✕</button>
             {!offline && <UitgelichteFoto key={g.id} plekRef={plekRef(g.id)} klein onClick={() => nav(plekUrl(plekRef(g.id), g.naam))} />}
             <PlekKop p={g} />
             <div className="uitjes-knoppen">
-              <button onClick={() => nav(plekUrl(plekRef(g.id), g.naam))}>Meer info{g.fotos ? ` · 📷 ${g.fotos}` : ""}{g.reacties ? ` · 💬 ${g.reacties}` : ""}</button>
-              {g.lat != null && <a className="btn secondary" href={routeLink(g.lat, g.lng!)} target="_blank" rel="noreferrer">🧭 Route</a>}
+              <button onClick={() => nav(plekUrl(plekRef(g.id), g.naam))}>{uiv("ui.ouder.uitjes.meer_infoab", { a: g.fotos ? ` · 📷 ${g.fotos}` : "", b: g.reacties ? ` · 💬 ${g.reacties}` : "" })}</button>
+              {g.lat != null && <a className="btn secondary" href={routeLink(g.lat, g.lng!)} target="_blank" rel="noreferrer">{ui("ui.ouder.uitjes.route")}</a>}
               {g.status === "zichtbaar" && !offline && <button className={g.mijn_duim ? "terra" : "secondary"} onClick={() => duim(g)}>👍 {g.duimpjes || ""}</button>}
-              {g.mag_terugzetten && <button className="secondary" onClick={() => terugzetten(g)}>Terugzetten</button>}
+              {g.mag_terugzetten && <button className="secondary" onClick={() => terugzetten(g)}>{ui("ui.ouder.uitjes.terugzetten")}</button>}
             </div>
           </div>
         )}
         {o && !formOpen && (
           <div className="uitjes-sheet">
-            <button className="uitjes-sluit" onClick={() => setGekozen(null)} aria-label="Sluiten">✕</button>
+            <button className="uitjes-sluit" onClick={() => setGekozen(null)} aria-label={ui("ui.ouder.uitjes.sluiten")}>✕</button>
             {!offline && <UitgelichteFoto key={o.ref} plekRef={o.ref} klein onClick={() => nav(plekUrl(o.ref, o.naam, o.website))} />}
             <h3 style={{ margin: 0 }}>{soortVan(o.soort).icoon} {o.naam}</h3>
-            <p className="muted" style={{ margin: ".2rem 0 .5rem" }}>{o.soort} · {prijsTekst(standaardPrijs(o.soort))} · uit OpenStreetMap</p>
+            <p className="muted" style={{ margin: ".2rem 0 .5rem" }}>{uiv("ui.ouder.uitjes.soort_b_uit_openstreetmap", { soort: o.soort, b: prijsTekst(standaardPrijs(o.soort)) })}</p>
             <div className="uitjes-knoppen">
-              <button onClick={() => nav(plekUrl(o.ref, o.naam, o.website))}>Meer info, foto's en tips</button>
-              <a className="btn secondary" href={routeLink(o.lat, o.lng)} target="_blank" rel="noreferrer">🧭 Route</a>
+              <button onClick={() => nav(plekUrl(o.ref, o.naam, o.website))}>{ui("ui.ouder.uitjes.meer_info_foto_s_en")}</button>
+              <a className="btn secondary" href={routeLink(o.lat, o.lng)} target="_blank" rel="noreferrer">{ui("ui.ouder.uitjes.route")}</a>
             </div>
           </div>
         )}
@@ -425,26 +422,26 @@ export default function Uitjes() {
       {weergave === "lijst" && (
         <div className="wrap uitjes-lijst">
           <div className="row" style={{ gap: ".5rem", flexWrap: "wrap", marginBottom: ".75rem" }}>
-            <button className="secondary" onClick={() => waarBenIk()}>📍 Bij mij in de buurt</button>
-            {!offline && <button className="terra" onClick={nieuw}>＋ Uitje toevoegen</button>}
+            <button className="secondary" onClick={() => waarBenIk()}>{ui("ui.ouder.uitjes.bij_mij_in_de_buurt_2")}</button>
+            {!offline && <button className="terra" onClick={nieuw}>{ui("ui.ouder.uitjes.uitje_toevoegen")}</button>}
           </div>
-          {ikHier && <p className="muted">Gesorteerd op afstand. Je plek blijft op dit toestel.</p>}
-          {geladen && !lijst.length && <p className="muted">Nog geen uitjes van deze soort. Zet de eerste erop met ＋ Uitje.</p>}
+          {ikHier && <p className="muted">{ui("ui.ouder.uitjes.gesorteerd_op_afstand_je_plek")}</p>}
+          {geladen && !lijst.length && <p className="muted">{ui("ui.ouder.uitjes.nog_geen_uitjes_van_deze")}</p>}
           {lijst.map((p) => (
             <div key={p.id} className="card" style={{ cursor: "pointer" }} onClick={() => nav(plekUrl(plekRef(p.id), p.naam))}>
               <PlekKop p={p} afstand={ikHier && p.lat != null ? afstandKm(ikHier, [p.lat, p.lng!]) : null} />
             </div>
           ))}
           {osmAan && osm.length > 0 && <>
-            <h2>Uit OpenStreetMap</h2>
+            <h2>{ui("ui.ouder.uitjes.uit_openstreetmap")}</h2>
             {osm.slice(0, 50).map((x) => (
               <div key={x.ref} className="card" style={{ cursor: "pointer" }} onClick={() => nav(plekUrl(x.ref, x.naam, x.website))}>
                 <h3 style={{ margin: 0 }}>{soortVan(x.soort).icoon} {x.naam}</h3>
-                {ikHier && <p className="muted" style={{ margin: 0 }}>{afstandKm(ikHier, [x.lat, x.lng]).toFixed(1)} km</p>}
+                {ikHier && <p className="muted" style={{ margin: 0 }}>{uiv("ui.ouder.uitjes.a_km", { a: afstandKm(ikHier, [x.lat, x.lng]).toFixed(1) })}</p>}
               </div>
             ))}
           </>}
-          <p className="muted" style={{ marginTop: "1rem" }}>Kaart: OpenStreetMap. Je locatie wordt alleen op dit toestel gebruikt en nergens bewaard.</p>
+          <p className="muted" style={{ marginTop: "1rem" }}>{ui("ui.ouder.uitjes.kaart_openstreetmap_je_locatie_wordt")}</p>
         </div>
       )}
 
@@ -453,24 +450,24 @@ export default function Uitjes() {
           <div className="uitjes-filter" role="dialog" aria-modal="true" aria-labelledby="filter-titel" onClick={(e) => e.stopPropagation()}>
             <div className="uitjes-greep" />
             <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
-              <h2 id="filter-titel" style={{ margin: 0 }}>Wat wil je doen?</h2>
-              {aantalFilters > 0 && <button className="link" onClick={allesTonen}>Alles tonen</button>}
+              <h2 id="filter-titel" style={{ margin: 0 }}>{ui("ui.ouder.uitjes.wat_wil_je_doen")}</h2>
+              {aantalFilters > 0 && <button className="link" onClick={allesTonen}>{ui("ui.ouder.uitjes.alles_tonen")}</button>}
             </div>
-            <div className="uitjes-prijs" role="radiogroup" aria-label="Prijs">
-              {([["", "Alles"], ["gratis", "🆓 Gratis"], ["betaald", "💶 Betaald"]] as const).map(([id, tekst]) => (
+            <div className="uitjes-prijs" role="radiogroup" aria-label={ui("ui.ouder.uitjes.prijs")}>
+              {([["", ui("ui.ouder.uitjes.alles")], ["gratis", "🆓 Gratis"], ["betaald", "💶 Betaald"]] as const).map(([id, tekst]) => (
                 <button key={id || "alles"} role="radio" aria-checked={prijs === id} className={prijs === id ? "aan" : ""}
                   onClick={() => zetPrijs(id)}>{tekst}</button>
               ))}
             </div>
-            <h3 className="uitjes-filterkop">Leeftijd</h3>
+            <h3 className="uitjes-filterkop">{ui("ui.ouder.uitjes.leeftijd")}</h3>
             <div className="uitjes-chips">
               {LEEFTIJDSGROEPEN.map((g) => (
                 <button key={g.id} className={`chip ${leeftijd === g.id ? "on" : ""}`} aria-pressed={leeftijd === g.id}
                   onClick={() => zetLeeftijd(leeftijd === g.id ? "" : g.id)}>{g.tekst}</button>
               ))}
             </div>
-            <h3 className="uitjes-filterkop">Soort</h3>
-            <p className="muted" style={{ margin: "0 0 .6rem" }}>Tik op één of meer soorten.</p>
+            <h3 className="uitjes-filterkop">{ui("ui.ouder.uitjes.soort")}</h3>
+            <p className="muted" style={{ margin: "0 0 .6rem" }}>{ui("ui.ouder.uitjes.tik_op_een_of_meer")}</p>
             <div className="soorttegels">
               {SOORTEN.map((s) => {
                 const aan = alleen.has(s.id);
@@ -480,12 +477,12 @@ export default function Uitjes() {
                     style={{ ["--kleur" as string]: s.kleur }}>
                     <span className="soorttegel-icoon">{s.icoon}</span>
                     <span className="soorttegel-naam">{soortKort(s)}</span>
-                    <span className="soorttegel-aantal">{n ? `${n}` : OSM_SOORTEN.includes(s.id) && metOsm && (!prijs || standaardPrijs(s.id) === prijs) ? "bij inzoomen" : "\u00a0"}</span>
+                    <span className="soorttegel-aantal">{n ? `${n}` : OSM_SOORTEN.includes(s.id) && metOsm && (!prijs || standaardPrijs(s.id) === prijs) ? ui("ui.ouder.uitjes.bij_inzoomen") : "\u00a0"}</span>
                   </button>
                 );
               })}
             </div>
-            <h3 className="uitjes-filterkop">Extra</h3>
+            <h3 className="uitjes-filterkop">{ui("ui.ouder.uitjes.extra")}</h3>
             <div className="uitjes-chips">
               {KENMERKEN.map((k) => (
                 <button key={k.id} className={`chip ${kenmerken.has(k.id) ? "on" : ""}`} aria-pressed={kenmerken.has(k.id)}
@@ -494,12 +491,10 @@ export default function Uitjes() {
             </div>
             <label className="kaart-osm">
               <input type="checkbox" checked={metOsm} onChange={(e) => zetOsm(e.target.checked)} />
-              <span>Ook speeltuinen, minigolf en bowling uit OpenStreetMap tonen (bij inzoomen)</span>
+              <span>{ui("ui.ouder.uitjes.ook_speeltuinen_minigolf_en_bowling")}</span>
             </label>
             <div className="uitjes-toonvak">
-              <button className="terra uitjes-toon" onClick={() => setFilterOpen(false)}>
-                Toon {aantalFilters ? `${aantalZichtbaar} uitje${aantalZichtbaar === 1 ? "" : "s"}` : "alle uitjes"}
-              </button>
+              <button className="terra uitjes-toon" onClick={() => setFilterOpen(false)}>{uiv("ui.ouder.uitjes.toon_a", { a: aantalFilters ? `${aantalZichtbaar} uitje${aantalZichtbaar === 1 ? "" : "s"}` : ui("ui.ouder.uitjes.alle_uitjes_2") })}</button>
             </div>
           </div>
         </div>
@@ -524,7 +519,7 @@ export function PlekKop({ p, afstand }: { p: KaartPlek; afstand?: number | null 
           {p.kenmerken.map((k) => kenmerkVan(k) && <span key={k} className="uitjes-badge">{kenmerkVan(k)!.icoon} {kenmerkVan(k)!.tekst}</span>)}
         </div>
       )}
-      {p.status === "verborgen" && <p className="error" style={{ margin: ".3rem 0" }}>Verborgen na een melding. Alleen jullie zien hem nu.</p>}
+      {p.status === "verborgen" && <p className="error" style={{ margin: ".3rem 0" }}>{ui("ui.ouder.uitjes.verborgen_na_een_melding_alleen")}</p>}
       {p.omschrijving && <p style={{ margin: ".3rem 0 0", whiteSpace: "pre-line" }}>{p.omschrijving}</p>}
     </div>
   );
@@ -561,20 +556,20 @@ function PlekForm({ bewerk, pin, setPin, waarBenIk, klaar, annuleer }: {
     setLink(v);
     if (!v.trim()) return;
     const r = uitKaartLink(v);
-    if (!r) return setErr("Dat is geen kaartlink.");
+    if (!r) return setErr(ui("ui.ouder.uitjes.dat_is_geen_kaartlink"));
     setErr("");
     if (r.naam && !naam.trim()) setNaam(r.naam);
     if (r.ll) setPin(r.ll);
-    else setErr("In deze link staat geen plek. Open de plek in Google Maps op een computer en kopieer de lange link, of tik op de kaart.");
+    else setErr(ui("ui.ouder.uitjes.in_deze_link_staat_geen"));
   }
 
   async function bewaar() {
     setErr("");
-    if (!naam.trim()) return setErr("Geef de plek een naam.");
-    if (!pin) return setErr("Tik op de kaart waar de plek is, of gebruik 📍 Waar ik nu sta.");
-    if (lmin && lmax && Number(lmin) > Number(lmax)) return setErr("De leeftijd 'vanaf' is hoger dan 'tot'.");
+    if (!naam.trim()) return setErr(ui("ui.ouder.uitjes.geef_de_plek_een_naam"));
+    if (!pin) return setErr(ui("ui.ouder.uitjes.tik_op_de_kaart_waar_2"));
+    if (lmin && lmax && Number(lmin) > Number(lmax)) return setErr(ui("ui.ouder.uitjes.de_leeftijd_vanaf_is_hoger"));
     if (info.trim() && !veiligeLink(info)) return setErr("De website moet beginnen met https://");
-    if (!bewerk && !openbaar) return setErr("Vink aan dat dit een openbare plek is en geen woonhuis.");
+    if (!bewerk && !openbaar) return setErr(ui("ui.ouder.uitjes.vink_aan_dat_dit_een"));
     setBezig(true);
     const velden = {
       p_naam: naam.trim(), p_soort: soort, p_plaats: plaats.trim(), p_omschrijving: omschrijving.trim(),
@@ -586,40 +581,40 @@ function PlekForm({ bewerk, pin, setPin, waarBenIk, klaar, annuleer }: {
       : await supabase.rpc("plek_toevoegen", { p_family_id: family!.id, ...velden, p_openbaar_bevestigd: true });
     setBezig(false);
     if (error) return setErr(errText(error));
-    klaar(bewerk ? bewerk.id : (data as string), bewerk ? "De plek is aangepast." : "Bedankt! Het uitje staat op de kaart voor alle gezinnen.");
+    klaar(bewerk ? bewerk.id : (data as string), bewerk ? ui("ui.ouder.uitjes.de_plek_is_aangepast") : ui("ui.ouder.uitjes.bedankt_het_uitje_staat_op"));
   }
 
   return (
     <div className="card">
-      <h2 style={{ marginTop: 0 }}>{bewerk ? "Uitje aanpassen" : "Uitje toevoegen"}</h2>
-      <label htmlFor="pk-link">Kaartlink plakken (niet verplicht)</label>
-      <input type="text" id="pk-link" value={link} onChange={(e) => plakLink(e.target.value)} placeholder="Link uit Google Maps of OpenStreetMap" />
-      <label htmlFor="pk-naam">Naam</label>
-      <input type="text" id="pk-naam" value={naam} maxLength={120} onChange={(e) => setNaam(e.target.value)} placeholder="Bijv. Speeltuin Parque Sur" />
-      <label htmlFor="pk-soort">Soort</label>
+      <h2 style={{ marginTop: 0 }}>{bewerk ? ui("ui.ouder.uitjes.uitje_aanpassen") : ui("ui.ouder.uitjes.uitje_toevoegen_2")}</h2>
+      <label htmlFor="pk-link">{ui("ui.ouder.uitjes.kaartlink_plakken_niet_verplicht")}</label>
+      <input type="text" id="pk-link" value={link} onChange={(e) => plakLink(e.target.value)} placeholder={ui("ui.ouder.uitjes.link_uit_google_maps_of")} />
+      <label htmlFor="pk-naam">{ui("ui.ouder.uitjes.naam")}</label>
+      <input type="text" id="pk-naam" value={naam} maxLength={120} onChange={(e) => setNaam(e.target.value)} placeholder={ui("ui.ouder.uitjes.bijv_speeltuin_parque_sur")} />
+      <label htmlFor="pk-soort">{ui("ui.ouder.uitjes.soort")}</label>
       <select id="pk-soort" value={soort} onChange={(e) => setSoort(e.target.value)}>
         {SOORTEN.map((s) => <option key={s.id} value={s.id}>{s.icoon} {s.id}</option>)}
       </select>
-      <label htmlFor="pk-prijs">Kost het geld?</label>
+      <label htmlFor="pk-prijs">{ui("ui.ouder.uitjes.kost_het_geld")}</label>
       <select id="pk-prijs" value={prijsKeus} onChange={(e) => setPrijsKeus(e.target.value)}>
-        <option value="">{standaardPrijs(soort) ? `Meestal ${prijsTekst(standaardPrijs(soort)).toLowerCase()} (${soort})` : "Weet ik niet"}</option>
-        <option value="gratis">🆓 Gratis</option>
-        <option value="betaald">💶 Betaald</option>
+        <option value="">{standaardPrijs(soort) ? uiv("ui.ouder.uitjes.meestal_a_soort", { a: prijsTekst(standaardPrijs(soort)).toLowerCase(), soort }) : ui("ui.ouder.uitjes.weet_ik_niet")}</option>
+        <option value="gratis">{ui("ui.ouder.uitjes.gratis")}</option>
+        <option value="betaald">{ui("ui.ouder.uitjes.betaald")}</option>
       </select>
-      <label htmlFor="pk-plaats">Plaats</label>
-      <input type="text" id="pk-plaats" value={plaats} maxLength={80} onChange={(e) => setPlaats(e.target.value)} placeholder="Dorp of stad" />
-      <label>Leuk voor</label>
+      <label htmlFor="pk-plaats">{ui("ui.ouder.uitjes.plaats")}</label>
+      <input type="text" id="pk-plaats" value={plaats} maxLength={80} onChange={(e) => setPlaats(e.target.value)} placeholder={ui("ui.ouder.uitjes.dorp_of_stad")} />
+      <label>{ui("ui.ouder.uitjes.leuk_voor")}</label>
       <div className="row" style={{ gap: ".5rem" }}>
-        <select value={lmin} onChange={(e) => setLmin(e.target.value)} aria-label="Vanaf leeftijd">
-          <option value="">vanaf …</option>
-          {LEEFTIJDEN.map((n) => <option key={n} value={n}>vanaf {n} jaar</option>)}
+        <select value={lmin} onChange={(e) => setLmin(e.target.value)} aria-label={ui("ui.ouder.uitjes.vanaf_leeftijd")}>
+          <option value="">{ui("ui.ouder.uitjes.vanaf")}</option>
+          {LEEFTIJDEN.map((n) => <option key={n} value={n}>{uiv("ui.ouder.uitjes.vanaf_n_jaar", { n })}</option>)}
         </select>
-        <select value={lmax} onChange={(e) => setLmax(e.target.value)} aria-label="Tot leeftijd">
-          <option value="">tot …</option>
-          {LEEFTIJDEN.slice(1).map((n) => <option key={n} value={n}>tot {n} jaar</option>)}
+        <select value={lmax} onChange={(e) => setLmax(e.target.value)} aria-label={ui("ui.ouder.uitjes.tot_leeftijd")}>
+          <option value="">{ui("ui.ouder.uitjes.tot")}</option>
+          {LEEFTIJDEN.slice(1).map((n) => <option key={n} value={n}>{uiv("ui.ouder.uitjes.tot_n_jaar", { n })}</option>)}
         </select>
       </div>
-      <label>Wat past erbij? (niet verplicht)</label>
+      <label>{ui("ui.ouder.uitjes.wat_past_erbij_niet_verplicht")}</label>
       <div className="uitjes-chips">
         {KENMERKEN.map((k) => {
           const aan = kenm.includes(k.id);
@@ -627,25 +622,24 @@ function PlekForm({ bewerk, pin, setPin, waarBenIk, klaar, annuleer }: {
             onClick={() => setKenm(aan ? kenm.filter((x) => x !== k.id) : [...kenm, k.id])}>{k.icoon} {k.tekst}</button>;
         })}
       </div>
-      <label htmlFor="pk-oms">Wat is er leuk? (niet verplicht)</label>
+      <label htmlFor="pk-oms">{ui("ui.ouder.uitjes.wat_is_er_leuk_niet")}</label>
       <textarea id="pk-oms" value={omschrijving} maxLength={1000} onChange={(e) => setOmschrijving(e.target.value)}
-        style={{ minHeight: 70 }} placeholder="Schaduw, toiletten, ijsjes in de buurt, open in de zomer …" />
-      <label htmlFor="pk-info">Website (niet verplicht)</label>
+        style={{ minHeight: 70 }} placeholder={ui("ui.ouder.uitjes.schaduw_toiletten_ijsjes_in_de")} />
+      <label htmlFor="pk-info">{ui("ui.ouder.uitjes.website_niet_verplicht")}</label>
       <input type="text" id="pk-info" value={info} onChange={(e) => setInfo(e.target.value)} placeholder="https://" />
-      <p className="muted" style={{ margin: ".6rem 0 .3rem" }}>
-        Waar is het? {pin ? <>Speld staat op de kaart ✓</> : <>Tik op de kaart hieronder.</>}
+      <p className="muted" style={{ margin: ".6rem 0 .3rem" }}>{ui("ui.ouder.uitjes.waar_is_het")}{" "}{pin ? <>{ui("ui.ouder.uitjes.speld_staat_op_de_kaart")}</> : <>{ui("ui.ouder.uitjes.tik_op_de_kaart_hieronder")}</>}
       </p>
-      <button className="secondary" onClick={waarBenIk}>📍 Waar ik nu sta</button>
+      <button className="secondary" onClick={waarBenIk}>{ui("ui.ouder.uitjes.waar_ik_nu_sta")}</button>
       {!bewerk && (
         <label className="plekfoto-vinkje" style={{ marginTop: ".75rem" }}>
           <input type="checkbox" checked={openbaar} onChange={(e) => setOpenbaar(e.target.checked)} />
-          <span>Dit is een openbare plek en geen woonhuis of privéadres. Andere gezinnen zien hem op de kaart, maar niet wie hem plaatste.</span>
+          <span>{ui("ui.ouder.uitjes.dit_is_een_openbare_plek")}</span>
         </label>
       )}
       {err && <div className="error">{err}</div>}
       <div className="row" style={{ marginTop: ".75rem", gap: ".5rem" }}>
-        <button className="terra" disabled={bezig} onClick={bewaar}>{bewerk ? "Opslaan" : "Op de kaart zetten"}</button>
-        <button className="secondary" onClick={annuleer}>Annuleren</button>
+        <button className="terra" disabled={bezig} onClick={bewaar}>{bewerk ? ui("ui.ouder.uitjes.opslaan") : ui("ui.ouder.uitjes.op_de_kaart_zetten")}</button>
+        <button className="secondary" onClick={annuleer}>{ui("ui.ouder.uitjes.annuleren")}</button>
       </div>
     </div>
   );

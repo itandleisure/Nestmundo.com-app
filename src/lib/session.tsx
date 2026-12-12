@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import type { Session } from "@supabase/supabase-js";
 import { supabase, type Family, type Member } from "./supabase";
 import { bewaardeSessie, isNetwerkFout, metLimiet, wisOffline } from "./offline";
+import { ui } from "./taalpakket";
 
 // Wie er op dit toestel ingelogd is (lid en gezin), zodat de app ook zonder internet opent.
 const IK_KEY = "nestmundo.ik";
@@ -113,7 +114,7 @@ export const startPreview = (memberId: string) => sessionStorage.setItem(PREVIEW
 export const stopPreview = () => sessionStorage.removeItem(PREVIEW_KEY);
 
 // "Zelf spelen": een ouder speelt zelf, in een gekozen leeftijdsgroep. Sterren en stickers van leren worden wel bewaard.
-const SELF = "zelf:";
+const SELF = ui("ui.lib.session.zelf");
 const SELF_BAND_KEY = "nestmundo.zelf.band";
 export const lastSelfBand = () => localStorage.getItem(SELF_BAND_KEY) ?? "10-12";
 export const startSelfPlay = (band: string = lastSelfBand()) => {

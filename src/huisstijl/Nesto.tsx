@@ -1,5 +1,6 @@
 import { K } from "./kleuren";
 import "./huisstijl.css";
+import { ui } from "../lib/taalpakket";
 
 // Nesto, de vogel uit het Nestmundo-logo, als mascotte. Hij zit in zijn nest, knippert en wiebelt.
 // stemming: "zwaai" (begroeten), "blij" (goed gedaan, springt), "rustig".
@@ -7,7 +8,7 @@ export default function Nesto({ size = 120, stemming = "zwaai", onClick }:
   { size?: number; stemming?: "zwaai" | "blij" | "rustig"; onClick?: () => void }) {
   return (
     <svg className={`pip pip-${stemming}`} viewBox="0 0 120 120" width={size} height={size} onClick={onClick}
-      role="img" aria-label="Nesto de nestvogel" style={onClick ? { cursor: "pointer" } : undefined}>
+      role="img" aria-label={ui("ui.huisstijl.nesto.nesto_de_nestvogel")} style={onClick ? { cursor: "pointer" } : undefined}>
       <g className="pip-lijf">
         <path className="pip-kuif" d="M52 30c-2-10 4-18 12-18" stroke={K.blad} strokeWidth="6" strokeLinecap="round" fill="none" />
         <ellipse cx="58" cy="58" rx="30" ry="28" fill={K.blad} />

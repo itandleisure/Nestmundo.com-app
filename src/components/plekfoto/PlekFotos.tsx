@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useSession } from "../../lib/session";
 import { errText, supabase } from "../../lib/supabase";
 import PlekFotoToevoegen from "./PlekFotoToevoegen";
+import { ui } from "../../lib/taalpakket";
 
 interface Foto { id: string; bestand: string; breedte: number | null; hoogte: number | null; created_at: string; van_ons: boolean; nummer?: number; uitgelicht?: boolean }
 
@@ -11,10 +12,10 @@ export const FOTO_LOGO = "/logo-donker.svg";
 const geenOpslaan = { draggable: false, onContextMenu: (e: React.MouseEvent) => e.preventDefault() };
 
 export const REDENEN: { id: string; tekst: string }[] = [
-  { id: "kind", tekst: "Er staat een kind herkenbaar op" },
-  { id: "persoon", tekst: "Er staat een volwassene herkenbaar op" },
-  { id: "prive", tekst: "Er staan privégegevens op, zoals een kenteken, huisnummer of naambordje" },
-  { id: "anders", tekst: "Iets anders" },
+  { id: "kind", tekst: ui("ui.comp.plekfoto.plekfotos.er_staat_een_kind_herkenbaar") },
+  { id: "persoon", tekst: ui("ui.comp.plekfoto.plekfotos.er_staat_een_volwassene_herkenbaar") },
+  { id: "prive", tekst: ui("ui.comp.plekfoto.plekfotos.er_staan_privegegevens_op_zoals") },
+  { id: "anders", tekst: ui("ui.comp.plekfoto.plekfotos.iets_anders") },
 ];
 
 // Ondertekende links (10 minuten geldig): de foto's staan in een privé opslag en zijn alleen via de app te zien.
@@ -74,7 +75,7 @@ export default function PlekFotos({ plekRef, onUitgelicht }: { plekRef: string; 
   const volwassen = !!member && member.role !== "child";
 
   async function verwijder(f: Foto) {
-    if (!confirm("Deze foto verwijderen?")) return;
+    if (!confirm(ui("ui.comp.plekfoto.plekfotos.deze_foto_verwijderen"))) return;
     const { data, error } = await supabase.rpc("verwijder_plek_foto", { p_foto_id: f.id });
     if (!error && data) await supabase.storage.from("plek-fotos").remove([data as string]);
     laad();
@@ -85,31 +86,31 @@ export default function PlekFotos({ plekRef, onUitgelicht }: { plekRef: string; 
       {melding && <div className="ok">{melding}</div>}
       {fout && <div className="error">{fout}</div>}
       {fotos.length === 0 ? (
-        <p className="muted">Nog geen foto's van deze plek.</p>
+        <p className="muted">{ui("ui.comp.plekfoto.plekfotos.nog_geen_foto_s_van")}</p>
       ) : (
         <div className="plekfoto-raster">
           {fotos.map((f, i) => (
             <figure key={f.id} className={`plekfoto${f.uitgelicht ? " uitgelicht" : ""}`}>
-              {f.uitgelicht && <span className="plekfoto-ster">⭐ Uitgelicht</span>}
+              {f.uitgelicht && <span className="plekfoto-ster">{ui("ui.comp.plekfoto.plekfotos.uitgelicht")}</span>}
               {links[f.bestand] ? (
-                <button className="plekfoto-open" onClick={() => setGroot(i)} aria-label="Foto groot bekijken">
-                  <img src={links[f.bestand]} alt="Foto van deze plek" loading="lazy" {...geenOpslaan} />
+                <button className="plekfoto-open" onClick={() => setGroot(i)} aria-label={ui("ui.comp.plekfoto.plekfotos.foto_groot_bekijken")}>
+                  <img src={links[f.bestand]} alt={ui("ui.comp.plekfoto.plekfotos.foto_van_deze_plek")} loading="lazy" {...geenOpslaan} />
                   <img src={FOTO_LOGO} alt="" className="plekfoto-logo klein" {...geenOpslaan} />
                 </button>
               ) : <div className="plekfoto-leeg" />}
               {ordenen ? (
                 <figcaption className="plekfoto-orden">
-                  <button className="secondary" onClick={() => schuif(i, -1)} disabled={i === 0} aria-label="Naar voren">◀</button>
+                  <button className="secondary" onClick={() => schuif(i, -1)} disabled={i === 0} aria-label={ui("ui.comp.plekfoto.plekfotos.naar_voren")}>◀</button>
                   <button className={f.uitgelicht ? "" : "secondary"} onClick={() => lichtUit(f)}>
                     {f.uitgelicht ? "⭐ Uitgelicht" : "☆ Uitlichten"}
                   </button>
-                  <button className="secondary" onClick={() => schuif(i, 1)} disabled={i === fotos.length - 1} aria-label="Naar achteren">▶</button>
+                  <button className="secondary" onClick={() => schuif(i, 1)} disabled={i === fotos.length - 1} aria-label={ui("ui.comp.plekfoto.plekfotos.naar_achteren")}>▶</button>
                 </figcaption>
               ) : volwassen && (
                 <figcaption>
                   {f.van_ons
-                    ? <button className="link" onClick={() => verwijder(f)}>Verwijderen</button>
-                    : <button className="link" onClick={() => { setMelding(""); setMelden(f); }}>🚩 Melden</button>}
+                    ? <button className="link" onClick={() => verwijder(f)}>{ui("ui.comp.plekfoto.plekfotos.verwijderen")}</button>
+                    : <button className="link" onClick={() => { setMelding(""); setMelden(f); }}>{ui("ui.comp.plekfoto.plekfotos.melden")}</button>}
                 </figcaption>
               )}
             </figure>
@@ -119,10 +120,10 @@ export default function PlekFotos({ plekRef, onUitgelicht }: { plekRef: string; 
 
       {beheerder && fotos.length > 0 && (
         <button className={ordenen ? "" : "secondary"} style={{ marginTop: ".75rem", width: "100%" }} onClick={() => setOrdenen((o) => !o)}>
-          {ordenen ? "✓ Klaar met volgorde" : "↕ Volgorde en uitgelichte foto aanpassen"}
+          {ordenen ? ui("ui.comp.plekfoto.plekfotos.klaar_met_volgorde") : ui("ui.comp.plekfoto.plekfotos.volgorde_en_uitgelichte_foto_aanpassen")}
         </button>
       )}
-      {ordenen && <p className="muted">Met ◀ en ▶ schuif je een foto naar voren of naar achteren. De uitgelichte foto staat altijd vooraan en groot. Alleen jij als beheerder ziet deze knoppen.</p>}
+      {ordenen && <p className="muted">{ui("ui.comp.plekfoto.plekfotos.met_en_schuif_je_een")}</p>}
 
       <div style={{ marginTop: "1rem" }}><PlekFotoToevoegen plekRef={plekRef} onGeplaatst={laad} /></div>
 
@@ -137,7 +138,7 @@ export default function PlekFotos({ plekRef, onUitgelicht }: { plekRef: string; 
           sluit={() => setMelden(null)}
           gemeld={() => {
             setMelden(null);
-            setMelding("Bedankt voor je melding. De foto is meteen verborgen en wordt bekeken.");
+            setMelding(ui("ui.comp.plekfoto.plekfotos.bedankt_voor_je_melding_de"));
             laad();
           }}
         />
@@ -169,7 +170,7 @@ function FotoGroot({ fotos, links, start, sluit }: {
   }, [sluit, fotos.length]);
 
   return (
-    <div className="fotogroot" role="dialog" aria-modal="true" aria-label="Foto groot bekijken"
+    <div className="fotogroot" role="dialog" aria-modal="true" aria-label={ui("ui.comp.plekfoto.plekfotos.foto_groot_bekijken")}
       onTouchStart={(e) => setVeegStart(e.touches[0].clientX)}
       onTouchEnd={(e) => {
         if (veegStart == null) return;
@@ -179,16 +180,16 @@ function FotoGroot({ fotos, links, start, sluit }: {
         setVeegStart(null);
       }}
       onClick={(e) => { if (e.target === e.currentTarget) sluit(); }}>
-      <button className="fotogroot-sluit" onClick={sluit} aria-label="Sluiten">✕</button>
+      <button className="fotogroot-sluit" onClick={sluit} aria-label={ui("ui.comp.plekfoto.plekfotos.sluiten")}>✕</button>
       <div className="fotogroot-vak">
-        {links[f.bestand] && <img src={links[f.bestand]} alt="Foto van deze plek" {...geenOpslaan} />}
+        {links[f.bestand] && <img src={links[f.bestand]} alt={ui("ui.comp.plekfoto.plekfotos.foto_van_deze_plek")} {...geenOpslaan} />}
         <img src={FOTO_LOGO} alt="" className="plekfoto-logo" {...geenOpslaan} />
       </div>
       {fotos.length > 1 && (
         <div className="fotogroot-balk">
-          <button className="fotogroot-pijl" onClick={vorige} disabled={i === 0} aria-label="Vorige foto">‹</button>
+          <button className="fotogroot-pijl" onClick={vorige} disabled={i === 0} aria-label={ui("ui.comp.plekfoto.plekfotos.vorige_foto")}>‹</button>
           <span>{i + 1} / {fotos.length}</span>
-          <button className="fotogroot-pijl" onClick={volgende} disabled={i === fotos.length - 1} aria-label="Volgende foto">›</button>
+          <button className="fotogroot-pijl" onClick={volgende} disabled={i === fotos.length - 1} aria-label={ui("ui.comp.plekfoto.plekfotos.volgende_foto")}>›</button>
         </div>
       )}
     </div>
@@ -202,7 +203,7 @@ function MeldVenster({ foto, beeld, sluit, gemeld }: { foto: Foto; beeld?: strin
   const [bezig, setBezig] = useState(false);
 
   async function verstuur() {
-    if (!reden) return setErr("Kies waarom je deze foto meldt.");
+    if (!reden) return setErr(ui("ui.comp.plekfoto.plekfotos.kies_waarom_je_deze_foto"));
     setBezig(true);
     const { error } = await supabase.rpc("meld_plek_foto", { p_foto_id: foto.id, p_reden: reden, p_toelichting: toelichting || null });
     setBezig(false);
@@ -213,22 +214,22 @@ function MeldVenster({ foto, beeld, sluit, gemeld }: { foto: Foto; beeld?: strin
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="meld-titel">
       <div className="card plekfoto-meld">
-        <h2 id="meld-titel">Foto melden</h2>
+        <h2 id="meld-titel">{ui("ui.comp.plekfoto.plekfotos.foto_melden")}</h2>
         {beeld && <img src={beeld} alt="" className="plekfoto-meld-beeld" />}
-        <p className="muted">De foto verdwijnt meteen van de kaart. Het gezin dat hem plaatste of iemand van Nestmundo bekijkt hem daarna. Zij zien niet wie de foto meldde.</p>
+        <p className="muted">{ui("ui.comp.plekfoto.plekfotos.de_foto_verdwijnt_meteen_van")}</p>
         {REDENEN.map((r) => (
           <label key={r.id} className="plekfoto-vinkje">
             <input type="radio" name="reden" value={r.id} checked={reden === r.id} onChange={() => setReden(r.id)} />
             <span>{r.tekst}</span>
           </label>
         ))}
-        <label htmlFor="toelichting">Toelichting (niet verplicht)</label>
+        <label htmlFor="toelichting">{ui("ui.comp.plekfoto.plekfotos.toelichting_niet_verplicht")}</label>
         <textarea id="toelichting" maxLength={300} value={toelichting} onChange={(e) => setToelichting(e.target.value)}
-          style={{ minHeight: 70 }} placeholder="Wat zie je op de foto?" />
+          style={{ minHeight: 70 }} placeholder={ui("ui.comp.plekfoto.plekfotos.wat_zie_je_op_de")} />
         {err && <div className="error">{err}</div>}
         <div className="row" style={{ marginTop: ".75rem" }}>
-          <button className="terra" disabled={bezig} onClick={verstuur}>Foto melden</button>
-          <button className="secondary" onClick={sluit}>Annuleren</button>
+          <button className="terra" disabled={bezig} onClick={verstuur}>{ui("ui.comp.plekfoto.plekfotos.foto_melden")}</button>
+          <button className="secondary" onClick={sluit}>{ui("ui.comp.plekfoto.plekfotos.annuleren")}</button>
         </div>
       </div>
     </div>

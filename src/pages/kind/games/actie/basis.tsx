@@ -1,4 +1,4 @@
-import { vertaald } from "../../../../lib/taalpakket";
+import { vertaald, ui } from "../../../../lib/taalpakket";
 import { useEffect, useRef, type ReactNode } from "react";
 import { SpelKlaar, SpelKop } from "../../../../huisstijl/Spel";
 import type { AgeLevel } from "../../../../lib/ageLevel";
@@ -125,7 +125,7 @@ export function StartScherm(props: {
     <div className={`ac-start ${props.stoer ? "ac-stoer" : ""}`}>
       <SpelKop id={props.vak} titel={props.titel} niveau={props.niveau} />
       {kleuter ? (
-        <button className="ac-plaatjes" onClick={() => speak(tx(props.taal, props.voorlezen), props.taal)} aria-label="Voorlezen">
+        <button className="ac-plaatjes" onClick={() => speak(tx(props.taal, props.voorlezen), props.taal)} aria-label={ui("ui.kind.games.actie.basis.voorlezen")}>
           {props.plaatjes.map((p, i) => <span key={i}>{p}</span>)}
           <small>🔊</small>
         </button>

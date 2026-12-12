@@ -1,4 +1,4 @@
-import { vertaald } from "./taalpakket";
+import { vertaald, ui } from "./taalpakket";
 import { errText, supabase } from "./supabase";
 
 // Taalcoaches: gedeelde teksten en hulpjes voor ouders, kinderen, coaches en het leslokaal.
@@ -8,19 +8,19 @@ export const GROEPEN = [
   { id: "6-7", label: "6-7 jaar" },
   { id: "8-9", label: "8-9 jaar" },
   { id: "10-12", label: "10-12 jaar" },
-  { id: "ouders", label: "Ouders" },
+  { id: "ouders", label: ui("ui.lib.coaches.ouders") },
 ] as const;
 export const groepLabel = (g: string) => GROEPEN.find((x) => x.id === g)?.label ?? g;
 
 export const TALEN: Record<string, string> = vertaald("app.coaches.nederlands");
-export const LAND: Record<string, string> = { ES: "woont in Spanje", NL: "woont in Nederland", anders: "woont elders" };
+export const LAND: Record<string, string> = { ES: ui("ui.lib.coaches.woont_in_spanje"), NL: ui("ui.lib.coaches.woont_in_nederland"), anders: ui("ui.lib.coaches.woont_elders") };
 
 export const REDENEN = [
-  { id: "voelde_niet_goed", label: "Het voelde niet goed" },
-  { id: "ongepast", label: "Iets ongepasts gezegd of gedaan" },
-  { id: "contact_buiten_app", label: "Wilde contact buiten de app" },
-  { id: "kwaliteit", label: "Les was niet goed" },
-  { id: "anders", label: "Iets anders" },
+  { id: "voelde_niet_goed", label: ui("ui.lib.coaches.het_voelde_niet_goed") },
+  { id: "ongepast", label: ui("ui.lib.coaches.iets_ongepasts_gezegd_of_gedaan") },
+  { id: "contact_buiten_app", label: ui("ui.lib.coaches.wilde_contact_buiten_de_app") },
+  { id: "kwaliteit", label: ui("ui.lib.coaches.les_was_niet_goed") },
+  { id: "anders", label: ui("ui.lib.coaches.iets_anders") },
 ] as const;
 
 export const euro = (cent: number) => `€ ${(cent / 100).toFixed(2).replace(".", ",")}`;

@@ -1,4 +1,5 @@
 import { opnameUrl, type Opname } from "./voorlezen";
+import { ui } from "./taalpakket";
 
 // Een ingesproken boekje bewaren als één geluidsbestand (WAV), bijvoorbeeld als herinnering aan de stem van oma.
 // Alles gebeurt op het toestel: de opnames per bladzijde worden achter elkaar gezet, met een korte stilte ertussen.
@@ -11,7 +12,7 @@ export async function maakGeluidsbestand(opnames: Opname[]): Promise<Blob> {
   const stukken: Float32Array[] = [];
   for (const o of [...opnames].sort((a, b) => a.pagina - b.pagina)) {
     const url = await opnameUrl(o.bestand);
-    if (!url) throw new Error("Een opname kon niet worden opgehaald. Is er internet?");
+    if (!url) throw new Error(ui("ui.lib.herinnering.een_opname_kon_niet_worden"));
     const buf = await ctx.decodeAudioData(await (await fetch(url)).arrayBuffer());
     if (url.startsWith("blob:")) URL.revokeObjectURL(url);
     // Naar mono: alle kanalen middelen.

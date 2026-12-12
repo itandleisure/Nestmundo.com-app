@@ -1,23 +1,24 @@
+import { ui } from "./taalpakket";
 // Community: vragen van gezinnen per onderwerp. Staat los van de Verhuisgids; stappen linken naar hun onderwerp.
 export const ONDERWERPEN = [
-  { id: "papieren", label: "Papieren", icoon: "📄" },
-  { id: "verhuizen", label: "Verhuizen", icoon: "📦" },
-  { id: "wonen", label: "Wonen", icoon: "🏠" },
-  { id: "school", label: "School", icoon: "🎒" },
-  { id: "zorg", label: "Zorg", icoon: "🩺" },
-  { id: "geld", label: "Geld en belasting", icoon: "💶" },
-  { id: "auto", label: "Auto", icoon: "🚗" },
-  { id: "taal", label: "Taal", icoon: "🗣️" },
-  { id: "overig", label: "Overig", icoon: "💬" },
+  { id: "papieren", label: ui("ui.lib.community.papieren"), icoon: "📄" },
+  { id: "verhuizen", label: ui("ui.lib.community.verhuizen"), icoon: "📦" },
+  { id: "wonen", label: ui("ui.lib.community.wonen"), icoon: "🏠" },
+  { id: "school", label: ui("ui.lib.community.school"), icoon: "🎒" },
+  { id: "zorg", label: ui("ui.lib.community.zorg"), icoon: "🩺" },
+  { id: "geld", label: ui("ui.lib.community.geld_en_belasting"), icoon: "💶" },
+  { id: "auto", label: ui("ui.lib.community.auto"), icoon: "🚗" },
+  { id: "taal", label: ui("ui.lib.community.taal"), icoon: "🗣️" },
+  { id: "overig", label: ui("ui.lib.community.overig"), icoon: "💬" },
 ] as const;
 export type Onderwerp = (typeof ONDERWERPEN)[number]["id"];
 
 // Eerst kies je het land waar je vraag over gaat, daarna het onderwerp. Zelfde lijst als de check op gids_berichten.land.
 export const LANDEN = [
-  { id: "es", naam: "Spanje", vlag: "🇪🇸" },
-  { id: "nl", naam: "Nederland", vlag: "🇳🇱" },
-  { id: "de", naam: "Duitsland", vlag: "🇩🇪" },
-  { id: "gb", naam: "Engeland", vlag: "🇬🇧" },
+  { id: "es", naam: ui("ui.lib.community.spanje"), vlag: "🇪🇸" },
+  { id: "nl", naam: ui("ui.lib.community.nederland"), vlag: "🇳🇱" },
+  { id: "de", naam: ui("ui.lib.community.duitsland"), vlag: "🇩🇪" },
+  { id: "gb", naam: ui("ui.lib.community.engeland"), vlag: "🇬🇧" },
 ] as const;
 export type Land = (typeof LANDEN)[number]["id"];
 export const landVan = (id: string | null | undefined) => LANDEN.find((l) => l.id === id);
@@ -27,9 +28,9 @@ export const bewaarLand = (id: string) => { try { localStorage.setItem(LAND_KEY,
 
 // "Ik ken dit land": hoe je een land kent. Bij je antwoord staat dan bv. "woonde in Nederland" (nooit je naam).
 export const HOE = [
-  { id: "woon", tekst: "Ik woon er", label: "woont in" },
-  { id: "gewoond", tekst: "Ik heb er gewoond", label: "woonde in" },
-  { id: "geboren", tekst: "Ik kom er vandaan", label: "komt uit" },
+  { id: "woon", tekst: ui("ui.lib.community.ik_woon_er"), label: ui("ui.lib.community.woont_in") },
+  { id: "gewoond", tekst: ui("ui.lib.community.ik_heb_er_gewoond"), label: ui("ui.lib.community.woonde_in") },
+  { id: "geboren", tekst: ui("ui.lib.community.ik_kom_er_vandaan"), label: ui("ui.lib.community.komt_uit") },
 ] as const;
 export type Hoe = (typeof HOE)[number]["id"];
 export type Kennis = { land: string; hoe: Hoe; voorstel?: boolean };

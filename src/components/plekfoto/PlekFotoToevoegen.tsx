@@ -2,19 +2,20 @@ import { useEffect, useRef, useState } from "react";
 import { useSession } from "../../lib/session";
 import { errText, supabase } from "../../lib/supabase";
 import { bereidVoor, naarJpeg, openGezichten, schaalLaatste, tekenBewerkt, tikOpFoto, type Bewerking } from "../../lib/plekFoto";
+import { ui, uiv } from "../../lib/taalpakket";
 
 // De waarschuwing staat bovenaan en blijft in beeld zolang je een foto toevoegt.
 export function FotoWaarschuwing() {
   return (
     <div className="plekfoto-let-op" role="note">
-      <strong>Let op: deze foto zien andere gezinnen in Nestmundo</strong>
-      <p>Je foto komt op de kaart bij deze plek. Andere gezinnen in de app kunnen hem zien.</p>
+      <strong>{ui("ui.comp.plekfoto.plekfototoevoegen.let_op_deze_foto_zien")}</strong>
+      <p>{ui("ui.comp.plekfoto.plekfototoevoegen.je_foto_komt_op_de")}</p>
       <ul>
-        <li>Fotografeer de plek, zoals het speeltoestel, de ingang of het uitzicht.</li>
-        <li>Zet geen kinderen of andere mensen herkenbaar in beeld, ook je eigen kinderen niet.</li>
-        <li>Laat geen kentekens, huisnummers of naambordjes zien.</li>
+        <li>{ui("ui.comp.plekfoto.plekfototoevoegen.fotografeer_de_plek_zoals_het")}</li>
+        <li>{ui("ui.comp.plekfoto.plekfototoevoegen.zet_geen_kinderen_of_andere")}</li>
+        <li>{ui("ui.comp.plekfoto.plekfototoevoegen.laat_geen_kentekens_huisnummers_of")}</li>
       </ul>
-      <p>🙂 Staat er toch iemand op? Tik op elk gezicht, dan komt er een smiley overheen die het helemaal afdekt. Daarna kijkt de app op je eigen telefoon nog na of er een gezicht gemist is. Zo ja, dan bekijkt Nestmundo die foto eerst voordat hij online komt. De originele foto blijft op je telefoon en wordt nergens bewaard.</p>
+      <p>{ui("ui.comp.plekfoto.plekfototoevoegen.staat_er_toch_iemand_op")}</p>
     </div>
   );
 }
@@ -81,7 +82,7 @@ export default function PlekFotoToevoegen({ plekRef, onGeplaatst }: Props) {
     setErr("");
     setKlaar(0);
     const ruimte = MAX_PER_KEER - fotos.length;
-    if (lijst.length > ruimte) setErr(`Je kunt ${MAX_PER_KEER} foto's tegelijk plaatsen. We nemen de eerste ${Math.max(0, ruimte)}.`);
+    if (lijst.length > ruimte) setErr(uiv("ui.comp.plekfoto.plekfototoevoegen.je_kunt_max_per_keer", { MAX_PER_KEER, b: Math.max(0, ruimte) }));
     const nieuw: Gekozen[] = [];
     setBezig("zoeken");
     for (const [i, file] of lijst.slice(0, Math.max(0, ruimte)).entries()) {
@@ -206,9 +207,9 @@ export default function PlekFotoToevoegen({ plekRef, onGeplaatst }: Props) {
   if (!open) {
     return (
       <div>
-        {klaar > klaarControle && <div className="ok">Bedankt! {klaar - klaarControle === 1 ? "Je foto staat" : `Je ${klaar - klaarControle} foto's staan`} nu bij deze plek.</div>}
-        {klaarControle > 0 && <div className="ok">{klaarControle === 1 ? "Eén foto wordt" : `${klaarControle} foto's worden`} eerst door Nestmundo bekeken, omdat er misschien nog een gezicht zonder smiley op staat. Daarna {klaarControle === 1 ? "komt hij" : "komen ze"} online.</div>}
-        <button onClick={() => { setOpen(true); setKlaar(0); }}>📷 Foto's van deze plek toevoegen</button>
+        {klaar > klaarControle && <div className="ok">{uiv("ui.comp.plekfoto.plekfototoevoegen.bedankt_a_nu_bij_deze", { a: klaar - klaarControle === 1 ? ui("ui.comp.plekfoto.plekfototoevoegen.je_foto_staat") : uiv("ui.comp.plekfoto.plekfototoevoegen.je_a_foto_s_staan", { a: klaar - klaarControle }) })}</div>}
+        {klaarControle > 0 && <div className="ok">{uiv("ui.comp.plekfoto.plekfototoevoegen.a_eerst_door_nestmundo_bekeken", { a: klaarControle === 1 ? ui("ui.comp.plekfoto.plekfototoevoegen.een_foto_wordt") : `${klaarControle} foto's worden`, b: klaarControle === 1 ? ui("ui.comp.plekfoto.plekfototoevoegen.komt_hij") : ui("ui.comp.plekfoto.plekfototoevoegen.komen_ze") })}</div>}
+        <button onClick={() => { setOpen(true); setKlaar(0); }}>{ui("ui.comp.plekfoto.plekfototoevoegen.foto_s_van_deze_plek")}</button>
       </div>
     );
   }
@@ -218,27 +219,27 @@ export default function PlekFotoToevoegen({ plekRef, onGeplaatst }: Props) {
 
   return (
     <div className="card plekfoto-toevoegen">
-      <h2>Foto's toevoegen</h2>
+      <h2>{ui("ui.comp.plekfoto.plekfototoevoegen.foto_s_toevoegen")}</h2>
       <FotoWaarschuwing />
 
       <input ref={kiezer} type="file" accept="image/*" multiple onChange={kies} hidden />
       {!fotos.length && !bezig && (
         <>
-          <p className="muted">Je kunt tot {MAX_PER_KEER} foto's tegelijk kiezen.</p>
+          <p className="muted">{uiv("ui.comp.plekfoto.plekfototoevoegen.je_kunt_tot_max_per", { MAX_PER_KEER })}</p>
           <div className="row" style={{ marginTop: ".75rem" }}>
-            <button onClick={() => kiezer.current?.click()}>Kies foto's</button>
-            <button className="secondary" onClick={() => { reset(); setOpen(false); }}>Annuleren</button>
+            <button onClick={() => kiezer.current?.click()}>{ui("ui.comp.plekfoto.plekfototoevoegen.kies_foto_s")}</button>
+            <button className="secondary" onClick={() => { reset(); setOpen(false); }}>{ui("ui.comp.plekfoto.plekfototoevoegen.annuleren")}</button>
           </div>
         </>
       )}
 
-      {bezig === "zoeken" && <p className="muted">Foto's klaarzetten ({voortgang}). Dat gebeurt alleen op je eigen toestel.</p>}
+      {bezig === "zoeken" && <p className="muted">{uiv("ui.comp.plekfoto.plekfototoevoegen.foto_s_klaarzetten_voortgang_dat", { voortgang })}</p>}
 
       {fotos.length > 1 && (
-        <div className="plekfoto-strook" role="tablist" aria-label="Gekozen foto's">
+        <div className="plekfoto-strook" role="tablist" aria-label={ui("ui.comp.plekfoto.plekfototoevoegen.gekozen_foto_s")}>
           {fotos.map((f, i) => (
             <button key={f.id} role="tab" aria-selected={i === huidig} className={`plekfoto-duim ${i === huidig ? "aan" : ""}`}
-              onClick={() => kijk(i)} aria-label={`Foto ${i + 1}${f.bekeken ? ", bekeken" : ", nog niet bekeken"}`}>
+              onClick={() => kijk(i)} aria-label={uiv("ui.comp.plekfoto.plekfototoevoegen.foto_ab", { a: i + 1, b: f.bekeken ? ", bekeken" : ui("ui.comp.plekfoto.plekfototoevoegen.nog_niet_bekeken") })}>
               <img src={f.duim} alt="" />
               {f.bekeken && <span className="plekfoto-duim-vink">✓</span>}
             </button>
@@ -248,66 +249,61 @@ export default function PlekFotoToevoegen({ plekRef, onGeplaatst }: Props) {
 
       {bw && (
         <>
-          {fotos.length > 1 && <p className="muted" style={{ margin: ".4rem 0 0" }}>Foto {huidig + 1} van {fotos.length}</p>}
+          {fotos.length > 1 && <p className="muted" style={{ margin: ".4rem 0 0" }}>{uiv("ui.comp.plekfoto.plekfototoevoegen.foto_a_van_length", { a: huidig + 1, length: fotos.length })}</p>}
           <div className="plekfoto-voorbeeld">
-            <canvas ref={canvas} onPointerUp={tik} aria-label="Voorbeeld van je foto. Tik op een gezicht om er een smiley op te zetten, of op een smiley om hem weg te halen." />
+            <canvas ref={canvas} onPointerUp={tik} aria-label={ui("ui.comp.plekfoto.plekfototoevoegen.voorbeeld_van_je_foto_tik")} />
           </div>
           {zelf > 0 && (
-            <div className="plekfoto-smileybalk" role="group" aria-label="Laatste smiley aanpassen">
-              <span className="plekfoto-smileybalk-titel">Laatste smiley</span>
+            <div className="plekfoto-smileybalk" role="group" aria-label={ui("ui.comp.plekfoto.plekfototoevoegen.laatste_smiley_aanpassen")}>
+              <span className="plekfoto-smileybalk-titel">{ui("ui.comp.plekfoto.plekfototoevoegen.laatste_smiley")}</span>
               <div className="plekfoto-smileybalk-maat">
-                <button className="secondary" onClick={() => schaal(0.8)} aria-label="Laatste smiley kleiner maken">－ Kleiner</button>
-                <button className="secondary" onClick={() => schaal(1.25)} aria-label="Laatste smiley groter maken">＋ Groter</button>
+                <button className="secondary" onClick={() => schaal(0.8)} aria-label={ui("ui.comp.plekfoto.plekfototoevoegen.laatste_smiley_kleiner_maken")}>{ui("ui.comp.plekfoto.plekfototoevoegen.kleiner")}</button>
+                <button className="secondary" onClick={() => schaal(1.25)} aria-label={ui("ui.comp.plekfoto.plekfototoevoegen.laatste_smiley_groter_maken")}>{ui("ui.comp.plekfoto.plekfototoevoegen.groter")}</button>
               </div>
-              <button className="plekfoto-smileybalk-weg" onClick={ongedaan}>🗑 Laatste smiley weghalen</button>
+              <button className="plekfoto-smileybalk-weg" onClick={ongedaan}>{ui("ui.comp.plekfoto.plekfototoevoegen.laatste_smiley_weghalen")}</button>
             </div>
           )}
           <div className="plekfoto-acties">
-            {huidig < fotos.length - 1 && <button onClick={() => kijk(huidig + 1)}>Volgende foto →</button>}
-            {fotos.length < MAX_PER_KEER && !bezig && <button className="secondary" onClick={() => kiezer.current?.click()}>＋ Meer foto's</button>}
-            <button className="secondary plekfoto-niet" onClick={haalWeg}>Deze foto niet plaatsen</button>
+            {huidig < fotos.length - 1 && <button onClick={() => kijk(huidig + 1)}>{ui("ui.comp.plekfoto.plekfototoevoegen.volgende_foto")}</button>}
+            {fotos.length < MAX_PER_KEER && !bezig && <button className="secondary" onClick={() => kiezer.current?.click()}>{ui("ui.comp.plekfoto.plekfototoevoegen.meer_foto_s")}</button>}
+            <button className="secondary plekfoto-niet" onClick={haalWeg}>{ui("ui.comp.plekfoto.plekfototoevoegen.deze_foto_niet_plaatsen")}</button>
           </div>
 
-          <p className="ok" style={{ margin: ".5rem 0" }}>👉 Tik op elk gezicht om er een smiley op te zetten. Tik op een smiley om hem weg te halen.</p>
+          <p className="ok" style={{ margin: ".5rem 0" }}>{ui("ui.comp.plekfoto.plekfototoevoegen.tik_op_elk_gezicht_om")}</p>
           {aanwijzen && openGezichten(bw).length > 0 && (
-            <p className="muted">De rode stippellijn laat zien waar de app nog een gezicht denkt te zien. Tik erop voor een smiley, of plaats de foto toch als er niemand staat.</p>
+            <p className="muted">{ui("ui.comp.plekfoto.plekfototoevoegen.de_rode_stippellijn_laat_zien")}</p>
           )}
           {!bw.herkenningGelukt && (
-            <p className="muted">Nakijken op gemiste gezichten lukt niet op dit toestel. Nestmundo bekijkt je foto's daarom eerst voordat ze online komen.</p>
+            <p className="muted">{ui("ui.comp.plekfoto.plekfototoevoegen.nakijken_op_gemiste_gezichten_lukt")}</p>
           )}
-          <p className="muted">
-            Ook een kenteken of naambordje kun je zo afdekken.
-            Locatie- en toestelgegevens halen we automatisch uit de foto.
-          </p>
+          <p className="muted">{ui("ui.comp.plekfoto.plekfototoevoegen.ook_een_kenteken_of_naambordje")}</p>
 
           {nogTeBekijken > 0 ? (
-            <p className="muted" style={{ marginTop: "1rem" }}>
-              Bekijk nog {nogTeBekijken === 1 ? "1 foto" : `${nogTeBekijken} foto's`} voordat je ze plaatst.
-            </p>
+            <p className="muted" style={{ marginTop: "1rem" }}>{uiv("ui.comp.plekfoto.plekfototoevoegen.bekijk_nog_a_voordat_je", { a: nogTeBekijken === 1 ? "1 foto" : `${nogTeBekijken} foto's` })}</p>
           ) : (
             <label className="plekfoto-vinkje">
               <input type="checkbox" checked={gecontroleerd} onChange={(e) => setGecontroleerd(e.target.checked)} />
-              <span>Ik heb gecontroleerd dat er op {fotos.length === 1 ? "deze foto" : `alle ${fotos.length} foto's`} niemand herkenbaar staat.</span>
+              <span>{uiv("ui.comp.plekfoto.plekfototoevoegen.ik_heb_gecontroleerd_dat_er", { a: fotos.length === 1 ? ui("ui.comp.plekfoto.plekfototoevoegen.deze_foto") : uiv("ui.comp.plekfoto.plekfototoevoegen.alle_length_foto_s", { length: fotos.length }) })}</span>
             </label>
           )}
 
           {gecontroleerd && allesBekeken && twijfel.some((t) => t.open > 0) && !twijfelOk && (
             <div className="plekfoto-let-op" role="alert">
-              <strong>Staat er nog een gezicht zonder smiley?</strong>
+              <strong>{ui("ui.comp.plekfoto.plekfototoevoegen.staat_er_nog_een_gezicht")}</strong>
               <div className="plekfoto-acties">
-                <button onClick={() => { setAanwijzen(true); kijk(twijfel.find((t) => t.open > 0)!.i); canvas.current?.scrollIntoView({ behavior: "smooth", block: "center" }); }}>Nog even kijken</button>
-                <button className="secondary" onClick={() => setTwijfelOk(true)}>Er staat niemand op, toch plaatsen</button>
+                <button onClick={() => { setAanwijzen(true); kijk(twijfel.find((t) => t.open > 0)!.i); canvas.current?.scrollIntoView({ behavior: "smooth", block: "center" }); }}>{ui("ui.comp.plekfoto.plekfototoevoegen.nog_even_kijken")}</button>
+                <button className="secondary" onClick={() => setTwijfelOk(true)}>{ui("ui.comp.plekfoto.plekfototoevoegen.er_staat_niemand_op_toch")}</button>
               </div>
-              <p style={{ margin: ".6rem 0 0" }}>De app ziet misschien nog een gezicht op {twijfel.filter((t) => t.open > 0).map((t) => `foto ${t.i + 1}`).join(", ")}.</p>
-              <p className="muted" style={{ margin: ".4rem 0 0" }}>Plaats je toch, dan bekijkt Nestmundo die foto eerst voordat hij online komt.</p>
+              <p style={{ margin: ".6rem 0 0" }}>{uiv("ui.comp.plekfoto.plekfototoevoegen.de_app_ziet_misschien_nog", { a: twijfel.filter((t) => t.open > 0).map((t) => `foto ${t.i + 1}`).join(", ") })}</p>
+              <p className="muted" style={{ margin: ".4rem 0 0" }}>{ui("ui.comp.plekfoto.plekfototoevoegen.plaats_je_toch_dan_bekijkt")}</p>
             </div>
           )}
           {err && <div className="error">{err}</div>}
           <div className="row">
             <button className="terra" disabled={!gecontroleerd || !allesBekeken || bezig === "plaatsen" || (twijfel.some((t) => t.open > 0) && !twijfelOk)} onClick={plaats}>
-              {bezig === "plaatsen" ? `Bezig met plaatsen (${voortgang})…` : fotos.length === 1 ? "Foto plaatsen" : `${fotos.length} foto's plaatsen`}
+              {bezig === "plaatsen" ? uiv("ui.comp.plekfoto.plekfototoevoegen.bezig_met_plaatsen_voortgang", { voortgang }) : fotos.length === 1 ? ui("ui.comp.plekfoto.plekfototoevoegen.foto_plaatsen") : `${fotos.length} foto's plaatsen`}
             </button>
-            <button className="secondary" onClick={() => { reset(); setOpen(false); }}>Annuleren</button>
+            <button className="secondary" onClick={() => { reset(); setOpen(false); }}>{ui("ui.comp.plekfoto.plekfototoevoegen.annuleren")}</button>
           </div>
         </>
       )}

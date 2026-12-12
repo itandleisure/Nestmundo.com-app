@@ -4,6 +4,7 @@ import { bewaarOffline, isNetwerkFout, leesOffline, metLimiet } from "./offline"
 import type { Land, Vertrekland } from "./verhuisgids";
 import { STANDAARD_ROUTE } from "./verhuisgids";
 import type { Antwoord } from "./verhuisverhaal";
+import { ui } from "./taalpakket";
 
 // Laden en bewaren van het verhuisverhaal. Het kind ziet het ook zonder internet (laatste stand op het toestel),
 // en een hoofdstuk dat zonder internet af is, wordt later alsnog bewaard.
@@ -95,7 +96,7 @@ export function useVerhaalGezin(familyId: string | undefined) {
     if (error) {
       const b = leesOffline<GezinBewaard>(familyId, GEZIN)?.data;
       if (b && isNetwerkFout(error)) { setGids(b.gids); setKinderen(b.kinderen); setFout(null); return; }
-      setFout("Het verhuisverhaal kon niet worden geladen. Is er internet?"); return;
+      setFout(ui("ui.lib.verhuisverhaaldata.het_verhuisverhaal_kon_niet_worden")); return;
     }
     const r = (data as (Rij & { kinderen: Record<string, Record<string, Antwoord>> })[] | null)?.[0];
     setFout(null);
@@ -110,7 +111,7 @@ export function useVerhaalGezin(familyId: string | undefined) {
     if (!familyId) return;
     setGids((g) => g && { ...g, open: open ? [...g.open, hoofdstuk] : g.open.filter((x) => x !== hoofdstuk) });
     const { error } = await metLimiet(supabase.rpc("zet_verhaal_open", { p_family_id: familyId, p_hoofdstuk: hoofdstuk, p_open: open }));
-    if (error) { setFout(isNetwerkFout(error) ? "Dit kan alleen met internet." : "Dat lukte niet. Probeer het nog eens."); laad(); }
+    if (error) { setFout(isNetwerkFout(error) ? ui("ui.lib.verhuisverhaaldata.dit_kan_alleen_met_internet") : ui("ui.lib.verhuisverhaaldata.dat_lukte_niet_probeer_het")); laad(); }
   }, [familyId, laad]);
 
   return { gids, kinderen, fout, zetOpen, laad };

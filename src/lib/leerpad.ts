@@ -11,16 +11,17 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "./supabase";
 import { isSelfPlay } from "./session";
 import { passMark } from "./questions";
+import { ui, uiv } from "./taalpakket";
 
 export type StopSoort = "les" | "snel" | "herhaal" | "kroon";
 export interface Stop { nr: number; stuk: number; soort: StopSoort; titel: string; lesNr: number }
 
 export const STUKKEN = [
-  { naam: "Het nest", decor: "nest" },
-  { naam: "De bloemenwei", decor: "bloem" },
-  { naam: "De rivier", decor: "golf" },
-  { naam: "Het bos", decor: "boom" },
-  { naam: "De bergtop", decor: "berg" },
+  { naam: ui("ui.lib.leerpad.het_nest"), decor: "nest" },
+  { naam: ui("ui.lib.leerpad.de_bloemenwei"), decor: "bloem" },
+  { naam: ui("ui.lib.leerpad.de_rivier"), decor: "golf" },
+  { naam: ui("ui.lib.leerpad.het_bos"), decor: "boom" },
+  { naam: ui("ui.lib.leerpad.de_bergtop"), decor: "berg" },
 ] as const;
 
 const PATROON: StopSoort[] = ["les", "les", "les", "snel", "les", "les", "herhaal", "les", "les", "kroon"];
@@ -29,16 +30,16 @@ export const STOPS: Stop[] = STUKKEN.flatMap((_, s) => {
   let les = 0;
   return PATROON.map((soort, j) => ({
     nr: s * PATROON.length + j, stuk: s + 1, soort, lesNr: soort === "les" ? ++les : 0,
-    titel: soort === "les" ? `Les ${les}` : soort === "snel" ? "Snelle ronde" : soort === "herhaal" ? "Herhaalronde" : "Kroonronde",
+    titel: soort === "les" ? uiv("ui.lib.leerpad.les_les", { les }) : soort === "snel" ? ui("ui.lib.leerpad.snelle_ronde") : soort === "herhaal" ? ui("ui.lib.leerpad.herhaalronde") : ui("ui.lib.leerpad.kroonronde"),
   }));
 });
 export const AANTAL_STOPS = STOPS.length;
 
 export const SOORT_UITLEG: Record<StopSoort, string> = {
-  les: "Een gewone les.",
-  snel: "Snelle ronde: antwoord voordat de honingbalk op is!",
-  herhaal: "Herhaalronde: oefen nog eens wat je al geleerd hebt.",
-  kroon: "Kroonronde: een beetje moeilijker. Haal je hem, dan krijg je een kroon!",
+  les: ui("ui.lib.leerpad.een_gewone_les"),
+  snel: ui("ui.lib.leerpad.snelle_ronde_antwoord_voordat_de"),
+  herhaal: ui("ui.lib.leerpad.herhaalronde_oefen_nog_eens_wat"),
+  kroon: ui("ui.lib.leerpad.kroonronde_een_beetje_moeilijker_haal"),
 };
 
 // Hoe moeilijk de vragen bij deze stop zijn (niveau 1-5). Ging het de vorige keer moeilijk, dan iets makkelijker.

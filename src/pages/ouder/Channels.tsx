@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import TopBar from "../../components/TopBar";
 import { useSession } from "../../lib/session";
 import { errText, supabase, type Member } from "../../lib/supabase";
+import { ui } from "../../lib/taalpakket";
 
 interface Channel { id: string; channel_id: string; title: string; thumbnail_url: string | null; member_ids: string[] }
 
@@ -52,10 +53,10 @@ export default function Channels({ embedded = false }: { embedded?: boolean }) {
       const id = query.match(/(UC[A-Za-z0-9_-]{22})/)?.[1];
       if (id) { setNeedTitle(id); return; }
       const status = (error as { context?: Response } | null)?.context?.status;
-      if (status === 503) { setErr("De YouTube-koppeling is nog niet ingesteld (API-sleutel ontbreekt). Plak voor nu de link met het kanaal-id, youtube.com/channel/UC…"); return; }
-      setErr("Kanaal niet gevonden. Plak de link van het kanaal, bijvoorbeeld youtube.com/@naam of youtube.com/channel/UC…");
+      if (status === 503) { setErr(ui("ui.ouder.channels.de_youtube_koppeling_is_nog")); return; }
+      setErr(ui("ui.ouder.channels.kanaal_niet_gevonden_plak_de"));
     } catch (e) {
-      setErr(/duplicate/i.test(errText(e)) ? "Dit kanaal staat al in de lijst." : errText(e));
+      setErr(/duplicate/i.test(errText(e)) ? ui("ui.ouder.channels.dit_kanaal_staat_al_in") : errText(e));
     } finally {
       setBusy(false);
     }
@@ -77,19 +78,18 @@ export default function Channels({ embedded = false }: { embedded?: boolean }) {
     <>
       {!embedded && <TopBar />}
       <div className={embedded ? "" : "wrap"}>
-        <h1>YouTube-kanalen</h1>
-        <p className="muted">Een nieuw kanaal staat eerst voor niemand aan. Tik bij het kanaal op de namen voor wie het aan moet staan, ook voor jezelf. Ze worden afgespeeld in de
-          officiële YouTube-speler. Advertenties en het YouTube-logo worden niet afgedekt.</p>
+        <h1>{ui("ui.ouder.channels.youtube_kanalen")}</h1>
+        <p className="muted">{ui("ui.ouder.channels.een_nieuw_kanaal_staat_eerst")}</p>
         <form className="card" onSubmit={add}>
-          <label htmlFor="q">Link of naam van het kanaal</label>
+          <label htmlFor="q">{ui("ui.ouder.channels.link_of_naam_van_het")}</label>
           <input id="q" type="text" placeholder="https://www.youtube.com/@Kanaalnaam" value={query}
             onChange={(e) => { setQuery(e.target.value); setNeedTitle(null); }} />
           {needTitle && <>
-            <label htmlFor="t">Hoe heet dit kanaal?</label>
+            <label htmlFor="t">{ui("ui.ouder.channels.hoe_heet_dit_kanaal")}</label>
             <input id="t" type="text" value={manualTitle} onChange={(e) => setManualTitle(e.target.value)} />
           </>}
           {err && <div className="error">{err}</div>}
-          <button style={{ marginTop: ".75rem" }} disabled={busy || !query.trim()}>Kanaal toevoegen</button>
+          <button style={{ marginTop: ".75rem" }} disabled={busy || !query.trim()}>{ui("ui.ouder.channels.kanaal_toevoegen")}</button>
         </form>
 
         {list.map((c) => (
@@ -97,16 +97,16 @@ export default function Channels({ embedded = false }: { embedded?: boolean }) {
             <div className="row">
               {c.thumbnail_url && <img src={c.thumbnail_url} alt="" width={48} height={48} style={{ borderRadius: "50%" }} />}
               <h3 style={{ margin: 0, flex: 1 }}>{c.title}</h3>
-              <button className="link" onClick={() => remove(c)}>Verwijderen</button>
+              <button className="link" onClick={() => remove(c)}>{ui("ui.ouder.channels.verwijderen")}</button>
             </div>
             <div className="row" style={{ marginTop: ".5rem", flexWrap: "wrap" }}>
-              <span className="muted">Aan voor:</span>
+              <span className="muted">{ui("ui.ouder.channels.aan_voor")}</span>
               {people.map((p) => (
                 <button key={p.id} className={`chip ${c.member_ids.includes(p.id) ? "on" : ""}`} aria-pressed={c.member_ids.includes(p.id)}
                   onClick={() => toggle(c, p.id)}>{p.avatar} {p.display_name}{p.user_id === session?.user.id ? " (ik)" : ""}</button>
               ))}
             </div>
-            {c.member_ids.length === 0 && <p className="muted" style={{ margin: ".4rem 0 0" }}>Staat nog voor niemand aan. Tik op een naam om het aan te zetten.</p>}
+            {c.member_ids.length === 0 && <p className="muted" style={{ margin: ".4rem 0 0" }}>{ui("ui.ouder.channels.staat_nog_voor_niemand_aan")}</p>}
           </div>
         ))}
       </div>

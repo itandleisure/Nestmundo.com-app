@@ -3,6 +3,7 @@
 // Meestal ziet een mens niets: alleen bij twijfel verschijnt er een vakje om aan te vinken.
 // Turnstile gebruikt geen advertentiecookies. Een token werkt één keer: na elke poging een nieuw.
 import { useEffect, useRef, useState } from "react";
+import { ui } from "../lib/taalpakket";
 
 const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY ?? "0x4AAAAAAGoHFATuyEUS9fYx";
 const SCRIPT = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
@@ -28,7 +29,7 @@ function laadTurnstile(): Promise<Turnstile> {
   return laden;
 }
 
-export const ROBOT_WACHT = "Even geduld, we controleren nog of je geen robot bent. Probeer het over een paar seconden opnieuw.";
+export const ROBOT_WACHT = ui("ui.comp.robotcheck.even_geduld_we_controleren_nog");
 
 function Robotcheck({ onToken }: { onToken: (t: string | null) => void }) {
   const vak = useRef<HTMLDivElement>(null);
@@ -52,7 +53,7 @@ function Robotcheck({ onToken }: { onToken: (t: string | null) => void }) {
   return (
     <>
       <div ref={vak} style={{ marginTop: ".5rem" }} />
-      {fout && <p className="muted" style={{ fontSize: ".85rem" }}>De robotcheck laadt niet. Staat er een advertentieblokker aan? Zet die voor deze pagina uit en laad de pagina opnieuw.</p>}
+      {fout && <p className="muted" style={{ fontSize: ".85rem" }}>{ui("ui.comp.robotcheck.de_robotcheck_laadt_niet_staat")}</p>}
     </>
   );
 }

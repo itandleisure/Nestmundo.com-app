@@ -9,6 +9,7 @@ import { supabase } from "../../../lib/supabase";
 import { speak } from "../../../lib/words";
 import "../../../components/belscherm.css";
 import { verversInBeeld } from "../../../lib/verversen";
+import { ui, uiv } from "../../../lib/taalpakket";
 
 export default function KindBellen() {
   const { member, preview } = useSession();
@@ -20,8 +21,8 @@ export default function KindBellen() {
   const [bezig, setBezig] = useState(false);
   const [melding, setMelding] = useState("");
 
-  if (preview) return <div className="wrap"><div className="card"><p>Bellen kan alleen als het kind zelf is ingelogd.</p>
-    <button onClick={() => nav("/kind")}>← Terug</button></div></div>;
+  if (preview) return <div className="wrap"><div className="card"><p>{ui("ui.kind.bellen.bellen.bellen_kan_alleen_als_het")}</p>
+    <button onClick={() => nav("/kind")}>{ui("ui.kind.bellen.bellen.terug")}</button></div></div>;
 
   if (gesprek && wie && member) return <BelScherm wie={wie} gesprekId={gesprek} mijnNaam={member.display_name} kind
     onKlaar={() => { setGesprek(null); setParams({}); }} />;
@@ -42,21 +43,21 @@ export default function KindBellen() {
 
   return <div className="wrap">
     <div className="row" style={{ justifyContent: "space-between" }}>
-      <button className="nest-terug" onClick={() => nav("/kind")} aria-label="Terug">←</button>
-      <h1 style={{ margin: 0 }}>Bellen</h1>
+      <button className="nest-terug" onClick={() => nav("/kind")} aria-label={ui("ui.kind.bellen.bellen.terug_2")}>←</button>
+      <h1 style={{ margin: 0 }}>{ui("ui.kind.bellen.bellen.bellen")}</h1>
       <span />
     </div>
-    <p style={{ textAlign: "center", fontSize: "1.2rem" }}>Wie wil je bellen? Tik op de foto.</p>
+    <p style={{ textAlign: "center", fontSize: "1.2rem" }}>{ui("ui.kind.bellen.bellen.wie_wil_je_bellen_tik")}</p>
     {melding && <div className="error">{melding}</div>}
-    {fout && !data && <div className="error">Dat lukte niet. Is er internet?</div>}
-    {!data && !fout && <p className="muted">Even laden…</p>}
-    {data && !contacten.length && <div className="card"><p>Papa of mama kan bellen met opa, oma en familie aanzetten.</p></div>}
+    {fout && !data && <div className="error">{ui("ui.kind.bellen.bellen.dat_lukte_niet_is_er")}</div>}
+    {!data && !fout && <p className="muted">{ui("ui.kind.bellen.bellen.even_laden")}</p>}
+    {data && !contacten.length && <div className="card"><p>{ui("ui.kind.bellen.bellen.papa_of_mama_kan_bellen")}</p></div>}
     <div className="bel-contacten">
       {contacten.map((c) => <button key={c.id} className="bel-contact" disabled={bezig}
         onClick={() => bel(c.id, c.naam)}>
         <span className="bel-groot-avatar">{c.avatar}</span>
         {c.naam}
-        <small>📞 Bellen</small>
+        <small>{ui("ui.kind.bellen.bellen.bellen_2")}</small>
       </button>)}
     </div>
   </div>;
@@ -107,10 +108,10 @@ export function OpaOmaOpStart({ data, wie, onSpeeltijd }: { data: Overzicht | nu
     {toon && <div className="bel-inkomend" role="dialog" aria-label={`${toon.ander.naam} belt`}>
       <div>
         <div className="bel-groot-avatar bel-trilt">{toon.ander.avatar}</div>
-        <h2>{toon.ander.naam} belt!</h2>
+        <h2>{uiv("ui.kind.bellen.bellen.naam_belt", { naam: toon.ander.naam })}</h2>
         <div className="row">
-          <button className="bel-opnemen" onClick={() => antwoord(true)}>📞 Opnemen</button>
-          <button className="bel-ophang" onClick={() => antwoord(false)}>Nu niet</button>
+          <button className="bel-opnemen" onClick={() => antwoord(true)}>{ui("ui.kind.bellen.bellen.opnemen")}</button>
+          <button className="bel-ophang" onClick={() => antwoord(false)}>{ui("ui.kind.bellen.bellen.nu_niet")}</button>
         </div>
       </div>
     </div>}
@@ -121,8 +122,8 @@ export function OpaOmaOpStart({ data, wie, onSpeeltijd }: { data: Overzicht | nu
   </>;
 }
 
-const naamVan = (s: Groet) => ({ duim: "duimpje", hart: "hartje", ster: "ster", knuffel: "knuffel", speeltijd: "extra speeltijd",
-  sticker: "sticker voor je stickerboek" }[s]);
+const naamVan = (s: Groet) => ({ duim: "duimpje", hart: "hartje", ster: "ster", knuffel: "knuffel", speeltijd: ui("ui.kind.bellen.bellen.extra_speeltijd"),
+  sticker: ui("ui.kind.bellen.bellen.sticker_voor_je_stickerboek") }[s]);
 
 function groetZin(lijst: { soort: Groet; minuten: number | null; van: string }[]) {
   const van = [...new Set(lijst.map((x) => x.van))].join(" en ");

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { errText, supabase } from "../../lib/supabase";
+import { ui, uiv } from "../../lib/taalpakket";
 
 // Weekrooster voor coaches: per uur een vakje om aan of uit te tikken (blok van 60 minuten).
 // Daarnaast een standaardweek die je op deze week of de komende weken toepast, en een week kopiëren.
@@ -71,7 +72,7 @@ export default function Weekrooster({ tijden, herlaad }: { tijden: Tijd[]; herla
   const kopieer = () => {
     const uit: Date[] = [];
     for (let w = 1; w <= kopieWeken; w++) for (const t of inWeek.values()) uit.push(plusDagen(new Date(t.start_at), w * 7));
-    return voegToe(uit, `in de ${kopieWeken} weken na deze week`);
+    return voegToe(uit, uiv("ui.coach.weekrooster.in_de_kopieweken_weken_na", { kopieWeken }));
   };
 
   const nu = Date.now();
@@ -80,22 +81,21 @@ export default function Weekrooster({ tijden, herlaad }: { tijden: Tijd[]; herla
 
   return (
     <>
-      <h2>Mijn rooster</h2>
+      <h2>{ui("ui.coach.weekrooster.mijn_rooster")}</h2>
       <div className="card">
         <div className="row" role="tablist">
-          <button className={modus === "week" ? "" : "secondary"} onClick={() => setModus("week")}>📅 Per week</button>
-          <button className={modus === "standaard" ? "" : "secondary"} onClick={() => setModus("standaard")}>⭐ Mijn standaardweek</button>
+          <button className={modus === "week" ? "" : "secondary"} onClick={() => setModus("week")}>{ui("ui.coach.weekrooster.per_week")}</button>
+          <button className={modus === "standaard" ? "" : "secondary"} onClick={() => setModus("standaard")}>{ui("ui.coach.weekrooster.mijn_standaardweek")}</button>
         </div>
 
         {modus === "week" ? <>
           <div className="row rooster-nav">
-            <button className="secondary" disabled={dezeWeek || bezig} onClick={() => setWeek(plusDagen(week, -7))} aria-label="Vorige week">◀</button>
-            <b>{dezeWeek ? "Deze week" : "Week"} · {weekTekst}</b>
-            <button className="secondary" disabled={bezig || week.getTime() > nu + 80 * 864e5} onClick={() => setWeek(plusDagen(week, 7))} aria-label="Volgende week">▶</button>
+            <button className="secondary" disabled={dezeWeek || bezig} onClick={() => setWeek(plusDagen(week, -7))} aria-label={ui("ui.coach.weekrooster.vorige_week")}>◀</button>
+            <b>{dezeWeek ? ui("ui.coach.weekrooster.deze_week") : ui("ui.coach.weekrooster.week")} · {weekTekst}</b>
+            <button className="secondary" disabled={bezig || week.getTime() > nu + 80 * 864e5} onClick={() => setWeek(plusDagen(week, 7))} aria-label={ui("ui.coach.weekrooster.volgende_week")}>▶</button>
           </div>
-          <p className="muted">Tik op een uur om het vrij te geven (groen) of weer dicht te zetten. Een les duurt 60 minuten.</p>
-        </> : <p className="muted">Zet hier de uren die je normaal elke week les kunt geven. Daarna geef je ze met één knop vrij voor de komende weken,
-          en tik je per week aan of uit wat anders is.</p>}
+          <p className="muted">{ui("ui.coach.weekrooster.tik_op_een_uur_om")}</p>
+        </> : <p className="muted">{ui("ui.coach.weekrooster.zet_hier_de_uren_die")}</p>}
 
         <div className="rooster" aria-busy={bezig}>
           <div />
@@ -113,34 +113,32 @@ export default function Weekrooster({ tijden, herlaad }: { tijden: Tijd[]; herla
               return <button key={dag} disabled={voorbij || bezig || t?.geboekt}
                 className={`rooster-vak ${t ? (t.geboekt ? "geboekt" : "aan") : ""} ${voorbij ? "voorbij" : ""}`}
                 onClick={() => tikWeek(dag, u)} aria-pressed={!!t} aria-label={`${DAGEN[dag]} ${start.getDate()} ${u}:00`}
-                title={t?.geboekt ? "Geboekt" : undefined}>{t ? (t.geboekt ? "📘" : "✓") : ""}</button>;
+                title={t?.geboekt ? ui("ui.coach.weekrooster.geboekt") : undefined}>{t ? (t.geboekt ? "📘" : "✓") : ""}</button>;
             })}
           </Rij>)}
         </div>
-        <p className="muted"><span className="rooster-vak aan klein">✓</span> vrij · <span className="rooster-vak geboekt klein">📘</span> geboekt</p>
+        <p className="muted"><span className="rooster-vak aan klein">✓</span>{" "}{ui("ui.coach.weekrooster.vrij")}{" "}<span className="rooster-vak geboekt klein">📘</span>{" "}{ui("ui.coach.weekrooster.geboekt_2")}</p>
 
         {fout && <div className="error">{fout}</div>}
         {melding && <div className="ok">{melding}</div>}
 
         {modus === "week" ? <div className="row">
-          <button className="secondary" disabled={bezig || standaard.length === 0} onClick={() => voegToe(standaardVoorWeken(week, 1), "in deze week")}>⭐ Standaardweek invullen</button>
-          <button className="secondary" disabled={bezig || inWeek.size === 0} onClick={kopieer}>📋 Kopieer naar de volgende</button>
-          <select value={kopieWeken} onChange={(e) => setKopieWeken(Number(e.target.value))} aria-label="Aantal weken" style={{ width: "auto" }}>
+          <button className="secondary" disabled={bezig || standaard.length === 0} onClick={() => voegToe(standaardVoorWeken(week, 1), ui("ui.coach.weekrooster.in_deze_week"))}>{ui("ui.coach.weekrooster.standaardweek_invullen")}</button>
+          <button className="secondary" disabled={bezig || inWeek.size === 0} onClick={kopieer}>{ui("ui.coach.weekrooster.kopieer_naar_de_volgende")}</button>
+          <select value={kopieWeken} onChange={(e) => setKopieWeken(Number(e.target.value))} aria-label={ui("ui.coach.weekrooster.aantal_weken")} style={{ width: "auto" }}>
             {[1, 2, 4, 8].map((n) => <option key={n} value={n}>{n} {n === 1 ? "week" : "weken"}</option>)}
           </select>
           <button className="link" disabled={bezig} onClick={() => {
-            if (!confirm("Alle vrije uren in deze week weghalen? Geboekte lessen blijven staan.")) return;
+            if (!confirm(ui("ui.coach.weekrooster.alle_vrije_uren_in_deze"))) return;
             doe(async () => {
               const { data, error } = await supabase.rpc("leeg_coachuren", { p_van: week.toISOString(), p_tot: plusDagen(week, 7).toISOString() });
               if (error) throw error;
               return `${data} ${data === 1 ? "uur" : "uren"} weggehaald.`;
             });
-          }}>Week leegmaken</button>
+          }}>{ui("ui.coach.weekrooster.week_leegmaken")}</button>
         </div> : <div className="row">
-          <button disabled={bezig || standaard.length === 0} onClick={() => voegToe(standaardVoorWeken(maandag(new Date()), 8), "voor de komende 8 weken")}>
-            Vrijgeven voor de komende 8 weken
-          </button>
-          <span className="muted">{standaard.length} uur per week</span>
+          <button disabled={bezig || standaard.length === 0} onClick={() => voegToe(standaardVoorWeken(maandag(new Date()), 8), ui("ui.coach.weekrooster.voor_de_komende_8_weken"))}>{ui("ui.coach.weekrooster.vrijgeven_voor_de_komende_8")}</button>
+          <span className="muted">{uiv("ui.coach.weekrooster.length_uur_per_week", { length: standaard.length })}</span>
         </div>}
       </div>
     </>

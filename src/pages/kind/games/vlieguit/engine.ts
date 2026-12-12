@@ -1,6 +1,7 @@
 // Vlieg Uit! – een eigen afleg-kaartspel van Nestmundo.
 // Pure spelregels: de spelstand is gewone data, elke zet geeft een nieuwe spelstand terug.
 import { KLEUREN, KLEUR_INFO, LEEFTIJD_NIVEAU, schud, type Kleur, type Leeftijd, type Niveau } from "../spelbasis/shared";
+import { ui, uiv } from "../../../../lib/taalpakket";
 
 export type Soort = "getal" | "windvlaag" | "eitje" | "dubbel" | "regenboog";
 
@@ -31,10 +32,10 @@ export interface Staat {
 }
 
 export const ACTIE_INFO: Record<Exclude<Soort, "getal">, { naam: string; icoon: string; uitleg: string }> = {
-  windvlaag: { naam: "Windvlaag", icoon: "🌬️", uitleg: "De volgende speler slaat een beurt over." },
-  eitje: { naam: "Eitje", icoon: "🥚", uitleg: "De volgende speler pakt 1 kaart." },
-  dubbel: { naam: "Dubbel nest", icoon: "🪺", uitleg: "Jij mag nog een keer." },
-  regenboog: { naam: "Regenboogveer", icoon: "🌈", uitleg: "Past altijd. Jij kiest de kleur." },
+  windvlaag: { naam: ui("ui.kind.games.vlieguit.engine.windvlaag"), icoon: "🌬️", uitleg: ui("ui.kind.games.vlieguit.engine.de_volgende_speler_slaat_een") },
+  eitje: { naam: ui("ui.kind.games.vlieguit.engine.eitje"), icoon: "🥚", uitleg: ui("ui.kind.games.vlieguit.engine.de_volgende_speler_pakt_1") },
+  dubbel: { naam: ui("ui.kind.games.vlieguit.engine.dubbel_nest"), icoon: "🪺", uitleg: ui("ui.kind.games.vlieguit.engine.jij_mag_nog_een_keer") },
+  regenboog: { naam: ui("ui.kind.games.vlieguit.engine.regenboogveer"), icoon: "🌈", uitleg: ui("ui.kind.games.vlieguit.engine.past_altijd_jij_kiest_de") },
 };
 
 // Spelregels per leeftijd: jonge kinderen krijgen minder cijfers, minder actiekaarten en hulp.
@@ -196,7 +197,7 @@ export function doeZet(s: Staat, zet: Zet): Staat {
 }
 
 export function kaartNaam(k: Kaart, gekozen?: Kleur): string {
-  if (k.soort === "regenboog") return `een Regenboogveer (${KLEUR_INFO[gekozen ?? "zee"].naam})`;
+  if (k.soort === "regenboog") return uiv("ui.kind.games.vlieguit.engine.een_regenboogveer_naam", { naam: KLEUR_INFO[gekozen ?? "zee"].naam });
   const kl = KLEUR_INFO[k.kleur!].naam.toLowerCase();
   if (k.soort === "getal") return `${kl} ${k.waarde}`;
   return `${ACTIE_INFO[k.soort].naam} (${kl})`;

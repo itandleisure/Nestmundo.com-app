@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { errText, supabase, type Family } from "../lib/supabase";
 import { alleLanden, BOVENAAN_AANTAL, tijdzoneNaam, tijdzonesVan, tijdzoneVoor } from "../lib/tijdzones";
+import { ui, uiv } from "../lib/taalpakket";
 
 // Keuzelijst met alle landen, en bij landen met meer tijdzones (Verenigde Staten, Canada, Australië...) ook de tijdzone.
 export function LandKeuze({ land, tijdzone, onChange, id = "land" }: {
@@ -11,16 +12,16 @@ export function LandKeuze({ land, tijdzone, onChange, id = "land" }: {
   return (
     <>
       <select id={id} value={land ?? ""} onChange={(e) => onChange(e.target.value, tijdzoneVoor(e.target.value))}>
-        {!land && <option value="">Kies een land</option>}
-        <optgroup label="Veel gekozen">
+        {!land && <option value="">{ui("ui.comp.landkeuze.kies_een_land")}</option>}
+        <optgroup label={ui("ui.comp.landkeuze.veel_gekozen")}>
           {landen.slice(0, BOVENAAN_AANTAL).map((l) => <option key={l.code} value={l.code}>{l.naam}</option>)}
         </optgroup>
-        <optgroup label="Alle landen">
+        <optgroup label={ui("ui.comp.landkeuze.alle_landen")}>
           {landen.slice(BOVENAAN_AANTAL).map((l) => <option key={l.code} value={l.code}>{l.naam}</option>)}
         </optgroup>
       </select>
       {zones.length > 1 && <>
-        <label htmlFor={`${id}-tz`}>Tijdzone</label>
+        <label htmlFor={`${id}-tz`}>{ui("ui.comp.landkeuze.tijdzone")}</label>
         <select id={`${id}-tz`} value={tijdzone} onChange={(e) => onChange(land!, e.target.value)}>
           {zones.map((z) => <option key={z} value={z}>{tijdzoneNaam(z)}</option>)}
         </select>
@@ -43,11 +44,11 @@ export function GezinLand({ family, onSaved }: { family: Family; onSaved: () => 
   const nu = new Intl.DateTimeFormat("nl", { timeZone: tz, hour: "2-digit", minute: "2-digit" }).format(new Date());
   return (
     <div className="card">
-      <h2>📍 Waar wonen jullie?</h2>
-      <p className="muted">De speeltijd en de klusjes beginnen elke nacht om 00:00 opnieuw, in de tijd van jullie land.</p>
-      <label htmlFor="gezin-land">Land</label>
+      <h2>{ui("ui.comp.landkeuze.waar_wonen_jullie")}</h2>
+      <p className="muted">{ui("ui.comp.landkeuze.de_speeltijd_en_de_klusjes")}</p>
+      <label htmlFor="gezin-land">{ui("ui.comp.landkeuze.land")}</label>
       <LandKeuze id="gezin-land" land={land} tijdzone={tz} onChange={save} />
-      <p className="muted" style={{ marginTop: ".5rem" }}>Het is daar nu {nu}.</p>
+      <p className="muted" style={{ marginTop: ".5rem" }}>{uiv("ui.comp.landkeuze.het_is_daar_nu_nu", { nu })}</p>
       {err && <div className="error">{err}</div>}
       {msg && <div className="ok">{msg}</div>}
     </div>

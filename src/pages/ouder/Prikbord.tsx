@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import TopBar from "../../components/TopBar";
 import { MeldReactie } from "../../components/PlekReacties";
 import { useSession } from "../../lib/session";
-import { taalnaam } from "../../lib/taalpakket";
+import { taalnaam, ui, uiv } from "../../lib/taalpakket";
 import { errText, supabase } from "../../lib/supabase";
 import { bewaarUitje, isNetwerkFout, leesUitje, metLimiet } from "../../lib/offline";
 import {
@@ -111,21 +111,21 @@ export default function Prikbord() {
   const online = offlineSinds === null;
   const r = regioVan(regio);
 
-  if (!regio) return <><TopBar /><div className="wrap"><p className="muted">Even laden…</p></div></>;
+  if (!regio) return <><TopBar /><div className="wrap"><p className="muted">{ui("ui.ouder.prikbord.even_laden")}</p></div></>;
 
   return (
     <>
       <TopBar />
       <div className="wrap pb">
-        <p><Link to="/">← Terug</Link></p>
-        <h1 className="pb-h1">📌 Prikbord · {r?.naam}</h1>
-        <div className="pb-landen" role="tablist" aria-label="Land">
+        <p><Link to="/">{ui("ui.ouder.prikbord.terug")}</Link></p>
+        <h1 className="pb-h1">{ui("ui.ouder.prikbord.prikbord")}{" "}{r?.naam}</h1>
+        <div className="pb-landen" role="tablist" aria-label={ui("ui.ouder.prikbord.land")}>
           {REGIOS.map((x) => <button key={x.id} role="tab" aria-selected={regio === x.id} className={regio === x.id ? "on" : ""}
             onClick={() => kiesRegio(x.id)}><span aria-hidden="true">{x.vlag}</span>{x.naam}</button>)}
         </div>
-        <p className="muted" style={{ margin: ".4rem 0 0" }}>Van en voor ouders: vraag het aan wie {r?.naam} al kent. Kinderen zien het prikbord nooit.</p>
-        <div className="pb-filters" role="tablist" aria-label="Soort bericht">
-          <button role="tab" aria-selected={filter === "alle"} className={`chip ${filter === "alle" ? "on" : ""}`} onClick={() => kiesFilter("alle")}>Alles</button>
+        <p className="muted" style={{ margin: ".4rem 0 0" }}>{ui("ui.ouder.prikbord.van_en_voor_ouders_vraag")}{" "}{r?.naam}{" "}{ui("ui.ouder.prikbord.al_kent_kinderen_zien_het")}</p>
+        <div className="pb-filters" role="tablist" aria-label={ui("ui.ouder.prikbord.soort_bericht")}>
+          <button role="tab" aria-selected={filter === "alle"} className={`chip ${filter === "alle" ? "on" : ""}`} onClick={() => kiesFilter("alle")}>{ui("ui.ouder.prikbord.alles")}</button>
           {SOORTEN.map((s) => (
             <button key={s.id} role="tab" aria-selected={filter === s.id} className={`chip ${filter === s.id ? "on" : ""}`} onClick={() => kiesFilter(s.id)}>
               {s.icoon} {s.kort}
@@ -134,10 +134,10 @@ export default function Prikbord() {
         </div>
         {melding && <div className="ok">{melding}</div>}
         {err && <div className="error">{err}</div>}
-        {!online && <p className="muted">📴 Geen internet. {offlineSinds ? "Je ziet het prikbord van de laatste keer." : "Open het prikbord een keer met internet."}</p>}
+        {!online && <p className="muted">{uiv("ui.ouder.prikbord.geen_internet_a", { a: offlineSinds ? ui("ui.ouder.prikbord.je_ziet_het_prikbord_van") : ui("ui.ouder.prikbord.open_het_prikbord_een_keer") })}</p>}
         {geladen && online && berichten.length === 0 && <div className="card pb-leeg">
-          <p><strong>Nog niets op het prikbord{filter === "alle" ? "" : ` bij ${soortVan(filter)?.kort.toLowerCase()}`}.</strong></p>
-          <p className="muted">Zet er als eerste iets op. Bijvoorbeeld: "{VOORBEELD[(filter === "alle" ? "samen" : filter) as Soort].titel}"</p>
+          <p><strong>{uiv("ui.ouder.prikbord.nog_niets_op_het_prikborda", { a: filter === "alle" ? "" : ` bij ${soortVan(filter)?.kort.toLowerCase()}` })}</strong></p>
+          <p className="muted">{uiv("ui.ouder.prikbord.zet_er_als_eerste_iets", { titel: VOORBEELD[(filter === "alle" ? "samen" : filter) as Soort].titel })}</p>
         </div>}
         {berichten.map((b) => (
           <Kaart key={b.id} b={b} reacties={reactiesBij(b.id)} open={open === b.id} online={online}
@@ -146,15 +146,15 @@ export default function Prikbord() {
             klaar={(m) => { setMelding(m); setErr(""); laad(false); }}
             fout={(e) => setErr(e)} />
         ))}
-        <p className="muted pb-voet">Berichten blijven 60 dagen staan. Zie je iets wat niet klopt of niet hoort? Tik op 🚩 Melden: het verdwijnt meteen.</p>
-        {online && <button className="pb-plus" onClick={() => { setMelding(""); setSchrijven(true); }}>+ Bericht plaatsen</button>}
+        <p className="muted pb-voet">{ui("ui.ouder.prikbord.berichten_blijven_60_dagen_staan")}</p>
+        {online && <button className="pb-plus" onClick={() => { setMelding(""); setSchrijven(true); }}>{ui("ui.ouder.prikbord.bericht_plaatsen")}</button>}
       </div>
       {schrijven && family && <NieuwBericht regio={regio} soort={filter === "alle" ? null : filter as Soort} sluit={() => setSchrijven(false)}
         geplaatst={(m) => { setSchrijven(false); setMelding(m); kiesFilter("alle"); laad(); }} />}
       {melden && <MeldReactie reactie={{ id: melden.id, tekst: melden.titel ? `${melden.titel}: ${melden.tekst}` : melden.tekst }}
         rpc="meld_prikbord_bericht" wat={melden.bericht_id ? "reactie" : "bericht"} sluit={() => setMelden(null)} gemeld={() => {
           setMelden(null);
-          setMelding("Bedankt voor je melding. Het is meteen verborgen en wordt bekeken.");
+          setMelding(ui("ui.ouder.prikbord.bedankt_voor_je_melding_het"));
           laad(false);
         }} />}
     </>
@@ -162,7 +162,7 @@ export default function Prikbord() {
 }
 
 function Naam({ x }: { x: Rij }) {
-  return <>{x.van_ons ? (x.naam ? `${x.naam} (jullie)` : "Jullie") : (x.naam ?? "Een gezin")}</>;
+  return <>{x.van_ons ? (x.naam ? `${x.naam} (jullie)` : ui("ui.ouder.prikbord.jullie")) : (x.naam ?? ui("ui.ouder.prikbord.een_gezin"))}</>;
 }
 
 function Kaart({ b, reacties, open, online, wissel, melden, klaar, fout }: {
@@ -190,11 +190,11 @@ function Kaart({ b, reacties, open, online, wissel, melden, klaar, fout }: {
       p_family_id: family.id, p_bericht_id: b.id, p_tekst: tekst, p_prive: isPrive, p_aan_reactie: aan?.id ?? null, p_toon_naam: toonNaam,
     });
     setBezig(false);
-    if (error) return fout(isNetwerkFout(error) ? "Geen internet: niet geplaatst. Probeer het straks opnieuw." : errText(error));
+    if (error) return fout(isNetwerkFout(error) ? ui("ui.ouder.prikbord.geen_internet_niet_geplaatst_probeer") : errText(error));
     const r = (data as { aangepast: boolean }[] | null)?.[0];
     setTekst(""); setPrive(false); setAan(null);
-    klaar(isPrive ? "Privé verstuurd. Alleen jullie twee zien dit."
-      : r?.aangepast ? "Geplaatst. We hebben namen, nummers, e-mailadressen of links eruit gehaald. Wil je je nummer delen? Stuur dan een privéreactie."
+    klaar(isPrive ? ui("ui.ouder.prikbord.prive_verstuurd_alleen_jullie_twee")
+      : r?.aangepast ? ui("ui.ouder.prikbord.geplaatst_we_hebben_namen_nummers")
       : "Geplaatst.");
   }
   async function rpc(naam: string, args: Record<string, unknown>, m: string) {
@@ -202,20 +202,18 @@ function Kaart({ b, reacties, open, online, wissel, melden, klaar, fout }: {
     if (error) return fout(errText(error));
     klaar(m);
   }
-  const weg = (x: Rij) => confirm(x.bericht_id ? "Deze reactie verwijderen?" : "Dit bericht verwijderen? De reacties verdwijnen ook.")
+  const weg = (x: Rij) => confirm(x.bericht_id ? ui("ui.ouder.prikbord.deze_reactie_verwijderen") : ui("ui.ouder.prikbord.dit_bericht_verwijderen_de_reacties"))
     && rpc("verwijder_prikbord_bericht", { p_id: x.id }, "Verwijderd.");
 
   const Regel = ({ x }: { x: Rij }) => (
     <p className="pb-meta">
-      <span><Naam x={x} />{x.prive && <> · 🔒 {x.van_ons ? "privé verstuurd" : "privé aan jullie"}</>}</span>
+      <span><Naam x={x} />{x.prive && <> · 🔒 {x.van_ons ? ui("ui.ouder.prikbord.prive_verstuurd") : ui("ui.ouder.prikbord.prive_aan_jullie")}</>}</span>
       {online && <span>{x.van_ons
-        ? <button className="link" onClick={() => weg(x)}>Verwijderen</button>
-        : <button className="link" onClick={() => melden(x)}>🚩 Melden</button>}</span>}
+        ? <button className="link" onClick={() => weg(x)}>{ui("ui.ouder.prikbord.verwijderen")}</button>
+        : <button className="link" onClick={() => melden(x)}>{ui("ui.ouder.prikbord.melden")}</button>}</span>}
     </p>
   );
-  const Verborgen = ({ x }: { x: Rij }) => x.status === "verborgen" ? <p className="error" style={{ margin: ".3rem 0" }}>
-    Verborgen na een melding. Alleen jullie zien dit nu.
-    {x.mag_terugzetten && <> <button className="link" onClick={() => rpc("zet_prikbord_bericht_terug", { p_id: x.id }, "Teruggezet.")}>Terugzetten</button></>}
+  const Verborgen = ({ x }: { x: Rij }) => x.status === "verborgen" ? <p className="error" style={{ margin: ".3rem 0" }}>{ui("ui.ouder.prikbord.verborgen_na_een_melding_alleen")}{x.mag_terugzetten && <> <button className="link" onClick={() => rpc("zet_prikbord_bericht_terug", { p_id: x.id }, "Teruggezet.")}>{ui("ui.ouder.prikbord.terugzetten")}</button></>}
   </p> : null;
 
   return (
@@ -227,55 +225,55 @@ function Kaart({ b, reacties, open, online, wissel, melden, klaar, fout }: {
         </span>
         <strong className="pb-titel">{vertaald && b.vertaling_titel ? b.vertaling_titel : b.titel}</strong>
         <span className="pb-tekst">{vertaald ? b.vertaling_tekst : b.tekst}</span>
-        {b.vertaling_tekst && <span className="pb-vertaald">{origineel ? "Origineel" : `Vertaald uit ${taalnaam(b.taal, "nl", true) ?? "een andere taal"}`}</span>}
+        {b.vertaling_tekst && <span className="pb-vertaald">{origineel ? ui("ui.ouder.prikbord.origineel") : uiv("ui.ouder.prikbord.vertaald_uit_a", { a: taalnaam(b.taal, "nl", true) ?? ui("ui.ouder.prikbord.een_andere_taal") })}</span>}
         <span className="pb-onder">
           <span><Naam x={b} /></span>
-          <span>{b.geregeld ? "✓ Geregeld" : b.verlopen ? "Verlopen"
-            : nieuw ? <span className="pb-nieuw">{nieuw} nieuw</span>
-            : `💬 ${reacties.length ? `${reacties.length} ${reacties.length === 1 ? "reactie" : "reacties"}` : "Reageren"}`}</span>
+          <span>{b.geregeld ? "✓ Geregeld" : b.verlopen ? ui("ui.ouder.prikbord.verlopen")
+            : nieuw ? <span className="pb-nieuw">{uiv("ui.ouder.prikbord.nieuw_nieuw", { nieuw })}</span>
+            : `💬 ${reacties.length ? `${reacties.length} ${reacties.length === 1 ? "reactie" : "reacties"}` : ui("ui.ouder.prikbord.reageren")}`}</span>
         </span>
       </button>
 
       {open && <div className="pb-open">
-        {b.vertaling_tekst && <button className="link" onClick={() => setOrigineel(!origineel)}>{origineel ? "Toon vertaling" : "Toon origineel"}</button>}
+        {b.vertaling_tekst && <button className="link" onClick={() => setOrigineel(!origineel)}>{origineel ? ui("ui.ouder.prikbord.toon_vertaling") : ui("ui.ouder.prikbord.toon_origineel")}</button>}
         <Regel x={b} />
         <Verborgen x={b} />
-        {b.verlopen && b.van_ons && <p className="muted">Dit bericht is verlopen en staat niet meer op het prikbord. {online &&
-          <button className="link" onClick={() => rpc("verleng_prikbord_bericht", { p_id: b.id }, "Het bericht staat weer 60 dagen op het prikbord.")}>Nog 60 dagen laten staan</button>}</p>}
+        {b.verlopen && b.van_ons && <p className="muted">{ui("ui.ouder.prikbord.dit_bericht_is_verlopen_en")}{" "}{online &&
+          <button className="link" onClick={() => rpc("verleng_prikbord_bericht", { p_id: b.id }, "Het bericht staat weer 60 dagen op het prikbord.")}>{ui("ui.ouder.prikbord.nog_60_dagen_laten_staan")}</button>}</p>}
         {online && b.van_ons && b.status === "zichtbaar" && !b.verlopen && <button className="gv-volg gv-oplos"
           onClick={() => rpc("zet_prikbord_geregeld", { p_id: b.id, p_geregeld: !b.geregeld },
             b.geregeld ? "Het bericht staat weer open voor reacties." : "Fijn dat het geregeld is! Er kunnen geen nieuwe reacties meer bij.")}>
-          {b.geregeld ? "↺ Weer openzetten" : "✓ Geregeld, sluit bericht"}
+          {b.geregeld ? ui("ui.ouder.prikbord.weer_openzetten") : ui("ui.ouder.prikbord.geregeld_sluit_bericht")}
         </button>}
 
         {reacties.length > 0 && <div className="pb-reacties">
           {reacties.map((x) => <div key={x.id} className={`pb-reactie ${x.prive ? "prive" : ""} ${x.nieuw ? "nieuw" : ""}`}>
-            {x.nieuw && <span className="gv-nieuw">Nieuw</span>}
+            {x.nieuw && <span className="gv-nieuw">{ui("ui.ouder.prikbord.nieuw")}</span>}
             <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{x.vertaling_tekst && !origineel ? x.vertaling_tekst : x.tekst}</p>
             <Regel x={x} />
             <Verborgen x={x} />
             {online && b.van_ons && !x.van_ons && !dicht && x.status === "zichtbaar" &&
-              <button className="link" onClick={() => { setAan(x); setPrive(true); }}>🔒 Privé antwoorden</button>}
+              <button className="link" onClick={() => { setAan(x); setPrive(true); }}>{ui("ui.ouder.prikbord.prive_antwoorden")}</button>}
           </div>)}
         </div>}
 
         {online && !dicht && <div className="pb-reageer">
-          <label htmlFor={`pb-r-${b.id}`}>{aan ? <>🔒 Privé aan {aan.naam ?? "dit gezin"}</> : "Jouw reactie"}</label>
+          <label htmlFor={`pb-r-${b.id}`}>{aan ? <>{uiv("ui.ouder.prikbord.prive_aan_a", { a: aan.naam ?? ui("ui.ouder.prikbord.dit_gezin") })}</> : ui("ui.ouder.prikbord.jouw_reactie")}</label>
           <textarea id={`pb-r-${b.id}`} value={tekst} maxLength={1000} onChange={(e) => setTekst(e.target.value)} style={{ minHeight: 64 }}
-            placeholder={prive || aan ? "Hier mag je je telefoonnummer delen." : "Bijv. wij gaan mee! Of: ik weet een goede…"} />
+            placeholder={prive || aan ? ui("ui.ouder.prikbord.hier_mag_je_je_telefoonnummer") : ui("ui.ouder.prikbord.bijv_wij_gaan_mee_of")} />
           {!b.van_ons && <label className="pb-vink">
             <input type="checkbox" checked={prive} onChange={(e) => setPrive(e.target.checked)} />
-            <span>🔒 Privé: alleen het gezin dat dit plaatste ziet mijn reactie (dan mag mijn nummer erin)</span>
+            <span>{ui("ui.ouder.prikbord.prive_alleen_het_gezin_dat")}</span>
           </label>}
           <label className="pb-vink">
             <input type="checkbox" checked={toonNaam} onChange={(e) => setToonNaam(e.target.checked)} />
-            <span>Toon mijn voornaam (anders staat er "Een gezin")</span>
+            <span>{ui("ui.ouder.prikbord.toon_mijn_voornaam_anders_staat")}</span>
           </label>
           <div className="row">
-            <button disabled={bezig || !tekst.trim()} onClick={reageer}>{prive || aan ? "Privé versturen" : "Reageren"}</button>
-            {aan && <button className="link" onClick={() => { setAan(null); setPrive(false); }}>Toch openbaar</button>}
+            <button disabled={bezig || !tekst.trim()} onClick={reageer}>{prive || aan ? ui("ui.ouder.prikbord.prive_versturen") : ui("ui.ouder.prikbord.reageren")}</button>
+            {aan && <button className="link" onClick={() => { setAan(null); setPrive(false); }}>{ui("ui.ouder.prikbord.toch_openbaar")}</button>}
           </div>
-          {!prive && !aan && <p className="muted" style={{ margin: ".3rem 0 0" }}>Openbaar: telefoonnummers, e-mailadressen, links en de namen uit jullie gezin halen we eruit. Ouders met een andere taal lezen je reactie vertaald.</p>}
+          {!prive && !aan && <p className="muted" style={{ margin: ".3rem 0 0" }}>{ui("ui.ouder.prikbord.openbaar_telefoonnummers_e_mailadressen")}</p>}
         </div>}
       </div>}
     </article>
@@ -297,45 +295,45 @@ function NieuwBericht({ regio, soort: start, sluit, geplaatst }: {
 
   async function plaats_() {
     if (!family) return;
-    if (!soort) return setErr("Kies wat voor bericht het is.");
-    if (!titel.trim() || !tekst.trim()) return setErr("Vul een titel en je bericht in.");
+    if (!soort) return setErr(ui("ui.ouder.prikbord.kies_wat_voor_bericht_het"));
+    if (!titel.trim() || !tekst.trim()) return setErr(ui("ui.ouder.prikbord.vul_een_titel_en_je"));
     setErr(""); setBezig(true);
     bewaarToonNaam(toonNaam);
     const { data, error } = await supabase.rpc("plaats_prikbord_bericht", {
       p_family_id: family.id, p_regio: regio, p_soort: soort, p_titel: titel, p_tekst: tekst, p_plaats: plaats || null, p_toon_naam: toonNaam,
     });
     setBezig(false);
-    if (error) return setErr(isNetwerkFout(error) ? "Geen internet: niet geplaatst. Probeer het straks opnieuw." : errText(error));
+    if (error) return setErr(isNetwerkFout(error) ? ui("ui.ouder.prikbord.geen_internet_niet_geplaatst_probeer") : errText(error));
     const r = (data as { aangepast: boolean }[] | null)?.[0];
     geplaatst(r?.aangepast
-      ? "Je bericht staat op het prikbord. We hebben namen, nummers, e-mailadressen of links eruit gehaald, voor jullie privacy. Je nummer delen kan in een privéreactie."
-      : "Je bericht staat op het prikbord. Komt er een reactie, dan zie je dat op je startscherm.");
+      ? ui("ui.ouder.prikbord.je_bericht_staat_op_het")
+      : ui("ui.ouder.prikbord.je_bericht_staat_op_het_2"));
   }
 
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="pb-nieuw-titel">
       <div className="card pb-blad">
-        <h2 id="pb-nieuw-titel">Bericht plaatsen</h2>
-        <p className="muted" style={{ marginTop: 0 }}>Wat wil je op het prikbord zetten?</p>
+        <h2 id="pb-nieuw-titel">{ui("ui.ouder.prikbord.bericht_plaatsen_2")}</h2>
+        <p className="muted" style={{ marginTop: 0 }}>{ui("ui.ouder.prikbord.wat_wil_je_op_het")}</p>
         <div className="pb-soortkeuze">
           {SOORTEN.map((s) => <button key={s.id} className={`chip ${soort === s.id ? "on" : ""}`} aria-pressed={soort === s.id}
             onClick={() => setSoort(s.id)}>{s.icoon} {s.label}</button>)}
         </div>
-        <label htmlFor="pb-titel">Titel</label>
+        <label htmlFor="pb-titel">{ui("ui.ouder.prikbord.titel")}</label>
         <input id="pb-titel" type="text" value={titel} maxLength={80} onChange={(e) => setTitel(e.target.value)} placeholder={vb.titel} />
-        <label htmlFor="pb-tekst">Bericht</label>
+        <label htmlFor="pb-tekst">{ui("ui.ouder.prikbord.bericht")}</label>
         <textarea id="pb-tekst" value={tekst} maxLength={1000} onChange={(e) => setTekst(e.target.value)} style={{ minHeight: 90 }} placeholder={vb.tekst} />
-        <label htmlFor="pb-plaats">Plaats (niet verplicht)</label>
-        <input id="pb-plaats" type="text" value={plaats} maxLength={40} onChange={(e) => setPlaats(e.target.value)} placeholder="Bijv. Nerja of Utrecht. Alleen de plaats, geen adres" />
+        <label htmlFor="pb-plaats">{ui("ui.ouder.prikbord.plaats_niet_verplicht")}</label>
+        <input id="pb-plaats" type="text" value={plaats} maxLength={40} onChange={(e) => setPlaats(e.target.value)} placeholder={ui("ui.ouder.prikbord.bijv_nerja_of_utrecht_alleen")} />
         <label className="pb-vink">
           <input type="checkbox" checked={toonNaam} onChange={(e) => setToonNaam(e.target.checked)} />
-          <span>Toon mijn voornaam (anders staat er "Een gezin")</span>
+          <span>{ui("ui.ouder.prikbord.toon_mijn_voornaam_anders_staat")}</span>
         </label>
-        <p className="muted">Telefoonnummers, e-mailadressen, links en de namen uit jullie gezin halen we eruit. Wie wil reageren, kan je privé een bericht sturen; dan kies jij of je je nummer deelt. Ouders met een andere taal lezen je bericht vertaald.</p>
+        <p className="muted">{ui("ui.ouder.prikbord.telefoonnummers_e_mailadressen_links_en")}</p>
         {err && <div className="error">{err}</div>}
         <div className="row" style={{ marginTop: ".5rem" }}>
-          <button disabled={bezig} onClick={plaats_}>Plaatsen</button>
-          <button className="secondary" onClick={sluit}>Annuleren</button>
+          <button disabled={bezig} onClick={plaats_}>{ui("ui.ouder.prikbord.plaatsen")}</button>
+          <button className="secondary" onClick={sluit}>{ui("ui.ouder.prikbord.annuleren")}</button>
         </div>
       </div>
     </div>

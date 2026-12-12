@@ -1,4 +1,4 @@
-import { vertaald } from "../../../lib/taalpakket";
+import { vertaald, ui } from "../../../lib/taalpakket";
 // Klokkijken: vragen per leeftijdsgroep en niveau (1-5). Alles wordt op het apparaat gemaakt (offline).
 import type { AgeLevel } from "../../../lib/ageLevel";
 import { digitaal, duur, hoofdletter, kt, ktLijst, norm, zegTijd, zegTijdDagdeel, zinHetIs, zinMetTijd, type Taal } from "./tijd";
@@ -237,10 +237,10 @@ function uniekeTijden(makers: Maker[]): Vraag[] {
 
 export interface GroepInfo { emoji: string; label: string; ages: string; uitleg: string }
 export const GROEPEN: Record<AgeLevel, GroepInfo> = {
-  "3-5": { emoji: "🧸", label: "Hele uren", ages: "3-5 jaar", uitleg: "Hele uren en halve uren, met plaatjes en voorgelezen" },
-  "6-7": { emoji: "✏️", label: "Uren en kwartieren", ages: "6-7 jaar", uitleg: "Hele en halve uren, kwart over en kwart voor" },
-  "8-9": { emoji: "📖", label: "Minuten en digitaal", ages: "8-9 jaar", uitleg: "Per 5 minuten, per minuut en de digitale klok" },
-  "10-12": { emoji: "🧭", label: "24 uur en tijdsduur", ages: "10-12 jaar", uitleg: "24-uursklok, hoe lang duurt het, rekenen met tijd" },
+  "3-5": { emoji: "🧸", label: ui("ui.kind.klok.vragen.hele_uren"), ages: "3-5 jaar", uitleg: ui("ui.kind.klok.vragen.hele_uren_en_halve_uren") },
+  "6-7": { emoji: "✏️", label: ui("ui.kind.klok.vragen.uren_en_kwartieren"), ages: "6-7 jaar", uitleg: ui("ui.kind.klok.vragen.hele_en_halve_uren_kwart") },
+  "8-9": { emoji: "📖", label: ui("ui.kind.klok.vragen.minuten_en_digitaal"), ages: "8-9 jaar", uitleg: ui("ui.kind.klok.vragen.per_5_minuten_per_minuut") },
+  "10-12": { emoji: "🧭", label: ui("ui.kind.klok.vragen.24_uur_en_tijdsduur"), ages: "10-12 jaar", uitleg: ui("ui.kind.klok.vragen.24_uursklok_hoe_lang_duurt") },
 };
 
 /** Grote wijzer per zoveel minuten bij het zetten, per groep en niveau. Ook gebruikt om de minutenring te tonen. */

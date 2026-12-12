@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
+import { ui } from "../lib/taalpakket";
 
 // Stoppen met Nestmundo (alleen de hoofdouder): het hele gezin met alle gegevens, bestanden en inlogs wordt verwijderd.
 export default function GezinOpheffen({ gezinsnaam }: { gezinsnaam: string }) {
@@ -14,7 +15,7 @@ export default function GezinOpheffen({ gezinsnaam }: { gezinsnaam: string }) {
     setBezig(true); setFout("");
     const { data, error } = await supabase.functions.invoke("gezin-opheffen", { body: { bevestiging } });
     if (error) {
-      let tekst = "Het lukte niet. Probeer het later nog eens.";
+      let tekst = ui("ui.comp.gezinopheffen.het_lukte_niet_probeer_het");
       try { tekst = (await (error as { context?: Response }).context?.json())?.error ?? tekst; } catch { /* standaardtekst */ }
       setFout(tekst); setBezig(false); return;
     }
@@ -27,35 +28,33 @@ export default function GezinOpheffen({ gezinsnaam }: { gezinsnaam: string }) {
   }
 
   if (klaar) return (
-    <div className="card"><h2 style={{ marginTop: 0 }}>Jullie gezin is verwijderd</h2>
-      <p>Alle gegevens, foto's, tekeningen en opnames zijn weg. Bedankt dat jullie Nestmundo gebruikten.</p>
-      <a className="btn" href="/inloggen">Sluiten</a></div>
+    <div className="card"><h2 style={{ marginTop: 0 }}>{ui("ui.comp.gezinopheffen.jullie_gezin_is_verwijderd")}</h2>
+      <p>{ui("ui.comp.gezinopheffen.alle_gegevens_foto_s_tekeningen")}</p>
+      <a className="btn" href="/inloggen">{ui("ui.comp.gezinopheffen.sluiten")}</a></div>
   );
 
   return (
     <div className="card">
-      <h2 style={{ marginTop: 0 }}>Stoppen met Nestmundo</h2>
+      <h2 style={{ marginTop: 0 }}>{ui("ui.comp.gezinopheffen.stoppen_met_nestmundo")}</h2>
       {!open ? <>
-        <p className="muted" style={{ marginTop: 0 }}>Als hoofdouder kun je jullie gezin opheffen. Dan wordt alles verwijderd.</p>
-        <button className="secondary" style={{ color: "var(--rood)" }} onClick={() => setOpen(true)}>Gezin opheffen…</button>
+        <p className="muted" style={{ marginTop: 0 }}>{ui("ui.comp.gezinopheffen.als_hoofdouder_kun_je_jullie")}</p>
+        <button className="secondary" style={{ color: "var(--rood)" }} onClick={() => setOpen(true)}>{ui("ui.comp.gezinopheffen.gezin_opheffen")}</button>
       </> : <>
-        <p style={{ marginTop: 0 }}><strong>Dit wordt allemaal verwijderd, voor altijd:</strong></p>
+        <p style={{ marginTop: 0 }}><strong>{ui("ui.comp.gezinopheffen.dit_wordt_allemaal_verwijderd_voor")}</strong></p>
         <ul style={{ paddingLeft: "1.2rem", lineHeight: 1.6 }}>
-          <li>alle gezinsleden en hun inlogs, ook die van de kinderen en van opa en oma</li>
-          <li>tekeningen, voorleesopnames, foto's bij uitjes, notities en tips</li>
-          <li>sterren, speeltijd, instellingen, de verhuisgids en jullie vragen in de community</li>
-          <li>supportvragen en taallessen (ongebruikte lessen uit een pakket vervallen)</li>
+          <li>{ui("ui.comp.gezinopheffen.alle_gezinsleden_en_hun_inlogs")}</li>
+          <li>{ui("ui.comp.gezinopheffen.tekeningen_voorleesopnames_foto_s_bij")}</li>
+          <li>{ui("ui.comp.gezinopheffen.sterren_speeltijd_instellingen_de_verhui")}</li>
+          <li>{ui("ui.comp.gezinopheffen.supportvragen_en_taallessen_ongebruikte")}</li>
         </ul>
-        <p className="muted">Openbare plekken die jullie op de Uitjes-kaart zetten, blijven staan zonder jullie naam. Facturen van
-          betalingen bewaart de betaaldienst, omdat dat wettelijk moet.</p>
-        <p><strong>Wil je iets bewaren?</strong> Doe dat eerst: tekeningen kun je delen vanuit het <Link to="/tekenboek">Tekenboek</Link>,
-          voorleesstemmen bewaar je bij <Link to="/voorlezen">Voorlezen → 💾 Stemmen bewaren</Link>.</p>
-        <label>Typ ter bevestiging de naam van jullie gezin: <strong>{gezinsnaam}</strong>
+        <p className="muted">{ui("ui.comp.gezinopheffen.openbare_plekken_die_jullie_op")}</p>
+        <p><strong>{ui("ui.comp.gezinopheffen.wil_je_iets_bewaren")}</strong>{" "}{ui("ui.comp.gezinopheffen.doe_dat_eerst_tekeningen_kun")}{" "}<Link to="/tekenboek">{ui("ui.comp.gezinopheffen.tekenboek")}</Link>{ui("ui.comp.gezinopheffen.voorleesstemmen_bewaar_je_bij")}{" "}<Link to="/voorlezen">{ui("ui.comp.gezinopheffen.voorlezen_stemmen_bewaren")}</Link>.</p>
+        <label>{ui("ui.comp.gezinopheffen.typ_ter_bevestiging_de_naam")}{" "}<strong>{gezinsnaam}</strong>
           <input type="text" value={bevestiging} onChange={(e) => setBevestiging(e.target.value)} autoComplete="off" /></label>
         <div className="row" style={{ gap: ".5rem", marginTop: ".6rem" }}>
           <button style={{ background: "var(--rood)" }} disabled={bezig || bevestiging.trim().toLowerCase() !== gezinsnaam.trim().toLowerCase()} onClick={opheffen}>
-            {bezig ? "Bezig met verwijderen…" : "Alles definitief verwijderen"}</button>
-          <button className="secondary" disabled={bezig} onClick={() => { setOpen(false); setBevestiging(""); setFout(""); }}>Annuleren</button>
+            {bezig ? ui("ui.comp.gezinopheffen.bezig_met_verwijderen") : ui("ui.comp.gezinopheffen.alles_definitief_verwijderen")}</button>
+          <button className="secondary" disabled={bezig} onClick={() => { setOpen(false); setBevestiging(""); setFout(""); }}>{ui("ui.comp.gezinopheffen.annuleren")}</button>
         </div>
         {fout && <div className="error">{fout}</div>}
       </>}

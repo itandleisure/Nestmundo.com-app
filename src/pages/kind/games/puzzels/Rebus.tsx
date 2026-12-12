@@ -1,4 +1,4 @@
-import { vertaald } from "../../../../lib/taalpakket";
+import { vertaald, ui } from "../../../../lib/taalpakket";
 import { useEffect, useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import type { RoundResult } from "../../../../lib/gameLevel";
@@ -95,7 +95,7 @@ function Reeks({ lang, taal, lijst, kiezen, onBegin, onKlaar }: {
       <div className={`rb-rebus ${goed ? "goed" : ""}`}>
         <span className="rb-plaatje">{r.bron.emoji}</span>
         {notatie(r).map((n, i) => <span key={i} className="rb-stap">{n}</span>)}
-        {kiezen && <button className="link rb-luister" onClick={() => speak(uitspraak(r, taal), taal)} aria-label="Luister">🔊</button>}
+        {kiezen && <button className="link rb-luister" onClick={() => speak(uitspraak(r, taal), taal)} aria-label={ui("ui.kind.games.puzzels.rebus.luister")}>🔊</button>}
       </div>
       {kiezen ? (
         <div className="rb-keuzes">

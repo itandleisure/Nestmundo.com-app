@@ -7,6 +7,7 @@ import { clearDevice, getDevice, setDevice } from "../../lib/device";
 import TabletVastzetten from "../../components/Vastzetten";
 import { OuderpincodeKaart, OuderpincodeKiezen } from "../../components/Kindermodus";
 import { heeftOuderpincode, kindermodusMogelijk } from "../../lib/kindermodus";
+import { ui, uiv } from "../../lib/taalpakket";
 
 interface Dev { id: string; name: string; last_used_at: string | null; revoked_at: string | null; created_at: string }
 
@@ -50,29 +51,28 @@ export default function Device({ embedded = false }: { embedded?: boolean }) {
       {!embedded && <TopBar />}
       <div className={embedded ? "" : "wrap"} style={{ maxWidth: 620 }}>
         <div className="card">
-          <h1>Tablet voor de kinderen</h1>
-          <p>Zet dit apparaat klaar zodat de kinderen zelf kunnen inloggen met hun plaatjescode. Jij wordt daarna
-            uitgelogd op dit apparaat. Inloggen met een plaatjescode werkt alleen op apparaten die je hier toestaat.</p>
-          {current ? <p className="ok">Dit apparaat is al ingesteld ({current.name}).</p> : <>
-            <label htmlFor="dn">Naam van dit apparaat</label>
+          <h1>{ui("ui.ouder.device.tablet_voor_de_kinderen")}</h1>
+          <p>{ui("ui.ouder.device.zet_dit_apparaat_klaar_zodat")}</p>
+          {current ? <p className="ok">{uiv("ui.ouder.device.dit_apparaat_is_al_ingesteld", { name: current.name })}</p> : <>
+            <label htmlFor="dn">{ui("ui.ouder.device.naam_van_dit_apparaat")}</label>
             <input id="dn" type="text" value={name} onChange={(e) => setName(e.target.value)} />
             {err && <div className="error">{err}</div>}
             {pinNodig ? <>
               <p style={{ marginTop: "1rem" }}>Kies eerst een <b>ouderpincode</b>. Daarmee zet je straks de kindermodus van deze tablet
                 aan of uit. Eén pincode voor het hele gezin; vertel hem niet aan de kinderen.</p>
               <OuderpincodeKiezen familyId={family!.id} knop="Pincode opslaan en verder" onKlaar={() => setPinNodig(false)} />
-            </> : <button style={{ marginTop: "1rem" }} onClick={register}>Dit apparaat instellen voor de kinderen</button>}
+            </> : <button style={{ marginTop: "1rem" }} onClick={register}>{ui("ui.ouder.device.dit_apparaat_instellen_voor_de")}</button>}
           </>}
-          {current && <p><button className="link" onClick={() => { clearDevice(); nav(0); }}>Instelling op dit apparaat weghalen</button></p>}
+          {current && <p><button className="link" onClick={() => { clearDevice(); nav(0); }}>{ui("ui.ouder.device.instelling_op_dit_apparaat_weghalen")}</button></p>}
         </div>
         <OuderpincodeKaart />
         {!app && <TabletVastzetten />}
         {list.length > 0 && <div className="card">
-          <h2>Toegestane apparaten</h2>
+          <h2>{ui("ui.ouder.device.toegestane_apparaten")}</h2>
           {list.map((d) => (
             <div className="row" key={d.id} style={{ justifyContent: "space-between" }}>
-              <span>📱 {d.name} <span className="muted">{d.last_used_at ? `laatst gebruikt ${new Date(d.last_used_at).toLocaleDateString("nl-NL")}` : "nog niet gebruikt"}</span></span>
-              <button className="link" onClick={() => revoke(d.id)}>Intrekken</button>
+              <span>📱 {d.name} <span className="muted">{d.last_used_at ? uiv("ui.ouder.device.laatst_gebruikt_a", { a: new Date(d.last_used_at).toLocaleDateString("nl-NL") }) : ui("ui.ouder.device.nog_niet_gebruikt")}</span></span>
+              <button className="link" onClick={() => revoke(d.id)}>{ui("ui.ouder.device.intrekken")}</button>
             </div>
           ))}
         </div>}

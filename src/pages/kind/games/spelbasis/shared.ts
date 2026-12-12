@@ -7,25 +7,26 @@ export const KLEUREN: Kleur[] = ["zee", "zon", "bes", "veer"];
 
 // Eigen kleuren en plaatjes, zodat ook kinderen die nog niet lezen ze uit elkaar houden.
 export const KLEUR_INFO: Record<Kleur, { naam: string; kleur: string; licht: string; icoon: string }> = {
-  zee: { naam: "Zee", kleur: "#14899a", licht: "#dcf3f5", icoon: "🌊" },
-  zon: { naam: "Zon", kleur: "#e07f12", licht: "#fdf0dc", icoon: "☀️" },
-  bes: { naam: "Bes", kleur: "#7a4ea3", licht: "#efe6f7", icoon: "🫐" },
-  veer: { naam: "Veer", kleur: "#d0517a", licht: "#fbe6ed", icoon: "🪶" },
+  zee: { naam: ui("ui.kind.games.spelbasis.shared.zee"), kleur: "#14899a", licht: "#dcf3f5", icoon: "🌊" },
+  zon: { naam: ui("ui.kind.games.spelbasis.shared.zon"), kleur: "#e07f12", licht: "#fdf0dc", icoon: "☀️" },
+  bes: { naam: ui("ui.kind.games.spelbasis.shared.bes"), kleur: "#7a4ea3", licht: "#efe6f7", icoon: "🫐" },
+  veer: { naam: ui("ui.kind.games.spelbasis.shared.veer"), kleur: "#d0517a", licht: "#fbe6ed", icoon: "🪶" },
 };
 
 export type Niveau = "makkelijk" | "gewoon" | "slim";
 export const NIVEAUS: { id: Niveau; naam: string; uitleg: string }[] = [
-  { id: "makkelijk", naam: "Makkelijk", uitleg: "Voor kleine kinderen" },
-  { id: "gewoon", naam: "Gewoon", uitleg: "Een eerlijk potje" },
-  { id: "slim", naam: "Slim", uitleg: "De computer denkt goed na" },
+  { id: "makkelijk", naam: ui("ui.kind.games.spelbasis.shared.makkelijk"), uitleg: ui("ui.kind.games.spelbasis.shared.voor_kleine_kinderen") },
+  { id: "gewoon", naam: ui("ui.kind.games.spelbasis.shared.gewoon"), uitleg: ui("ui.kind.games.spelbasis.shared.een_eerlijk_potje") },
+  { id: "slim", naam: ui("ui.kind.games.spelbasis.shared.slim"), uitleg: ui("ui.kind.games.spelbasis.shared.de_computer_denkt_goed_na") },
 ];
 
 // Computerspelers: vogels uit het nest.
 export const COMPUTER_SPELERS = [
-  { naam: "Uil", icoon: "🦉" },
-  { naam: "Mus", icoon: "🐦" },
-  { naam: "Kuiken", icoon: "🐥" },
+  { naam: ui("ui.kind.games.spelbasis.shared.uil"), icoon: "🦉" },
+  { naam: ui("ui.kind.games.spelbasis.shared.mus"), icoon: "🐦" },
+  { naam: ui("ui.kind.games.spelbasis.shared.kuiken"), icoon: "🐥" },
 ];
+import { ui } from "../../../../lib/taalpakket";
 
 export function schud<T>(lijst: T[]): T[] {
   const a = [...lijst];

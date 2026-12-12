@@ -11,10 +11,11 @@ import SpelVinkjes from "../../components/SpelVinkjes";
 import { PersoonTalen } from "../../components/Talen";
 import { LEARN_SUBJECTS } from "../../lib/sections";
 import { VAKKEN, vakSubject } from "../kind/vakken/vakken";
+import { ui, uiv } from "../../lib/taalpakket";
 
 const GAMES: Record<string, string> = {
   "spel-poetsen": "🪥 Tandenpoetsen", "spel-sudoku": "🔢 Sudoku", "spel-woordzoeker": "🔎 Woordzoeker",
-  "spel-kamers": "🧱 Cijferkamers", "spel-zonmaan": "🌗 Zon en Maan", "spel-tentjes": "⛺ Tentjes",
+  "spel-kamers": "🧱 Cijferkamers", "spel-zonmaan": ui("ui.ouder.leerstof.zon_en_maan"), "spel-tentjes": "⛺ Tentjes",
   "spel-bruggen": "🌉 Eilandbruggen", "spel-doolhof": "🌀 Doolhof",
 };
 
@@ -37,7 +38,7 @@ export default function Leerstof({ kid, onChanged }: { kid: Member; onChanged: (
     ["sommen", band === "3-5" ? "🧮 Tellen" : "🧮 Sommen"],
     [`woordjes-${lang}`, `🗣️ ${LANG_NAME[lang] ?? lang} woordjes`],
     [`klok-${band}`, "🕐 Klokkijken"],
-    [`kassa-${band}`, "🛒 Winkeltje spelen"],
+    [`kassa-${band}`, ui("ui.ouder.leerstof.winkeltje_spelen")],
     ...VAKKEN.map((v) => [vakSubject(v.id, band), `${LEARN_SUBJECTS.find((x) => x.id === v.id)?.label ?? v.naam} (${v.leerlijn[band].groep})`] as [string, string]),
     ...Object.keys(levels).filter((s) => s.startsWith("spel-")).map((s) => [s, GAMES[s] ?? s] as [string, string]),
   ];
@@ -53,20 +54,19 @@ export default function Leerstof({ kid, onChanged }: { kid: Member; onChanged: (
     setErr(""); setMsg("");
     const { error } = await supabase.from("family_members").update({ age_band: b }).eq("id", kid.id);
     if (error) return setErr(errText(error));
-    setMsg(`Leeftijdsgroep is nu ${bandInfo(b).label}.`);
+    setMsg(uiv("ui.ouder.leerstof.leeftijdsgroep_is_nu_label", { label: bandInfo(b).label }));
     onChanged();
   }
 
   return (
     <>
       <Vinkjes key={`l-${kid.id}`} member={kid} column="learn_subjects" items={LEARN_SUBJECTS} onSaved={onChanged}
-        title="Vakken aan of uit" uitleg={`Welke vakken ziet ${kid.display_name} in Leren? Zet bijvoorbeeld alleen Taal aan als je wilt dat ${kid.display_name} nu alleen woordjes oefent.`} />
+        title={ui("ui.ouder.leerstof.vakken_aan_of_uit")} uitleg={uiv("ui.ouder.leerstof.welke_vakken_ziet_display_name", { display_name: kid.display_name, display_name2: kid.display_name })} />
       <SpelVinkjes key={`s-${kid.id}-${kid.age_band}`} kid={kid} onSaved={onChanged} />
-      <PersoonTalen key={`t-${kid.id}`} member={kid} family={family} title={`🌍 Talen van ${kid.display_name}`} onSaved={onChanged} />
+      <PersoonTalen key={`t-${kid.id}`} member={kid} family={family} title={uiv("ui.ouder.leerstof.talen_van_display_name", { display_name: kid.display_name })} onSaved={onChanged} />
       <div className="card">
-        <h2>Niveau per vak</h2>
-        <p className="muted">Het niveau gaat vanzelf omhoog als {kid.display_name} bijna alles goed heeft, en omlaag als het te moeilijk is.
-          Tik op een ster om het zelf te zetten.</p>
+        <h2>{ui("ui.ouder.leerstof.niveau_per_vak")}</h2>
+        <p className="muted">{uiv("ui.ouder.leerstof.het_niveau_gaat_vanzelf_omhoog", { display_name: kid.display_name })}</p>
         <table><tbody>
           {subjects.map(([s, label]) => {
             const lv = levels[s] ?? 1;
@@ -76,7 +76,7 @@ export default function Leerstof({ kid, onChanged }: { kid: Member; onChanged: (
                 <td style={{ whiteSpace: "nowrap" }}>
                   {Array.from({ length: MAX_LEVEL }, (_, i) => (
                     <button key={i} className="link" style={{ textDecoration: "none", fontSize: "1.3rem" }}
-                      aria-label={`Niveau ${i + 1}`} onClick={() => setLevel(s, i + 1)}>{i < lv ? "⭐" : "☆"}</button>
+                      aria-label={uiv("ui.ouder.leerstof.niveau_a", { a: i + 1 })} onClick={() => setLevel(s, i + 1)}>{i < lv ? "⭐" : "☆"}</button>
                   ))}
                 </td>
               </tr>
@@ -87,9 +87,8 @@ export default function Leerstof({ kid, onChanged }: { kid: Member; onChanged: (
         {msg && <div className="ok">{msg}</div>}
       </div>
       <details className="card">
-        <summary><h2 style={{ display: "inline" }}>Wat leert {kid.display_name} bij de schoolvakken?</h2></summary>
-        <p className="muted">Elk vak volgt een leerlijn zoals op de basisschool. {kid.display_name} zit nu in {VAKKEN[0].leerlijn[band].groep}.
-          Kinderen kunnen in het vak zelf ook een andere groep kiezen.</p>
+        <summary><h2 style={{ display: "inline" }}>{uiv("ui.ouder.leerstof.wat_leert_display_name_bij", { display_name: kid.display_name })}</h2></summary>
+        <p className="muted">{uiv("ui.ouder.leerstof.elk_vak_volgt_een_leerlijn", { display_name: kid.display_name, groep: VAKKEN[0].leerlijn[band].groep })}</p>
         {VAKKEN.map((v) => (
           <div key={v.id} style={{ marginTop: ".6rem" }}>
             <strong>{LEARN_SUBJECTS.find((x) => x.id === v.id)?.label ?? v.naam}</strong>
@@ -100,8 +99,8 @@ export default function Leerstof({ kid, onChanged }: { kid: Member; onChanged: (
         ))}
       </details>
       <div className="card">
-        <h2>Leeftijdsgroep</h2>
-        <p className="muted">Bepaalt welke oefeningen en spelletjes {kid.display_name} krijgt. Als je de groep wijzigt, begint het niveau opnieuw.</p>
+        <h2>{ui("ui.ouder.leerstof.leeftijdsgroep")}</h2>
+        <p className="muted">{uiv("ui.ouder.leerstof.bepaalt_welke_oefeningen_en_spelletjes", { display_name: kid.display_name })}</p>
         <AgeBandPicker value={band as AgeBand} onChange={setBand} />
       </div>
     </>

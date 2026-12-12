@@ -1,4 +1,4 @@
-import { vertaald, vertaaldMet } from "../../../../lib/taalpakket";
+import { vertaald, vertaaldMet, ui } from "../../../../lib/taalpakket";
 import { useEffect, useState } from "react";
 import Kader, { tx } from "../puzzels/Kader";
 import { useRonde } from "../puzzels/ronde";
@@ -86,7 +86,7 @@ export default function Schuifplaatje({ lang = "nl", band = "6-7", startLevel = 
             </button>
           ))}
         </div>
-        <div className="sch-voorbeeld" aria-label="Voorbeeld"><svg viewBox="0 0 300 300"><Plaatje soort={c.plaatje} /></svg></div>
+        <div className="sch-voorbeeld" aria-label={ui("ui.kind.games.kast.schuifplaatje.voorbeeld")}><svg viewBox="0 0 300 300"><Plaatje soort={c.plaatje} /></svg></div>
       </div>
     </Kader>
   );

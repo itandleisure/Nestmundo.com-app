@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import { useSession } from "../../lib/session";
 import { errText, supabase } from "../../lib/supabase";
 import { euro, tijdTekst, verwerkGeld } from "../../lib/coaches";
+import { ui, uiv } from "../../lib/taalpakket";
 
 // Wettelijke bedenktijd van 14 dagen bij lessen die online worden gekocht.
 export const AKKOORD_TEKST = "Ik wil dat de lessen binnen de bedenktijd van 14 dagen mogen beginnen. Herroep ik daarna, "
-  + "dan krijg ik het geld terug voor lessen die nog niet gegeven zijn.";
+  + ui("ui.ouder.bedenktijd.dan_krijg_ik_het_geld");
 
 export function BedenktijdVinkje({ akkoord, zet }: { akkoord: boolean; zet: (v: boolean) => void }) {
   return (
@@ -41,15 +42,15 @@ export function Herroepen({ opnieuw }: { opnieuw: () => Promise<void> }) {
 
   async function herroep(a: Aankoop) {
     const vraag = a.soort === "pakket"
-      ? `Pakket van ${a.coach_voornaam} herroepen? Geplande lessen uit dit pakket vervallen en je krijgt ${euro(a.terug_cent)} terug.`
-      : `Les met ${a.coach_voornaam} herroepen? De les vervalt en je krijgt ${euro(a.terug_cent)} terug.`;
+      ? uiv("ui.ouder.bedenktijd.pakket_van_coach_voornaam_herroepen", { coach_voornaam: a.coach_voornaam, b: euro(a.terug_cent) })
+      : uiv("ui.ouder.bedenktijd.les_met_coach_voornaam_herroepen", { coach_voornaam: a.coach_voornaam, b: euro(a.terug_cent) });
     if (!confirm(vraag)) return;
     setBezig(a.id); setFout(""); setKlaar("");
     try {
       const { data, error } = await supabase.rpc("herroep_coachaankoop", { p_soort: a.soort, p_id: a.id });
       if (error) throw error;
       if (data) await verwerkGeld();
-      setKlaar(`Herroepen. Je krijgt ${euro(a.terug_cent)} terug op de rekening of kaart waarmee je betaalde (meestal binnen 5 tot 10 werkdagen).`);
+      setKlaar(uiv("ui.ouder.bedenktijd.herroepen_je_krijgt_a_terug", { a: euro(a.terug_cent) }));
       await laad(); await opnieuw();
     } catch (e) { setFout(errText(e)); } finally { setBezig(""); }
   }
@@ -57,20 +58,20 @@ export function Herroepen({ opnieuw }: { opnieuw: () => Promise<void> }) {
   return (
     <div className="card">
       <div className="row" style={{ justifyContent: "space-between" }}>
-        <b>↩️ Bedenktijd</b>
-        <button className="link" onClick={() => setOpen(!open)}>{open ? "Sluiten" : "Aankoop herroepen"}</button>
+        <b>{ui("ui.ouder.bedenktijd.bedenktijd")}</b>
+        <button className="link" onClick={() => setOpen(!open)}>{open ? ui("ui.ouder.bedenktijd.sluiten") : ui("ui.ouder.bedenktijd.aankoop_herroepen")}</button>
       </div>
-      {!open && <p className="muted" style={{ margin: ".25rem 0" }}>Spijt van een aankoop? Je hebt 14 dagen bedenktijd.</p>}
+      {!open && <p className="muted" style={{ margin: ".25rem 0" }}>{ui("ui.ouder.bedenktijd.spijt_van_een_aankoop_je")}</p>}
       {open && <>
-        <p className="muted">Binnen 14 dagen na betalen kun je herroepen. Je krijgt het geld terug voor lessen die nog niet gegeven zijn.</p>
+        <p className="muted">{ui("ui.ouder.bedenktijd.binnen_14_dagen_na_betalen")}</p>
         {lijst.map((a) => (
           <div key={a.id} className="row" style={{ justifyContent: "space-between", margin: ".5rem 0" }}>
-            <span>{a.omschrijving} met {a.coach_voornaam} · {euro(a.bedrag_cent)}<br />
+            <span>{uiv("ui.ouder.bedenktijd.omschrijving_met_coach_voornaam_c", { omschrijving: a.omschrijving, coach_voornaam: a.coach_voornaam, c: euro(a.bedrag_cent) })}<br />
               <span className="muted">{a.herroepen
-                ? `Herroepen · ${euro(a.terug_cent)} ${a.terugbetaald ? "teruggestort" : "wordt teruggestort"}`
-                : `Herroepen kan tot ${tijdTekst(a.herroepbaar_tot)}`}</span></span>
+                ? uiv("ui.ouder.bedenktijd.herroepen_a_b", { a: euro(a.terug_cent), b: a.terugbetaald ? "teruggestort" : ui("ui.ouder.bedenktijd.wordt_teruggestort") })
+                : uiv("ui.ouder.bedenktijd.herroepen_kan_tot_a", { a: tijdTekst(a.herroepbaar_tot) })}</span></span>
             {a.herroepbaar && <button className="secondary" disabled={!!bezig} onClick={() => herroep(a)}>
-              {bezig === a.id ? "Even geduld…" : "Herroepen"}</button>}
+              {bezig === a.id ? ui("ui.ouder.bedenktijd.even_geduld") : ui("ui.ouder.bedenktijd.herroepen")}</button>}
           </div>
         ))}
         {fout && <div className="error">{fout}</div>}

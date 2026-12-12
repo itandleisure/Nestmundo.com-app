@@ -9,12 +9,13 @@ import { lesById } from "../kind/tekenen/lessen";
 import LesTekening from "../kind/tekenen/LesTekening";
 import Scene from "../kind/tekenen/Scene";
 import { knipUit, laadCanvas } from "../kind/tekenen/uitknippen";
+import { ui, uiv } from "../../lib/taalpakket";
 
 interface Kind { id: string; display_name: string; avatar: string }
 
 const MINUTEN = [0, 5, 10, 15];
 const STERREN = [0, 3, 5, 10];
-const COMPLIMENTEN = ["Wat mooi! 😍", "Super goed nagetekend!", "Wat een mooie kleuren! 🌈", "Knap gedaan, ik ben trots op je!"];
+const COMPLIMENTEN = [ui("ui.ouder.tekeningen.wat_mooi"), ui("ui.ouder.tekeningen.super_goed_nagetekend"), ui("ui.ouder.tekeningen.wat_een_mooie_kleuren"), ui("ui.ouder.tekeningen.knap_gedaan_ik_ben_trots")];
 
 // Voor ouders: nieuwe tekeningen bekijken naast het voorbeeld, en extra speeltijd of sterren geven.
 export default function Tekeningen() {
@@ -45,15 +46,14 @@ export default function Tekeningen() {
     <>
       <TopBar />
       <div className="wrap">
-        <p><Link to="/">← Terug</Link></p>
-        <h1>🎨 Tekeningen</h1>
-        <p className="muted">Links de foto van je kind, rechts het voorbeeld. Geef extra speeltijd en/of sterren
-          (sterren tellen mee voor stickers). Na het beoordelen komt de tekening in <Link to="/tekenboek">het tekenboek</Link> van het gezin.</p>
+        <p><Link to="/">{ui("ui.ouder.tekeningen.terug")}</Link></p>
+        <h1>{ui("ui.ouder.tekeningen.tekeningen")}</h1>
+        <p className="muted">{ui("ui.ouder.tekeningen.links_de_foto_van_je")}{" "}<Link to="/tekenboek">{ui("ui.ouder.tekeningen.het_tekenboek")}</Link>{" "}{ui("ui.ouder.tekeningen.van_het_gezin")}</p>
         {fout && <div className="error">{fout}</div>}
-        {!lijst.length && <p className="muted">Nog geen tekeningen. Kinderen vinden het tekenen onder Leren → 🎨 Tekenen.</p>}
+        {!lijst.length && <p className="muted">{ui("ui.ouder.tekeningen.nog_geen_tekeningen_kinderen_vinden")}</p>}
         {nieuw.map((t) => <Beoordeel key={t.id} t={t} kind={kinderen[t.member_id]} url={links[t.bestand]} klaar={laad} />)}
         {klaar.length > 0 && <>
-          <h2 style={{ marginTop: "1.5rem" }}>Eerder bekeken</h2>
+          <h2 style={{ marginTop: "1.5rem" }}>{ui("ui.ouder.tekeningen.eerder_bekeken")}</h2>
           {klaar.map((t) => <Bekeken key={t.id} t={t} kind={kinderen[t.member_id]} url={links[t.bestand]}
             klaar={laad} fout={setFout} />)}
         </>}
@@ -71,21 +71,21 @@ function Vergelijk({ t, url }: { t: Tekening; url?: string }) {
   }
   if (levend && les) return <>
     <Scene soort={les.scene} src={levend} lesId={les.id} />
-    <p style={{ textAlign: "center" }}><button className="link" onClick={() => setLevend(null)}>Terug naar de vergelijking</button></p>
+    <p style={{ textAlign: "center" }}><button className="link" onClick={() => setLevend(null)}>{ui("ui.ouder.tekeningen.terug_naar_de_vergelijking")}</button></p>
   </>;
   return <>
     <div className="vergelijk">
-      <figure>{url ? <img src={url} alt="Tekening van je kind" /> : <p className="muted">Foto laden…</p>}<figcaption>Getekend</figcaption></figure>
-      <figure>{les ? <LesTekening les={les} band={t.leeftijd} klein /> : null}<figcaption>Voorbeeld</figcaption></figure>
+      <figure>{url ? <img src={url} alt={ui("ui.ouder.tekeningen.tekening_van_je_kind")} /> : <p className="muted">{ui("ui.ouder.tekeningen.foto_laden")}</p>}<figcaption>{ui("ui.ouder.tekeningen.getekend")}</figcaption></figure>
+      <figure>{les ? <LesTekening les={les} band={t.leeftijd} klein /> : null}<figcaption>{ui("ui.ouder.tekeningen.voorbeeld")}</figcaption></figure>
     </div>
-    {les && <p style={{ textAlign: "center" }}><button className="link" onClick={beweeg}>▶️ Bekijk hoe het kind hem ziet bewegen</button></p>}
+    {les && <p style={{ textAlign: "center" }}><button className="link" onClick={beweeg}>{ui("ui.ouder.tekeningen.bekijk_hoe_het_kind_hem")}</button></p>}
   </>;
 }
 
 function Kop({ t, kind }: { t: Tekening; kind?: Kind }) {
   const les = lesById(t.les);
   const wanneer = new Date(t.created_at).toLocaleString("nl-NL", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-  return <h3>{kind?.avatar} {kind?.display_name ?? "Kind"} · {les?.emoji} {les?.naam ?? t.les} <span className="muted" style={{ fontWeight: 400 }}>· {wanneer}</span></h3>;
+  return <h3>{kind?.avatar} {kind?.display_name ?? ui("ui.ouder.tekeningen.kind")} · {les?.emoji} {les?.naam ?? t.les} <span className="muted" style={{ fontWeight: 400 }}>· {wanneer}</span></h3>;
 }
 
 function Beoordeel({ t, kind, url, klaar }: { t: Tekening; kind?: Kind; url?: string; klaar: () => void }) {
@@ -107,16 +107,16 @@ function Beoordeel({ t, kind, url, klaar }: { t: Tekening; kind?: Kind; url?: st
     <div className="card" style={{ borderColor: "var(--terra)" }}>
       <Kop t={t} kind={kind} />
       <Vergelijk t={t} url={url} />
-      <label>Extra speeltijd (vandaag)</label>
-      <div className="row">{MINUTEN.map((m) => <button key={m} className={`chip${minuten === m ? " on" : ""}`} onClick={() => setMinuten(m)}>{m ? `+${m} min` : "Geen"}</button>)}</div>
-      <label>Sterren</label>
-      <div className="row">{STERREN.map((s) => <button key={s} className={`chip${sterren === s ? " on" : ""}`} onClick={() => setSterren(s)}>{s ? `+${s} ⭐` : "Geen"}</button>)}</div>
-      <label>Berichtje voor je kind</label>
+      <label>{ui("ui.ouder.tekeningen.extra_speeltijd_vandaag")}</label>
+      <div className="row">{MINUTEN.map((m) => <button key={m} className={`chip${minuten === m ? " on" : ""}`} onClick={() => setMinuten(m)}>{m ? `+${m} min` : ui("ui.ouder.tekeningen.geen")}</button>)}</div>
+      <label>{ui("ui.ouder.tekeningen.sterren")}</label>
+      <div className="row">{STERREN.map((s) => <button key={s} className={`chip${sterren === s ? " on" : ""}`} onClick={() => setSterren(s)}>{s ? `+${s} ⭐` : ui("ui.ouder.tekeningen.geen")}</button>)}</div>
+      <label>{ui("ui.ouder.tekeningen.berichtje_voor_je_kind")}</label>
       <div className="row" style={{ marginBottom: ".5rem" }}>{COMPLIMENTEN.map((c) => <button key={c} className={`chip${bericht === c ? " on" : ""}`} onClick={() => setBericht(c)}>{c}</button>)}</div>
-      <input type="text" maxLength={200} value={bericht} onChange={(e) => setBericht(e.target.value)} aria-label="Eigen berichtje" />
-      <label style={{ fontWeight: 400 }}><input type="checkbox" checked={inBoek} onChange={(e) => setInBoek(e.target.checked)} /> In het tekenboek van het gezin zetten</label>
+      <input type="text" maxLength={200} value={bericht} onChange={(e) => setBericht(e.target.value)} aria-label={ui("ui.ouder.tekeningen.eigen_berichtje")} />
+      <label style={{ fontWeight: 400 }}><input type="checkbox" checked={inBoek} onChange={(e) => setInBoek(e.target.checked)} />{" "}{ui("ui.ouder.tekeningen.in_het_tekenboek_van_het")}</label>
       {fout && <div className="error">{fout}</div>}
-      <button className="terra" disabled={bezig} onClick={geef} style={{ marginTop: ".5rem" }}>🎁 Geef beloning</button>
+      <button className="terra" disabled={bezig} onClick={geef} style={{ marginTop: ".5rem" }}>{ui("ui.ouder.tekeningen.geef_beloning")}</button>
     </div>
   );
 }
@@ -133,24 +133,24 @@ function Bekeken({ t, kind, url, klaar, fout }: { t: Tekening; kind?: Kind; url?
   }
   async function delen() {
     if (!url) return;
-    try { await deelTekening(url, `${kind?.display_name ?? "Tekening"} - ${lesById(t.les)?.naam ?? "tekening"}`); }
-    catch (e) { if (!(e instanceof DOMException && e.name === "AbortError")) fout("Delen lukte niet."); }
+    try { await deelTekening(url, `${kind?.display_name ?? ui("ui.ouder.tekeningen.tekening")} - ${lesById(t.les)?.naam ?? "tekening"}`); }
+    catch (e) { if (!(e instanceof DOMException && e.name === "AbortError")) fout(ui("ui.ouder.tekeningen.delen_lukte_niet")); }
   }
   return (
     <div className="card">
       <div className="row" style={{ justifyContent: "space-between" }}>
         <Kop t={t} kind={kind} />
-        <button className="link" onClick={() => setOpen(!open)}>{open ? "Dicht" : "Bekijk"}</button>
+        <button className="link" onClick={() => setOpen(!open)}>{open ? ui("ui.ouder.tekeningen.dicht") : ui("ui.ouder.tekeningen.bekijk")}</button>
       </div>
       <p className="muted" style={{ margin: 0 }}>
-        {[t.minuten ? `+${t.minuten} min` : "", t.sterren ? `+${t.sterren} ⭐` : "", t.bericht ? `“${t.bericht}”` : ""].filter(Boolean).join(" · ") || "Bekeken"}
-        {" · "}{t.in_boek ? "📒 in het tekenboek" : "niet in het tekenboek"}</p>
+        {[t.minuten ? `+${t.minuten} min` : "", t.sterren ? `+${t.sterren} ⭐` : "", t.bericht ? `“${t.bericht}”` : ""].filter(Boolean).join(" · ") || ui("ui.ouder.tekeningen.bekeken")}
+        {" · "}{t.in_boek ? ui("ui.ouder.tekeningen.in_het_tekenboek") : ui("ui.ouder.tekeningen.niet_in_het_tekenboek")}</p>
       {open && <>
         <Vergelijk t={t} url={url} />
         <div className="row">
-          <button className="secondary" onClick={() => boek(!t.in_boek)}>{t.in_boek ? "Uit het tekenboek halen" : "In het tekenboek zetten"}</button>
-          {kanDelen() && url && <button className="secondary" onClick={delen}>📤 Delen</button>}
-          <button className="secondary" style={{ color: "var(--rood)", borderColor: "var(--rood)" }} onClick={weg}>Verwijderen</button>
+          <button className="secondary" onClick={() => boek(!t.in_boek)}>{t.in_boek ? ui("ui.ouder.tekeningen.uit_het_tekenboek_halen") : ui("ui.ouder.tekeningen.in_het_tekenboek_zetten")}</button>
+          {kanDelen() && url && <button className="secondary" onClick={delen}>{ui("ui.ouder.tekeningen.delen")}</button>}
+          <button className="secondary" style={{ color: "var(--rood)", borderColor: "var(--rood)" }} onClick={weg}>{ui("ui.ouder.tekeningen.verwijderen")}</button>
         </div>
       </>}
     </div>
@@ -173,8 +173,8 @@ export function NieuweTekeningenMelding() {
   if (!namen.length) return null;
   return (
     <Link to="/tekeningen" className="card" style={{ display: "block", textDecoration: "none", color: "inherit", borderColor: "var(--terra)", background: "var(--terrabg)" }}>
-      <strong>🎨 Er staat een nieuwe tekening klaar om te beoordelen</strong>
-      <p style={{ margin: ".25rem 0 0" }}>Van {namen.join(" en ")}. Bekijk hem en geef extra speeltijd of sterren →</p>
+      <strong>{ui("ui.ouder.tekeningen.er_staat_een_nieuwe_tekening")}</strong>
+      <p style={{ margin: ".25rem 0 0" }}>{uiv("ui.ouder.tekeningen.van_a_bekijk_hem_en", { a: namen.join(" en ") })}</p>
     </Link>
   );
 }
