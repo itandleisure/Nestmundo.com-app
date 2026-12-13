@@ -21,6 +21,30 @@ function onthoud(k: string, v: string) {
   try { localStorage.setItem(ONTHOUD, JSON.stringify(onthouden)); } catch { /* vol: niet erg */ }
 }
 
+// Verbeterde opnames (taalcontrole): vraag welke teksten een nieuwe opname kregen sinds de vorige keer, en vergeet de
+// oude opname van die teksten op dit toestel. De volgende keer haalt de app dan de verbeterde versie op.
+const GESYNCT = "nestmundo.stemmen.gesynct";
+async function vernieuwdeOpnames() {
+  if (!navigator.onLine) return;
+  try {
+    const { data, error } = await supabase.rpc("stem_gewijzigd", { p_sinds: localStorage.getItem(GESYNCT) });
+    if (error || !data) return;
+    const d = data as { nu: string; teksten: { taal: string; tekst: string }[] };
+    const weg = new Set(d.teksten.map((x) => `${x.taal}|${x.tekst}`));
+    const urls: string[] = [];
+    for (const k of Object.keys(onthouden)) {
+      if (weg.has(k.slice(k.indexOf("|") + 1))) { if (onthouden[k] !== "x") urls.push(onthouden[k]); delete onthouden[k]; }
+    }
+    if (urls.length) {
+      try { localStorage.setItem(ONTHOUD, JSON.stringify(onthouden)); } catch { /* vol: niet erg */ }
+      const c = "caches" in window ? await caches.open(CACHE).catch(() => null) : null;
+      await Promise.all(urls.map((u) => c?.delete(u).catch(() => false)));
+    }
+    localStorage.setItem(GESYNCT, d.nu);
+  } catch { /* volgende keer */ }
+}
+if (typeof window !== "undefined") setTimeout(vernieuwdeOpnames, 4000);
+
 // Eén vaste speler. iOS laat geluid pas toe na een tik; die eerste tik "ontgrendelt" de speler,
 // zodat een opname die even op zich laat wachten daarna toch mag spelen.
 let speler: HTMLAudioElement | null = null;
