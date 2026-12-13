@@ -9,7 +9,7 @@
 -- en zijn eigen uren. Beheerders zien alles.
 
 -- Wie controleert welke talen, tegen welke uurprijs.
-create table public.taalcontroleurs (
+create table if not exists public.taalcontroleurs (
   user_id uuid primary key references auth.users(id) on delete cascade,
   naam text not null check (char_length(naam) between 1 and 80),
   talen text[] not null default '{}',
@@ -20,7 +20,7 @@ create table public.taalcontroleurs (
 alter table public.taalcontroleurs enable row level security;
 
 -- Stand per tekst: het oordeel geldt voor precies deze tekst (en deze brontekst). Verandert de tekst later, dan is hij weer "nieuw".
-create table public.taalcontrole_stand (
+create table if not exists public.taalcontrole_stand (
   taal text not null,
   sleutel text not null,
   status text not null check (status in ('goed', 'opnieuw')),
@@ -34,7 +34,7 @@ create table public.taalcontrole_stand (
 alter table public.taalcontrole_stand enable row level security;
 
 -- Alle oordelen, ook de oude versies (voor "versie 1 was dit, met deze aantekening").
-create table public.taalcontrole_historie (
+create table if not exists public.taalcontrole_historie (
   id bigint generated always as identity primary key,
   taal text not null,
   sleutel text not null,
@@ -48,13 +48,13 @@ create table public.taalcontrole_historie (
   door uuid references auth.users(id) on delete set null,
   at timestamptz not null default now()
 );
-create index taalcontrole_historie_sleutel on public.taalcontrole_historie (taal, sleutel, id desc);
+create index if not exists taalcontrole_historie_sleutel on public.taalcontrole_historie (taal, sleutel, id desc);
 alter table public.taalcontrole_historie enable row level security;
 
 -- Uitspraak voor de stem: per taal en per stuk tekst (zoals de app het naar de functie `stem` stuurt).
 -- spreektekst = wat ElevenLabs voorleest in plaats van de tekst; versie = elke keer een nieuwe opname.
 -- Alleen de serverfunctie leest dit (geen policies).
-create table public.stem_uitspraak (
+create table if not exists public.stem_uitspraak (
   taal text not null,
   tekst text not null,
   spreektekst text check (char_length(spreektekst) <= 300),
@@ -65,7 +65,7 @@ create table public.stem_uitspraak (
 alter table public.stem_uitspraak enable row level security;
 
 -- Gewerkte tijd. Een blok loopt van start tot de laatste keer dat de controleur iets deed.
-create table public.taalcontrole_uren (
+create table if not exists public.taalcontrole_uren (
   id bigint generated always as identity primary key,
   controleur uuid not null references public.taalcontroleurs(user_id) on delete cascade,
   taal text,
@@ -75,7 +75,7 @@ create table public.taalcontrole_uren (
   beoordeeld integer not null default 0,
   uitbetaald_op timestamptz
 );
-create index taalcontrole_uren_controleur on public.taalcontrole_uren (controleur, start desc);
+create index if not exists taalcontrole_uren_controleur on public.taalcontrole_uren (controleur, start desc);
 alter table public.taalcontrole_uren enable row level security;
 
 -- Groep van een sleutel: "ui.kind.x.y" -> "ui.kind", "woordzoeker.dieren.hond" -> "woordzoeker".
