@@ -190,6 +190,7 @@ Deno.serve(async (req) => {
     return json(req, { error: "onbekende_actie" }, 400);
   } catch (e) {
     const m = (e as Error).message;
+    console.error(`abonnement-stripe ${body.actie ?? "?"}: ${m}`);
     return json(req, { error: m }, m === "geen_toegang" || m === "geen_gezin" ? 403 : 500);
   }
 });
