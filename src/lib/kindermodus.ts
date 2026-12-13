@@ -86,8 +86,10 @@ export async function verversOuderpincodeKopie(deviceToken: string): Promise<voi
   const { data, error } = await metLimiet(supabase.rpc("device_parent_pin_hash", { p_device_token: deviceToken }));
   if (error) return;
   try {
-    if (typeof data === "string" && data.startsWith("$2")) localStorage.setItem(HASH, data);
-    else localStorage.removeItem(HASH);
+    const nieuw = typeof data === "string" && data.startsWith("$2") ? data : null;
+    // Andere pincode dan we kenden (de ouder heeft hem gewijzigd): de oude kopie weg, zodat alleen de nieuwe werkt.
+    if (nieuw !== localStorage.getItem(HASH)) { localStorage.removeItem(CACHE); localStorage.removeItem(POGINGEN); }
+    if (nieuw) localStorage.setItem(HASH, nieuw); else localStorage.removeItem(HASH);
   } catch { /* vol */ }
 }
 
@@ -99,13 +101,11 @@ function foutePogingen(): number[] {
 async function controleerOpTablet(pin: string): Promise<PinUitslag | null> {
   const fout = foutePogingen();
   if (fout.length >= 5) return { ok: false, fout: ui("ui.lib.kindermodus.te_vaak_geprobeerd") };
-  const kopie = await klooptKopie(pin);
-  let goed: boolean | null = kopie === true ? true : null;
-  if (goed === null) {
-    const hash = localStorage.getItem(HASH);
-    if (hash) { try { goed = await bcrypt.compare(pin, hash); } catch { goed = null; } }
-    else if (kopie === false) goed = false;
-  }
+  // De kopie van de server (altijd de nieuwste pincode) gaat voor; anders de oudere kopie van deze tablet.
+  const hash = localStorage.getItem(HASH);
+  let goed: boolean | null = null;
+  if (hash) { try { goed = await bcrypt.compare(pin, hash); } catch { goed = null; } }
+  if (goed === null) goed = await klooptKopie(pin);
   if (goed === null) return null;
   if (goed) { try { localStorage.removeItem(POGINGEN); } catch { /* vol */ } return { ok: true }; }
   try { localStorage.setItem(POGINGEN, JSON.stringify([...fout, Date.now()])); } catch { /* vol */ }
