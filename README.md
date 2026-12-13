@@ -126,6 +126,8 @@ voor spelletjes en filmpjes.
   In te stellen: in Stripe bij de webhook de gebeurtenissen `invoice.paid` en `charge.refunded` aanzetten; in de Play Console
   bij het jaarabonnement een aanbieding met de tags `aanbreng` en `rc-ignore-offer`, geschiktheid "Door ontwikkelaar bepaald",
   eerst de gratis proefperiode en daarna één betaling met korting voor een jaar (€69). Zonder die aanbieding noemt de Android-app geen korting.
+  Per partner kan beheer een eigen korting en commissie instellen (leeg = standaard). Een afwijkende korting werkt in de
+  Android-app alleen met een eigen aanbieding met de tag `aanbreng-<centen>` (bijv. `aanbreng-1500`); op de website werkt hij meteen.
 - **Gratis speelvriendje**: een gezin met abonnement kan bij `/samenspelen` per kind een uitnodigingslink maken
   (`speelvriend_link_maken`, één keer te gebruiken, 30 dagen geldig, max 20 per dag) voor een vriendje zonder Nestmundo. De andere ouder
   opent `/speelvriend/<link>`, maakt een gratis account, een gezin (`families.soort = 'speelvriend'`) en een kind, en de kinderen zijn
