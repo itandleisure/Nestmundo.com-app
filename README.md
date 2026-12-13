@@ -317,6 +317,12 @@ via `ui("sleutel")` of `uiv("sleutel", { n })` (met invulplekken) uit het pakket
 met `zetLeesTaal`). Spelletjes die al drie talen hadden gebruiken `tekstenPerTaal("spel.<naam>", [...])`.
 Regel voor nieuw werk: geen zichtbare tekst vast in de code, altijd een sleutel in `src/taal/nl.json` (en de andere talen).
 
+**Taalcontrole** (beheer, admin.nestmundo.com): taalcontroleurs beoordelen per taal elke tekst en de opname van de stem.
+Bij "niet goed" kan de controleur de tekst verbeteren (komt meteen in het taalpakket; de oude tekst staat in `taalcontrole_historie`)
+en/of opgeven hoe het moet klinken (`stem_uitspraak.spreektekst`, alleen voor de stem). Elke afkeuring verhoogt `stem_uitspraak.versie`,
+waardoor de functie `stem` een nieuwe opname maakt. Nieuwe of gewijzigde teksten staan vanzelf weer bij "te doen".
+Zie migratie `20261213120000_taalcontrole.sql` en functie `taalcontroleur` (account maken voor een controleur).
+
 - **Database**: tabel `taalpakketten` (migratie `20261212100000_taalpakketten.sql`). Lezen mag iedereen, wijzigen alleen
   de beheerder. Elke wijziging krijgt vanzelf een nieuwe `versie`; de app haalt bij het opstarten alleen nieuwere pakketten op
   en bewaart ze op het toestel, dus alles werkt ook zonder internet. De database wint van de ingebouwde tekst.
