@@ -39,6 +39,10 @@ verify_jwt = false
 # Alleen ingelogde gebruikers; de functie maakt een zin één keer en bewaart hem.
 verify_jwt = true
 
+[functions.taalcontroleur]
+# Alleen beheerders (de functie controleert is_platform_admin()); maakt zo nodig een account voor een taalcontroleur.
+verify_jwt = true
+
 [functions.search-console]
 # Google stuurt de beheerder na het inloggen terug zonder Supabase-token (GET, gecontroleerd met een eenmalige state).
 # Alle andere aanroepen controleert de functie zelf met is_platform_admin().

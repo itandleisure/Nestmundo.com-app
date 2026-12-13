@@ -54,6 +54,14 @@ async function gezinsnamen(uid: string): Promise<string[]> {
   return n.ok ? ((await n.json()) as { display_name: string }[]).map((x) => x.display_name) : [];
 }
 
+// Uitspraak en versie uit de taalcontrole (zie migratie 20261213120000_taalcontrole.sql). Zonder rij: versie 1, de tekst zelf.
+async function uitspraak(taal: string, tekst: string): Promise<{ spreektekst: string | null; versie: number }> {
+  const q = `taal=eq.${encodeURIComponent(taal)}&tekst=eq.${encodeURIComponent(tekst)}`;
+  const r = await fetch(`${URL_}/rest/v1/stem_uitspraak?select=spreektekst,versie&${q}`, { headers: dienst() }).catch(() => null);
+  const rij = r?.ok ? ((await r.json()) as { spreektekst: string | null; versie: number }[])[0] : undefined;
+  return { spreektekst: rij?.spreektekst ?? null, versie: Math.max(1, rij?.versie ?? 1) };
+}
+
 const klein = (s: string) => s.toLocaleLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 function bevatNaam(tekst: string, namen: string[]) {
   const t = ` ${klein(tekst).replace(/[^\p{L}\p{N}]+/gu, " ")} `;
@@ -81,7 +89,11 @@ Deno.serve(async (req) => {
   // Nederlands zijn ("tree", "bed", "school") als Nederlands. Daarom geven we de taal mee, en hebben die opnames een
   // nieuwe sleutel: zo worden de oude, verkeerd uitgesproken opnames vanzelf opnieuw gemaakt.
   const metTaal = TAAL_ERBIJ.includes(taal);
-  const sleutel = await sha1(`${taal}|${tekst}|${stem}|${MODEL}${metTaal ? "|taal" : ""}`);
+  // Taalcontrole (beheer): een controleur kan een opname afkeuren. Dan staat er voor deze tekst een uitspraak
+  // (wat de stem leest in plaats van de tekst) en/of een hoger versienummer (= een nieuwe opname) in stem_uitspraak.
+  const u = await uitspraak(taal, tekst);
+  const extra = u.versie > 1 ? `|v${u.versie}` : "";
+  const sleutel = await sha1(`${taal}|${tekst}|${stem}|${MODEL}${metTaal ? "|taal" : ""}${extra}`);
   const pad = `${taal}/${sleutel}.mp3`;
 
   // Al eens gemaakt? Dan direct terug.
@@ -97,7 +109,7 @@ Deno.serve(async (req) => {
   const maak = (taalCode?: string) => fetch(`https://api.elevenlabs.io/v1/text-to-speech/${stem}?output_format=mp3_44100_128`, {
     method: "POST",
     headers: { "xi-api-key": SLEUTEL, "Content-Type": "application/json", Accept: "audio/mpeg" },
-    body: JSON.stringify({ text: tekst, model_id: MODEL, voice_settings: INSTELLINGEN, seed: 7, ...(taalCode ? { language_code: taalCode } : {}) }),
+    body: JSON.stringify({ text: u.spreektekst || tekst, model_id: MODEL, voice_settings: INSTELLINGEN, seed: 7 + u.versie - 1, ...(taalCode ? { language_code: taalCode } : {}) }),
   }).catch(() => null);
   // Kent het model language_code niet, dan zonder (liever een opname dan geen).
   let e = await maak(metTaal ? taal : undefined);
