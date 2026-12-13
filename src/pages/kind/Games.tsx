@@ -159,7 +159,7 @@ export default function Games() {
         preview={preview || member?.role !== "child"} startSpel={samenStart} onSluit={() => { setGame(null); setSamenStart(undefined); }} />}
       {game && (TWEE as string[]).includes(game) && <LokaalSpel key={game} spel={game as SamenSpelId} band={memberAgeLevel(member)} memberId={member?.id}
         onSluit={() => setGame(null)} onOnline={() => { setSamenStart(game as SamenSpelId); setGame("samen"); }} />}
-      {game && remaining === 0 && <TimeUp />}
+      {game && remaining === 0 && <TimeUp memberId={member?.id} />}
     </div>
   );
 }

@@ -2,7 +2,9 @@
 // Nestmundo wordt het startscherm en haalt zichzelf terug als een kind een andere app opent.
 // Uitzetten kan alleen met de ouderpincode van het gezin.
 import { Capacitor, registerPlugin } from "@capacitor/core";
+import bcrypt from "bcryptjs";
 import { supabase } from "./supabase";
+import { isNetwerkFout, metLimiet } from "./offline";
 import { ui, uiv } from "./taalpakket";
 
 export interface KindermodusStatus {
@@ -72,21 +74,87 @@ export async function heeftOuderpincode(familyId: string): Promise<boolean> {
 
 export type PinUitslag = { ok: true } | { ok: false; fout: string };
 
+// --- Ouderpincode zonder internet -----------------------------------------------------------------------------
+// De tablet bewaart de versleutelde pincode van de server (bcrypt). Zo kan een ouder ook zonder internet (in het
+// vliegtuig) de pincode intikken. Ververst zodra de tablet internet heeft, dus een nieuwe pincode werkt vanzelf.
+// Ook hier: na 5 keer fout een kwartier wachten.
+const HASH = "nestmundo.ouderpin.bcrypt";
+const POGINGEN = "nestmundo.ouderpin.fout";
+
+/** Haal de versleutelde ouderpincode op voor deze tablet (stil; zonder internet gebeurt er niets). */
+export async function verversOuderpincodeKopie(deviceToken: string): Promise<void> {
+  const { data, error } = await metLimiet(supabase.rpc("device_parent_pin_hash", { p_device_token: deviceToken }));
+  if (error) return;
+  try {
+    if (typeof data === "string" && data.startsWith("$2")) localStorage.setItem(HASH, data);
+    else localStorage.removeItem(HASH);
+  } catch { /* vol */ }
+}
+
+function foutePogingen(): number[] {
+  try { return (JSON.parse(localStorage.getItem(POGINGEN) || "[]") as number[]).filter((t) => t > Date.now() - 15 * 60_000); } catch { return []; }
+}
+
+/** Pincode controleren op de tablet zelf. null = er is geen kopie op deze tablet. */
+async function controleerOpTablet(pin: string): Promise<PinUitslag | null> {
+  const fout = foutePogingen();
+  if (fout.length >= 5) return { ok: false, fout: ui("ui.lib.kindermodus.te_vaak_geprobeerd") };
+  const kopie = await klooptKopie(pin);
+  let goed: boolean | null = kopie === true ? true : null;
+  if (goed === null) {
+    const hash = localStorage.getItem(HASH);
+    if (hash) { try { goed = await bcrypt.compare(pin, hash); } catch { goed = null; } }
+    else if (kopie === false) goed = false;
+  }
+  if (goed === null) return null;
+  if (goed) { try { localStorage.removeItem(POGINGEN); } catch { /* vol */ } return { ok: true }; }
+  try { localStorage.setItem(POGINGEN, JSON.stringify([...fout, Date.now()])); } catch { /* vol */ }
+  const over = 4 - fout.length;
+  return { ok: false, fout: ui("ui.lib.kindermodus.pincode_klopt_niet") + (over > 0 ? uiv("ui.lib.kindermodus.nog_n_keer", { n: over }) : "") };
+}
+
 /** Ouderpincode controleren op de tablet (met de apparaatcode; er is hier geen ouder ingelogd). */
 export async function controleerOuderpincode(deviceToken: string, pin: string): Promise<PinUitslag> {
   const { data, error } = await supabase.rpc("device_check_parent_pin", { p_device_token: deviceToken, p_pin: pin });
   if (error) {
     // Geen internet: dan de kopie op deze tablet.
-    const kopie = await klooptKopie(pin);
-    if (kopie === true) return { ok: true };
-    if (kopie === false) return { ok: false, fout: ui("ui.lib.kindermodus.pincode_klopt_niet") };
-    return { ok: false, fout: ui("ui.lib.kindermodus.controleren_lukt_niet") };
+    return (await controleerOpTablet(pin)) ?? { ok: false, fout: ui("ui.lib.kindermodus.controleren_lukt_niet") };
   }
   const r = data as { ok: boolean; reason?: string; attempts_left?: number };
   if (r.ok) {
     await bewaarKopie(pin);
     return { ok: true };
   }
+  if (r.reason === "locked") return { ok: false, fout: ui("ui.lib.kindermodus.te_vaak_geprobeerd") };
+  if (r.reason === "nopin") return { ok: false, fout: ui("ui.lib.kindermodus.geen_ouderpincode") };
+  if (r.reason === "device") return { ok: false, fout: ui("ui.lib.kindermodus.tablet_niet_meer_klaargezet") };
+  return { ok: false, fout: ui("ui.lib.kindermodus.pincode_klopt_niet") + (r.attempts_left != null ? uiv("ui.lib.kindermodus.nog_n_keer", { n: r.attempts_left }) : "") };
+}
+
+export type ExtraUitslag = { ok: true; offline: boolean } | { ok: false; fout: string };
+
+/**
+ * Extra speeltijd geven met de ouderpincode, op de tablet van het kind.
+ * Met internet controleert de server de pincode en telt de minuten meteen mee.
+ * Zonder internet controleert de tablet de pincode en bewaart `bewaarOffline` de minuten tot er weer internet is.
+ */
+export async function geefExtraMetPincode(
+  deviceToken: string, memberId: string, minuten: number, pin: string, bewaarOffline: (id: string) => void,
+): Promise<ExtraUitslag> {
+  const id = crypto.randomUUID();
+  const { data, error } = await metLimiet(supabase.rpc("device_grant_bonus", {
+    p_device_token: deviceToken, p_pin: pin, p_member_id: memberId, p_minutes: minuten, p_client_id: id,
+  }));
+  if (error) {
+    if (!isNetwerkFout(error) && navigator.onLine) return { ok: false, fout: ui("ui.lib.kindermodus.controleren_lukt_niet") };
+    const r = await controleerOpTablet(pin);
+    if (!r) return { ok: false, fout: ui("ui.lib.kindermodus.extra_geen_kopie") };
+    if (!r.ok) return r;
+    bewaarOffline(id);
+    return { ok: true, offline: true };
+  }
+  const r = data as { ok: boolean; reason?: string; attempts_left?: number };
+  if (r.ok) { await bewaarKopie(pin); return { ok: true, offline: false }; }
   if (r.reason === "locked") return { ok: false, fout: ui("ui.lib.kindermodus.te_vaak_geprobeerd") };
   if (r.reason === "nopin") return { ok: false, fout: ui("ui.lib.kindermodus.geen_ouderpincode") };
   if (r.reason === "device") return { ok: false, fout: ui("ui.lib.kindermodus.tablet_niet_meer_klaargezet") };

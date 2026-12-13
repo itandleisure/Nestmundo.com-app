@@ -103,7 +103,7 @@ export default function Videos() {
             referrerPolicy="strict-origin-when-cross-origin" />
         </div>
       </>}
-      {video && remaining === 0 && <TimeUp />}
+      {video && remaining === 0 && <TimeUp memberId={member?.id} />}
     </div>
   );
 }

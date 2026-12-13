@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import { ui } from "../lib/taalpakket";
+import ExtraMinuten from "./ExtraMinuten";
 
-export default function TimeUp() {
+export default function TimeUp({ memberId }: { memberId?: string }) {
   return (
     <div className="overlay">
       <div className="card" style={{ textAlign: "center" }}>
@@ -12,6 +13,7 @@ export default function TimeUp() {
           <Link className="btn terra" to="/kind/leren">{ui("ui.comp.timeup.leren")}</Link>
           <Link className="btn secondary" to="/kind">{ui("ui.comp.timeup.terug")}</Link>
         </div>
+        <ExtraMinuten memberId={memberId} />
       </div>
     </div>
   );

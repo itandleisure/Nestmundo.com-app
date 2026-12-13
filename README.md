@@ -7,7 +7,7 @@ voor spelletjes en filmpjes.
 
 - **Inloggen**: ouders met e-mail en wachtwoord. Kinderen met een plaatjescode, alleen op een
   apparaat dat een ouder heeft klaargezet (de gezinstablet). Opa/oma en een tweede ouder via een uitnodigingslink.
-- **Tablet vastzetten** (keuze, standaard uit; Beheer → Tablet): ouders zetten een vinkje aan (`families.tablet_vastzetten`)
+- **Tablet vastzetten** (een keuze, geen kernfunctie; standaard uit; Beheer → Tablet): ouders zetten een vinkje aan (`families.tablet_vastzetten`)
   en krijgen dan een stappenplan voor hun toestel (Android: App vastzetten, Samsung: Vensters vastmaken, iPad: Begeleide
   toegang), met eerst "Nestmundo als app op de tablet zetten". Staat het vinkje aan bij het klaarzetten van de tablet, dan
   toont het kinderscherm eerst dat stappenplan. Een web-app kan zichzelf niet vastzetten; dat doet het toestel zelf.
@@ -67,6 +67,13 @@ voor spelletjes en filmpjes.
   beheer bekijkt het. Berichten verlopen na 60 dagen; "geregeld" sluit een bericht. Nieuwe reacties: bolletje op de tegel.
   Database: `prikbord_berichten` (berichten en reacties), migratie `20261211090000_prikbord.sql`.
 - **Speeltijdklok** per kind per dag, instelbaar per onderdeel (spelletjes, filmpjes), plus extra minuten van ouders.
+- **Extra minuten met de ouderpincode, ook zonder internet** (bijv. in het vliegtuig): is de speeltijd op, dan staat er
+  "Voor ouders: extra minuten" op het scherm. De ouder kiest 10/20/30/60 minuten en tikt de ouderpincode in. Met internet
+  controleert de server de pincode (`device_grant_bonus`). Zonder internet controleert de tablet hem met de versleutelde
+  kopie (bcrypt, via `device_parent_pin_hash`, ververst bij elk online bezoek aan het kinderscherm en bij het klaarzetten)
+  en telt de minuten meteen mee; later stuurt de tablet ze door (`device_offline_bonus`: alleen vandaag, max. 120 min
+  per kind per dag, nooit dubbel). Ouders zien ze terug als extra minuten. Op het ouderscherm staat bij elk kind ook
+  een knop "+10 min extra". Een ouderpincode is nu nodig bij het klaarzetten van elke tablet (niet alleen in de app).
 - **Spellenkast** (Spelletjes → Spellenkast): bekende soorten spellen met een eigen naam en eigen ontwerp, elk in 4 leeftijdsgroepen
   met niveau 1-5 (`src/pages/kind/games/kast/`): Drie op een tak, Vier in het nest (tegen de vogels van Nesto), Vogelzang (kleurenreeks
   nazingen), Kiekeboe-mollen, Schuifplaatje, Lantaarntjes, Kronkelworm, Nestjes stapelen, Schelpenstrand en Raad het woord (NL/ES/EN).
