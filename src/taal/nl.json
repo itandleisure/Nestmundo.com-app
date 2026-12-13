@@ -7045,7 +7045,7 @@
     "ui.comp.kindermodus.ouderpincode_4_tot_6_cijfers": "Ouderpincode (4 tot 6 cijfers)",
     "ui.comp.kindermodus.nog_een_keer": "Nog een keer",
     "ui.comp.kindermodus.ouderpincode_kop": "🔑 Ouderpincode",
-    "ui.comp.kindermodus.ouderpincode_uitleg": "Met de ouderpincode zet je de kindermodus op een tablet uit of weer aan. Eén pincode voor het hele gezin: hij werkt op alle tablets. Vertel hem niet aan de kinderen.",
+    "ui.comp.kindermodus.ouderpincode_uitleg": "Met de ouderpincode geef je op de tablet van je kind extra speeltijd, ook zonder internet (handig in het vliegtuig). In de Android-app zet je er ook de kindermodus mee aan of uit, als je dat wilt. Eén pincode voor het hele gezin: hij werkt op alle tablets. Vertel hem niet aan de kinderen.",
     "ui.comp.kindermodus.opgeslagen_nieuwe_pincode": "Opgeslagen. De tablets gebruiken de nieuwe pincode zodra ze internet hebben.",
     "ui.comp.kindermodus.ouderpincode_wijzigen": "Ouderpincode wijzigen",
     "ui.comp.kindermodus.aanzetten_lukte_niet": "Aanzetten lukte niet. Probeer het nog eens.",
@@ -7061,7 +7061,7 @@
     "ui.comp.kindermodus.kindermodus_uitzetten": "Kindermodus uitzetten",
     "ui.comp.kindermodus.later": "Later",
     "ui.comp.kindermodus.vraag_kop": "🔒 Nestmundo als startscherm van deze tablet?",
-    "ui.comp.kindermodus.vraag_uitleg": "Dan blijven je kinderen in Nestmundo, ook na een herstart of als de batterij leeg was. Andere apps, de Play Store en de instellingen kunnen ze niet openen.",
+    "ui.comp.kindermodus.vraag_uitleg": "Dit is een keuze: zonder werkt alles ook. Zet je het aan, dan blijven je kinderen in Nestmundo, ook na een herstart of als de batterij leeg was. Andere apps, de Play Store en de instellingen kunnen ze dan niet openen.",
     "ui.comp.kindermodus.vraag_alleen_jij": "Alleen jij komt eruit, met je ouderpincode. Je kunt het altijd weer uitzetten, en later alsnog aanzetten via \"{knop}\" onderaan het kinderscherm.",
     "ui.comp.kindermodus.ja_instellen": "Ja, instellen",
     "ui.comp.kindermodus.nu_niet": "Nu niet",
@@ -7564,7 +7564,7 @@
     "ui.ouder.coachlessen.nog_niet_betaald": " · nog niet betaald",
     "ui.ouder.device.kies_eerst_een": "Kies eerst een",
     "ui.ouder.device.ouderpincode": "ouderpincode",
-    "ui.ouder.device.daarmee_zet_je_de_kindermodus": ". Daarmee zet je straks de kindermodus van deze tablet aan of uit. Eén pincode voor het hele gezin; vertel hem niet aan de kinderen.",
+    "ui.ouder.device.daarmee_zet_je_de_kindermodus": ". Daarmee geef je straks op deze tablet extra speeltijd, ook zonder internet, en zet je de kindermodus aan of uit als je dat wilt. Eén pincode voor het hele gezin; vertel hem niet aan de kinderen.",
     "ui.ouder.inspreken.gastlink_hoi": "Hoi {naam}! Wil je een verhaaltje voorlezen voor de kinderen? Tik op deze link:",
     "ui.ouder.inspreken.gastlink_stappen": "1. Kies een boekje.\n2. Druk op 🎙️ Opnemen en lees de tekst voor. Druk daarna op Stop.\n3. Druk op ✅ Bewaren. Dan ga je vanzelf naar de volgende bladzijde.",
     "ui.ouder.inspreken.gastlink_geen_account": "Je hebt geen account nodig. Je telefoon vraagt één keer of de microfoon aan mag: kies Toestaan. ",
@@ -7745,6 +7745,11 @@
     "ui.taalcontrole.wachtwoord_opslaan": "Opslaan",
     "ui.taalcontrole.wachtwoord_kort": "Gebruik minstens 10 tekens.",
     "ui.taalcontrole.uitloggen": "Uitloggen",
-    "ui.taalcontrole.nieuw": "Nieuw"
+    "ui.taalcontrole.nieuw": "Nieuw",
+    "ui.comp.extraminuten.knop": "Voor ouders: extra minuten",
+    "ui.comp.extraminuten.uitleg": "Kies hoeveel minuten erbij komen en tik je ouderpincode in. Dit werkt ook zonder internet, bijvoorbeeld in het vliegtuig. De minuten gaan later vanzelf mee naar je eigen telefoon.",
+    "ui.comp.extraminuten.n_min": "{n} min",
+    "ui.comp.extraminuten.geven": "{n} minuten geven",
+    "ui.lib.kindermodus.extra_geen_kopie": "Zonder internet kent deze tablet je ouderpincode nog niet. Open het kinderscherm één keer met internet, dan werkt het daarna ook in het vliegtuig."
   }
 }

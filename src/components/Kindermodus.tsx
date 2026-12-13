@@ -11,7 +11,7 @@ import {
 } from "../lib/kindermodus";
 import { ui, uiv } from "../lib/taalpakket";
 
-function PinVeld({ id, label, waarde, zet }: { id: string; label: string; waarde: string; zet: (v: string) => void }) {
+export function PinVeld({ id, label, waarde, zet }: { id: string; label: string; waarde: string; zet: (v: string) => void }) {
   return (
     <>
       <label htmlFor={id}>{label}</label>

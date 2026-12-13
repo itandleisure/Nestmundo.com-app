@@ -18,6 +18,8 @@ import { useOverzicht, type Wie } from "../../lib/opaOma";
 import { OpaOmaOpStart } from "./bellen/Bellen";
 import { bewaarKomendeVerhalen, verhaalOpToestel, verhaalVanDeDag } from "./luisteren/luisterverhalen";
 import { huidigeLeesTaal, ui, uiv } from "../../lib/taalpakket";
+import { getDevice } from "../../lib/device";
+import { verversOuderpincodeKopie } from "../../lib/kindermodus";
 
 export default function KidHome() {
   const { member, family, preview } = useSession();
@@ -34,6 +36,8 @@ export default function KidHome() {
     else verhaalOpToestel(verhaalVanDeDag()).then(setVerhaalKlaar);
   }, [online]);
   const { status, refresh } = usePlaytimeStatus(member?.id);
+  // De versleutelde ouderpincode op de tablet bijwerken, zodat een ouder ook zonder internet extra minuten kan geven.
+  useEffect(() => { const d = getDevice(); if (online && d && !preview) verversOuderpincodeKopie(d.token); }, [online, preview]);
   // Het verhuisverhaal staat op het startscherm zodra de ouders een vertrekdatum hebben ingevuld.
   const verhaal = useVerhaalKind(member?.id, preview);
   // Sterren die zonder internet verdiend zijn doorsturen (die geven ook extra speeltijd).

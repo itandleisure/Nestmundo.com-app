@@ -6,7 +6,7 @@ import { errText, supabase } from "../../lib/supabase";
 import { clearDevice, getDevice, setDevice } from "../../lib/device";
 import TabletVastzetten from "../../components/Vastzetten";
 import { OuderpincodeKaart, OuderpincodeKiezen } from "../../components/Kindermodus";
-import { heeftOuderpincode, kindermodusMogelijk } from "../../lib/kindermodus";
+import { heeftOuderpincode, kindermodusMogelijk, verversOuderpincodeKopie } from "../../lib/kindermodus";
 import { ui, uiv, datumTaal } from "../../lib/taalpakket";
 
 interface Dev { id: string; name: string; last_used_at: string | null; revoked_at: string | null; created_at: string }
@@ -18,10 +18,11 @@ export default function Device({ embedded = false }: { embedded?: boolean }) {
   const [list, setList] = useState<Dev[]>([]);
   const [err, setErr] = useState("");
   const current = getDevice();
-  // In de Android-app kan de tablet in kindermodus; daarvoor eerst een ouderpincode (één keer per gezin).
+  // Eerst een ouderpincode (één keer per gezin): daarmee geeft een ouder op de tablet extra minuten, ook zonder internet,
+  // en in de Android-app zet je er de kindermodus mee aan of uit (een keuze, geen moet).
   const app = kindermodusMogelijk();
   const [pinNodig, setPinNodig] = useState(false);
-  useEffect(() => { if (app && family) heeftOuderpincode(family.id).then((h) => setPinNodig(!h)); }, [app, family?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (family) heeftOuderpincode(family.id).then((h) => setPinNodig(!h)); }, [family?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function load() {
     if (!family) return;
@@ -36,6 +37,8 @@ export default function Device({ embedded = false }: { embedded?: boolean }) {
     const { data, error } = await supabase.rpc("register_family_device", { p_family_id: family!.id, p_name: name });
     if (error) return setErr(errText(error));
     setDevice({ token: data as string, familyId: family!.id, name });
+    // Meteen de versleutelde ouderpincode op de tablet zetten: dan werken extra minuten ook zonder internet.
+    await verversOuderpincodeKopie(data as string);
     // Wil het gezin de tablet vastzetten? Dan toont het kinderscherm eerst het stappenplan voor de ouder.
     nav(app ? "/kinderen?kindermodus=1" : family!.tablet_vastzetten ? "/kinderen?vastzetten=1" : "/kinderen", { replace: true });
     await supabase.auth.signOut();

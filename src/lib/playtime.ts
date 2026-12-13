@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase, type PlaytimeStatus } from "./supabase";
 import { getPreviewId, isSelfPlay } from "./session";
 import { isNetwerkFout, metLimiet } from "./offline";
+import { getDevice } from "./device";
 
 // Bij "Zelf spelen" (ouder speelt zelf) is er geen speeltijdgrens en wordt niets opgeslagen.
 const DAY = 24 * 3600;
@@ -48,6 +49,43 @@ function telOffline(memberId: string, section: Onderdeel, secs: number) {
   zetOpen(memberId, o);
 }
 
+// Extra minuten die een ouder zonder internet gaf (met de ouderpincode op deze tablet). Ze tellen meteen mee
+// en gaan naar de server zodra er internet is. Alleen van vandaag; een voorbije dag vervalt.
+type Extra = { id: string; dag: string; minuten: number };
+const extraKey = (memberId: string) => `nm.speeltijd.extra.${memberId}`;
+function extraVoor(memberId: string): Extra[] {
+  return (lees<Extra[]>(extraKey(memberId)) ?? []).filter((x) => x.dag === vandaag());
+}
+function zetExtra(memberId: string, lijst: Extra[]) {
+  try {
+    if (lijst.length) localStorage.setItem(extraKey(memberId), JSON.stringify(lijst));
+    else localStorage.removeItem(extraKey(memberId));
+  } catch { /* vol */ }
+}
+/** Extra minuten bewaren die zonder internet zijn gegeven. */
+export function bewaarExtraOffline(memberId: string, id: string, minuten: number) {
+  zetExtra(memberId, [...extraVoor(memberId), { id, dag: vandaag(), minuten }]);
+}
+/** Laat elke open speeltijdklok de stand opnieuw ophalen (bijv. na extra minuten). */
+export const SPEELTIJD_GEWIJZIGD = "nm-speeltijd-gewijzigd";
+export const meldSpeeltijdGewijzigd = () => window.dispatchEvent(new Event(SPEELTIJD_GEWIJZIGD));
+
+async function stuurExtra(memberId: string) {
+  const device = getDevice();
+  const lijst = extraVoor(memberId);
+  if (!device || !lijst.length) { zetExtra(memberId, lijst); return; }
+  const over: Extra[] = [];
+  for (const x of lijst) {
+    const { data, error } = await metLimiet(supabase.rpc("device_offline_bonus", {
+      p_device_token: device.token, p_member_id: memberId, p_client_id: x.id, p_day: x.dag, p_minutes: x.minuten,
+    }));
+    // Netwerkfout: later nog eens. Geweigerd door de server (andere dag, grens bereikt): laten vallen.
+    if (error) over.push(x);
+    else if (!(data as { ok?: boolean } | null)?.ok) console.warn("extra minuten", data);
+  }
+  zetExtra(memberId, over);
+}
+
 // Wat we zonder internet aannemen: de laatst bekende stand, min wat er sindsdien offline is gespeeld.
 // Een nieuwe dag zonder internet: alleen de vaste speeltijd per dag (verdiende minuten komen later).
 // Nooit eerder online gezien: geen speeltijd, want dan weten we niet wat mag.
@@ -65,6 +103,18 @@ function offlineStatus(memberId: string): PlaytimeStatus | null {
       if (!x) continue;
       x.used_seconds = 0;
       x.remaining_seconds = x.daily_limit_minutes == null ? basis : Math.min(basis, x.daily_limit_minutes * 60);
+    }
+  }
+  const extra = extraVoor(memberId).reduce((a, x) => a + x.minuten, 0);
+  if (extra > 0) {
+    st.bonus_minutes += extra; st.total_minutes += extra;
+    if (st.remaining_seconds != null) st.remaining_seconds += extra * 60;
+    for (const s of ["games", "videos"] as const) {
+      const x = st.sections[s];
+      if (x && x.enabled !== false && x.remaining_seconds != null) {
+        const grens = x.daily_limit_minutes == null ? Infinity : x.daily_limit_minutes * 60 - x.used_seconds;
+        x.remaining_seconds = Math.min(x.remaining_seconds + extra * 60, st.remaining_seconds ?? Infinity, Math.max(grens, 0));
+      }
     }
   }
   const samen = o.games + o.videos;
@@ -88,6 +138,7 @@ const geenTijd = (): PlaytimeStatus => {
 const bezig = new Set<string>();
 export async function stuurOfflineSpeeltijd(memberId: string): Promise<void> {
   if (!navigator.onLine || bezig.has(memberId) || isSelfPlay() || getPreviewId()) return;
+  await stuurExtra(memberId);
   const o = openVoor(memberId);
   if (!o.games && !o.videos) { zetOpen(memberId, o); return; }
   bezig.add(memberId);
@@ -129,7 +180,8 @@ export function usePlaytimeStatus(memberId?: string) {
   useEffect(() => {
     refresh();
     window.addEventListener("online", refresh);
-    return () => window.removeEventListener("online", refresh);
+    window.addEventListener(SPEELTIJD_GEWIJZIGD, refresh);
+    return () => { window.removeEventListener("online", refresh); window.removeEventListener(SPEELTIJD_GEWIJZIGD, refresh); };
   }, [refresh]);
   return { status, setStatus, refresh };
 }
@@ -185,7 +237,10 @@ export function usePlaytimeMeter(memberId: string | undefined, section: "games" 
     const tick = setInterval(() => setRemaining((r) => (r == null ? r : Math.max(r - 1, 0))), 1000);
     const onHide = () => { if (document.visibilityState === "hidden") report(); else last.current = Date.now(); };
     document.addEventListener("visibilitychange", onHide);
+    const opnieuw = () => haalStatus(memberId).then((st) => setRemaining(leftFor(st, memberId, section)));
+    window.addEventListener(SPEELTIJD_GEWIJZIGD, opnieuw);
     return () => {
+      window.removeEventListener(SPEELTIJD_GEWIJZIGD, opnieuw);
       clearInterval(t);
       clearInterval(tick);
       document.removeEventListener("visibilitychange", onHide);

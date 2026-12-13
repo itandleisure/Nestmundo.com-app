@@ -6845,7 +6845,7 @@
     "ui.comp.kindermodus.ouderpincode_4_tot_6_cijfers": "PIN de padres (de 4 a 6 cifras)",
     "ui.comp.kindermodus.nog_een_keer": "Repítelo",
     "ui.comp.kindermodus.ouderpincode_kop": "🔑 PIN de padres",
-    "ui.comp.kindermodus.ouderpincode_uitleg": "Con el PIN de padres desactivas o vuelves a activar el modo infantil en una tableta. Un solo PIN para toda la familia: funciona en todas las tabletas. No se lo digas a los niños.",
+    "ui.comp.kindermodus.ouderpincode_uitleg": "Con el PIN de padres das tiempo de juego extra en la tableta de tu hijo, también sin internet (práctico en el avión). En la app de Android también sirve para activar o desactivar el modo niños, si quieres. Un solo PIN para toda la familia: funciona en todas las tabletas. No se lo digas a los niños.",
     "ui.comp.kindermodus.opgeslagen_nieuwe_pincode": "Guardado. Las tabletas usarán el nuevo PIN en cuanto tengan internet.",
     "ui.comp.kindermodus.ouderpincode_wijzigen": "Cambiar el PIN de padres",
     "ui.comp.kindermodus.aanzetten_lukte_niet": "No se ha podido activar. Inténtalo de nuevo.",
@@ -6861,7 +6861,7 @@
     "ui.comp.kindermodus.kindermodus_uitzetten": "Desactivar el modo infantil",
     "ui.comp.kindermodus.later": "Más tarde",
     "ui.comp.kindermodus.vraag_kop": "🔒 ¿Nestmundo como pantalla de inicio de esta tableta?",
-    "ui.comp.kindermodus.vraag_uitleg": "Así tus hijos se quedan en Nestmundo, también después de reiniciar o si se acabó la batería. No pueden abrir otras apps, la Play Store ni los ajustes.",
+    "ui.comp.kindermodus.vraag_uitleg": "Es opcional: sin esto también funciona todo. Si lo activas, tus hijos se quedan en Nestmundo, también después de reiniciar o si se acabó la batería. Entonces no pueden abrir otras apps, la Play Store ni los ajustes.",
     "ui.comp.kindermodus.vraag_alleen_jij": "Solo tú puedes salir, con tu PIN de padres. Siempre puedes desactivarlo, o activarlo más tarde desde «{knop}» abajo en la pantalla infantil.",
     "ui.comp.kindermodus.ja_instellen": "Sí, configurar",
     "ui.comp.kindermodus.nu_niet": "Ahora no",
@@ -7364,7 +7364,7 @@
     "ui.ouder.coachlessen.nog_niet_betaald": " · aún sin pagar",
     "ui.ouder.device.kies_eerst_een": "Elige primero un",
     "ui.ouder.device.ouderpincode": "PIN de padres",
-    "ui.ouder.device.daarmee_zet_je_de_kindermodus": ". Con él activarás o desactivarás el modo infantil de esta tableta. Un PIN para toda la familia; no se lo digas a los niños.",
+    "ui.ouder.device.daarmee_zet_je_de_kindermodus": ". Con él podrás dar tiempo de juego extra en esta tableta, también sin internet, y activar o desactivar el modo niños si quieres. Un solo PIN para toda la familia; no se lo digas a los niños.",
     "ui.ouder.inspreken.gastlink_hoi": "¡Hola, {naam}! ¿Quieres leerles un cuento a los niños? Toca este enlace:",
     "ui.ouder.inspreken.gastlink_stappen": "1. Elige un librito.\n2. Pulsa 🎙️ Grabar y lee el texto en voz alta. Después pulsa Parar.\n3. Pulsa ✅ Guardar. Pasarás solo a la página siguiente.",
     "ui.ouder.inspreken.gastlink_geen_account": "No necesitas cuenta. Tu móvil preguntará una vez si puede usar el micrófono: elige Permitir. ",
@@ -7547,6 +7547,11 @@
     "ui.taalcontrole.wachtwoord_opslaan": "Guardar",
     "ui.taalcontrole.wachtwoord_kort": "Usa al menos 10 caracteres.",
     "ui.taalcontrole.uitloggen": "Cerrar sesión",
-    "ui.taalcontrole.nieuw": "Nuevo"
+    "ui.taalcontrole.nieuw": "Nuevo",
+    "ui.comp.extraminuten.knop": "Para padres: minutos extra",
+    "ui.comp.extraminuten.uitleg": "Elige cuántos minutos añadir y escribe tu PIN de padres. También funciona sin internet, por ejemplo en el avión. Los minutos llegan solos a tu propio móvil más tarde.",
+    "ui.comp.extraminuten.n_min": "{n} min",
+    "ui.comp.extraminuten.geven": "Dar {n} minutos",
+    "ui.lib.kindermodus.extra_geen_kopie": "Sin internet esta tableta aún no conoce tu PIN de padres. Abre la pantalla de los niños una vez con internet y después funcionará también en el avión."
   }
 }
