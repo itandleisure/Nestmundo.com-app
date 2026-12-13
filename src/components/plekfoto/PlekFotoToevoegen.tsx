@@ -16,7 +16,7 @@ export function FotoWaarschuwing() {
         <li>{ui("ui.comp.plekfoto.plekfototoevoegen.laat_geen_kentekens_huisnummers_of")}</li>
       </ul>
       <p>{ui("ui.comp.plekfoto.plekfototoevoegen.staat_er_toch_iemand_op")}</p>
-      <p>{ui("ui.comp.plekfoto.plekfototoevoegen.foto_blijft_bij_uitje")}</p>
+      <p>{ui("ui.comp.plekfoto.plekfototoevoegen.foto_blijft_onherkenbaar")}</p>
     </div>
   );
 }

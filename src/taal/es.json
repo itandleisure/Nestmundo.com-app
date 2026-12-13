@@ -7493,7 +7493,7 @@
     "ui.partner.link_geheim": "Esta página es solo para ti. No compartas este enlace.",
     "ui.comp.gezinopheffen.als_hoofdouder_gedeeld_blijft": "Como madre o padre principal puedes cerrar la cuenta de tu familia. Se borra todo lo de tu familia, excepto lo que compartisteis con otras familias.",
     "ui.comp.gezinopheffen.gedeeld_blijft_altijd": "Lo que compartisteis con otras familias se queda siempre: fotos y comentarios de salidas, preguntas, respuestas y consejos en la comunidad, y recomendaciones de empresas. Forma parte de la salida y de la comunidad. Ya no aparece ningún nombre, solo \"Una familia\".",
-    "ui.comp.plekfoto.plekfototoevoegen.foto_blijft_bij_uitje": "📌 Cuando publicas una foto, pasa a formar parte de la salida. Se queda, aunque más adelante dejéis Nestmundo (entonces sin nombre). ¿Aun así se reconoce a alguien? Avísanos y la quitamos.",
-    "ui.comp.communityvragen.blijft_staan_na_stoppen": "Lo que publicas aquí se queda para otras familias, aunque lo dejéis más adelante (entonces sin nombre)."
+    "ui.comp.communityvragen.blijft_staan_na_stoppen": "Lo que publicas aquí se queda para otras familias, aunque lo dejéis más adelante (entonces sin nombre).",
+    "ui.comp.plekfoto.plekfototoevoegen.foto_blijft_onherkenbaar": "📌 Cuando publicas una foto, pasa a formar parte de la salida. Se queda, aunque más adelante dejéis Nestmundo (entonces sin nombre). ¿Aun así se reconoce a alguien? Avísanos y le ponemos un emoticono encima."
   }
 }
