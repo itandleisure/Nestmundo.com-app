@@ -7747,6 +7747,12 @@
     "ui.taalcontrole.wachtwoord_opslaan": "Speichern",
     "ui.taalcontrole.wachtwoord_kort": "Verwende mindestens 10 Zeichen.",
     "ui.taalcontrole.uitloggen": "Abmelden",
-    "ui.taalcontrole.nieuw": "Neu"
+    "ui.taalcontrole.nieuw": "Neu",
+    "ui.taalcontrole.prio_1": "Lernen und Spielen",
+    "ui.taalcontrole.prio_2": "Bildschirme für Kinder",
+    "ui.taalcontrole.prio_3": "Weitere Bildschirme",
+    "ui.taalcontrole.keer": "{n}× verwendet",
+    "ui.taalcontrole.pagina_goed": "Alles auf dieser Seite freigeben",
+    "ui.taalcontrole.pagina_goed_vraag": "{n} Texte auf einmal freigeben?"
   }
 }

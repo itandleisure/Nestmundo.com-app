@@ -7547,6 +7547,12 @@
     "ui.taalcontrole.wachtwoord_opslaan": "Guardar",
     "ui.taalcontrole.wachtwoord_kort": "Usa al menos 10 caracteres.",
     "ui.taalcontrole.uitloggen": "Cerrar sesión",
-    "ui.taalcontrole.nieuw": "Nuevo"
+    "ui.taalcontrole.nieuw": "Nuevo",
+    "ui.taalcontrole.prio_1": "Aprender y jugar",
+    "ui.taalcontrole.prio_2": "Pantallas para niños",
+    "ui.taalcontrole.prio_3": "Otras pantallas",
+    "ui.taalcontrole.keer": "usado {n} veces",
+    "ui.taalcontrole.pagina_goed": "Aprobar todo en esta página",
+    "ui.taalcontrole.pagina_goed_vraag": "¿Aprobar {n} textos de una vez?"
   }
 }

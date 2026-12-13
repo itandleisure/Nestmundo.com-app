@@ -7541,6 +7541,12 @@
     "ui.taalcontrole.wachtwoord_opslaan": "Save",
     "ui.taalcontrole.wachtwoord_kort": "Use at least 10 characters.",
     "ui.taalcontrole.uitloggen": "Log out",
-    "ui.taalcontrole.nieuw": "New"
+    "ui.taalcontrole.nieuw": "New",
+    "ui.taalcontrole.prio_1": "Learning and games",
+    "ui.taalcontrole.prio_2": "Screens for children",
+    "ui.taalcontrole.prio_3": "Other screens",
+    "ui.taalcontrole.keer": "used {n}×",
+    "ui.taalcontrole.pagina_goed": "Approve everything on this page",
+    "ui.taalcontrole.pagina_goed_vraag": "Approve {n} texts at once?"
   }
 }

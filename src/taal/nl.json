@@ -7745,6 +7745,12 @@
     "ui.taalcontrole.wachtwoord_opslaan": "Opslaan",
     "ui.taalcontrole.wachtwoord_kort": "Gebruik minstens 10 tekens.",
     "ui.taalcontrole.uitloggen": "Uitloggen",
-    "ui.taalcontrole.nieuw": "Nieuw"
+    "ui.taalcontrole.nieuw": "Nieuw",
+    "ui.taalcontrole.prio_1": "Leren en spelen",
+    "ui.taalcontrole.prio_2": "Schermen voor kinderen",
+    "ui.taalcontrole.prio_3": "Overige schermen",
+    "ui.taalcontrole.keer": "{n}× gebruikt",
+    "ui.taalcontrole.pagina_goed": "Alles op deze pagina goed",
+    "ui.taalcontrole.pagina_goed_vraag": "{n} teksten in één keer goedkeuren?"
   }
 }
