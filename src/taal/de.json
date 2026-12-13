@@ -7694,6 +7694,8 @@
     "ui.comp.gezinopheffen.als_hoofdouder_gedeeld_blijft": "Als Hauptelternteil kannst du euer Familienkonto auflösen. Dann wird alles von eurer Familie gelöscht, außer dem, was ihr mit anderen Familien geteilt habt.",
     "ui.comp.gezinopheffen.gedeeld_blijft_altijd": "Was ihr mit anderen Familien geteilt habt, bleibt immer stehen: Fotos und Kommentare bei Ausflügen, Fragen, Antworten und Tipps in der Community und Empfehlungen von Firmen. Das gehört zum Ausflug und zur Community. Es steht dann kein Name mehr dabei, nur „Eine Familie“.",
     "ui.comp.communityvragen.blijft_staan_na_stoppen": "Was du hier einstellst, bleibt für andere Familien stehen, auch wenn ihr später aufhört (dann ohne Namen).",
-    "ui.comp.plekfoto.plekfototoevoegen.foto_blijft_onherkenbaar": "📌 Ein Foto, das du einstellst, gehört danach zum Ausflug. Es bleibt stehen, auch wenn ihr später mit Nestmundo aufhört (dann ohne Namen). Ist doch jemand zu erkennen? Melde es, dann setzen wir einen Smiley darauf."
+    "ui.comp.plekfoto.plekfototoevoegen.foto_blijft_onherkenbaar": "📌 Ein Foto, das du einstellst, gehört danach zum Ausflug. Es bleibt stehen, auch wenn ihr später mit Nestmundo aufhört (dann ohne Namen). Ist doch jemand zu erkennen? Melde es, dann setzen wir einen Smiley darauf.",
+    "ui.ouder.onboarding.kortingscode": "Rabattcode von einer anderen Familie oder einem Partner (optional)",
+    "ui.ouder.onboarding.kortingscode_uitleg": "Mit einem Code bekommst du Rabatt auf das erste Jahr des Jahresabos."
   }
 }

@@ -7488,6 +7488,8 @@
     "ui.comp.gezinopheffen.als_hoofdouder_gedeeld_blijft": "As the main parent you can close your family account. Everything of your family is then removed, except what you shared with other families.",
     "ui.comp.gezinopheffen.gedeeld_blijft_altijd": "What you shared with other families always stays: photos and comments on outings, questions, answers and tips in the community, and business recommendations. It belongs to the outing and the community. There is no name on it any more, just \"A family\".",
     "ui.comp.communityvragen.blijft_staan_na_stoppen": "What you post here stays for other families, even if you stop later (then without a name).",
-    "ui.comp.plekfoto.plekfototoevoegen.foto_blijft_onherkenbaar": "📌 Once you post a photo, it belongs to the outing. It stays, even if you later stop using Nestmundo (then without a name). Is someone still recognisable? Report it and we'll put a smiley over them."
+    "ui.comp.plekfoto.plekfototoevoegen.foto_blijft_onherkenbaar": "📌 Once you post a photo, it belongs to the outing. It stays, even if you later stop using Nestmundo (then without a name). Is someone still recognisable? Report it and we'll put a smiley over them.",
+    "ui.ouder.onboarding.kortingscode": "Discount code from another family or partner (optional)",
+    "ui.ouder.onboarding.kortingscode_uitleg": "With a code you get a discount on the first year of the yearly subscription."
   }
 }
