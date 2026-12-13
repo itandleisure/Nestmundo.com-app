@@ -26,6 +26,7 @@ export interface MijnCode {
 }
 export interface Koppeling {
   gekoppeld: boolean; code?: string; soort?: "gezin" | "partner"; korting?: boolean; korting_centen: number;
+  standaard_korting_centen?: number;
   kan_koppelen?: boolean; kan_wijzigen?: boolean;
 }
 export type KoppelFout = "onbekend" | "eigen_code" | "al_klant" | "al_gekoppeld";

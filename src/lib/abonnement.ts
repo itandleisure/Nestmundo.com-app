@@ -60,13 +60,20 @@ export async function pakketten(gezin: string): Promise<Pakket[]> {
 
 /** Aanbrengen: de aanbieding in Google Play voor gezinnen met een code (Play Console: aanbieding met de tag "aanbreng",
  *  geschiktheid "Door ontwikkelaar bepaald", plus de tag "rc-ignore-offer" zodat RevenueCat hem niet aan iedereen geeft). */
-export const aanbrengOptie = (p: Pakket) => p.product.subscriptionOptions?.find((o) => o.tags?.includes("aanbreng")) ?? null;
+/** Een partner met een eigen korting heeft een eigen aanbieding nodig, met de tag "aanbreng-<centen>" (bijv. aanbreng-1500).
+ *  De gewone tag "aanbreng" geldt alleen voor de standaardkorting. */
+export const aanbrengOptie = (p: Pakket, centen?: number, standaard?: number) => {
+  const opties = p.product.subscriptionOptions ?? [];
+  return opties.find((o) => centen !== undefined && o.tags?.includes(`aanbreng-${centen}`))
+    ?? (centen === undefined || centen === standaard ? opties.find((o) => o.tags?.includes("aanbreng")) : undefined)
+    ?? null;
+};
 
 /** Koop een pakket (met de aanbieding voor aangebrachte gezinnen als die er is). Null als de ouder zelf annuleerde. */
-export async function koop(gezin: string, p: Pakket, metAanbreng = false): Promise<Stand | null> {
+export async function koop(gezin: string, p: Pakket, aanbreng?: { centen: number; standaard?: number }): Promise<Stand | null> {
   await klaar(gezin);
   try {
-    const optie = metAanbreng ? aanbrengOptie(p) : null;
+    const optie = aanbreng ? aanbrengOptie(p, aanbreng.centen, aanbreng.standaard) : null;
     const { customerInfo } = optie
       ? await Purchases.purchaseSubscriptionOption({ subscriptionOption: optie })
       : await Purchases.purchasePackage({ aPackage: p });

@@ -21,6 +21,7 @@ export default function Abonnement({ embedded = false }: { embedded?: boolean })
   const [web, setWeb] = useState<WebPrijzen | null>(null);
   const [kp, setKp] = useState<Koppeling | null>(null);
   const kortingActief = !!kp?.gekoppeld && !!kp.korting && kp.korting_centen > 0;
+  const playOptie = (p: Pakket) => (kortingActief ? aanbrengOptie(p, kp!.korting_centen, kp!.standaard_korting_centen) : null);
   const zoek = new URLSearchParams(window.location.search);
   const betaald = zoek.get("betaald") === "1";
   // Het plan dat op de website gekozen is, onthouden we ook als de ouder eerst nog een gezin moet aanmaken.
@@ -65,7 +66,7 @@ export default function Abonnement({ embedded = false }: { embedded?: boolean })
   async function kies(p: Pakket) {
     setFout(""); setMelding(""); setBezig(true);
     try {
-      const s = await koop(family!.id, p, kortingActief);
+      const s = await koop(family!.id, p, kortingActief ? { centen: kp!.korting_centen, standaard: kp!.standaard_korting_centen } : undefined);
       if (s) { setStand(s); if (s.actief) { setLijst([]); setMelding(ui("ui.ouder.abonnement.gelukt")); } }
     } catch (e) { setFout(uiv("ui.ouder.abonnement.fout", { fout: (e as Error).message ?? "" })); }
     setBezig(false);
@@ -122,15 +123,15 @@ export default function Abonnement({ embedded = false }: { embedded?: boolean })
             {stand.winkel === "STRIPE" && androidApp() && <p className="muted">{ui("ui.ouder.abonnement.beheren_op_website")}</p>}
           </> : <p>{ui("ui.ouder.abonnement.geen")}</p>}
           {stand && !stand.actief && kp && <AanbrengCode koppeling={kp} onChange={setKp}
-            kortingHier={!androidApp() || lijst.some((p) => !!aanbrengOptie(p))} />}
+            kortingHier={!androidApp() || lijst.some((p) => !!playOptie(p))} />}
 
           {stand && !stand.actief && app && <>
             {lijst.length > 0 && <h2>{ui("ui.ouder.abonnement.kies")}</h2>}
             {lijst.map((p) => (
               <button key={p.identifier} disabled={bezig} onClick={() => kies(p)}
                 style={{ display: "flex", justifyContent: "space-between", width: "100%", marginTop: ".6rem" }}>
-                <span>{naam(p)}{kortingActief && aanbrengOptie(p) && <small style={{ display: "block", fontWeight: 400 }}>{ui("ui.ouder.aanbrengen.korting_eerste_jaar")}</small>}</span>
-                <b>{(kortingActief && aanbrengOptie(p)?.pricingPhases[0]?.price.formatted) || p.product.priceString}</b>
+                <span>{naam(p)}{playOptie(p) && <small style={{ display: "block", fontWeight: 400 }}>{ui("ui.ouder.aanbrengen.korting_eerste_jaar")}</small>}</span>
+                <b>{(playOptie(p)?.pricingPhases.find((f) => f.price.amountMicros > 0)?.price.formatted) || p.product.priceString}</b>
               </button>
             ))}
             <p className="muted" style={{ marginTop: "1rem" }}>{ui("ui.ouder.abonnement.betalen_via_play")}</p>
