@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase, type Family, type Member } from "./supabase";
+import { zetGezinsLand } from "./gezinsland";
 import { bewaardeSessie, isNetwerkFout, metLimiet, wisOffline } from "./offline";
 import { andereLeesTaal, ui } from "./taalpakket";
 import { homeLang } from "./lang";
@@ -35,6 +36,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [member, setMember] = useState<Member | null>(null);
   const [family, setFamily] = useState<Family | null>(null);
+  // Ook buiten React beschikbaar (bijv. de standaardroute van de verhuisgids).
+  zetGezinsLand(family?.land);
   const [loading, setLoading] = useState(true);
   const [coach, setCoach] = useState(false);
 
