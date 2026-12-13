@@ -4,11 +4,17 @@
 //
 // Een link met ?ref=CODE (www.nestmundo.com of app.nestmundo.com) bewaart de code op dit toestel, zodat hij na het
 // aanmaken van het gezin vanzelf gekoppeld wordt. Dat is alleen de code die de ouder zelf meebracht; geen tracking.
+import { Capacitor, registerPlugin } from "@capacitor/core";
 import { supabase } from "./supabase";
+
+const Doorverwijzing = registerPlugin<{ lees(): Promise<{ referrer?: string }> }>("Doorverwijzing");
 
 const OPSLAG = "nestmundo_ref";
 const NETJES = (c: string) => c.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 20);
-export const deelAdres = (code: string) => `https://www.nestmundo.com/?ref=${encodeURIComponent(code)}`;
+// De landingspagina op de website (www.nestmundo.com/uitgenodigd/) in de taal van wie deelt; Engels voor talen zonder eigen pagina.
+const LANDING: Record<string, string> = { nl: "uitgenodigd/", en: "en/invited/", es: "es/invitacion/", de: "de/eingeladen/" };
+export const deelAdres = (code: string, taal = "nl") =>
+  `https://www.nestmundo.com/${LANDING[taal.slice(0, 2)] ?? LANDING.en}?ref=${encodeURIComponent(code)}`;
 
 /** Bij het openen van de app: staat er ?ref=CODE in het adres, dan onthouden we die code. */
 export function refUitAdres() {
@@ -16,6 +22,18 @@ export function refUitAdres() {
     const c = NETJES(new URLSearchParams(window.location.search).get("ref") ?? "");
     if (c.length >= 4) localStorage.setItem(OPSLAG, c);
   } catch { /* geen opslag: dan typt de ouder de code zelf in */ }
+}
+/** Android-app: de code uit de Google Play-link (install referrer), één keer na de installatie. */
+export async function refUitWinkel() {
+  if (Capacitor.getPlatform() !== "android") return;
+  const GELEZEN = "nestmundo_ref_winkel";
+  try {
+    if (localStorage.getItem(GELEZEN)) return;
+    const { referrer } = await Doorverwijzing.lees();
+    localStorage.setItem(GELEZEN, "1");
+    const c = NETJES(new URLSearchParams(referrer ?? "").get("ref") ?? "");
+    if (c.length >= 4 && !localStorage.getItem(OPSLAG)) localStorage.setItem(OPSLAG, c);
+  } catch { /* oude app zonder plug-in of geen Google Play: dan typt de ouder de code zelf in */ }
 }
 export const bewaardeRef = () => { try { return localStorage.getItem(OPSLAG); } catch { return null; } };
 export const vergeetRef = () => { try { localStorage.removeItem(OPSLAG); } catch { /* niets */ } };
@@ -40,6 +58,9 @@ async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
 export const mijnCode = (gezin: string) => rpc<MijnCode>("aanbreng_mijn_code", { p_family: gezin });
 export const mijnKoppeling = (gezin: string) => rpc<Koppeling>("aanbreng_mijn_koppeling", { p_family: gezin });
 export const ontkoppelen = (gezin: string) => rpc<void>("aanbreng_ontkoppelen", { p_family: gezin });
+export async function codeControleren(code: string): Promise<{ geldig: boolean; korting_centen?: number }> {
+  return rpc("aanbreng_code_controleren", { p_code: NETJES(code) });
+}
 export async function koppelen(gezin: string, code: string): Promise<{ ok: boolean; fout?: KoppelFout; code?: string }> {
   return rpc("aanbreng_koppelen", { p_family: gezin, p_code: NETJES(code) });
 }

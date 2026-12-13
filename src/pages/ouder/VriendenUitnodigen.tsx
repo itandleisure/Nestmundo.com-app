@@ -22,7 +22,7 @@ export default function VriendenUitnodigen() {
   if (!c) return <div className="card"><p className="muted">{ui("ui.ouder.abonnement.bezig")}</p></div>;
 
   const korting = bedrag(c.korting_centen, taal);
-  const link = deelAdres(c.code);
+  const link = deelAdres(c.code, taal);
   const bericht = uiv("ui.ouder.aanbrengen.deelbericht", { korting, code: c.code, link });
 
   async function delen() {

@@ -111,7 +111,9 @@ voor spelletjes en filmpjes.
   de drie producten aan het recht NestMundo Pro hangen en bij Stripe-instellingen als metadata-sleutel `app_user_id` invullen.
   Founder: `founder_tot` (3 jaar na start) staat in de metadata van het Stripe-abonnement; daarna de prijs handmatig omzetten.
 - **Aanbrengen / vrienden uitnodigen** (Beheer → 🎁 Vrienden uitnodigen; mobile first): elk gezin heeft een eigen code
-  (7 willekeurige tekens, geen naam) en een link `www.nestmundo.com/?ref=CODE`. Partners (bloggers, scholen, makelaars,
+  (7 willekeurige tekens, geen naam) en een link naar de landingspagina `www.nestmundo.com/uitgenodigd/?ref=CODE`
+  (per taal; knoppen naar de browser en Google Play). In de Android-app leest `DoorverwijzingPlugin` (Play Install Referrer) de
+  code uit de Google Play-link; bij het aanmaken van het gezin (keuzehulp) kan de ouder de code ook zelf invullen. Partners (bloggers, scholen, makelaars,
   relocatiebureaus) melden zich aan op `www.nestmundo.com/partners/`; beheer keurt goed en maakt een partnercode met een geheime
   link naar hun overzicht (`/partner/<link>`, alleen aantallen en bedragen, nooit welk gezin). Het nieuwe gezin vult de code in
   bij Abonnement (of opent de link: `?ref=` wordt onthouden en na het aanmaken van het gezin gekoppeld) en krijgt korting op het

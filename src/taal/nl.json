@@ -7692,6 +7692,8 @@
     "ui.comp.gezinopheffen.als_hoofdouder_gedeeld_blijft": "Als hoofdouder kun je jullie gezin opheffen. Dan gaat alles van jullie gezin weg, behalve wat jullie met andere gezinnen deelden.",
     "ui.comp.gezinopheffen.gedeeld_blijft_altijd": "Wat jullie met andere gezinnen deelden, blijft altijd staan: foto's en reacties bij uitjes, vragen, antwoorden en tips in de community en aanbevelingen van bedrijven. Dat hoort bij het uitje en de community. Er staat dan geen naam meer bij, alleen \"Een gezin\".",
     "ui.comp.communityvragen.blijft_staan_na_stoppen": "Wat je hier plaatst, blijft staan voor andere gezinnen, ook als jullie later stoppen (dan zonder naam).",
-    "ui.comp.plekfoto.plekfototoevoegen.foto_blijft_onherkenbaar": "📌 Een foto die je plaatst, hoort daarna bij het uitje. Hij blijft staan, ook als jullie later stoppen met Nestmundo (dan zonder naam). Staat er toch iemand herkenbaar op? Meld het, dan zetten wij er een smiley op."
+    "ui.comp.plekfoto.plekfototoevoegen.foto_blijft_onherkenbaar": "📌 Een foto die je plaatst, hoort daarna bij het uitje. Hij blijft staan, ook als jullie later stoppen met Nestmundo (dan zonder naam). Staat er toch iemand herkenbaar op? Meld het, dan zetten wij er een smiley op.",
+    "ui.ouder.onboarding.kortingscode": "Kortingscode van een ander gezin of partner (mag leeg)",
+    "ui.ouder.onboarding.kortingscode_uitleg": "Met een code krijg je korting op het eerste jaar van het jaarabonnement."
   }
 }

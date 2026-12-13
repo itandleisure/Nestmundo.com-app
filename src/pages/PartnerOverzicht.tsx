@@ -17,7 +17,7 @@ export default function PartnerOverzicht() {
   if (o === undefined) return <div className="wrap" style={{ maxWidth: 620 }}><div className="card"><p className="muted">{ui("ui.ouder.abonnement.bezig")}</p></div></div>;
   if (o === null) return <div className="wrap" style={{ maxWidth: 620 }}><div className="card"><h1>{ui("ui.partner.titel")}</h1><div className="error">{ui("ui.partner.link_ongeldig")}</div></div></div>;
 
-  const link = deelAdres(o.code);
+  const link = deelAdres(o.code, taal);
   const geld = (c: number | null, munt: string) => bedrag(c ?? 0, taal, munt);
   const maand = (m: string) => new Date(`${m}-01T12:00:00`).toLocaleDateString(taal, { month: "long", year: "numeric" });
 

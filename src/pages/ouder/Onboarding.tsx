@@ -8,6 +8,7 @@ import TopBar from "../../components/TopBar";
 import { LandKeuze } from "../../components/LandKeuze";
 import { raadLand, tijdzoneVoor } from "../../lib/tijdzones";
 import { heeftSchermteksten, huidigeLeesTaal, ui, zetLeesTaal } from "../../lib/taalpakket";
+import { bewaardeRef, codeControleren, koppelen, vergeetRef } from "../../lib/aanbrengen";
 
 const GOALS = [
   { key: "taal", label: ui("ui.ouder.onboarding.kinderen_leren_een_nieuwe_taal"), emoji: "🗣️" },
@@ -36,6 +37,8 @@ export default function Onboarding() {
   const [tijdzone, setTijdzone] = useState(() => { const l = raadLand(); return l ? tijdzoneVoor(l) : "Europe/Madrid"; });
   const [kids, setKids] = useState<Member[]>([]);
   const [err, setErr] = useState("");
+  // Aanbrengen: kortingscode van een ander gezin of partner (uit de link, Google Play of zelf ingetypt).
+  const [code, setCode] = useState(() => bewaardeRef() ?? "");
 
   useEffect(() => { if (member && step < 3) setStep(3); }, [member, step]);
 
@@ -59,6 +62,10 @@ export default function Onboarding() {
     setErr("");
     if (!familyName.trim()) return setErr(ui("ui.ouder.onboarding.vul_een_naam_voor_je"));
     if (!land) return setErr(ui("ui.ouder.onboarding.kies_in_welk_land_jullie"));
+    if (code.trim()) {
+      const c = await codeControleren(code).catch(() => ({ geldig: true }));
+      if (!c.geldig) return setErr(ui("ui.ouder.aanbrengen.fout_onbekend"));
+    }
     const { data: fid, error } = await supabase.rpc("create_family", {
       p_name: familyName.trim(), p_language: language, p_learn_language: learn,
       p_goals: goals, p_parent_name: parentName.trim() || null,
@@ -66,6 +73,8 @@ export default function Onboarding() {
     if (error) return setErr(errText(error));
     // Land en tijdzone apart opslaan; mislukt dat, dan kan de ouder het later in Beheer → Gezin zetten.
     if (fid) await supabase.from("families").update({ land, timezone: tijdzone }).eq("id", fid as string);
+    // Kortingscode koppelen; mislukt het, dan kan de ouder hem later bij Abonnement invullen.
+    if (fid && code.trim()) { await koppelen(fid as string, code).catch(() => null); vergeetRef(); }
     await reload();
     setStep(3);
   }
@@ -122,6 +131,10 @@ export default function Onboarding() {
           <label htmlFor="land">{ui("ui.ouder.onboarding.in_welk_land_wonen_jullie")}</label>
           <LandKeuze land={land} tijdzone={tijdzone} onChange={(l, t) => { setLand(l); setTijdzone(t); }} />
           <p className="muted" style={{ marginTop: ".25rem" }}>{ui("ui.ouder.onboarding.zo_begint_de_speeltijd_elke")}</p>
+          <label htmlFor="kortingscode">{ui("ui.ouder.onboarding.kortingscode")}</label>
+          <input id="kortingscode" type="text" autoCapitalize="characters" autoComplete="off" maxLength={24}
+            placeholder="ABC1234" value={code} onChange={(e) => setCode(e.target.value)} />
+          <p className="muted" style={{ marginTop: ".25rem" }}>{ui("ui.ouder.onboarding.kortingscode_uitleg")}</p>
           <p className="muted" style={{ marginTop: ".75rem" }}>{ui("ui.ouder.onboarding.jij_wordt_de_hoofdouder_je")}</p>
           {err && <div className="error">{err}</div>}
           <div className="row" style={{ marginTop: "1rem" }}>
