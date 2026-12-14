@@ -20,7 +20,8 @@ import { usePrikbordNieuw } from "./Prikbord";
 import Startscherm, { type Snelkoppeling, type Tegel } from "./Startscherm";
 import { ui, uiv } from "../../lib/taalpakket";
 
-// Startscherm voor ouders (tegels in eigen volgorde, plus vastgezette snelkoppelingen): de verhuisgids (emigratie-checklist), zelf spelen, leren en filmpjes kijken, de kinderen van vandaag, en Beheer.
+// Startscherm voor ouders: eerst de kinderen van vandaag (speeltijd, verdiend met leren, extra minuten geven), dan de
+// tegels in eigen volgorde (plus vastgezette snelkoppelingen): leren, spelletjes, filmpjes, en daarna de verhuishulp.
 export default function ParentHome() {
   const { family, member } = useSession();
   const nav = useNavigate();
@@ -50,31 +51,37 @@ export default function ParentHome() {
   const hulpNieuw = useHulpGevraagd().filter((h) => h.nieuw > 0);
   const device = getDevice();
   const online = useOnline();
+  // Snel 10 minuten extra speeltijd geven (zonder internet kan dat op de tablet zelf, met de ouderpincode).
+  async function extra(id: string) {
+    const { data, error } = await supabase.rpc("grant_bonus", { p_member_id: id, p_minutes: 10, p_reason: null });
+    if (!error && data) setStatus((s) => ({ ...s, [id]: data as PlaytimeStatus }));
+  }
   const self = (path: string) => () => { startSelfPlay(); nav(path); };
   const aan = (id: string) => isOn(member?.home_sections, id);
 
-  // De vaste tegels, in de standaardvolgorde. De ouder kan de volgorde zelf aanpassen.
+  // De vaste tegels, in de standaardvolgorde: eerst leren met beloning en wat de kinderen doen, daarna de hulp
+  // bij de verhuizing (verhuisgids, prikbord, bedrijvengids). De ouder kan de volgorde zelf aanpassen.
   const tegels: Tegel[] = [
-    ...(aan("games") ? [{ id: "spel", icoon: "🎮", label: ui("ui.ouder.parenthome.spelletjes"), onClick: self("/kind/spelletjes"), offline: true }] : []),
     ...(aan("learn") ? [{ id: "leren", icoon: "📚", label: ui("ui.ouder.parenthome.leren"), onClick: self("/kind/leren"), offline: true }] : []),
-    ...(aan("videos") ? [{ id: "film", icoon: "📺", label: ui("ui.ouder.parenthome.filmpjes"), onClick: self("/kind/filmpjes") }] : []),
     ...(aan("stickers") ? [{ id: "sticker", icoon: "⭐", label: ui("ui.ouder.parenthome.stickerboek"), onClick: self("/kind/stickers") }] : []),
-    ...(aan("kaart") ? [{ id: "kaart", icoon: "🎡", label: ui("ui.ouder.parenthome.uitjes"), to: "/uitjes" }] : []),
-    { id: "gids", icoon: "🧳", label: ui("ui.ouder.parenthome.verhuisgids"), to: "/verhuisgids", offline: true, extra: <VerhuisgidsTegelTekst /> },
-    { id: "verhaal", icoon: "📖", label: ui("ui.ouder.parenthome.verhuisverhaal"), to: "/verhuisverhaal", offline: true, extra: <VerhaalTegelTekst /> },
+    ...(aan("games") ? [{ id: "spel", icoon: "🎮", label: ui("ui.ouder.parenthome.spelletjes"), onClick: self("/kind/spelletjes"), offline: true }] : []),
+    ...(aan("videos") ? [{ id: "film", icoon: "📺", label: ui("ui.ouder.parenthome.filmpjes"), onClick: self("/kind/filmpjes") }] : []),
+    { id: "klusjes", icoon: "🧹", label: ui("ui.ouder.parenthome.klusjes_en_zakgeld"), to: "/klusjes",
+      extra: klusjesWacht > 0 ? <span className="tile-bolletje" aria-label={`${klusjesWacht} te bekijken`}>{klusjesWacht}</span> : null },
+    { id: "voorlezen", icoon: "🎙️", label: ui("ui.ouder.parenthome.voorlezen"), to: "/voorlezen" },
+    { id: "teken", icoon: "📒", label: ui("ui.ouder.parenthome.tekenboek"), to: "/tekenboek" },
+    { id: "samen", icoon: "🌍", label: ui("ui.ouder.parenthome.samen_spelen"), to: "/samenspelen" },
+    { id: "opaoma", icoon: "👵", label: ui("ui.ouder.parenthome.familie_en_vrienden"), to: "/opa-oma" },
     { id: "zinnen", icoon: "🔊", label: ui("ui.ouder.parenthome.zinnen_voor_jou"), to: "/zinnen", offline: true },
     { id: "coach", icoon: "🗣️", label: ui("ui.ouder.parenthome.taalcoaches"), to: "/taalcoaches", extra: <TaalcoachesTegelTekst /> },
+    { id: "gids", icoon: "🧳", label: ui("ui.ouder.parenthome.verhuisgids"), to: "/verhuisgids", offline: true, extra: <VerhuisgidsTegelTekst /> },
+    { id: "verhaal", icoon: "📖", label: ui("ui.ouder.parenthome.verhuisverhaal"), to: "/verhuisverhaal", offline: true, extra: <VerhaalTegelTekst /> },
+    { id: "prikbord", icoon: "📌", label: ui("ui.ouder.parenthome.prikbord"), to: "/prikbord",
+      extra: prikbordNieuw > 0 ? <span className="tile-bolletje" aria-label={`${prikbordNieuw} nieuw`}>{prikbordNieuw}</span> : null },
     { id: "community", icoon: "💬", label: ui("ui.ouder.parenthome.community"), to: "/community",
       extra: aantalNieuw > 0 ? <span className="tile-bolletje" aria-label={`${aantalNieuw} nieuw`}>{aantalNieuw}</span> : null },
     { id: "bedrijven", icoon: "🤝", label: ui("ui.partners.tegel"), to: "/bedrijven" },
-    { id: "prikbord", icoon: "📌", label: ui("ui.ouder.parenthome.prikbord"), to: "/prikbord",
-      extra: prikbordNieuw > 0 ? <span className="tile-bolletje" aria-label={`${prikbordNieuw} nieuw`}>{prikbordNieuw}</span> : null },
-    { id: "klusjes", icoon: "🧹", label: ui("ui.ouder.parenthome.klusjes_en_zakgeld"), to: "/klusjes",
-      extra: klusjesWacht > 0 ? <span className="tile-bolletje" aria-label={`${klusjesWacht} te bekijken`}>{klusjesWacht}</span> : null },
-    { id: "samen", icoon: "🌍", label: ui("ui.ouder.parenthome.samen_spelen"), to: "/samenspelen" },
-    { id: "teken", icoon: "📒", label: ui("ui.ouder.parenthome.tekenboek"), to: "/tekenboek" },
-    { id: "voorlezen", icoon: "🎙️", label: ui("ui.ouder.parenthome.voorlezen"), to: "/voorlezen" },
-    { id: "opaoma", icoon: "👵", label: ui("ui.ouder.parenthome.familie_en_vrienden"), to: "/opa-oma" },
+    ...(aan("kaart") ? [{ id: "kaart", icoon: "🎡", label: ui("ui.ouder.parenthome.uitjes"), to: "/uitjes" }] : []),
     { id: "kinderen", icoon: "➕", label: ui("ui.ouder.parenthome.kind_toevoegen"), to: "/kind-toevoegen" },
     { id: "beheer", icoon: "⚙️", label: ui("ui.ouder.parenthome.beheer"), to: "/beheer" },
   ];
@@ -123,8 +130,6 @@ export default function ParentHome() {
           <p style={{ margin: ".25rem 0 0" }}>{ui("ui.ouder.parenthome.bekijk_het_op_het_prikbord")}</p>
         </Link>}
         <h1>{ui("ui.ouder.parenthome.hoi")}{" "}{member?.display_name}!</h1>
-        <Startscherm tegels={tegels} snelkoppelingen={snelkoppelingen} />
-
         {kids.length > 0 && <>
           <h2>{ui("ui.ouder.parenthome.kinderen_vandaag")}</h2>
           <div className="grid" style={{ marginBottom: "1rem" }}>
@@ -137,6 +142,9 @@ export default function ParentHome() {
                     <h3>{k.display_name}</h3>
                     {st ? <p className="muted">{uiv("ui.ouder.parenthome.speeltijd_a_van_total_minutes", { a: Math.round(st.used_seconds / 60), total_minutes: st.total_minutes })}<br />{uiv("ui.ouder.parenthome.verdiend_met_leren_earned_minutes", { earned_minutes: st.earned_minutes })}</p> : <p className="muted">…</p>}
                   </Link>
+                  <button className="secondary" style={{ marginTop: ".25rem", marginRight: ".4rem" }} disabled={!online}
+                    title={online ? undefined : ui("ui.ouder.parenthome.werkt_alleen_met_internet")}
+                    onClick={() => extra(k.id)}>{ui("ui.ouder.childsettings.10_min_extra")}</button>
                   <button className="secondary" style={{ marginTop: ".25rem" }} disabled={!online}
                     title={online ? undefined : ui("ui.ouder.parenthome.werkt_alleen_met_internet")}
                     onClick={() => { startPreview(k.id); nav("/kind"); }}>{ui("ui.ouder.parenthome.bekijk_als_kind")}{!online && <span className="online-label">{ui("ui.ouder.parenthome.alleen_online")}</span>}</button>
@@ -145,6 +153,8 @@ export default function ParentHome() {
             })}
           </div>
         </>}
+        <Startscherm tegels={tegels} snelkoppelingen={snelkoppelingen} />
+
 
         {device && <p className="muted">{ui("ui.ouder.parenthome.dit_apparaat_is_ingesteld_voor")}{" "}<Link to="/kinderen">{ui("ui.ouder.parenthome.naar_het_kinderscherm")}</Link></p>}
         <Versie />

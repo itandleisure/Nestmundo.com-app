@@ -1,4 +1,5 @@
 import { huidigeLeesTaal, ui } from "./taalpakket";
+import { gezinsLand } from "./gezinsland";
 // Verhuisgids: emigratie-checklist voor ouders, per land van vertrek en land van bestemming.
 // De inhoud staat hier in de app; in de database bewaren we alleen per gezin de route, de vertrekdatum en wat bezig/klaar is.
 // Regels veranderen: pas GECONTROLEERD aan als je de lijst nakijkt, en verwijs altijd naar de officiële bron.
@@ -29,7 +30,13 @@ export type Route = { van: Vertrekland; naar: Land };
 export const STANDAARD_ROUTE: Route = { van: "NL", naar: "ES" };
 // Zonder gekozen route: een gezin dat de app in het Duits gebruikt, komt meestal uit Duitsland.
 const VAN_PER_TAAL: Record<string, Vertrekland> = { nl: "NL", de: "DE" };
-export const standaardRoute = (): Route => ({ van: VAN_PER_TAAL[huidigeLeesTaal()] ?? STANDAARD_ROUTE.van, naar: STANDAARD_ROUTE.naar });
+// Bestemming zonder keuze: het land dat bij het gezin is ingesteld (als de gids dat land kent en het niet het vertrekland is).
+export const standaardRoute = (): Route => {
+  const van = VAN_PER_TAAL[huidigeLeesTaal()] ?? STANDAARD_ROUTE.van;
+  const l = gezinsLand() as Land | null;
+  const naar = l && BESTEMMINGEN.includes(l) && l !== van ? l : STANDAARD_ROUTE.naar;
+  return { van, naar };
+};
 
 export type Fase = "voor" | "aankomst" | "later";
 const FASES_BASIS: { id: Fase; label: string; uitleg: string }[] = [
