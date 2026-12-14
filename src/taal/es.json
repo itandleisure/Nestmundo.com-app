@@ -7552,6 +7552,12 @@
     "ui.comp.extraminuten.uitleg": "Elige cuántos minutos añadir y escribe tu PIN de padres. También funciona sin internet, por ejemplo en el avión. Los minutos llegan solos a tu propio móvil más tarde.",
     "ui.comp.extraminuten.n_min": "{n} min",
     "ui.comp.extraminuten.geven": "Dar {n} minutos",
-    "ui.lib.kindermodus.extra_geen_kopie": "Sin internet esta tableta aún no conoce tu PIN de padres. Abre la pantalla de los niños una vez con internet y después funcionará también en el avión."
+    "ui.lib.kindermodus.extra_geen_kopie": "Sin internet esta tableta aún no conoce tu PIN de padres. Abre la pantalla de los niños una vez con internet y después funcionará también en el avión.",
+    "ui.taalcontrole.prio_1": "Aprender y jugar",
+    "ui.taalcontrole.prio_2": "Pantallas para niños",
+    "ui.taalcontrole.prio_3": "Otras pantallas",
+    "ui.taalcontrole.keer": "usado {n} veces",
+    "ui.taalcontrole.pagina_goed": "Aprobar todo en esta página",
+    "ui.taalcontrole.pagina_goed_vraag": "¿Aprobar {n} textos de una vez?"
   }
 }

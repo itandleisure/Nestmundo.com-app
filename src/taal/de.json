@@ -7752,6 +7752,12 @@
     "ui.comp.extraminuten.uitleg": "Wähle, wie viele Minuten dazukommen, und gib deine Eltern-PIN ein. Das klappt auch ohne Internet, zum Beispiel im Flugzeug. Die Minuten erscheinen später von selbst auf deinem eigenen Handy.",
     "ui.comp.extraminuten.n_min": "{n} Min.",
     "ui.comp.extraminuten.geven": "{n} Minuten geben",
-    "ui.lib.kindermodus.extra_geen_kopie": "Ohne Internet kennt dieses Tablet deine Eltern-PIN noch nicht. Öffne den Kinderbildschirm einmal mit Internet, danach klappt es auch im Flugzeug."
+    "ui.lib.kindermodus.extra_geen_kopie": "Ohne Internet kennt dieses Tablet deine Eltern-PIN noch nicht. Öffne den Kinderbildschirm einmal mit Internet, danach klappt es auch im Flugzeug.",
+    "ui.taalcontrole.prio_1": "Lernen und Spielen",
+    "ui.taalcontrole.prio_2": "Bildschirme für Kinder",
+    "ui.taalcontrole.prio_3": "Weitere Bildschirme",
+    "ui.taalcontrole.keer": "{n}× verwendet",
+    "ui.taalcontrole.pagina_goed": "Alles auf dieser Seite freigeben",
+    "ui.taalcontrole.pagina_goed_vraag": "{n} Texte auf einmal freigeben?"
   }
 }

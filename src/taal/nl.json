@@ -7750,6 +7750,12 @@
     "ui.comp.extraminuten.uitleg": "Kies hoeveel minuten erbij komen en tik je ouderpincode in. Dit werkt ook zonder internet, bijvoorbeeld in het vliegtuig. De minuten gaan later vanzelf mee naar je eigen telefoon.",
     "ui.comp.extraminuten.n_min": "{n} min",
     "ui.comp.extraminuten.geven": "{n} minuten geven",
-    "ui.lib.kindermodus.extra_geen_kopie": "Zonder internet kent deze tablet je ouderpincode nog niet. Open het kinderscherm één keer met internet, dan werkt het daarna ook in het vliegtuig."
+    "ui.lib.kindermodus.extra_geen_kopie": "Zonder internet kent deze tablet je ouderpincode nog niet. Open het kinderscherm één keer met internet, dan werkt het daarna ook in het vliegtuig.",
+    "ui.taalcontrole.prio_1": "Leren en spelen",
+    "ui.taalcontrole.prio_2": "Schermen voor kinderen",
+    "ui.taalcontrole.prio_3": "Overige schermen",
+    "ui.taalcontrole.keer": "{n}× gebruikt",
+    "ui.taalcontrole.pagina_goed": "Alles op deze pagina goed",
+    "ui.taalcontrole.pagina_goed_vraag": "{n} teksten in één keer goedkeuren?"
   }
 }
