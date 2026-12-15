@@ -27,6 +27,9 @@
 .ac-pijlen .ne { grid-column: 2; grid-row: 2; }
 .ac-pijlen .re { grid-column: 3; grid-row: 2; }
 
+/* Landjepik: groot speelveld, de joystick verschijnt waar je je vinger neerzet */
+.ac-doek.lp-doek { height: min(80vh, 900px); background: #1d3a8a; overflow: hidden; }
+
 /* Stoer ontwerp voor 8-12 jaar */
 .ac-stoer .ac-doek, .ac-doek.ac-stoer { background: #0f1520; }
 .ac-stoer.ac-start, .ac-speel.ac-stoer { background: #141b27; color: #e9eef6; border-radius: 24px; padding: 1rem; }
@@ -39,5 +42,6 @@
 
 @media (max-width: 520px) {
   .ac-doek { height: 60vh; }
+  .ac-doek.lp-doek { height: 74vh; }
   .ac-pijlen { grid-template-columns: repeat(3, 60px); grid-template-rows: repeat(2, 54px); }
 }

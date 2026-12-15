@@ -2,27 +2,31 @@ import { vertaald, ui, uiv } from "../../../../lib/taalpakket";
 import { useRef, useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import { useGameLevel, type RoundResult } from "../../../../lib/gameLevel";
-import { COMPUTER_SPELERS, KLEUR_INFO } from "../spelbasis/shared";
+import { COMPUTER_SPELERS } from "../spelbasis/shared";
 import { EindScherm, SpelDoek, StartScherm, geluid, isStoer, taalVan, useToetsen, zeg, type Taal, type Tekst } from "./basis";
 
-// Landjepik: een eigen Nestmundo-spel. Je trekt een lijn vanuit je eigen land; kom je terug, dan wordt alles
-// wat je hebt omcirkeld van jou. De vogels uit het nest doen ook mee.
+// Landjepik: een eigen Nestmundo-spel. Je blokje rijdt vrij in alle richtingen; je stuurt met een joystick
+// die verschijnt waar je je vinger neerzet. Ga buiten je land: je trekt een lijn. Kom je terug, dan wordt alles
+// binnen je lijn van jou. De vogels uit het nest (computerspelers) doen ook mee.
 // 3-5: één vriendelijke vogel, niks kan misgaan. 6-7: wordt je lijn geraakt, dan begin je weer thuis.
 // 8-12: botsen op je eigen lijn of geraakt worden = af, met meer en slimmere vogels en een klok.
 
-type Dir = [number, number];
-const DIRS: Dir[] = [[1, 0], [0, 1], [-1, 0], [0, -1]];
-const zelfde = (a: Dir | null, b: Dir | null) => !!a && !!b && a[0] === b[0] && a[1] === b[1];
-const terug = (a: Dir | null, b: Dir | null) => !!a && !!b && a[0] === -b[0] && a[1] === -b[1];
+interface BotNiv { react: number; l1: [number, number]; l2: [number, number]; marge: number; jacht: number; maxSpoor: number; kijk: number; slim: number }
+const BOTS: BotNiv[] = [
+  { react: 0.42, l1: [3, 6], l2: [3, 6], marge: 0.55, jacht: 0, maxSpoor: 22, kijk: 0.5, slim: 0 },
+  { react: 0.24, l1: [4, 8], l2: [4, 8], marge: 1, jacht: 5, maxSpoor: 32, kijk: 0.85, slim: 0.3 },
+  { react: 0.12, l1: [5, 11], l2: [5, 10], marge: 1.4, jacht: 9, maxSpoor: 44, kijk: 1, slim: 0.7 },
+  { react: 0.06, l1: [6, 14], l2: [6, 13], marge: 1.8, jacht: 14, maxSpoor: 56, kijk: 1, slim: 1 },
+];
 
-interface Cfg { n: number; ai: number; mensStap: number; aiStap: number; doel: number; tijd: number; dodelijk: boolean; vriendelijk: boolean; agressief: boolean; plan: number; aiMax: number }
+interface Cfg { G: number; ai: number; snel: number; botSnel: number; doel: number; tijd: number; dodelijk: boolean; vriendelijk: boolean; bot: number; jacht: boolean; aiMax: number; zicht: number }
 function cfgVoor(band: AgeLevel, niveau: number): Cfg {
   const k = niveau - 1;
   switch (band) {
-    case "3-5": return { n: 18, ai: 1, mensStap: 0.24, aiStap: 0.36, doel: 30 + k * 3, tijd: 0, dodelijk: false, vriendelijk: true, agressief: false, plan: 3, aiMax: 20 };
-    case "6-7": return { n: 22, ai: 1, mensStap: 0.2, aiStap: 0.28 - k * 0.01, doel: 35 + k * 3, tijd: 0, dodelijk: false, vriendelijk: niveau < 3, agressief: false, plan: 4, aiMax: 25 };
-    case "8-9": return { n: 28, ai: 2, mensStap: 0.15, aiStap: 0.21 - k * 0.01, doel: 40 + k * 3, tijd: 150, dodelijk: true, vriendelijk: false, agressief: niveau >= 4, plan: 5, aiMax: 40 };
-    case "10-12": return { n: 32, ai: 3, mensStap: 0.13, aiStap: 0.17 - k * 0.008, doel: 42 + k * 3, tijd: 150, dodelijk: true, vriendelijk: false, agressief: niveau >= 2, plan: 6, aiMax: 100 };
+    case "3-5": return { G: 30, ai: 1, snel: 3.6, botSnel: 3.1, doel: 22 + k * 3, tijd: 0, dodelijk: false, vriendelijk: true, bot: 0, jacht: false, aiMax: 18, zicht: 12 };
+    case "6-7": return { G: 36, ai: niveau >= 4 ? 2 : 1, snel: 4.4, botSnel: 3.9 + k * 0.15, doel: 25 + k * 3, tijd: 0, dodelijk: false, vriendelijk: niveau < 3, bot: niveau < 3 ? 0 : 1, jacht: false, aiMax: 22, zicht: 14 };
+    case "8-9": return { G: 44, ai: 2, snel: 5.4, botSnel: 4.9 + k * 0.15, doel: 28 + k * 3, tijd: 150, dodelijk: true, vriendelijk: false, bot: niveau < 4 ? 1 : 2, jacht: niveau >= 4, aiMax: 35, zicht: 17 };
+    case "10-12": return { G: 52, ai: 3, snel: 6, botSnel: 5.5 + k * 0.15, doel: 30 + k * 3, tijd: 150, dodelijk: true, vriendelijk: false, bot: niveau < 2 ? 1 : niveau < 4 ? 2 : 3, jacht: niveau >= 2, aiMax: 100, zicht: 19 };
   }
 }
 
@@ -32,299 +36,421 @@ const T: Record<string, Tekst> = {
   gewonnen: vertaald("spel.landjepik.gewonnen-wat-een-groot-land"),
 };
 
-interface Speler {
-  id: number; naam: string; icoon: string; kleur: string; land: string; spoorKleur: string; mens: boolean;
-  x: number; y: number; px: number; py: number; dir: Dir | null; wil: Dir | null; acc: number; stap: number;
-  spoor: number[]; levend: boolean; wacht: number; plan: Dir[]; thuis: number; cellen: number;
+const KLEUREN = ["#2f7cf6", "#9b4dea", "#2fbf71", "#ff7a1a"];
+const DRAAI = 9; // hoe snel een blokje draait (radialen per seconde)
+const JOY = 55; // straal van de joystick in pixels
+const LETTER = 'system-ui, -apple-system, "Segoe UI", sans-serif';
+
+const rnd = (a: number, b: number) => a + Math.random() * (b - a);
+const ri = (a: number, b: number) => Math.floor(rnd(a, b + 1));
+const hoekVerschil = (a: number, b: number) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
+function licht(hex: string, f: number) {
+  const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  if (f > 0) { r += (255 - r) * f; g += (255 - g) * f; b += (255 - b) * f; } else { r *= 1 + f; g *= 1 + f; b *= 1 + f; }
+  return `rgb(${r | 0},${g | 0},${b | 0})`;
 }
+const rgb = (hex: string) => { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+
+type Punt = [number, number];
+interface Speler {
+  k: number; naam: string; kleur: string; mens: boolean; snel: number;
+  x: number; y: number; hoek: number; doel: number; stil: boolean;
+  levend: boolean; wacht: number; pad: number[]; cellen: number; cel: number; thuis: number;
+  plan: { punten: Punt[]; i: number } | null; denkT: number; modus: "plan" | "terug" | "paniek" | "jacht";
+}
+interface Deeltje { x: number; y: number; vx: number; vy: number; l: number; k: string }
+interface Zweef { x: number; y: number; t: string; l: number; k: string }
 
 class Wereld {
-  n: number; eigen: Int8Array; spoor: Int8Array; spelers: Speler[] = []; tijd = 0; klaar = false; oeis = 0; flits = 0;
+  G: number; land: Uint8Array; spoor: Uint8Array; spelers: Speler[] = [];
+  tijd = 0; klaar = false; oeis = 0; flits = 0; tip = 6;
+  cam = { x: 0, y: 0 }; deeltjes: Deeltje[] = []; zweef: Zweef[] = [];
+  joy: { bx: number; by: number; nx: number; ny: number } | null = null;
+  mini = document.createElement("canvas"); landVersie = 0; miniVersie = -1;
+  afstand: Int16Array; vorige: Int32Array; rij: Int32Array;
+
   constructor(public cfg: Cfg, public stoer: boolean, public taal: Taal, public band: AgeLevel, public onEinde: (g: boolean, w: Wereld) => void) {
-    this.n = cfg.n;
-    this.eigen = new Int8Array(this.n * this.n).fill(-1);
-    this.spoor = new Int8Array(this.n * this.n).fill(-1);
-    const neon = ["#36e0a0", "#ff4fa3", "#4fc3ff", "#ffcf3d"];
-    const kleuren = (["zee", "veer", "bes", "zon"] as const).map((k) => KLEUR_INFO[k]);
-    const plekken = [[0.25, 0.7], [0.72, 0.28], [0.72, 0.72], [0.28, 0.25]];
-    for (let i = 0; i <= cfg.ai; i++) {
+    const G = (this.G = cfg.G);
+    this.land = new Uint8Array(G * G); this.spoor = new Uint8Array(G * G);
+    this.afstand = new Int16Array(G * G); this.vorige = new Int32Array(G * G); this.rij = new Int32Array(G * G);
+    const n = cfg.ai + 1, a0 = Math.PI * 0.75;
+    for (let i = 0; i < n; i++) {
       const mens = i === 0;
-      const kl = kleuren[i];
       const p: Speler = {
-        id: i, naam: mens ? ui("ui.kind.games.actie.landjepik.jij") : COMPUTER_SPELERS[i - 1].naam, icoon: mens ? "🙂" : COMPUTER_SPELERS[i - 1].icoon,
-        kleur: stoer ? neon[i] : kl.kleur, land: stoer ? neon[i] + "55" : kl.licht, spoorKleur: stoer ? neon[i] + "aa" : kl.kleur + "99", mens,
-        x: 0, y: 0, px: 0, py: 0, dir: null, wil: null, acc: 0, stap: mens ? cfg.mensStap : cfg.aiStap,
-        spoor: [], levend: true, wacht: 0, plan: [], thuis: 0, cellen: 0,
+        k: i + 1, naam: mens ? ui("ui.kind.games.actie.landjepik.jij") : COMPUTER_SPELERS[i - 1].naam, kleur: KLEUREN[i], mens,
+        snel: mens ? cfg.snel : cfg.botSnel, x: 0, y: 0, hoek: 0, doel: 0, stil: mens,
+        levend: true, wacht: 0, pad: [], cellen: 0, cel: -1, thuis: -1, plan: null, denkT: rnd(0, 0.5), modus: "plan",
       };
       this.spelers.push(p);
-      this.plaats(p, Math.round(plekken[i][0] * (this.n - 1)), Math.round(plekken[i][1] * (this.n - 1)));
+      const a = a0 + (i / n) * Math.PI * 2, r = G * 0.3;
+      this.plaats(p, G / 2 + Math.cos(a) * r, G / 2 + Math.sin(a) * r);
+      p.hoek = p.doel = Math.atan2(G / 2 - p.y, G / 2 - p.x);
     }
-    this.tel();
+    this.cam = { x: this.spelers[0].x, y: this.spelers[0].y };
+    this.telLand();
   }
+
   plaats(p: Speler, cx: number, cy: number) {
-    const n = this.n;
-    cx = Math.max(2, Math.min(n - 3, cx)); cy = Math.max(2, Math.min(n - 3, cy));
-    for (let y = cy - 1; y <= cy + 1; y++) for (let x = cx - 1; x <= cx + 1; x++) this.eigen[y * n + x] = p.id;
-    p.x = p.px = cx; p.y = p.py = cy; p.levend = true; p.spoor = []; p.plan = []; p.thuis = cy * n + cx;
-    p.dir = p.mens ? null : DIRS[Math.floor(Math.random() * 4)];
-  }
-  vrijePlek(): [number, number] | null {
-    const n = this.n;
-    for (let poging = 0; poging < 80; poging++) {
-      const cx = 2 + Math.floor(Math.random() * (n - 4)), cy = 2 + Math.floor(Math.random() * (n - 4));
-      let ok = true;
-      for (let y = cy - 2; y <= cy + 2 && ok; y++) for (let x = cx - 2; x <= cx + 2 && ok; x++) {
-        if (x < 0 || y < 0 || x >= n || y >= n) continue;
-        if (this.eigen[y * n + x] !== -1 || this.spoor[y * n + x] !== -1) ok = false;
-      }
-      if (ok) return [cx, cy];
+    const G = this.G;
+    cx = Math.max(4, Math.min(G - 5, Math.round(cx))); cy = Math.max(4, Math.min(G - 5, Math.round(cy)));
+    for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) {
+      if (x * x + y * y > 11) continue;
+      const c = (cy + y) * G + cx + x;
+      if (this.spoor[c]) { const q = this.spelers[this.spoor[c] - 1]; if (q && q !== p) this.af(q, null); }
+      // Vriendelijke vogels zetten hun nieuwe nest niet op het land van het kind.
+      if (this.cfg.vriendelijk && !p.mens && this.land[c] === 1) continue;
+      this.land[c] = p.k;
     }
-    return null;
+    p.x = cx + 0.5; p.y = cy + 0.5; p.cel = p.thuis = cy * G + cx; p.pad = []; p.levend = true; p.wacht = 0; p.plan = null; p.modus = "plan";
+    this.landVersie++;
   }
-  tel() {
-    for (const p of this.spelers) p.cellen = 0;
-    for (let i = 0; i < this.eigen.length; i++) if (this.eigen[i] >= 0) this.spelers[this.eigen[i]].cellen++;
+  vrijePlek(): Punt {
+    const G = this.G; let best: Punt = [G / 2, G / 2], bs = -1;
+    for (let t = 0; t < 40; t++) {
+      const cx = ri(5, G - 6), cy = ri(5, G - 6); let s = 0;
+      for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) { const c = (cy + y) * G + cx + x; if (!this.land[c] && !this.spoor[c]) s++; }
+      let ver = 99; for (const q of this.spelers) if (q.levend) ver = Math.min(ver, Math.hypot(q.x - cx, q.y - cy));
+      s += Math.min(ver, 14) * 3;
+      if (s > bs) { bs = s; best = [cx, cy]; }
+    }
+    return best;
   }
-  procent(p: Speler) { return (p.cellen / (this.n * this.n)) * 100; }
+  telLand() {
+    const t = new Array(this.spelers.length + 1).fill(0);
+    for (let i = 0; i < this.land.length; i++) t[this.land[i]]++;
+    this.spelers.forEach((p, i) => (p.cellen = t[i + 1]));
+  }
+  procent(p: Speler) { return (p.cellen / (this.G * this.G)) * 100; }
 
-  stuur(d: Dir) { const m = this.spelers[0]; if (!terug(d, m.dir) || m.spoor.length === 0) m.wil = d; }
+  // Joystick of toetsen: de richting waarin het blokje van het kind wil rijden.
+  stuur(hoek: number) { const m = this.spelers[0]; m.doel = hoek; if (m.stil) { m.stil = false; m.hoek = hoek; } this.tip = Math.min(this.tip, 0.6); }
 
-  // Een speler raakt zijn lijn kwijt (jonge kinderen) of is af.
-  af(q: Speler, door?: Speler) {
-    for (const i of q.spoor) if (this.spoor[i] === q.id) this.spoor[i] = -1;
-    q.spoor = [];
-    if (q.mens && !this.cfg.dodelijk) {
+  vriendelijkTussen(a: Speler, b: Speler) { return this.cfg.vriendelijk && (a.mens || b.mens); }
+
+  af(p: Speler, dader: Speler | null) {
+    if (!p.levend) return;
+    for (const c of p.pad) if (this.spoor[c] === p.k) this.spoor[c] = 0;
+    p.pad = [];
+    for (let i = 0; i < 18; i++) { const a = Math.random() * 7, v = rnd(2, 6); this.deeltjes.push({ x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, k: p.kleur }); }
+    if (p.mens && !this.cfg.dodelijk) {
       // Jonge kinderen: niet af, gewoon terug naar huis.
       this.oeis++; this.flits = 0.6;
       geluid.oei(); zeg(this.taal, T.oei, this.band);
-      const t = q.thuis, n = this.n;
-      q.x = q.px = t % n; q.y = q.py = Math.floor(t / n); q.dir = null; q.wil = null;
+      let t = p.thuis;
+      if (t < 0 || this.land[t] !== p.k) { t = -1; for (let i = 0; i < this.land.length; i++) if (this.land[i] === p.k) { t = i; break; } }
+      if (t < 0) { const [cx, cy] = this.vrijePlek(); this.plaats(p, cx, cy); }
+      else { p.x = (t % this.G) + 0.5; p.y = Math.floor(t / this.G) + 0.5; p.cel = p.thuis = t; }
+      p.stil = true; this.landVersie++;
       return;
     }
-    q.levend = false;
-    if (q.mens) { this.einde(false); return; }
-    if (door?.mens) geluid.ping();
-    for (let i = 0; i < this.eigen.length; i++) if (this.eigen[i] === q.id) this.eigen[i] = -1;
-    q.wacht = 3;
-    this.tel();
+    p.levend = false; p.wacht = 3;
+    for (let i = 0; i < this.land.length; i++) if (this.land[i] === p.k) this.land[i] = 0;
+    this.landVersie++;
+    if (p.mens) { this.einde(false); return; }
+    if (dader?.mens) geluid.ping();
   }
   einde(g: boolean) {
     if (this.klaar) return;
     this.klaar = true;
     if (g) { geluid.feest(); zeg(this.taal, T.gewonnen, this.band); } else geluid.oei();
-    setTimeout(() => this.onEinde(g, this), 700);
+    setTimeout(() => this.onEinde(g, this), 900);
   }
   // Terug in eigen land: de lijn en alles wat erbinnen ligt wordt van jou.
-  vang(p: Speler) {
-    const n = this.n, id = p.id;
-    for (const i of p.spoor) { this.eigen[i] = id; this.spoor[i] = -1; }
-    p.spoor = [];
-    const buiten = new Uint8Array(n * n), rij: number[] = [];
-    for (let i = 0; i < n; i++) for (const c of [i, (n - 1) * n + i, i * n, i * n + n - 1]) {
-      if (this.eigen[c] !== id && !buiten[c]) { buiten[c] = 1; rij.push(c); }
+  verover(p: Speler) {
+    const G = this.G, N = G * G, land = this.land, spoor = this.spoor;
+    const spaar = (c: number) => this.cfg.vriendelijk && !p.mens && land[c] === 1; // vriendelijke vogels pakken geen land van het kind
+    for (const c of p.pad) { spoor[c] = 0; if (!spaar(c)) land[c] = p.k; }
+    p.pad = [];
+    const bereik = new Uint8Array(N), rij = this.rij; let kop = 0, staart = 0;
+    const zaai = (c: number) => { if (!bereik[c] && land[c] !== p.k) { bereik[c] = 1; rij[staart++] = c; } };
+    for (let i = 0; i < G; i++) { zaai(i); zaai((G - 1) * G + i); zaai(i * G); zaai(i * G + G - 1); }
+    while (kop < staart) { const c = rij[kop++], x = c % G; if (x > 0) zaai(c - 1); if (x < G - 1) zaai(c + 1); if (c >= G) zaai(c - G); if (c < N - G) zaai(c + G); }
+    let nieuw = 0; const geraakt = new Set<number>();
+    for (let c = 0; c < N; c++) {
+      if (bereik[c] || land[c] === p.k || spaar(c)) continue;
+      land[c] = p.k; nieuw++;
+      if (spoor[c] && spoor[c] !== p.k) geraakt.add(spoor[c] - 1);
     }
-    while (rij.length) {
-      const c = rij.pop()!, x = c % n, y = (c - x) / n;
-      for (const [dx, dy] of DIRS) {
-        const nx = x + dx, ny = y + dy;
-        if (nx < 0 || ny < 0 || nx >= n || ny >= n) continue;
-        const nc = ny * n + nx;
-        if (!buiten[nc] && this.eigen[nc] !== id) { buiten[nc] = 1; rij.push(nc); }
-      }
+    this.landVersie++;
+    for (const i of geraakt) { const q = this.spelers[i]; if (!this.vriendelijkTussen(p, q)) this.af(q, p); }
+    this.telLand();
+    for (const q of this.spelers) if (q !== p && q.levend && q.cellen === 0 && !this.vriendelijkTussen(p, q)) this.af(q, p);
+    this.telLand();
+    if (nieuw > 0) {
+      this.zweef.push({ x: p.x, y: p.y, t: "+" + Math.max(0.1, Math.round((nieuw / N) * 1000) / 10) + "%", l: 1, k: p.kleur });
+      if (p.mens) geluid.kassa();
     }
-    const geraakt = new Set<number>();
-    let nieuw = 0;
-    for (let c = 0; c < n * n; c++) {
-      if (buiten[c] || this.eigen[c] === id) continue;
-      // Vriendelijke vogels pakken geen land van het kind af.
-      if (this.cfg.vriendelijk && !p.mens && this.eigen[c] === 0) continue;
-      this.eigen[c] = id; nieuw++;
-      if (this.spoor[c] >= 0 && this.spoor[c] !== id) geraakt.add(this.spoor[c]);
-      for (const q of this.spelers) if (q.levend && q.id !== id && q.y * n + q.x === c) geraakt.add(q.id);
-    }
-    for (const qid of geraakt) {
-      const q = this.spelers[qid];
-      if (this.cfg.vriendelijk && (q.mens || p.mens)) continue;
-      this.af(q, p);
-    }
-    if (p.mens) { if (nieuw > 0 || p.spoor.length === 0) geluid.kassa(); }
-    this.tel();
   }
-  vrij(p: Speler, x: number, y: number, d: Dir) {
-    const n = this.n;
-    if (x < 0 || y < 0 || x >= n || y >= n) return false;
-    if (terug(d, p.dir) && p.spoor.length > 0) return false;
-    const s = this.spoor[y * n + x];
-    if (s === p.id) return false;
-    if (s >= 0 && this.cfg.vriendelijk && this.spelers[s].mens) return false;
-    return true;
-  }
-  // Kortste weg (BFS) naar een cel die aan een voorwaarde voldoet; geeft de eerste richting terug.
-  zoek(p: Speler, doel: (c: number) => boolean, max = 400): Dir | null {
-    const n = this.n, start = p.y * n + p.x;
-    const eerste = new Int16Array(n * n).fill(-1);
-    const gezien = new Uint8Array(n * n); gezien[start] = 1;
-    let rij = [start], stappen = 0;
-    while (rij.length && stappen < max) {
-      const volgende: number[] = [];
-      for (const c of rij) {
-        const x = c % n, y = (c - x) / n;
-        for (let k = 0; k < 4; k++) {
-          const d = DIRS[k], nx = x + d[0], ny = y + d[1];
-          if (c === start ? !this.vrij(p, nx, ny, d) : nx < 0 || ny < 0 || nx >= n || ny >= n || this.spoor[ny * n + nx] === p.id) continue;
-          const nc = ny * n + nx;
-          if (gezien[nc]) continue;
-          gezien[nc] = 1; eerste[nc] = c === start ? k : eerste[c];
-          if (doel(nc)) return DIRS[eerste[nc]];
-          volgende.push(nc); stappen++;
-        }
-      }
-      rij = volgende;
+  stapCel(p: Speler, c: number) {
+    if (!p.levend) return;
+    const s = this.spoor[c];
+    if (s) {
+      const q = this.spelers[s - 1];
+      if (q === p) {
+        if (p.pad.lastIndexOf(c) >= p.pad.length - 3) return;
+        if (!(p.mens && !this.cfg.dodelijk)) { this.af(p, null); return; } // jonge kinderen mogen over hun eigen lijn
+      } else if (!this.vriendelijkTussen(p, q)) this.af(q, p);
     }
-    return null;
+    if (this.land[c] === p.k) { p.thuis = c; if (p.pad.length) this.verover(p); }
+    else if (this.spoor[c] === 0) { this.spoor[c] = p.k; p.pad.push(c); }
+  }
+  beweeg(p: Speler, dt: number) {
+    if (!p.levend || p.stil) return;
+    const G = this.G;
+    const d = hoekVerschil(p.hoek, p.doel), m = DRAAI * dt;
+    p.hoek += Math.abs(d) < m ? d : Math.sign(d) * m;
+    let nx = p.x + Math.cos(p.hoek) * p.snel * dt, ny = p.y + Math.sin(p.hoek) * p.snel * dt;
+    // tegen de rand: langs de rand glijden
+    if (nx < 0.5 || nx > G - 0.5) { nx = Math.max(0.5, Math.min(G - 0.5, nx)); const s = Math.sin(p.doel) || Math.sin(p.hoek) || 1; p.hoek = s >= 0 ? Math.PI / 2 : -Math.PI / 2; }
+    if (ny < 0.5 || ny > G - 0.5) { ny = Math.max(0.5, Math.min(G - 0.5, ny)); const s = Math.cos(p.doel) || Math.cos(p.hoek) || 1; p.hoek = s >= 0 ? 0 : Math.PI; }
+    p.x = nx; p.y = ny;
+    const cx = Math.floor(nx), cy = Math.floor(ny), ox = p.cel % G, oy = Math.floor(p.cel / G);
+    if (cx === ox && cy === oy) return;
+    const voor = p.cel;
+    if (cx !== ox && cy !== oy) { this.stapCel(p, oy * G + cx); if (!p.levend || p.cel !== voor) return; }
+    p.cel = cy * G + cx; this.stapCel(p, p.cel);
+  }
+
+  /* ---------- computerspelers ---------- */
+  bfs(p: Speler) {
+    const G = this.G, N = G * G, afstand = this.afstand, vorige = this.vorige, rij = this.rij;
+    afstand.fill(-1); let kop = 0, staart = 0; afstand[p.cel] = 0; vorige[p.cel] = -1; rij[staart++] = p.cel;
+    while (kop < staart) {
+      const c = rij[kop++], x = c % G, d = afstand[c] + 1;
+      const buur = (n: number) => { if (afstand[n] < 0 && this.spoor[n] !== p.k) { afstand[n] = d; vorige[n] = c; rij[staart++] = n; } };
+      if (x > 0) buur(c - 1); if (x < G - 1) buur(c + 1); if (c >= G) buur(c - G); if (c < N - G) buur(c + G);
+    }
+  }
+  padNaar(doel: number) { const pad: number[] = []; let c = doel; while (c >= 0 && pad.length < 400) { pad.push(c); c = this.vorige[c]; } return pad.reverse(); }
+  stuurNaarCel(p: Speler, c: number) { p.doel = Math.atan2(Math.floor(c / this.G) + 0.5 - p.y, (c % this.G) + 0.5 - p.x); }
+  maakPlan(p: Speler) {
+    const G = this.G, L = BOTS[this.cfg.bot]; let best: Punt[] | null = null, bs = -1e9;
+    // Groot genoeg (jonge kinderen): binnen het eigen land rondrijden, zodat er genoeg over blijft.
+    if (this.procent(p) >= this.cfg.aiMax) {
+      for (let t = 0; t < 30; t++) { const c = ri(0, G * G - 1); if (this.land[c] === p.k) { p.plan = { punten: [[(c % G) + 0.5, Math.floor(c / G) + 0.5]], i: 0 }; return; } }
+    }
+    for (let t = 0; t < 10; t++) {
+      const a = ri(0, 7) * Math.PI / 4 + (L.slim < 0.5 ? rnd(-0.3, 0.3) : 0), dx = Math.cos(a), dy = Math.sin(a);
+      let x = p.x, y = p.y, k = 0;
+      while (k < G && x > 1 && y > 1 && x < G - 1 && y < G - 1 && this.land[Math.floor(y) * G + Math.floor(x)] === p.k) { x += dx; y += dy; k++; }
+      const l1 = ri(L.l1[0], L.l1[1]), l2 = ri(L.l2[0], L.l2[1]) * (Math.random() < 0.5 ? 1 : -1);
+      const A: Punt = [x + dx * l1, y + dy * l1], B: Punt = [A[0] - dy * l2, A[1] + dx * l2], C: Punt = [B[0] - dx * (l1 + 2), B[1] - dy * (l1 + 2)];
+      const binnen = (q: Punt) => q[0] > 1.5 && q[1] > 1.5 && q[0] < G - 1.5 && q[1] < G - 1.5;
+      if (!binnen(A) || !binnen(B)) continue;
+      let s = Math.random() * 4;
+      if (L.slim) {
+        const x0 = Math.floor(Math.max(0, Math.min(x, A[0], B[0], C[0]))), x1 = Math.floor(Math.min(G - 1, Math.max(x, A[0], B[0], C[0])));
+        const y0 = Math.floor(Math.max(0, Math.min(y, A[1], B[1], C[1]))), y1 = Math.floor(Math.min(G - 1, Math.max(y, A[1], B[1], C[1])));
+        for (let yy = y0; yy <= y1; yy += 2) for (let xx = x0; xx <= x1; xx += 2) { const v = this.land[yy * G + xx]; if (v !== p.k) s += v ? 2 * L.slim : 1; else s -= 1; }
+        for (const q of this.spelers) if (q !== p && q.levend) { const dq = Math.min(Math.hypot(q.x - A[0], q.y - A[1]), Math.hypot(q.x - B[0], q.y - B[1])); if (dq < 8) s -= (8 - dq) * 3 * L.slim; }
+      }
+      if (s > bs) { bs = s; best = [A, B, C]; }
+    }
+    p.plan = best ? { punten: best, i: 0 } : null;
   }
   denk(p: Speler) {
-    const n = this.n, cfg = this.cfg, mens = this.spelers[0];
-    const opLand = this.eigen[p.y * n + p.x] === p.id;
-    // Slimme vogels gaan op jacht naar jouw lijn als die dichtbij is.
-    if (cfg.agressief && mens.spoor.length > 2 && !cfg.vriendelijk) {
-      const dichtbij = mens.spoor.some((c) => Math.abs((c % n) - p.x) + Math.abs(Math.floor(c / n) - p.y) <= 6);
-      if (dichtbij && p.spoor.length < 10) {
-        const d = this.zoek(p, (c) => this.spoor[c] === 0, 120);
-        if (d) { p.dir = d; p.plan = []; return; }
+    const G = this.G, L = BOTS[this.cfg.bot];
+    this.bfs(p);
+    let thuis = -1, thuisD = 1e9;
+    if (p.pad.length) {
+      for (let i = 0; i < G * G; i++) if (this.land[i] === p.k && this.afstand[i] >= 0 && this.afstand[i] < thuisD) { thuisD = this.afstand[i]; thuis = i; }
+      if (thuis < 0) { p.modus = "paniek"; return; }
+      // gevaar: hoe snel kan een ander bij mijn lijn?
+      if (Math.random() < L.kijk) {
+        let dichtst = 1e9;
+        for (const q of this.spelers) {
+          if (q === p || !q.levend || this.vriendelijkTussen(p, q)) continue;
+          for (let j = 0; j < p.pad.length; j += 2) { const c = p.pad[j]; dichtst = Math.min(dichtst, Math.abs(q.x - ((c % G) + 0.5)) + Math.abs(q.y - (Math.floor(c / G) + 0.5))); }
+        }
+        if (dichtst < (thuisD + 2) * L.marge) p.modus = "terug";
+      }
+      if (p.pad.length > L.maxSpoor) p.modus = "terug";
+    }
+    // jagen op de lijn van een ander (alleen de slimme vogels voor de oudere kinderen)
+    if (this.cfg.jacht && L.jacht && p.modus !== "terug") {
+      let doel = -1, dd = 1e9;
+      for (const q of this.spelers) {
+        if (q === p || !q.levend || !q.pad.length) continue;
+        const qThuis = Math.hypot(q.x - ((q.pad[0] % G) + 0.5), q.y - (Math.floor(q.pad[0] / G) + 0.5)) + 1;
+        for (const c of q.pad) { const a = this.afstand[c]; if (a >= 0 && a < L.jacht && a < dd && a < qThuis * (1 + L.slim * 0.5) + 2) { dd = a; doel = c; } }
+      }
+      if (doel >= 0) { const pad = this.padNaar(doel); this.stuurNaarCel(p, pad[Math.min(1, pad.length - 1)]); p.modus = "jacht"; return; }
+      if (p.modus === "jacht") p.modus = p.pad.length ? "terug" : "plan";
+    }
+    if (p.modus === "terug" || p.modus === "paniek") {
+      if (!p.pad.length) { p.modus = "plan"; p.plan = null; }
+      else if (thuis >= 0) {
+        const pad = this.padNaar(thuis); let st = pad[Math.min(1, pad.length - 1)];
+        if (pad.length > 2) { const c2 = pad[2]; if (![c2 - 1, c2 + 1, c2 - G, c2 + G].some((n) => this.spoor[n] === p.k)) st = c2; }
+        this.stuurNaarCel(p, st); return;
       }
     }
-    // Jonge kinderen: de vogels worden niet te groot, zodat er genoeg land overblijft.
-    if (opLand && p.plan.length === 0 && this.procent(p) < cfg.aiMax) {
-      const opties = DIRS.filter((d) => {
-        const x = p.x + d[0] * 3, y = p.y + d[1] * 3;
-        return x >= 0 && y >= 0 && x < n && y < n && this.eigen[y * n + x] !== p.id && this.vrij(p, p.x + d[0], p.y + d[1], d);
-      });
-      if (opties.length && Math.random() < 0.85) {
-        const d0 = opties[Math.floor(Math.random() * opties.length)];
-        const draai = Math.random() < 0.5 ? 1 : -1;
-        const d1: Dir = [-d0[1] * draai, d0[0] * draai];
-        const a = 2 + Math.floor(Math.random() * cfg.plan), b = 2 + Math.floor(Math.random() * cfg.plan);
-        p.plan = [...Array(a).fill(d0), ...Array(b).fill(d1), ...Array(a).fill([-d0[0], -d0[1]])];
-      }
-    }
-    while (p.plan.length) {
-      const d = p.plan[0];
-      if (this.vrij(p, p.x + d[0], p.y + d[1], d)) { p.dir = d; p.plan.shift(); return; }
-      p.plan = [];
-    }
-    if (!opLand || p.spoor.length > 0) {
-      const d = this.zoek(p, (c) => this.eigen[c] === p.id);
-      if (d) { p.dir = d; return; }
-    }
-    // Rondrijden over eigen land
-    let kan = DIRS.filter((d) => this.vrij(p, p.x + d[0], p.y + d[1], d) && !terug(d, p.dir));
-    if (this.procent(p) >= cfg.aiMax) { // groot genoeg: binnen het eigen land blijven
-      const binnen = kan.filter((d) => this.eigen[(p.y + d[1]) * n + p.x + d[0]] === p.id);
-      kan = binnen.length ? binnen : DIRS.filter((d) => this.vrij(p, p.x + d[0], p.y + d[1], d) && this.eigen[(p.y + d[1]) * n + p.x + d[0]] === p.id);
-    }
-    if (p.dir && kan.some((d) => zelfde(d, p.dir)) && Math.random() < 0.7) return;
-    if (kan.length) p.dir = kan[Math.floor(Math.random() * kan.length)];
+    if (!p.pad.length && (!p.plan || p.plan.i >= p.plan.punten.length)) { this.maakPlan(p); p.modus = "plan"; }
+    if (p.plan && p.plan.i < p.plan.punten.length) {
+      const [wx, wy] = p.plan.punten[p.plan.i];
+      if (Math.hypot(wx - p.x, wy - p.y) < 1) p.plan.i++;
+      const q = p.plan.punten[Math.min(p.plan.i, p.plan.punten.length - 1)];
+      p.doel = Math.atan2(q[1] - p.y, q[0] - p.x) + (L.slim < 0.5 ? rnd(-0.15, 0.15) : 0);
+    } else if (p.pad.length) p.modus = "terug";
   }
-  beweeg(p: Speler) {
-    const n = this.n;
-    if (p.mens) {
-      if (p.wil && !(terug(p.wil, p.dir) && p.spoor.length > 0)) p.dir = p.wil;
-      if (!p.dir) return;
-    } else this.denk(p);
-    const d = p.dir!;
-    const nx = p.x + d[0], ny = p.y + d[1];
-    if (nx < 0 || ny < 0 || nx >= n || ny >= n) { p.px = p.x; p.py = p.y; if (!p.mens) p.plan = []; return; }
-    const i = ny * n + nx, s = this.spoor[i];
-    p.px = p.x; p.py = p.y;
-    if (s === p.id) {
-      if (this.cfg.dodelijk || !p.mens) { this.af(p); return; }
-    } else if (s >= 0) {
-      const q = this.spelers[s];
-      if (!(this.cfg.vriendelijk && (q.mens || p.mens))) this.af(q, p);
-    }
-    p.x = nx; p.y = ny;
-    if (this.eigen[i] === p.id) {
-      p.thuis = i;
-      if (p.spoor.length) this.vang(p);
-    } else if (this.spoor[i] !== p.id) {
-      this.spoor[i] = p.id; p.spoor.push(i);
-    }
+  botStap(p: Speler, dt: number) {
+    const G = this.G;
+    p.denkT -= dt;
+    // vlak voor je eigen lijn? meteen opnieuw nadenken
+    const vx = p.x + Math.cos(p.hoek) * 1.1, vy = p.y + Math.sin(p.hoek) * 1.1;
+    const voor = vx >= 0 && vy >= 0 && vx < G && vy < G ? Math.floor(vy) * G + Math.floor(vx) : -1;
+    if (voor >= 0 && voor !== p.cel && this.spoor[voor] === p.k) { p.modus = "terug"; p.denkT = 0; }
+    if (p.denkT <= 0) { p.denkT = BOTS[this.cfg.bot].react * rnd(0.7, 1.3); this.denk(p); }
   }
-  update(dt: number) {
+
+  /* ---------- spelverloop ---------- */
+  sim(dt: number) {
     this.tijd += dt;
-    this.flits = Math.max(0, this.flits - dt);
     for (const p of this.spelers) {
-      if (this.klaar) return;
       if (!p.levend) {
         p.wacht -= dt;
-        if (p.wacht <= 0 && !p.mens) { const plek = this.vrijePlek(); if (plek) { this.plaats(p, plek[0], plek[1]); this.tel(); } else p.wacht = 2; }
+        if (p.wacht <= 0 && !p.mens) { const [cx, cy] = this.vrijePlek(); this.plaats(p, cx, cy); p.hoek = p.doel = Math.atan2(this.G / 2 - p.y, this.G / 2 - p.x); this.telLand(); }
         continue;
       }
-      p.acc += dt;
-      while (p.acc >= p.stap && p.levend && !this.klaar) { p.acc -= p.stap; this.beweeg(p); }
+      if (!p.mens) this.botStap(p, dt);
     }
-    const mens = this.spelers[0];
-    if (this.procent(mens) >= this.cfg.doel) this.einde(true);
+    for (const p of this.spelers) { this.beweeg(p, dt); if (this.klaar) return; }
+    this.telLand();
+    if (this.procent(this.spelers[0]) >= this.cfg.doel) this.einde(true);
     else if (this.cfg.tijd && this.tijd >= this.cfg.tijd) this.einde(false);
   }
   stap(ctx: CanvasRenderingContext2D, w: number, h: number, dt: number) {
-    if (!this.klaar) this.update(dt);
-    this.teken(ctx, w, h);
+    this.flits = Math.max(0, this.flits - dt);
+    if (this.tip > 0 && !this.spelers[0].stil) this.tip -= dt;
+    if (!this.klaar) { const n = Math.max(1, Math.ceil(dt / (1 / 60))); for (let i = 0; i < n && !this.klaar; i++) this.sim(dt / n); }
+    this.teken(ctx, w, h, dt);
   }
-  teken(ctx: CanvasRenderingContext2D, w: number, h: number) {
-    const n = this.n, s = this.stoer, top = 48;
-    const cel = Math.floor(Math.min(w - 16, h - top - 8) / n);
-    const ox = Math.floor((w - cel * n) / 2), oy = top + Math.floor((h - top - cel * n) / 2);
-    ctx.fillStyle = s ? "#0f1520" : "#eaf4f8"; ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = s ? "#18202e" : "#fbf8f2"; ctx.fillRect(ox, oy, cel * n, cel * n);
-    // raster
-    ctx.strokeStyle = s ? "rgba(255,255,255,.04)" : "rgba(29,36,48,.05)"; ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (let i = 0; i <= n; i++) { ctx.moveTo(ox + i * cel, oy); ctx.lineTo(ox + i * cel, oy + n * cel); ctx.moveTo(ox, oy + i * cel); ctx.lineTo(ox + n * cel, oy + i * cel); }
-    ctx.stroke();
-    for (let c = 0; c < n * n; c++) {
-      const e = this.eigen[c], sp = this.spoor[c];
-      if (e < 0 && sp < 0) continue;
-      const x = ox + (c % n) * cel, y = oy + Math.floor(c / n) * cel;
-      if (e >= 0) { ctx.fillStyle = this.spelers[e].land; ctx.fillRect(x, y, cel, cel); }
-      if (sp >= 0) { ctx.fillStyle = this.spelers[sp].spoorKleur; ctx.fillRect(x + cel * 0.2, y + cel * 0.2, cel * 0.6, cel * 0.6); }
+
+  /* ---------- tekenen ---------- */
+  tekenMini() {
+    const G = this.G, mini = this.mini;
+    if (this.miniVersie === this.landVersie && mini.width === G) return;
+    this.miniVersie = this.landVersie;
+    mini.width = mini.height = G;
+    const mg = mini.getContext("2d")!, im = mg.createImageData(G, G), kl = this.spelers.map((p) => rgb(p.kleur));
+    for (let i = 0; i < G * G; i++) {
+      const v = this.land[i], o = i * 4;
+      const [r, g, b] = v ? kl[v - 1] : [236, 243, 252];
+      im.data[o] = r; im.data[o + 1] = g; im.data[o + 2] = b; im.data[o + 3] = 255;
     }
-    // spelers
+    mg.putImageData(im, 0, 0);
+  }
+  teken(g: CanvasRenderingContext2D, W: number, H: number, dt: number) {
+    const G = this.G, land = this.land, ik = this.spelers[0];
+    const cs = Math.max(14, Math.min(42, Math.min(W, H) / this.cfg.zicht));
+    if (ik.levend) { this.cam.x += (ik.x - this.cam.x) * Math.min(1, dt * 6); this.cam.y += (ik.y - this.cam.y) * Math.min(1, dt * 6); }
+    // achtergrond buiten het veld
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#2a4fb8"); bg.addColorStop(1, "#16307a");
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    const ox = W / 2 - this.cam.x * cs, oy = H / 2 - this.cam.y * cs;
+    g.fillStyle = "rgba(255,255,255,.07)";
+    for (let y = ((oy % 40) + 40) % 40 - 40; y < H; y += 40) for (let x = ((ox % 40) + 40) % 40 - 40; x < W; x += 40) { g.beginPath(); g.arc(x, y, 2.2, 0, 7); g.fill(); }
+    // veld met witte rand
+    g.fillStyle = "rgba(0,0,0,.25)"; g.fillRect(ox - 6, oy + 2, G * cs + 12, G * cs + 12);
+    g.fillStyle = "#fff"; g.fillRect(ox - 6, oy - 6, G * cs + 12, G * cs + 12);
+    const x0 = Math.max(0, Math.floor(-ox / cs)), x1 = Math.min(G - 1, Math.ceil((W - ox) / cs));
+    const y0 = Math.max(0, Math.floor(-oy / cs)), y1 = Math.min(G - 1, Math.ceil((H - oy) / cs));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { g.fillStyle = (x + y) & 1 ? "#eef4fc" : "#e5eefa"; g.fillRect(ox + x * cs, oy + y * cs, cs + 0.5, cs + 0.5); }
+    // land: verhoogde tegels met een donkere zijkant en een glanzende bovenkant
+    const zij = cs * 0.28, kleur = this.spelers.map((p) => p.kleur), donker = this.spelers.map((p) => licht(p.kleur, -0.28)), glans = this.spelers.map((p) => licht(p.kleur, 0.18));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const v = land[y * G + x]; if (!v) continue;
+      if (y === G - 1 || land[(y + 1) * G + x] !== v) { g.fillStyle = donker[v - 1]; g.fillRect(ox + x * cs, oy + (y + 1) * cs - zij * 0.2, cs + 0.5, zij); }
+    }
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const v = land[y * G + x]; if (!v) continue;
+      g.fillStyle = kleur[v - 1]; g.fillRect(ox + x * cs, oy + y * cs - zij * 0.2, cs + 0.5, cs + 0.5);
+      if (y === 0 || land[(y - 1) * G + x] !== v) { g.fillStyle = glans[v - 1]; g.fillRect(ox + x * cs, oy + y * cs - zij * 0.2, cs + 0.5, cs * 0.18); }
+    }
+    // lijnen: halfdoorzichtig met witte streepjes
+    g.lineCap = "round"; g.lineJoin = "round";
+    for (const p of this.spelers) {
+      if (!p.levend || !p.pad.length) continue;
+      g.beginPath();
+      p.pad.forEach((c, i) => { const px = ox + ((c % G) + 0.5) * cs, py = oy + (Math.floor(c / G) + 0.5) * cs; if (i) g.lineTo(px, py); else g.moveTo(px, py); });
+      g.lineTo(ox + p.x * cs, oy + p.y * cs);
+      g.strokeStyle = p.kleur; g.globalAlpha = 0.55; g.lineWidth = cs * 0.62; g.stroke(); g.globalAlpha = 1;
+      g.strokeStyle = "rgba(255,255,255,.6)"; g.lineWidth = cs * 0.14; g.setLineDash([cs * 0.3, cs * 0.35]); g.stroke(); g.setLineDash([]);
+    }
+    // blokjes met oogjes die vooruit kijken
     for (const p of this.spelers) {
       if (!p.levend) continue;
-      const f = p.dir ? Math.min(1, p.acc / p.stap) : 1;
-      const x = ox + (p.px + (p.x - p.px) * f + 0.5) * cel, y = oy + (p.py + (p.y - p.py) * f + 0.5) * cel;
-      const r = cel * 0.72;
-      if (s) { ctx.shadowColor = p.kleur; ctx.shadowBlur = 14; }
-      ctx.fillStyle = p.kleur; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
-      ctx.font = `${Math.round(r * 1.2)}px system-ui`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(p.icoon, x, y + 1);
+      const px = ox + p.x * cs, py = oy + p.y * cs, r = cs * 0.62;
+      if (px < -60 || py < -60 || px > W + 60 || py > H + 60) continue;
+      g.save(); g.translate(px, py);
+      g.fillStyle = "rgba(0,0,0,.25)"; g.beginPath(); g.ellipse(0, r * 0.55, r * 0.95, r * 0.45, 0, 0, 7); g.fill();
+      g.rotate(p.hoek);
+      const gr = g.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r * 1.1); gr.addColorStop(0, licht(p.kleur, 0.45)); gr.addColorStop(1, licht(p.kleur, -0.15));
+      g.fillStyle = gr; g.strokeStyle = "#fff"; g.lineWidth = Math.max(2, cs * 0.1);
+      g.beginPath(); g.roundRect(-r, -r, r * 2, r * 2, r * 0.45); g.fill(); g.stroke();
+      for (const s of [-1, 1]) {
+        g.fillStyle = "#fff"; g.beginPath(); g.arc(r * 0.3, s * r * 0.36, r * 0.27, 0, 7); g.fill();
+        g.fillStyle = "#1d2340"; g.beginPath(); g.arc(r * 0.4, s * r * 0.36, r * 0.13, 0, 7); g.fill();
+      }
+      g.restore();
+      g.font = `800 ${Math.max(11, cs * 0.48)}px ${LETTER}`; const tw = g.measureText(p.naam).width;
+      g.fillStyle = "rgba(16,32,90,.7)"; g.beginPath(); g.roundRect(px - tw / 2 - 6, py - r - cs * 0.95, tw + 12, cs * 0.7, 8); g.fill();
+      g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(p.naam, px, py - r - cs * 0.6);
     }
-    if (this.flits > 0) { ctx.fillStyle = `rgba(224,82,63,${this.flits * 0.4})`; ctx.fillRect(ox, oy, cel * n, cel * n); }
-    // bovenbalk
-    ctx.textBaseline = "middle"; ctx.textAlign = "left";
-    const mens = this.spelers[0], pr = this.procent(mens);
-    const bx = 12, bw = Math.min(260, w * 0.45);
-    ctx.fillStyle = s ? "#2d3a50" : "#e4ded6"; ctx.beginPath(); ctx.roundRect(bx, 14, bw, 20, 10); ctx.fill();
-    ctx.fillStyle = mens.kleur; ctx.beginPath(); ctx.roundRect(bx, 14, Math.max(10, bw * Math.min(1, pr / this.cfg.doel)), 20, 10); ctx.fill();
-    ctx.fillStyle = s ? "#e9eef6" : "#1d2430"; ctx.font = "800 15px system-ui";
-    ctx.fillText(this.band === "3-5" ? "🙂" : `🙂 ${Math.floor(pr)}% / ${this.cfg.doel}%`, bx + 8, 24);
-    let x = bx + bw + 14;
-    ctx.font = "700 14px system-ui";
-    for (const p of this.spelers.slice(1)) {
-      ctx.fillStyle = p.kleur; ctx.fillText(`${p.icoon} ${p.levend ? Math.floor(this.procent(p)) + "%" : "💤"}`, x, 24);
-      x += 70;
+    // deeltjes en zwevende procenten
+    this.deeltjes = this.deeltjes.filter((d) => (d.l -= dt * 1.2) > 0);
+    for (const d of this.deeltjes) { d.x += d.vx * dt; d.y += d.vy * dt; d.vx *= 0.96; d.vy *= 0.96; g.globalAlpha = d.l; g.fillStyle = d.k; g.fillRect(ox + d.x * cs - cs * 0.2, oy + d.y * cs - cs * 0.2, cs * 0.4, cs * 0.4); }
+    this.zweef = this.zweef.filter((t) => (t.l -= dt * 0.7) > 0);
+    for (const t of this.zweef) {
+      g.globalAlpha = Math.min(1, t.l * 2); g.font = `800 ${cs * 0.9}px ${LETTER}`; g.textAlign = "center"; g.lineWidth = 4; g.strokeStyle = "#fff";
+      const ty = oy + (t.y - (1 - t.l) * 2.5) * cs - cs; g.strokeText(t.t, ox + t.x * cs, ty); g.fillStyle = t.k; g.fillText(t.t, ox + t.x * cs, ty);
     }
-    if (this.cfg.tijd) {
-      const rest = Math.max(0, Math.ceil(this.cfg.tijd - this.tijd));
-      ctx.textAlign = "right"; ctx.font = "800 18px system-ui";
-      ctx.fillStyle = rest <= 20 ? "#e0523f" : s ? "#e9eef6" : "#1d2430";
-      ctx.fillText(`⏱ ${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, "0")}`, w - 12, 24);
+    g.globalAlpha = 1;
+    if (this.flits > 0) { g.fillStyle = `rgba(224,82,63,${this.flits * 0.4})`; g.fillRect(0, 0, W, H); }
+    // joystick onder de vinger
+    const j = this.joy;
+    if (j) {
+      g.fillStyle = "rgba(16,32,90,.18)"; g.beginPath(); g.arc(j.bx, j.by, JOY, 0, 7); g.fill();
+      g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = 3; g.stroke();
+      g.fillStyle = "rgba(255,255,255,.9)"; g.beginPath(); g.arc(j.nx, j.ny, 20, 0, 7); g.fill();
+      g.strokeStyle = ik.kleur; g.lineWidth = 4; g.stroke();
     }
-    ctx.textBaseline = "alphabetic";
+    // kaartje rechtsboven
+    this.tekenMini();
+    const ms = Math.min(130, Math.max(76, Math.min(W, H) * 0.22)), mx = W - ms - 10, my = 10;
+    g.fillStyle = "rgba(16,32,90,.55)"; g.fillRect(mx - 4, my - 4, ms + 8, ms + 8);
+    g.imageSmoothingEnabled = false; g.drawImage(this.mini, mx, my, ms, ms); g.imageSmoothingEnabled = true;
+    for (const p of this.spelers) if (p.levend) { g.fillStyle = p.mens ? "#fff" : "#1d2340"; g.beginPath(); g.arc(mx + (p.x / G) * ms, my + (p.y / G) * ms, p.mens ? 3.5 : 2.5, 0, 7); g.fill(); }
+    // ranglijst linksboven
+    const kleuter = this.band === "3-5";
+    const lijst = [...this.spelers].sort((a, b) => b.cellen - a.cellen);
+    const fs = Math.max(12, Math.min(16, H / 32)), rh = fs + 8, bw = Math.min(170, Math.max(120, W * 0.3));
+    lijst.forEach((p, i) => {
+      const y = 10 + i * (rh + 3), pr = this.procent(p), w = Math.max(rh, bw * Math.min(1, pr / 50 + 0.25));
+      g.fillStyle = "rgba(16,32,90,.55)"; g.fillRect(10, y, bw, rh);
+      g.fillStyle = p.kleur; g.globalAlpha = p.levend ? 1 : 0.45; g.fillRect(10, y, w, rh); g.globalAlpha = 1;
+      g.fillStyle = "#fff"; g.font = `800 ${fs}px ${LETTER}`; g.textAlign = "left"; g.textBaseline = "middle";
+      g.save(); g.beginPath(); g.rect(10, y, bw - (kleuter ? 6 : 48), rh); g.clip(); g.fillText(`${i + 1}. ${p.naam}`, 16, y + rh / 2 + 1); g.restore();
+      if (!kleuter) { g.textAlign = "right"; g.fillText(`${Math.floor(pr)}%`, 10 + bw - 6, y + rh / 2 + 1); }
+    });
+    // onderaan: hoe ver ben je met je doel, en de klok
+    const pr = this.procent(ik), dw = Math.min(300, W * 0.6), dh = 30, dx = (W - dw) / 2, dy = H - dh - 12;
+    g.fillStyle = "rgba(16,32,90,.6)"; g.beginPath(); g.roundRect(dx, dy, dw, dh, dh / 2); g.fill();
+    g.fillStyle = ik.kleur; g.beginPath(); g.roundRect(dx + 3, dy + 3, Math.max(dh - 6, (dw - 6) * Math.min(1, pr / this.cfg.doel)), dh - 6, (dh - 6) / 2); g.fill();
+    g.fillStyle = "#fff"; g.font = `800 15px ${LETTER}`; g.textAlign = "center"; g.textBaseline = "middle";
+    let label = kleuter ? "🎯" : `🎯 ${Math.floor(pr)}% / ${this.cfg.doel}%`;
+    if (this.cfg.tijd) { const rest = Math.max(0, Math.ceil(this.cfg.tijd - this.tijd)); label += `   ⏱ ${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, "0")}`; }
+    g.fillText(label, W / 2, dy + dh / 2 + 1);
+    // uitleg tot het kind gaat sturen
+    if (this.tip > 0) {
+      g.globalAlpha = Math.min(1, this.tip * 2);
+      const tekst = ui("ui.kind.games.actie.landjepik.sleep_om_te_sturen");
+      g.font = `800 ${Math.max(14, Math.min(18, W / 30))}px ${LETTER}`; const tw = g.measureText(tekst).width;
+      g.fillStyle = "rgba(16,32,90,.8)"; g.beginPath(); g.roundRect(W / 2 - tw / 2 - 14, dy - 48, tw + 28, 36, 14); g.fill();
+      g.fillStyle = "#fff"; g.fillText(tekst, W / 2, dy - 30);
+      g.globalAlpha = 1;
+    }
+    g.textBaseline = "alphabetic";
   }
 }
 
@@ -334,29 +460,27 @@ function Spel({ band, niveau, taal, onEinde }: { band: AgeLevel; niveau: number;
   ref.current ??= new Wereld(cfgVoor(band, niveau), stoer, taal, band, onEinde);
   const w = ref.current;
   if (import.meta.env.DEV) (window as unknown as { nmSpel: Wereld }).nmSpel = w; // voor tests
-  const veeg = useRef<{ x: number; y: number } | null>(null);
-  const toets: Record<string, Dir> = { ArrowRight: [1, 0], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowUp: [0, -1], d: [1, 0], s: [0, 1], a: [-1, 0], w: [0, -1] };
-  useToetsen((k) => { if (toets[k]) w.stuur(toets[k]); });
+  // Toetsenbord: pijltjes of WASD, ook schuin (twee tegelijk).
+  const toetsen = useRef(new Set<string>());
+  const richting = () => {
+    const t = toetsen.current, x = (t.has("ArrowRight") || t.has("d") ? 1 : 0) - (t.has("ArrowLeft") || t.has("a") ? 1 : 0);
+    const y = (t.has("ArrowDown") || t.has("s") ? 1 : 0) - (t.has("ArrowUp") || t.has("w") ? 1 : 0);
+    if (x || y) w.stuur(Math.atan2(y, x));
+  };
+  const geldig = ["ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown", "w", "a", "s", "d"];
+  useToetsen((k) => { if (geldig.includes(k)) { toetsen.current.add(k); richting(); } }, (k) => { toetsen.current.delete(k); });
+  // Joystick: verschijnt waar de vinger neerkomt, overal op het speelveld.
   const beweeg = (x: number, y: number) => {
-    const v = veeg.current;
-    if (!v) return;
-    const dx = x - v.x, dy = y - v.y;
-    if (Math.hypot(dx, dy) < 18) return;
-    w.stuur(Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)]);
-    veeg.current = { x, y };
+    const j = w.joy; if (!j) return;
+    const dx = x - j.bx, dy = y - j.by, d = Math.hypot(dx, dy);
+    if (d > 10) w.stuur(Math.atan2(dy, dx));
+    if (d > JOY) { j.bx = x - (dx / d) * JOY; j.by = y - (dy / d) * JOY; }
+    j.nx = x; j.ny = y;
   };
   return (
-    <>
-      <SpelDoek className={stoer ? "ac-stoer" : ""} label={ui("ui.kind.games.actie.landjepik.landjepik_veeg_of_gebruik_de")}
-        stap={(ctx, cw, ch, dt) => w.stap(ctx, cw, ch, dt)}
-        onDown={(x, y) => { veeg.current = { x, y }; }} onMove={beweeg} onUp={() => { veeg.current = null; }} />
-      <div className="ac-pijlen" role="group" aria-label={ui("ui.kind.games.actie.landjepik.sturen")}>
-        <button className="op secondary" aria-label={ui("ui.kind.games.actie.landjepik.omhoog")} onPointerDown={() => w.stuur([0, -1])}>⬆️</button>
-        <button className="li secondary" aria-label={ui("ui.kind.games.actie.landjepik.links")} onPointerDown={() => w.stuur([-1, 0])}>⬅️</button>
-        <button className="ne secondary" aria-label={ui("ui.kind.games.actie.landjepik.omlaag")} onPointerDown={() => w.stuur([0, 1])}>⬇️</button>
-        <button className="re secondary" aria-label={ui("ui.kind.games.actie.landjepik.rechts")} onPointerDown={() => w.stuur([1, 0])}>➡️</button>
-      </div>
-    </>
+    <SpelDoek className={`lp-doek ${stoer ? "ac-stoer" : ""}`} label={ui("ui.kind.games.actie.landjepik.landjepik_veeg_of_gebruik_de")}
+      stap={(ctx, cw, ch, dt) => w.stap(ctx, cw, ch, dt)}
+      onDown={(x, y) => { w.joy = { bx: x, by: y, nx: x, ny: y }; }} onMove={beweeg} onUp={() => { w.joy = null; }} />
   );
 }
 
@@ -386,7 +510,7 @@ export default function Landjepik({ memberId, band, lang, onSluit }: { memberId?
   }
   if (!speelt) {
     return <StartScherm titel={ui("ui.kind.games.actie.landjepik.landjepik")} icoon="🟩" vak="landjepik" band={band} taal={taal} niveau={niveau} stoer={stoer} regels={regels}
-      plaatjes={["👆", "🙂", "➰", "🟩"]} voorlezen={T.uitleg} onStart={() => setSpeelt(true)} />;
+      plaatjes={["👆", "🟦", "➰", "🟩"]} voorlezen={T.uitleg} onStart={() => setSpeelt(true)} />;
   }
   return (
     <div className={`ac-speel ${stoer ? "ac-stoer" : ""}`}>
