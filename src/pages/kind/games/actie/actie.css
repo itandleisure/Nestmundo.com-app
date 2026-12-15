@@ -29,6 +29,22 @@
 
 /* Landjepik: groot speelveld, de joystick verschijnt waar je je vinger neerzet */
 .ac-doek.lp-doek { height: min(80vh, 900px); background: #1d3a8a; overflow: hidden; }
+.lp-keuze { display: flex; flex-direction: column; align-items: center; gap: .6rem; margin: 1rem 0 .4rem; }
+.lp-label { font-weight: 700; opacity: .8; }
+.lp-rij { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; align-items: center; }
+.lp-niv, .lp-aantal { min-height: 52px; border-radius: 16px; font-weight: 800; font-size: 1.15rem; padding: .4rem 1.1rem; color: #fff;
+  border: 3px solid transparent; box-shadow: 0 4px 0 rgba(0,0,0,.25); }
+.lp-niv-0 { background: #22a653; } .lp-niv-1 { background: #f08c00; } .lp-niv-2 { background: #e0383e; } .lp-niv-3 { background: #7c4ddb; }
+.lp-aantal { background: #1d2636; min-width: 60px; }
+.lp-niv.gekozen, .lp-aantal.gekozen { border-color: #ffd23f; box-shadow: 0 0 0 3px rgba(255,210,63,.35), 0 4px 0 rgba(0,0,0,.25); }
+.lp-top { text-align: left; margin: .6rem auto 0; max-width: 340px; width: 100%; }
+.lp-top strong { font-size: 1.1rem; }
+.lp-top p { margin: .3rem 0; opacity: .8; }
+.lp-top ol { margin: .3rem 0 0; padding-left: 1.6rem; display: flex; flex-direction: column; gap: .15rem; }
+.lp-top li { padding: .1rem .3rem; border-radius: 8px; }
+.lp-top li b { display: inline-block; min-width: 4.2em; }
+.lp-top li span { opacity: .75; font-size: .92em; }
+.lp-top li.nieuw { background: #ffd23f55; }
 
 /* Stoer ontwerp voor 8-12 jaar */
 .ac-stoer .ac-doek, .ac-doek.ac-stoer { background: #0f1520; }

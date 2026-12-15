@@ -7649,6 +7649,21 @@
     "spel.kristalruil.vier": "4 en línea",
     "spel.kristalruil.hoek": "Esquina",
     "spel.kristalruil.vijf": "5 en línea",
-    "ui.kind.games.actie.landjepik.sleep_om_te_sturen": "Pon el dedo y arrastra para moverte"
+    "ui.kind.games.actie.landjepik.sleep_om_te_sturen": "Pon el dedo y arrastra para moverte",
+    "ui.kind.games.actie.landjepik.computerspelers": "Jugadores del ordenador",
+    "ui.kind.games.actie.landjepik.aantal": "Cantidad",
+    "ui.kind.games.actie.landjepik.niveau_makkelijk": "Fácil",
+    "ui.kind.games.actie.landjepik.niveau_normaal": "Normal",
+    "ui.kind.games.actie.landjepik.niveau_moeilijk": "Difícil",
+    "ui.kind.games.actie.landjepik.niveau_expert": "Experto",
+    "ui.kind.games.actie.landjepik.ronde_winnen": "Después de 3 minutos gana quien tenga más tierra.",
+    "ui.kind.games.actie.landjepik.ronde_af": "¿Te han eliminado? A los 3 segundos empiezas de nuevo con un trocito de tierra.",
+    "ui.kind.games.actie.landjepik.plek": "Puesto {plek} de {n}: {pct}% de tierra.",
+    "ui.kind.games.actie.landjepik.nieuw_record": "¡Nuevo récord!",
+    "ui.kind.games.actie.landjepik.nieuw_top10": "¡Nuevo en tu top 10!",
+    "ui.kind.games.actie.landjepik.top10": "Tu top 10",
+    "ui.kind.games.actie.landjepik.top10_leeg": "Juega una ronda para entrar en tu top 10.",
+    "ui.kind.games.actie.landjepik.bot_merel": "Mirlo",
+    "ui.kind.games.actie.landjepik.bot_specht": "Pájaro carpintero"
   }
 }

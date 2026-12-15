@@ -1,5 +1,5 @@
 import { vertaald, ui, uiv } from "../../../../lib/taalpakket";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import { useGameLevel, type RoundResult } from "../../../../lib/gameLevel";
 import { COMPUTER_SPELERS } from "../spelbasis/shared";
@@ -19,9 +19,27 @@ const BOTS: BotNiv[] = [
   { react: 0.06, l1: [6, 14], l2: [6, 13], marge: 1.8, jacht: 14, maxSpoor: 56, kijk: 1, slim: 1 },
 ];
 
-interface Cfg { G: number; ai: number; snel: number; botSnel: number; doel: number; tijd: number; dodelijk: boolean; vriendelijk: boolean; bot: number; jacht: boolean; aiMax: number; zicht: number }
-function cfgVoor(band: AgeLevel, niveau: number): Cfg {
+interface Cfg { G: number; ai: number; snel: number; botSnel: number; doel: number; tijd: number; dodelijk: boolean; vriendelijk: boolean; bot: number; jacht: boolean; aiMax: number; zicht: number; ronde: boolean }
+// Vanaf 6 jaar kies je zelf: 1, 3 of 5 computerspelers en het niveau. Een ronde duurt 3 minuten;
+// wie dan het meeste land heeft, wint (of eerder, als iemand 60% heeft).
+export interface Keuze { niv: number; aantal: number }
+const AANTALLEN = [1, 3, 5];
+const RONDE = 180, WINST = 60;
+function cfgVoor(band: AgeLevel, niveau: number, keuze?: Keuze): Cfg {
   const k = niveau - 1;
+  if (band !== "3-5" && keuze) {
+    const n = keuze.aantal + 1, niv = keuze.niv;
+    return {
+      G: n <= 2 ? 40 : n <= 4 ? 52 : 62, ai: keuze.aantal, snel: band === "6-7" ? 4.8 : band === "8-9" ? 5.6 : 6.2, botSnel: [4.4, 5.2, 5.8, 6.2][niv],
+      doel: WINST, tijd: RONDE, dodelijk: band !== "6-7", vriendelijk: band === "6-7" && niv === 0, bot: niv, jacht: niv >= 1,
+      aiMax: 100, zicht: band === "6-7" ? 14 : band === "8-9" ? 17 : 19, ronde: true,
+    };
+  }
+  const c = cfgBand(band, k);
+  return { ...c, ronde: false };
+}
+function cfgBand(band: AgeLevel, k: number): Omit<Cfg, "ronde"> {
+  const niveau = k + 1;
   switch (band) {
     case "3-5": return { G: 30, ai: 1, snel: 3.6, botSnel: 3.1, doel: 22 + k * 3, tijd: 0, dodelijk: false, vriendelijk: true, bot: 0, jacht: false, aiMax: 18, zicht: 12 };
     case "6-7": return { G: 36, ai: niveau >= 4 ? 2 : 1, snel: 4.4, botSnel: 3.9 + k * 0.15, doel: 25 + k * 3, tijd: 0, dodelijk: false, vriendelijk: niveau < 3, bot: niveau < 3 ? 0 : 1, jacht: false, aiMax: 22, zicht: 14 };
@@ -36,7 +54,10 @@ const T: Record<string, Tekst> = {
   gewonnen: vertaald("spel.landjepik.gewonnen-wat-een-groot-land"),
 };
 
-const KLEUREN = ["#2f7cf6", "#9b4dea", "#2fbf71", "#ff7a1a"];
+const KLEUREN = ["#2f7cf6", "#9b4dea", "#2fbf71", "#ff7a1a", "#ff5fa2", "#18b6c9"];
+const botNamen = () => [...COMPUTER_SPELERS.map((c) => c.naam), ui("ui.kind.games.actie.landjepik.bot_merel"), ui("ui.kind.games.actie.landjepik.bot_specht")];
+const NIV_SLEUTELS = ["niveau_makkelijk", "niveau_normaal", "niveau_moeilijk", "niveau_expert"];
+const nivNaam = (n: number) => ui(`ui.kind.games.actie.landjepik.${NIV_SLEUTELS[n]}`);
 const DRAAI = 9; // hoe snel een blokje draait (radialen per seconde)
 const JOY = 55; // straal van de joystick in pixels
 const LETTER = 'system-ui, -apple-system, "Segoe UI", sans-serif';
@@ -73,11 +94,11 @@ class Wereld {
     const G = (this.G = cfg.G);
     this.land = new Uint8Array(G * G); this.spoor = new Uint8Array(G * G);
     this.afstand = new Int16Array(G * G); this.vorige = new Int32Array(G * G); this.rij = new Int32Array(G * G);
-    const n = cfg.ai + 1, a0 = Math.PI * 0.75;
+    const n = cfg.ai + 1, a0 = Math.PI * 0.75, namen = botNamen();
     for (let i = 0; i < n; i++) {
       const mens = i === 0;
       const p: Speler = {
-        k: i + 1, naam: mens ? ui("ui.kind.games.actie.landjepik.jij") : COMPUTER_SPELERS[i - 1].naam, kleur: KLEUREN[i], mens,
+        k: i + 1, naam: mens ? ui("ui.kind.games.actie.landjepik.jij") : namen[i - 1], kleur: KLEUREN[i], mens,
         snel: mens ? cfg.snel : cfg.botSnel, x: 0, y: 0, hoek: 0, doel: 0, stil: mens,
         levend: true, wacht: 0, pad: [], cellen: 0, cel: -1, thuis: -1, plan: null, denkT: rnd(0, 0.5), modus: "plan",
       };
@@ -121,6 +142,8 @@ class Wereld {
     this.spelers.forEach((p, i) => (p.cellen = t[i + 1]));
   }
   procent(p: Speler) { return (p.cellen / (this.G * this.G)) * 100; }
+  // Op welke plek staat het kind (1 = het meeste land)?
+  plek() { const ik = this.spelers[0]; return 1 + this.spelers.filter((q) => q !== ik && q.cellen > ik.cellen).length; }
 
   // Joystick of toetsen: de richting waarin het blokje van het kind wil rijden.
   stuur(hoek: number) { const m = this.spelers[0]; m.doel = hoek; if (m.stil) { m.stil = false; m.hoek = hoek; } this.tip = Math.min(this.tip, 0.6); }
@@ -146,6 +169,7 @@ class Wereld {
     p.levend = false; p.wacht = 3;
     for (let i = 0; i < this.land.length; i++) if (this.land[i] === p.k) this.land[i] = 0;
     this.landVersie++;
+    if (p.mens && this.cfg.ronde) { this.oeis++; geluid.oei(); return; } // in een ronde: na 3 tellen opnieuw
     if (p.mens) { this.einde(false); return; }
     if (dader?.mens) geluid.ping();
   }
@@ -309,14 +333,16 @@ class Wereld {
     for (const p of this.spelers) {
       if (!p.levend) {
         p.wacht -= dt;
-        if (p.wacht <= 0 && !p.mens) { const [cx, cy] = this.vrijePlek(); this.plaats(p, cx, cy); p.hoek = p.doel = Math.atan2(this.G / 2 - p.y, this.G / 2 - p.x); this.telLand(); }
+        if (p.wacht <= 0 && (!p.mens || this.cfg.ronde)) { const [cx, cy] = this.vrijePlek(); this.plaats(p, cx, cy); p.hoek = p.doel = Math.atan2(this.G / 2 - p.y, this.G / 2 - p.x); this.telLand(); }
         continue;
       }
       if (!p.mens) this.botStap(p, dt);
     }
     for (const p of this.spelers) { this.beweeg(p, dt); if (this.klaar) return; }
     this.telLand();
-    if (this.procent(this.spelers[0]) >= this.cfg.doel) this.einde(true);
+    if (this.cfg.ronde) {
+      if (this.tijd >= this.cfg.tijd || this.spelers.some((p) => this.procent(p) >= this.cfg.doel)) this.einde(this.plek() === 1);
+    } else if (this.procent(this.spelers[0]) >= this.cfg.doel) this.einde(true);
     else if (this.cfg.tijd && this.tijd >= this.cfg.tijd) this.einde(false);
   }
   stap(ctx: CanvasRenderingContext2D, w: number, h: number, dt: number) {
@@ -438,9 +464,14 @@ class Wereld {
     g.fillStyle = "rgba(16,32,90,.6)"; g.beginPath(); g.roundRect(dx, dy, dw, dh, dh / 2); g.fill();
     g.fillStyle = ik.kleur; g.beginPath(); g.roundRect(dx + 3, dy + 3, Math.max(dh - 6, (dw - 6) * Math.min(1, pr / this.cfg.doel)), dh - 6, (dh - 6) / 2); g.fill();
     g.fillStyle = "#fff"; g.font = `800 15px ${LETTER}`; g.textAlign = "center"; g.textBaseline = "middle";
-    let label = kleuter ? "🎯" : `🎯 ${Math.floor(pr)}% / ${this.cfg.doel}%`;
+    let label = kleuter ? "🎯" : this.cfg.ronde ? `${Math.floor(pr)}%` : `🎯 ${Math.floor(pr)}% / ${this.cfg.doel}%`;
     if (this.cfg.tijd) { const rest = Math.max(0, Math.ceil(this.cfg.tijd - this.tijd)); label += `   ⏱ ${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, "0")}`; }
     g.fillText(label, W / 2, dy + dh / 2 + 1);
+    // af in een ronde: groot aftellen tot je terug bent
+    if (!ik.levend && !this.klaar) {
+      g.font = `800 ${Math.min(W, H) * 0.25}px ${LETTER}`; g.lineWidth = 8; g.strokeStyle = "rgba(16,32,90,.6)"; g.fillStyle = "#fff";
+      const t = String(Math.max(1, Math.ceil(ik.wacht))); g.strokeText(t, W / 2, H / 2); g.fillText(t, W / 2, H / 2);
+    }
     // uitleg tot het kind gaat sturen
     if (this.tip > 0) {
       g.globalAlpha = Math.min(1, this.tip * 2);
@@ -454,10 +485,10 @@ class Wereld {
   }
 }
 
-function Spel({ band, niveau, taal, onEinde }: { band: AgeLevel; niveau: number; taal: Taal; onEinde: (g: boolean, w: Wereld) => void }) {
+function Spel({ band, niveau, keuze, taal, onEinde }: { band: AgeLevel; niveau: number; keuze?: Keuze; taal: Taal; onEinde: (g: boolean, w: Wereld) => void }) {
   const stoer = isStoer(band);
   const ref = useRef<Wereld | null>(null);
-  ref.current ??= new Wereld(cfgVoor(band, niveau), stoer, taal, band, onEinde);
+  ref.current ??= new Wereld(cfgVoor(band, niveau, keuze), stoer, taal, band, onEinde);
   const w = ref.current;
   if (import.meta.env.DEV) (window as unknown as { nmSpel: Wereld }).nmSpel = w; // voor tests
   // Toetsenbord: pijltjes of WASD, ook schuin (twee tegelijk).
@@ -484,15 +515,70 @@ function Spel({ band, niveau, taal, onEinde }: { band: AgeLevel; niveau: number;
   );
 }
 
+// Top 10 en de laatste keuze staan alleen op dit toestel (privacy: er gaat niets naar de server).
+interface Score { p: number; n: number; a: number; t: number }
+const opslag = (memberId: string | undefined, wat: string) => `nestmundo.landjepik.${wat}.${memberId ?? "zelf"}`;
+function lees<T>(sleutel: string, anders: T): T { try { return JSON.parse(localStorage.getItem(sleutel) ?? "") as T; } catch { return anders; } }
+function bewaarLokaal(sleutel: string, waarde: unknown) { try { localStorage.setItem(sleutel, JSON.stringify(waarde)); } catch { /* vol of geblokkeerd */ } }
+
+const procentTekst = (p: number, taal: string) => p.toLocaleString(taal, { maximumFractionDigits: 1 });
+
+function Top10({ lijst, nieuw, taal }: { lijst: Score[]; nieuw?: number; taal: string }) {
+  return (
+    <div className="lp-top">
+      <strong>{ui("ui.kind.games.actie.landjepik.top10")}</strong>
+      {lijst.length === 0 ? <p>{ui("ui.kind.games.actie.landjepik.top10_leeg")}</p> : (
+        <ol>{lijst.map((s) => (
+          <li key={s.t} className={s.t === nieuw ? "nieuw" : ""}>
+            <b>{procentTekst(s.p, taal)}%</b>
+            <span>{nivNaam(s.n)} · 🐦×{s.a}</span>
+          </li>
+        ))}</ol>
+      )}
+    </div>
+  );
+}
+
+function KeuzeKnoppen({ keuze, zet }: { keuze: Keuze; zet: (k: Keuze) => void }) {
+  return (
+    <div className="lp-keuze">
+      <span className="lp-label">{ui("ui.kind.games.actie.landjepik.computerspelers")}</span>
+      <div className="lp-rij">
+        {NIV_SLEUTELS.map((_, n) => (
+          <button key={n} className={`lp-niv lp-niv-${n} ${keuze.niv === n ? "gekozen" : ""}`} aria-pressed={keuze.niv === n} onClick={() => zet({ ...keuze, niv: n })}>{nivNaam(n)}</button>
+        ))}
+      </div>
+      <div className="lp-rij">
+        <span className="lp-label">{ui("ui.kind.games.actie.landjepik.aantal")}</span>
+        {AANTALLEN.map((a) => (
+          <button key={a} className={`lp-aantal ${keuze.aantal === a ? "gekozen" : ""}`} aria-pressed={keuze.aantal === a} onClick={() => zet({ ...keuze, aantal: a })}>{a}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function Landjepik({ memberId, band, lang, onSluit }: { memberId?: string; band: AgeLevel; lang: string; onSluit: () => void }) {
   const taal = taalVan(lang);
   const [niveau, bewaar] = useGameLevel(memberId, "spel-landjepik");
   const [ronde, setRonde] = useState(0);
   const [speelt, setSpeelt] = useState(false);
-  const [einde, setEinde] = useState<{ gewonnen: boolean; tekst: string } | null>(null);
+  const [einde, setEinde] = useState<{ gewonnen: boolean; titel: string; tekst: string; extra?: ReactNode } | null>(null);
   const stoer = isStoer(band);
-  const cfg = cfgVoor(band, niveau);
-  const regels = [
+  const kiezen = band !== "3-5";
+  // Eerste keer: het niveau volgt wat het kind kan (niveau 1-5 → Makkelijk t/m Expert). Daarna de laatste keuze.
+  const [gekozen, setGekozen] = useState<Keuze | null>(() => lees<Keuze | null>(opslag(memberId, "keuze"), null));
+  const keuze: Keuze = gekozen ?? { niv: niveau <= 2 ? 0 : niveau - 2, aantal: 3 };
+  const zet = (k: Keuze) => { setGekozen(k); bewaarLokaal(opslag(memberId, "keuze"), k); };
+  const [top, setTop] = useState<Score[]>(() => lees<Score[]>(opslag(memberId, "top10"), []));
+  const cfg = cfgVoor(band, niveau, kiezen ? keuze : undefined);
+  const regels = cfg.ronde ? [
+    ui("ui.kind.games.actie.landjepik.veeg_over_het_speelveld_of"),
+    ui("ui.kind.games.actie.landjepik.ga_uit_je_eigen_land"),
+    cfg.dodelijk ? ui("ui.kind.games.actie.landjepik.pas_op_bots_niet_op") : ui("ui.kind.games.actie.landjepik.raakt_een_vogel_je_lijn"),
+    ...(cfg.dodelijk ? [ui("ui.kind.games.actie.landjepik.ronde_af")] : []),
+    ui("ui.kind.games.actie.landjepik.ronde_winnen"),
+  ] : [
     ui("ui.kind.games.actie.landjepik.veeg_over_het_speelveld_of"),
     ui("ui.kind.games.actie.landjepik.ga_uit_je_eigen_land"),
     cfg.dodelijk
@@ -502,20 +588,36 @@ export default function Landjepik({ memberId, band, lang, onSluit }: { memberId?
   ];
   function klaar(g: boolean, w: Wereld) {
     const pr = w.procent(w.spelers[0]);
+    if (cfg.ronde) {
+      const plek = w.plek(), n = w.spelers.length;
+      bewaar(plek === 1 ? "up" : plek === n && n > 2 ? "down" : "same");
+      const score: Score = { p: Math.round(pr * 10) / 10, n: keuze.niv, a: keuze.aantal, t: Date.now() };
+      const lijst = [...top, score].sort((a, b) => b.p - a.p || b.n - a.n).slice(0, 10);
+      const erin = lijst.includes(score);
+      setTop(lijst); bewaarLokaal(opslag(memberId, "top10"), lijst);
+      const extra = erin ? ui(lijst[0] === score && lijst.length > 1 ? "ui.kind.games.actie.landjepik.nieuw_record" : "ui.kind.games.actie.landjepik.nieuw_top10") : "";
+      setEinde({
+        gewonnen: plek === 1, titel: ["🏆", "🥈", "🥉"][plek - 1] ?? "🎯",
+        tekst: `${uiv("ui.kind.games.actie.landjepik.plek", { plek, n, pct: procentTekst(score.p, taal) })}${extra ? " " + extra : ""}`,
+        extra: <Top10 lijst={lijst} nieuw={erin ? score.t : undefined} taal={taal} />,
+      });
+      return;
+    }
     let r: RoundResult;
     if (g) r = (cfg.tijd ? w.tijd < cfg.tijd * 0.6 : true) && w.oeis <= 1 ? "up" : "same";
     else r = pr < cfg.doel / 2 ? "down" : "same";
     bewaar(r);
-    setEinde({ gewonnen: g, tekst: g ? `${T.gewonnen[taal]} ${Math.floor(pr)}%` : `${Math.floor(pr)}% / ${cfg.doel}%` });
+    setEinde({ gewonnen: g, titel: g ? "🏆" : "💥", tekst: g ? `${T.gewonnen[taal]} ${Math.floor(pr)}%` : `${Math.floor(pr)}% / ${cfg.doel}%` });
   }
   if (!speelt) {
     return <StartScherm titel={ui("ui.kind.games.actie.landjepik.landjepik")} icoon="🟩" vak="landjepik" band={band} taal={taal} niveau={niveau} stoer={stoer} regels={regels}
-      plaatjes={["👆", "🟦", "➰", "🟩"]} voorlezen={T.uitleg} onStart={() => setSpeelt(true)} />;
+      plaatjes={["👆", "🟦", "➰", "🟩"]} voorlezen={T.uitleg} onStart={() => setSpeelt(true)}
+      extra={kiezen ? <><KeuzeKnoppen keuze={keuze} zet={zet} />{top.length > 0 && <Top10 lijst={top} taal={taal} />}</> : undefined} />;
   }
   return (
     <div className={`ac-speel ${stoer ? "ac-stoer" : ""}`}>
-      <Spel key={ronde} band={band} niveau={niveau} taal={taal} onEinde={klaar} />
-      {einde && <EindScherm gewonnen={einde.gewonnen} titel={einde.gewonnen ? "🏆" : "💥"} tekst={einde.tekst} taal={taal}
+      <Spel key={ronde} band={band} niveau={niveau} keuze={kiezen ? keuze : undefined} taal={taal} onEinde={klaar} />
+      {einde && <EindScherm gewonnen={einde.gewonnen} titel={einde.titel} tekst={einde.tekst} extra={einde.extra} taal={taal}
         onNog={() => { setEinde(null); setRonde((r) => r + 1); }} onSluit={onSluit} />}
     </div>
   );
