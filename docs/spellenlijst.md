@@ -131,6 +131,7 @@ Leeftijd: K = 3-5, B = 6-7, M = 8-9, G = 10-12
 | 99 | Escape room | Ontsnap! | K-G | 🆕 |
 | 100 | Muziek maken | Xylofoon | K | 🆕 |
 | 101 | Flipperkast | Bessenflipper | K-G | 🆕 |
+| 102 | Vis eet vis (groeispel) | Hapvis | K-G | 🆕 |
 
 ## Volgorde
 1. Pakket 1 (gebouwd): Spellenkast met Drie op een tak, Vier in het nest, Raad het woord, Schelpenstrand, Nestjes stapelen, Kronkelworm, Schuifplaatje, Lantaarntjes, Vogelzang, Kiekeboe-mollen.

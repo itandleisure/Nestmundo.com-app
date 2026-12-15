@@ -7756,6 +7756,16 @@
     "ui.taalcontrole.prio_3": "Overige schermen",
     "ui.taalcontrole.keer": "{n}× gebruikt",
     "ui.taalcontrole.pagina_goed": "Alles op deze pagina goed",
-    "ui.taalcontrole.pagina_goed_vraag": "{n} teksten in één keer goedkeuren?"
+    "ui.taalcontrole.pagina_goed_vraag": "{n} teksten in één keer goedkeuren?",
+    "spel.spellenkast.hapvis": "Hapvis",
+    "spel.hapvis.titel": "Hapvis",
+    "spel.hapvis.uitleg-klein": "Jij bent de gele vis met het kroontje. Sleep met je vinger om te zwemmen. Eet de kleine visjes op, dan word je groter. Pas op voor de grote boze vissen! Word groter dan de reuzenvis van {d} en eet hem op.",
+    "spel.hapvis.uitleg": "Jij bent de gele vis met {n} punten. Sleep met je vinger om te zwemmen. Een vis met minder punten dan jij kun je opeten: zijn punten komen bij die van jou. Een vis met evenveel of meer punten moet je ontwijken. Je hebt drie hartjes. Krijg meer punten dan de reuzenvis ({d}) en eet hem op!",
+    "spel.hapvis.tik-om-te-starten": "Tik om te zwemmen",
+    "spel.hapvis.punten": "Jij: {n}",
+    "spel.hapvis.reuzenvis": "Reuzenvis: {d}",
+    "spel.hapvis.groot-genoeg": "Je bent groot genoeg! Eet de reuzenvis op!",
+    "spel.hapvis.gewonnen": "Hap! Je at de reuzenvis op. Je hebt nu {n} punten.",
+    "spel.hapvis.op": "Oei, een grotere vis was te snel. Je had {n} punten. Nog een keer?"
   }
 }
