@@ -7758,6 +7758,16 @@
     "ui.taalcontrole.prio_3": "Weitere Bildschirme",
     "ui.taalcontrole.keer": "{n}× verwendet",
     "ui.taalcontrole.pagina_goed": "Alles auf dieser Seite freigeben",
-    "ui.taalcontrole.pagina_goed_vraag": "{n} Texte auf einmal freigeben?"
+    "ui.taalcontrole.pagina_goed_vraag": "{n} Texte auf einmal freigeben?",
+    "spel.spellenkast.hapvis": "Schnappfisch",
+    "spel.hapvis.titel": "Schnappfisch",
+    "spel.hapvis.uitleg-klein": "Du bist der gelbe Fisch mit der Krone. Zieh mit dem Finger, um zu schwimmen. Friss die kleinen Fische, dann wirst du größer. Pass auf die großen bösen Fische auf! Werde größer als der Riesenfisch mit {d} und friss ihn.",
+    "spel.hapvis.uitleg": "Du bist der gelbe Fisch mit {n} Punkten. Zieh mit dem Finger, um zu schwimmen. Einen Fisch mit weniger Punkten als du kannst du fressen: Seine Punkte kommen zu deinen dazu. Fischen mit gleich vielen oder mehr Punkten musst du ausweichen. Du hast drei Herzen. Hol mehr Punkte als der Riesenfisch ({d}) und friss ihn!",
+    "spel.hapvis.tik-om-te-starten": "Tippen zum Schwimmen",
+    "spel.hapvis.punten": "Du: {n}",
+    "spel.hapvis.reuzenvis": "Riesenfisch: {d}",
+    "spel.hapvis.groot-genoeg": "Du bist groß genug! Friss den Riesenfisch!",
+    "spel.hapvis.gewonnen": "Happ! Du hast den Riesenfisch gefressen. Du hast jetzt {n} Punkte.",
+    "spel.hapvis.op": "Oje, ein größerer Fisch war zu schnell. Du hattest {n} Punkte. Noch mal?"
   }
 }

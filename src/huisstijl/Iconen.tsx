@@ -688,6 +688,13 @@ const iconen: Record<string, () => React.ReactNode> = {
     <rect x="22" y="10" width="52" height="78" rx="6" fill={K.terra} /><rect x="28" y="16" width="40" height="66" rx="4" fill={K.terraDonker} />
     <circle cx="60" cy="50" r="4" fill={K.honing} /><path d="M66 30a10 10 0 1 1 0 .1M74 38l12 12M80 44l4-4" stroke={K.honing} strokeWidth="5" fill="none" {...S} />
   </>,
+  hapvis: () => <>
+    <ellipse cx="56" cy="56" rx="26" ry="19" fill={K.honing} /><path d="M78 56l14-13v26z" fill={K.honing} />
+    <path d="M52 37l10-9 6 11z" fill={K.honingDonker} /><circle cx="40" cy="50" r="5" fill={K.wit} /><circle cx="39" cy="50" r="2.5" fill={K.diep} />
+    <path d="M31 62q5 4 10 0" stroke={K.diep} strokeWidth="3" fill="none" {...S} />
+    <ellipse cx="20" cy="26" rx="11" ry="8" fill={K.terra} /><path d="M29 26l9-7v14z" fill={K.terra} />
+    <circle cx="15" cy="24" r="2.5" fill={K.wit} />
+  </>,
   ster: () => <path d="M48 10l11 23 25 3-18 17 5 25-23-12-23 12 5-25-18-17 25-3z" fill={K.honing} />,
 };
 

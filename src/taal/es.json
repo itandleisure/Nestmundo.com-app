@@ -7558,6 +7558,16 @@
     "ui.taalcontrole.prio_3": "Otras pantallas",
     "ui.taalcontrole.keer": "usado {n} veces",
     "ui.taalcontrole.pagina_goed": "Aprobar todo en esta página",
-    "ui.taalcontrole.pagina_goed_vraag": "¿Aprobar {n} textos de una vez?"
+    "ui.taalcontrole.pagina_goed_vraag": "¿Aprobar {n} textos de una vez?",
+    "spel.spellenkast.hapvis": "Pez glotón",
+    "spel.hapvis.titel": "Pez glotón",
+    "spel.hapvis.uitleg-klein": "Eres el pez amarillo con la corona. Arrastra el dedo para nadar. Cómete los peces pequeños y crecerás. ¡Cuidado con los peces grandes y enfadados! Hazte más grande que el pez gigante de {d} y cómetelo.",
+    "spel.hapvis.uitleg": "Eres el pez amarillo con {n} puntos. Arrastra el dedo para nadar. Puedes comerte un pez con menos puntos que tú: sus puntos se suman a los tuyos. Esquiva los peces con los mismos puntos o más. Tienes tres corazones. ¡Consigue más puntos que el pez gigante ({d}) y cómetelo!",
+    "spel.hapvis.tik-om-te-starten": "Toca para nadar",
+    "spel.hapvis.punten": "Tú: {n}",
+    "spel.hapvis.reuzenvis": "Pez gigante: {d}",
+    "spel.hapvis.groot-genoeg": "¡Ya eres lo bastante grande! ¡Cómete el pez gigante!",
+    "spel.hapvis.gewonnen": "¡Ñam! Te comiste el pez gigante. Ahora tienes {n} puntos.",
+    "spel.hapvis.op": "Uy, un pez más grande fue demasiado rápido. Tenías {n} puntos. ¿Otra vez?"
   }
 }

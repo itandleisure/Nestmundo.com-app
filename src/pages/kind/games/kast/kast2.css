@@ -182,3 +182,8 @@
 .nest-sfeer .on-spul, .on-spul { width: 60px; height: 60px; border-radius: 16px; background: #fff; font-size: 2rem; padding: 0; box-shadow: 0 4px 0 #1f4e7925; }
 .on-spul.hand { box-shadow: 0 0 0 4px var(--nm-terra), 0 4px 0 #1f4e7925; transform: translateY(-3px); }
 .nest-sfeer .on-tip, .on-tip { margin-left: auto; width: 60px; height: 60px; border-radius: 50%; background: var(--nm-honing); font-size: 1.9rem; padding: 0; }
+
+/* Hapvis: groot zeeveld voor de tablet, liggend */
+.hv-stand { width: min(96vw, 960px); gap: .6rem; flex-wrap: wrap; }
+.hv-stand .hv-groot { color: var(--nm-blad, #3aa66a); animation: nm-pop .4s var(--nm-veer) both; }
+.ac-doek.hv-doek { width: min(96vw, 960px); aspect-ratio: 16 / 10; height: auto; max-height: 74vh; margin: 0 auto 1rem; background: transparent; touch-action: none; }

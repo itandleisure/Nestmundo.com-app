@@ -78,6 +78,7 @@ export const VAK_STIJL: Record<string, { icoon: string; kleur: TegelKleur }> = {
   poolen: { icoon: "poolen", kleur: "blad" },
   voetbal: { icoon: "voetbal", kleur: "lucht" },
   ontsnap: { icoon: "ontsnap", kleur: "terra" },
+  hapvis: { icoon: "hapvis", kleur: "lucht" },
   // Puzzels
   sudoku: { icoon: "sudoku", kleur: "lucht" },
   woordzoeker: { icoon: "woordzoeker", kleur: "perzik" },
