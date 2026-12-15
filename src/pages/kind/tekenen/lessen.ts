@@ -128,6 +128,22 @@ export const LESSEN: Les[] = [
     ],
   },
   {
+    id: "aap", naam: ui("ui.kind.tekenen.lessen.aap"), emoji: "🐵", scene: "bos", uitknippen: true,
+    klaar: ui("ui.kind.tekenen.lessen.jouw_aap_huppelt_door_het_bos"),
+    stappen: [
+      { zeg: ui("ui.kind.tekenen.lessen.aap_teken_een_cirkel_hoofd"), lijnen: [cirkel(100, 62, 32)] },
+      { zeg: ui("ui.kind.tekenen.lessen.aap_twee_ronde_oren_opzij"), lijnen: ["M69.6 52 A12 12 0 1 0 69.6 72", "M130.4 52 A12 12 0 1 1 130.4 72"] },
+      { zeg: ui("ui.kind.tekenen.lessen.aap_gezichtje_als_een_hartje"), lijnen: ["M100 52 C90 40 72 44 74 62 C76 84 88 90 100 90 C112 90 124 84 126 62 C128 44 110 40 100 52 Z"] },
+      { zeg: ui("ui.kind.tekenen.lessen.aap_oogjes_neusgaatjes_en_lach"), lijnen: ["M89 80 Q100 89 111 80"], vol: [cirkel(90, 60, 4), cirkel(110, 60, 4), cirkel(96, 72, 1.8), cirkel(104, 72, 1.8)] },
+      { zeg: ui("ui.kind.tekenen.lessen.aap_het_lijf_een_grote_boog"), lijnen: ["M80 90 C62 120 66 168 100 168 C134 168 138 120 120 90"], vanaf: "6-7" },
+      { zeg: ui("ui.kind.tekenen.lessen.aap_twee_voeten_onderaan"), lijnen: [ovaal(82, 170, 13, 7), ovaal(118, 170, 13, 7)], vanaf: "6-7" },
+      { zeg: ui("ui.kind.tekenen.lessen.aap_lange_armen_en_een_buik"), lijnen: ["M77 106 Q50 128 56 154", cirkel(57, 160, 6), "M123 106 Q156 102 160 86", cirkel(161, 80, 6), ovaal(100, 134, 18, 22)], vanaf: "8-9" },
+      { zeg: ui("ui.kind.tekenen.lessen.aap_een_lange_krulstaart"), lijnen: ["M132 150 C162 158 180 138 172 116 C166 102 150 106 156 120"], vanaf: "8-9" },
+      { zeg: ui("ui.kind.tekenen.lessen.aap_binnen_oortjes_en_een_banaan"), lijnen: [cirkel(63, 62, 5), cirkel(137, 62, 5), "M156 76 C144 58 150 40 166 32 C160 46 162 62 172 74 Z"], vanaf: "10-12" },
+      { zeg: ui("ui.kind.tekenen.lessen.kleur_je_aap_nu_in"), lijnen: [] },
+    ],
+  },
+  {
     id: "schildpad", naam: ui("ui.kind.tekenen.lessen.schildpad"), emoji: "🐢", scene: "zee", uitknippen: true,
     klaar: ui("ui.kind.tekenen.lessen.jouw_schildpad_zwemt_in_de"),
     stappen: [
