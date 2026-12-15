@@ -144,13 +144,13 @@ export function StartScherm(props: {
 const NOG: Tekst = vertaald("spel.basis.nog-een-keer");
 const DICHT: Tekst = vertaald("spel.basis.sluiten");
 
-export function EindScherm(props: { gewonnen: boolean; titel: string; tekst?: string; taal: Taal; onNog: () => void; onSluit: () => void }) {
+export function EindScherm(props: { gewonnen: boolean; titel: string; tekst?: string; extra?: ReactNode; taal: Taal; onNog: () => void; onSluit: () => void }) {
   return (
     <div className="overlay">
       <SpelKlaar titel={props.titel} rustig={!props.gewonnen} knoppen={<>
         <button className="opnieuw" onClick={props.onNog}>{tx(props.taal, NOG)}</button>
         <button className="secondary" onClick={props.onSluit}>{tx(props.taal, DICHT)}</button>
-      </>}>{props.tekst && <span>{props.tekst}</span>}</SpelKlaar>
+      </>}>{props.tekst && <span>{props.tekst}</span>}{props.extra}</SpelKlaar>
     </div>
   );
 }

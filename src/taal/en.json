@@ -7643,6 +7643,21 @@
     "spel.kristalruil.vier": "4 in a row",
     "spel.kristalruil.hoek": "Corner",
     "spel.kristalruil.vijf": "5 in a row",
-    "ui.kind.games.actie.landjepik.sleep_om_te_sturen": "Put your finger down and drag to steer"
+    "ui.kind.games.actie.landjepik.sleep_om_te_sturen": "Put your finger down and drag to steer",
+    "ui.kind.games.actie.landjepik.computerspelers": "Computer players",
+    "ui.kind.games.actie.landjepik.aantal": "Number",
+    "ui.kind.games.actie.landjepik.niveau_makkelijk": "Easy",
+    "ui.kind.games.actie.landjepik.niveau_normaal": "Normal",
+    "ui.kind.games.actie.landjepik.niveau_moeilijk": "Hard",
+    "ui.kind.games.actie.landjepik.niveau_expert": "Expert",
+    "ui.kind.games.actie.landjepik.ronde_winnen": "After 3 minutes, whoever has the most land wins.",
+    "ui.kind.games.actie.landjepik.ronde_af": "Out? After 3 seconds you start again with a small piece of land.",
+    "ui.kind.games.actie.landjepik.plek": "Place {plek} of {n}: {pct}% land.",
+    "ui.kind.games.actie.landjepik.nieuw_record": "New record!",
+    "ui.kind.games.actie.landjepik.nieuw_top10": "New in your top 10!",
+    "ui.kind.games.actie.landjepik.top10": "Your top 10",
+    "ui.kind.games.actie.landjepik.top10_leeg": "Play a round to get into your top 10.",
+    "ui.kind.games.actie.landjepik.bot_merel": "Blackbird",
+    "ui.kind.games.actie.landjepik.bot_specht": "Woodpecker"
   }
 }

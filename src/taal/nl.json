@@ -7847,6 +7847,21 @@
     "spel.kristalruil.vier": "4 op een rij",
     "spel.kristalruil.hoek": "Hoekje",
     "spel.kristalruil.vijf": "5 op een rij",
-    "ui.kind.games.actie.landjepik.sleep_om_te_sturen": "Zet je vinger neer en sleep om te sturen"
+    "ui.kind.games.actie.landjepik.sleep_om_te_sturen": "Zet je vinger neer en sleep om te sturen",
+    "ui.kind.games.actie.landjepik.computerspelers": "Computerspelers",
+    "ui.kind.games.actie.landjepik.aantal": "Aantal",
+    "ui.kind.games.actie.landjepik.niveau_makkelijk": "Makkelijk",
+    "ui.kind.games.actie.landjepik.niveau_normaal": "Normaal",
+    "ui.kind.games.actie.landjepik.niveau_moeilijk": "Moeilijk",
+    "ui.kind.games.actie.landjepik.niveau_expert": "Expert",
+    "ui.kind.games.actie.landjepik.ronde_winnen": "Na 3 minuten wint wie het meeste land heeft.",
+    "ui.kind.games.actie.landjepik.ronde_af": "Ben je af? Dan begin je na 3 tellen opnieuw, met een klein stukje land.",
+    "ui.kind.games.actie.landjepik.plek": "Plek {plek} van {n}: {pct}% land.",
+    "ui.kind.games.actie.landjepik.nieuw_record": "Nieuw record!",
+    "ui.kind.games.actie.landjepik.nieuw_top10": "Nieuw in je top 10!",
+    "ui.kind.games.actie.landjepik.top10": "Jouw top 10",
+    "ui.kind.games.actie.landjepik.top10_leeg": "Speel een ronde om in je top 10 te komen.",
+    "ui.kind.games.actie.landjepik.bot_merel": "Merel",
+    "ui.kind.games.actie.landjepik.bot_specht": "Specht"
   }
 }

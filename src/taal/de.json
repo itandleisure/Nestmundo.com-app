@@ -7849,6 +7849,21 @@
     "spel.kristalruil.vier": "4 in einer Reihe",
     "spel.kristalruil.hoek": "Ecke",
     "spel.kristalruil.vijf": "5 in einer Reihe",
-    "ui.kind.games.actie.landjepik.sleep_om_te_sturen": "Finger auflegen und ziehen zum Steuern"
+    "ui.kind.games.actie.landjepik.sleep_om_te_sturen": "Finger auflegen und ziehen zum Steuern",
+    "ui.kind.games.actie.landjepik.computerspelers": "Computerspieler",
+    "ui.kind.games.actie.landjepik.aantal": "Anzahl",
+    "ui.kind.games.actie.landjepik.niveau_makkelijk": "Leicht",
+    "ui.kind.games.actie.landjepik.niveau_normaal": "Normal",
+    "ui.kind.games.actie.landjepik.niveau_moeilijk": "Schwer",
+    "ui.kind.games.actie.landjepik.niveau_expert": "Experte",
+    "ui.kind.games.actie.landjepik.ronde_winnen": "Nach 3 Minuten gewinnt, wer das meiste Land hat.",
+    "ui.kind.games.actie.landjepik.ronde_af": "Raus? Nach 3 Sekunden fängst du mit einem kleinen Stück Land neu an.",
+    "ui.kind.games.actie.landjepik.plek": "Platz {plek} von {n}: {pct}% Land.",
+    "ui.kind.games.actie.landjepik.nieuw_record": "Neuer Rekord!",
+    "ui.kind.games.actie.landjepik.nieuw_top10": "Neu in deinen Top 10!",
+    "ui.kind.games.actie.landjepik.top10": "Deine Top 10",
+    "ui.kind.games.actie.landjepik.top10_leeg": "Spiel eine Runde, um in deine Top 10 zu kommen.",
+    "ui.kind.games.actie.landjepik.bot_merel": "Amsel",
+    "ui.kind.games.actie.landjepik.bot_specht": "Specht"
   }
 }
