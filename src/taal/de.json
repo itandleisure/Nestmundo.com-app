@@ -851,7 +851,7 @@
     "spel.rebus.luister-naar-de-rebus-en-kies-het-goede": "Hör dir das Bilderrätsel an und wähle das richtige Bild. Tippe auf 🔊, um es noch mal zu hören.",
     "spel.rebus.wat-is-het-plaatje-verander-de-letters-z": "Was zeigt das Bild? Ändere die Buchstaben so, wie es dabeisteht. P=B: Mach aus dem P ein B. −T: Nimm das T weg. Eine Zahl ist die Stelle des Buchstabens.",
     "spel.rebus.rebus": "Bilderrätsel",
-    "spel.landjepik.veeg-om-te-rijden-maak-een-rondje-en-kom": "Wisch, um zu fahren. Fahr eine Runde und komm zurück in dein eigenes Land!",
+    "spel.landjepik.veeg-om-te-rijden-maak-een-rondje-en-kom": "Leg den Finger auf und zieh, um zu fahren. Fahr eine Runde und komm zurück in dein eigenes Land!",
     "spel.landjepik.oei-je-lijn-is-weg": "Hoppla! Deine Linie ist weg.",
     "spel.landjepik.gewonnen-wat-een-groot-land": "Gewonnen! Was für ein großes Land!",
     "spel.verbind.tik-de-stippen-aan-in-de-goede-volgorde": "Tippe die Punkte in der richtigen Reihenfolge an. Was wird es?",
@@ -3574,13 +3574,13 @@
     "ui.kind.games.actie.huppakkie.sommige_meubels_bewegen_op_en": "Manche Möbel bewegen sich rauf und runter: Wähle den richtigen Moment!",
     "ui.kind.games.actie.huppakkie.hup_pakkie": "Hup Pakkie!",
     "ui.kind.games.actie.landjepik.jij": "Du",
-    "ui.kind.games.actie.landjepik.landjepik_veeg_of_gebruik_de": "Landschnapp: Wische oder benutze die Pfeile zum Steuern.",
+    "ui.kind.games.actie.landjepik.landjepik_veeg_of_gebruik_de": "Landschnapp: Leg den Finger auf das Spielfeld und zieh zum Steuern, oder benutze die Pfeiltasten.",
     "ui.kind.games.actie.landjepik.sturen": "Steuern",
     "ui.kind.games.actie.landjepik.omhoog": "Hoch",
     "ui.kind.games.actie.landjepik.links": "Links",
     "ui.kind.games.actie.landjepik.omlaag": "Runter",
     "ui.kind.games.actie.landjepik.rechts": "Rechts",
-    "ui.kind.games.actie.landjepik.veeg_over_het_speelveld_of": "Wische über das Spielfeld oder benutze die Pfeile zum Steuern.",
+    "ui.kind.games.actie.landjepik.veeg_over_het_speelveld_of": "Leg den Finger irgendwo auf das Spielfeld und zieh: Dein Klötzchen fährt in diese Richtung. Mit einer Tastatur gehen auch die Pfeiltasten.",
     "ui.kind.games.actie.landjepik.ga_uit_je_eigen_land": "Verlass dein eigenes Land: Du ziehst eine Linie. Komm zurück in dein Land, dann gehört alles innerhalb deiner Linie dir!",
     "ui.kind.games.actie.landjepik.pas_op_bots_niet_op": "Pass auf: Stoß nicht gegen deine eigene Linie und lass keinen Vogel deine Linie berühren. Dann bist du raus. Berührst du ihre Linie, sind sie raus!",
     "ui.kind.games.actie.landjepik.raakt_een_vogel_je_lijn": "Berührt ein Vogel deine Linie? Dann ist deine Linie weg und du fängst wieder in deinem eigenen Land an.",
@@ -7848,6 +7848,7 @@
     "spel.kristalruil.geschud": "Kein Zug mehr möglich. Nesto mischt die Kristalle!",
     "spel.kristalruil.vier": "4 in einer Reihe",
     "spel.kristalruil.hoek": "Ecke",
-    "spel.kristalruil.vijf": "5 in einer Reihe"
+    "spel.kristalruil.vijf": "5 in einer Reihe",
+    "ui.kind.games.actie.landjepik.sleep_om_te_sturen": "Finger auflegen und ziehen zum Steuern"
   }
 }

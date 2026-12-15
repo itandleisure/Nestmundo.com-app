@@ -1055,7 +1055,7 @@
     "spel.rebus.luister-naar-de-rebus-en-kies-het-goede": "Luister naar de rebus en kies het goede plaatje. Tik op 🔊 om het nog eens te horen.",
     "spel.rebus.wat-is-het-plaatje-verander-de-letters-z": "Wat is het plaatje? Verander de letters zoals erbij staat. P=B: maak van de P een B. −T: haal de T weg. Een getal is de plek van de letter.",
     "spel.rebus.rebus": "Rebus",
-    "spel.landjepik.veeg-om-te-rijden-maak-een-rondje-en-kom": "Veeg om te rijden. Maak een rondje en kom terug in je eigen land!",
+    "spel.landjepik.veeg-om-te-rijden-maak-een-rondje-en-kom": "Zet je vinger neer en sleep om te rijden. Maak een rondje en kom terug in je eigen land!",
     "spel.landjepik.oei-je-lijn-is-weg": "Oei! Je lijn is weg.",
     "spel.landjepik.gewonnen-wat-een-groot-land": "Gewonnen! Wat een groot land!",
     "spel.verbind.tik-de-stippen-aan-in-de-goede-volgorde": "Tik de stippen aan in de goede volgorde. Wat wordt het?",
@@ -3778,13 +3778,13 @@
     "ui.kind.games.actie.huppakkie.sommige_meubels_bewegen_op_en": "Sommige meubels bewegen op en neer: kies het goede moment!",
     "ui.kind.games.actie.huppakkie.hup_pakkie": "Hup Pakkie!",
     "ui.kind.games.actie.landjepik.jij": "Jij",
-    "ui.kind.games.actie.landjepik.landjepik_veeg_of_gebruik_de": "Landjepik: veeg of gebruik de pijlen om te sturen.",
+    "ui.kind.games.actie.landjepik.landjepik_veeg_of_gebruik_de": "Landjepik: zet je vinger op het speelveld en sleep om te sturen, of gebruik de pijltjestoetsen.",
     "ui.kind.games.actie.landjepik.sturen": "Sturen",
     "ui.kind.games.actie.landjepik.omhoog": "Omhoog",
     "ui.kind.games.actie.landjepik.links": "Links",
     "ui.kind.games.actie.landjepik.omlaag": "Omlaag",
     "ui.kind.games.actie.landjepik.rechts": "Rechts",
-    "ui.kind.games.actie.landjepik.veeg_over_het_speelveld_of": "Veeg over het speelveld of gebruik de pijlen om te sturen.",
+    "ui.kind.games.actie.landjepik.veeg_over_het_speelveld_of": "Zet je vinger ergens op het speelveld en sleep: je blokje rijdt die kant op. Met een toetsenbord gaan de pijltjes ook.",
     "ui.kind.games.actie.landjepik.ga_uit_je_eigen_land": "Ga uit je eigen land: je trekt een lijn. Kom terug in je land, dan wordt alles binnen je lijn van jou!",
     "ui.kind.games.actie.landjepik.pas_op_bots_niet_op": "Pas op: bots niet op je eigen lijn, en laat een vogel je lijn niet raken. Dan ben je af. Raak jij hun lijn, dan zijn zij af!",
     "ui.kind.games.actie.landjepik.raakt_een_vogel_je_lijn": "Raakt een vogel je lijn? Dan is je lijn weg en begin je weer in je eigen land.",
@@ -7846,6 +7846,7 @@
     "spel.kristalruil.geschud": "Geen zet meer mogelijk. Nesto schudt de kristallen!",
     "spel.kristalruil.vier": "4 op een rij",
     "spel.kristalruil.hoek": "Hoekje",
-    "spel.kristalruil.vijf": "5 op een rij"
+    "spel.kristalruil.vijf": "5 op een rij",
+    "ui.kind.games.actie.landjepik.sleep_om_te_sturen": "Zet je vinger neer en sleep om te sturen"
   }
 }

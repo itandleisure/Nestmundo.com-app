@@ -851,7 +851,7 @@
     "spel.rebus.luister-naar-de-rebus-en-kies-het-goede": "Escucha el jeroglífico y elige el dibujo correcto. Toca 🔊 para oírlo otra vez.",
     "spel.rebus.wat-is-het-plaatje-verander-de-letters-z": "¿Qué es el dibujo? Cambia las letras como se indica. P=B: cambia la P por B. −T: quita la T. Un número es el lugar de la letra.",
     "spel.rebus.rebus": "Jeroglífico",
-    "spel.landjepik.veeg-om-te-rijden-maak-een-rondje-en-kom": "Desliza para moverte. ¡Haz una vuelta y vuelve a tu tierra!",
+    "spel.landjepik.veeg-om-te-rijden-maak-een-rondje-en-kom": "Pon el dedo y arrastra para moverte. ¡Haz una vuelta y vuelve a tu tierra!",
     "spel.landjepik.oei-je-lijn-is-weg": "¡Uy! Tu línea desapareció.",
     "spel.landjepik.gewonnen-wat-een-groot-land": "¡Ganaste! ¡Qué tierra tan grande!",
     "spel.verbind.tik-de-stippen-aan-in-de-goede-volgorde": "Toca los puntos en el orden correcto. ¿Qué será?",
@@ -3574,13 +3574,13 @@
     "ui.kind.games.actie.huppakkie.sommige_meubels_bewegen_op_en": "Algunos muebles suben y bajan: ¡elige el momento justo!",
     "ui.kind.games.actie.huppakkie.hup_pakkie": "Hup Pakkie!",
     "ui.kind.games.actie.landjepik.jij": "Tú",
-    "ui.kind.games.actie.landjepik.landjepik_veeg_of_gebruik_de": "Atrapa tierras: desliza o usa las flechas para moverte.",
+    "ui.kind.games.actie.landjepik.landjepik_veeg_of_gebruik_de": "Atrapa tierras: pon el dedo en el campo y arrastra para moverte, o usa las teclas de flecha.",
     "ui.kind.games.actie.landjepik.sturen": "Dirigir",
     "ui.kind.games.actie.landjepik.omhoog": "Arriba",
     "ui.kind.games.actie.landjepik.links": "Izquierda",
     "ui.kind.games.actie.landjepik.omlaag": "Abajo",
     "ui.kind.games.actie.landjepik.rechts": "Derecha",
-    "ui.kind.games.actie.landjepik.veeg_over_het_speelveld_of": "Desliza por el campo o usa las flechas para moverte.",
+    "ui.kind.games.actie.landjepik.veeg_over_het_speelveld_of": "Pon el dedo en cualquier parte del campo y arrastra: tu bloque va en esa dirección. Con teclado también funcionan las flechas.",
     "ui.kind.games.actie.landjepik.ga_uit_je_eigen_land": "Sal de tu tierra: dibujas una línea. Vuelve a tu tierra, ¡y todo lo que quede dentro de tu línea será tuyo!",
     "ui.kind.games.actie.landjepik.pas_op_bots_niet_op": "Cuidado: no choques con tu propia línea y no dejes que un pájaro toque tu línea. Si pasa, quedas eliminado. Si tú tocas su línea, ¡quedan eliminados ellos!",
     "ui.kind.games.actie.landjepik.raakt_een_vogel_je_lijn": "¿Un pájaro toca tu línea? Entonces tu línea desaparece y empiezas otra vez en tu tierra.",
@@ -7648,6 +7648,7 @@
     "spel.kristalruil.geschud": "No quedan jugadas. ¡Nesto mezcla los cristales!",
     "spel.kristalruil.vier": "4 en línea",
     "spel.kristalruil.hoek": "Esquina",
-    "spel.kristalruil.vijf": "5 en línea"
+    "spel.kristalruil.vijf": "5 en línea",
+    "ui.kind.games.actie.landjepik.sleep_om_te_sturen": "Pon el dedo y arrastra para moverte"
   }
 }
