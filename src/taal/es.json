@@ -7558,6 +7558,17 @@
     "ui.taalcontrole.prio_3": "Otras pantallas",
     "ui.taalcontrole.keer": "usado {n} veces",
     "ui.taalcontrole.pagina_goed": "Aprobar todo en esta página",
-    "ui.taalcontrole.pagina_goed_vraag": "¿Aprobar {n} textos de una vez?"
+    "ui.taalcontrole.pagina_goed_vraag": "¿Aprobar {n} textos de una vez?",
+    "spel.spellenkast.vruchtenruil": "Cambiafrutas",
+    "spel.vruchtenruil.titel": "Cambiafrutas",
+    "spel.vruchtenruil.uitleg": "Desliza una fruta a la casilla de al lado. Tres o más iguales en línea desaparecen. Recoge las frutas de la tarea antes de que se acaben los movimientos. Cuatro en línea dan alitas, una esquina da una nuez explosiva y cinco en línea un huevo de oro. Desliza un ayudante o tócalo dos veces para usarlo.",
+    "spel.vruchtenruil.uitleg-kleuter": "Desliza una fruta al sitio de al lado. ¿Tres iguales en línea? ¡Plop, fuera! Recoge las frutas que ves arriba.",
+    "spel.vruchtenruil.zetten": "Quedan {n} movimientos",
+    "spel.vruchtenruil.gewonnen": "¡Todas las frutas recogidas!",
+    "spel.vruchtenruil.op": "Se acabaron los movimientos. ¡Inténtalo otra vez!",
+    "spel.vruchtenruil.geschud": "No quedan jugadas. ¡Nesto sacude la cesta!",
+    "spel.vruchtenruil.vier": "4 en línea",
+    "spel.vruchtenruil.hoek": "Esquina",
+    "spel.vruchtenruil.vijf": "5 en línea"
   }
 }

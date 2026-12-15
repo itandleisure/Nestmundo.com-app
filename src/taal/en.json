@@ -7552,6 +7552,17 @@
     "ui.taalcontrole.prio_3": "Other screens",
     "ui.taalcontrole.keer": "used {n}×",
     "ui.taalcontrole.pagina_goed": "Approve everything on this page",
-    "ui.taalcontrole.pagina_goed_vraag": "Approve {n} texts at once?"
+    "ui.taalcontrole.pagina_goed_vraag": "Approve {n} texts at once?",
+    "spel.spellenkast.vruchtenruil": "Fruit swap",
+    "spel.vruchtenruil.titel": "Fruit swap",
+    "spel.vruchtenruil.uitleg": "Slide a fruit to the square next to it. Three or more of the same in a row disappear. Collect the fruit on your task list before you run out of moves. Four in a row gives wings, a corner gives a pop nut and five in a row a golden egg. Slide a helper or tap it twice to use it.",
+    "spel.vruchtenruil.uitleg-kleuter": "Slide a fruit to the spot next to it. Three the same in a row? Pop, gone! Collect the fruit shown at the top.",
+    "spel.vruchtenruil.zetten": "{n} moves left",
+    "spel.vruchtenruil.gewonnen": "All the fruit collected!",
+    "spel.vruchtenruil.op": "Out of moves. Try again!",
+    "spel.vruchtenruil.geschud": "No moves left. Nesto shakes the basket!",
+    "spel.vruchtenruil.vier": "4 in a row",
+    "spel.vruchtenruil.hoek": "Corner",
+    "spel.vruchtenruil.vijf": "5 in a row"
   }
 }

@@ -122,7 +122,7 @@ Leeftijd: K = 3-5, B = 6-7, M = 8-9, G = 10-12
 | 90 | Endless runner | Hup Pakkie! | K-G | ✅ |
 | 91 | Fruit snijden | Fruitzwaard | B-G | ⬜ |
 | 92 | Bubble shooter | Bellenschieter | B-G | ⬜ |
-| 93 | Match-3 | Vruchtenruil | K-G | ⬜ |
+| 93 | Match-3 (ruilen, drie op een rij) | Vruchtenruil (met vleugeltjes, knalnoot en gouden ei) | K-G | 🆕 |
 | 94 | Racen | Turbosprint | K-G | 🆕 |
 | 95 | Pool / biljart | Poolen | K-G | 🆕 |
 | 96 | Voetbal | Voetbal | K-G | 🆕 |
@@ -140,6 +140,6 @@ Leeftijd: K = 3-5, B = 6-7, M = 8-9, G = 10-12
    Pakket 2b (gebouwd, 12 december): de actiespellen uit het prototype: Blokstapel, Grijpmachine, Turbosprint (2D, van bovenaf), Poolen, Voetbal (penalty's tegen Kiko) en Ontsnap! (elke kamer nieuw gemaakt). Daarmee is het hele prototype overgezet.
 4. Pakket 4: kaartspellen (Kwartet, Wie heeft de koekoek?, Vissen, Kaartjestrap, Maak 21, Snel tikken).
 5. Pakket 5: bordspellen (Nestjesbord, Vogelhuisjes race, Molentje, Hokjes, Vijf op een rij, Domino, Vos en kippen, Pinnetjes springen).
-6. Pakket 6: actie (Muurtjesbreker, Fladdervogel, Bellenschieter, Vruchtenruil, Fruitzwaard, Snelle vogel).
+6. Pakket 6: actie (Muurtjesbreker, Fladdervogel, Bellenschieter, Fruitzwaard, Snelle vogel). Vruchtenruil is al gebouwd (15 december).
 7. Pakket 7: taal (Letterhussel, Woordslang, Letterbord, Welke letter?, Zinnetjes) en denkpuzzels (Pixelraadsel, Somkruis, Kistjes schuiven, Waterbuizen, Kleurdraadjes).
 8. Daarna: elk spel ook in thema's (dieren, verhuizen, het nieuwe land, zee, ruimte), en het spelmenu in groepen (Puzzels, Rekenen, Taal, Bordspellen, Kaarten, Actie).

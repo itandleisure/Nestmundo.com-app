@@ -7758,6 +7758,17 @@
     "ui.taalcontrole.prio_3": "Weitere Bildschirme",
     "ui.taalcontrole.keer": "{n}× verwendet",
     "ui.taalcontrole.pagina_goed": "Alles auf dieser Seite freigeben",
-    "ui.taalcontrole.pagina_goed_vraag": "{n} Texte auf einmal freigeben?"
+    "ui.taalcontrole.pagina_goed_vraag": "{n} Texte auf einmal freigeben?",
+    "spel.spellenkast.vruchtenruil": "Obsttausch",
+    "spel.vruchtenruil.titel": "Obsttausch",
+    "spel.vruchtenruil.uitleg": "Schieb ein Obststück auf das Feld daneben. Drei oder mehr gleiche in einer Reihe verschwinden. Sammle das Obst aus der Aufgabe, bevor die Züge aufgebraucht sind. Vier in einer Reihe gibt Flügel, eine Ecke gibt eine Knallnuss und fünf in einer Reihe ein goldenes Ei. Schieb einen Helfer oder tippe zweimal darauf, um ihn zu benutzen.",
+    "spel.vruchtenruil.uitleg-kleuter": "Schieb ein Obststück auf den Platz daneben. Drei gleiche in einer Reihe? Plopp, weg! Sammle das Obst, das oben steht.",
+    "spel.vruchtenruil.zetten": "Noch {n} Züge",
+    "spel.vruchtenruil.gewonnen": "Alles Obst gesammelt!",
+    "spel.vruchtenruil.op": "Keine Züge mehr. Versuch es noch einmal!",
+    "spel.vruchtenruil.geschud": "Kein Zug mehr möglich. Nesto schüttelt den Korb!",
+    "spel.vruchtenruil.vier": "4 in einer Reihe",
+    "spel.vruchtenruil.hoek": "Ecke",
+    "spel.vruchtenruil.vijf": "5 in einer Reihe"
   }
 }

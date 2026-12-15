@@ -45,6 +45,7 @@ import Turbosprint from "./Turbosprint";
 import Poolen from "./Poolen";
 import Voetbal from "./Voetbal";
 import Ontsnap from "./Ontsnap";
+import Vruchtenruil from "./Vruchtenruil";
 import "../puzzels/puzzels.css";
 import "./kast.css";
 import "./kast2.css";
@@ -93,6 +94,8 @@ const SPELLEN = [
   { id: "ontsnap", naam: vertaald("spel.spellenkast.ontsnap"), C: Ontsnap, groepen: "alle" },
   { id: "blokstapel", naam: vertaald("spel.spellenkast.blokstapel"), C: Blokstapel, groepen: "alle" },
   { id: "poolen", naam: vertaald("spel.spellenkast.poolen"), C: Poolen, groepen: "alle" },
+  // Pakket 6 (actie)
+  { id: "vruchtenruil", naam: vertaald("spel.spellenkast.vruchtenruil"), C: Vruchtenruil, groepen: "alle" },
 ] as const;
 type Id = (typeof SPELLEN)[number]["id"];
 

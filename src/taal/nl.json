@@ -7756,6 +7756,17 @@
     "ui.taalcontrole.prio_3": "Overige schermen",
     "ui.taalcontrole.keer": "{n}× gebruikt",
     "ui.taalcontrole.pagina_goed": "Alles op deze pagina goed",
-    "ui.taalcontrole.pagina_goed_vraag": "{n} teksten in één keer goedkeuren?"
+    "ui.taalcontrole.pagina_goed_vraag": "{n} teksten in één keer goedkeuren?",
+    "spel.spellenkast.vruchtenruil": "Vruchtenruil",
+    "spel.vruchtenruil.titel": "Vruchtenruil",
+    "spel.vruchtenruil.uitleg": "Schuif een vruchtje naar het vakje ernaast. Drie of meer dezelfde op een rij verdwijnen. Verzamel de vruchtjes van de opdracht voordat de zetten op zijn. Vier op een rij geeft vleugeltjes, een hoekje geeft een knalnoot en vijf op een rij een gouden ei. Schuif een hulpje of tik er twee keer op om het te laten werken.",
+    "spel.vruchtenruil.uitleg-kleuter": "Schuif een vruchtje naar het plekje ernaast. Drie dezelfde op een rij? Plop, weg! Verzamel de vruchtjes die bovenaan staan.",
+    "spel.vruchtenruil.zetten": "Nog {n} zetten",
+    "spel.vruchtenruil.gewonnen": "Alle vruchtjes verzameld!",
+    "spel.vruchtenruil.op": "De zetten zijn op. Probeer het nog eens!",
+    "spel.vruchtenruil.geschud": "Geen zet meer mogelijk. Nesto schudt de mand!",
+    "spel.vruchtenruil.vier": "4 op een rij",
+    "spel.vruchtenruil.hoek": "Hoekje",
+    "spel.vruchtenruil.vijf": "5 op een rij"
   }
 }
