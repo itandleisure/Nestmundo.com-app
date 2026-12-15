@@ -190,6 +190,14 @@ const iconen: Record<string, () => React.ReactNode> = {
     <circle cx="66" cy="72" r="9" fill={K.diep} /><circle cx="66" cy="72" r="4" fill={K.honing} />
     <path d="M70 52h14" stroke={K.diep} strokeWidth="5" {...S} />
   </>,
+  feest: () => <>
+    <path d="M14 86L40 30l26 26z" fill={K.terra} />
+    <path d="M24 64l14 8M31 48l20 12" stroke={K.honing} strokeWidth="6" {...S} />
+    <path d="M58 20c4-8 12-8 14 0M74 36c8-2 12 4 8 10M50 12l4-6" stroke={K.lucht} strokeWidth="5" fill="none" {...S} />
+    <circle cx="84" cy="20" r="5" fill={K.blad} /><circle cx="66" cy="54" r="4" fill={K.honing} /><circle cx="86" cy="62" r="5" fill={K.perzik} />
+    <ellipse cx="74" cy="80" rx="13" ry="10" fill={K.lucht} /><circle cx="83" cy="71" r="7" fill={K.lucht} />
+    <circle cx="85" cy="70" r="2" fill={K.diep} /><path d="M89 72l5 2-5 2z" fill={K.honingDonker} />
+  </>,
   // Samen spelen (spellen voor twee spelers)
   zee: () => <>
     <rect x="10" y="10" width="76" height="76" rx="12" fill={K.lucht} />
@@ -694,6 +702,13 @@ const iconen: Record<string, () => React.ReactNode> = {
     <path d="M30 52c10 12 16 20 16 28a16 14 0 0 1-32 0c0-8 6-16 16-28Z" fill={K.terra} />
     <path d="M66 54l6 13 14 2-10 10 3 14-13-7-13 7 3-14-10-10 14-2Z" fill={K.honing} />
     <path d="M22 26l5-6M24 74l4-6" stroke={K.wit} strokeWidth="4" {...S} />
+  </>,
+  hapvis: () => <>
+    <ellipse cx="56" cy="56" rx="26" ry="19" fill={K.honing} /><path d="M78 56l14-13v26z" fill={K.honing} />
+    <path d="M52 37l10-9 6 11z" fill={K.honingDonker} /><circle cx="40" cy="50" r="5" fill={K.wit} /><circle cx="39" cy="50" r="2.5" fill={K.diep} />
+    <path d="M31 62q5 4 10 0" stroke={K.diep} strokeWidth="3" fill="none" {...S} />
+    <ellipse cx="20" cy="26" rx="11" ry="8" fill={K.terra} /><path d="M29 26l9-7v14z" fill={K.terra} />
+    <circle cx="15" cy="24" r="2.5" fill={K.wit} />
   </>,
   ster: () => <path d="M48 10l11 23 25 3-18 17 5 25-23-12-23 12 5-25-18-17 25-3z" fill={K.honing} />,
 };

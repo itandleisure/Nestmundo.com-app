@@ -46,6 +46,7 @@ import Poolen from "./Poolen";
 import Voetbal from "./Voetbal";
 import Ontsnap from "./Ontsnap";
 import Kristalruil from "./Kristalruil";
+import Hapvis from "./Hapvis";
 import "../puzzels/puzzels.css";
 import "./kast.css";
 import "./kast2.css";
@@ -96,6 +97,8 @@ const SPELLEN = [
   { id: "poolen", naam: vertaald("spel.spellenkast.poolen"), C: Poolen, groepen: "alle" },
   // Pakket 6 (actie)
   { id: "kristalruil", naam: vertaald("spel.spellenkast.kristalruil"), C: Kristalruil, groepen: "alle" },
+  // Nieuw: eet de kleinere vissen, ontwijk de grotere
+  { id: "hapvis", naam: vertaald("spel.spellenkast.hapvis"), C: Hapvis, groepen: "alle" },
 ] as const;
 type Id = (typeof SPELLEN)[number]["id"];
 

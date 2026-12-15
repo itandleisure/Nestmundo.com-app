@@ -32,6 +32,7 @@ export const VAK_STIJL: Record<string, { icoon: string; kleur: TegelKleur }> = {
   salto: { icoon: "salto", kleur: "terra" },
   oogst: { icoon: "oogst", kleur: "honing" },
   landjepik: { icoon: "landjepik", kleur: "blad" },
+  feest: { icoon: "feest", kleur: "honing" },
   samen: { icoon: "samen", kleur: "terra" },
   vier: { icoon: "vierinhetnest", kleur: "lucht" }, // zelfde icoon als in de Spellenkast
   zee: { icoon: "zee", kleur: "lucht" },
@@ -79,6 +80,7 @@ export const VAK_STIJL: Record<string, { icoon: string; kleur: TegelKleur }> = {
   poolen: { icoon: "poolen", kleur: "blad" },
   voetbal: { icoon: "voetbal", kleur: "lucht" },
   ontsnap: { icoon: "ontsnap", kleur: "terra" },
+  hapvis: { icoon: "hapvis", kleur: "lucht" },
   // Puzzels
   sudoku: { icoon: "sudoku", kleur: "lucht" },
   woordzoeker: { icoon: "woordzoeker", kleur: "perzik" },
