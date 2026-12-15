@@ -696,6 +696,13 @@ const iconen: Record<string, () => React.ReactNode> = {
     <rect x="22" y="10" width="52" height="78" rx="6" fill={K.terra} /><rect x="28" y="16" width="40" height="66" rx="4" fill={K.terraDonker} />
     <circle cx="60" cy="50" r="4" fill={K.honing} /><path d="M66 30a10 10 0 1 1 0 .1M74 38l12 12M80 44l4-4" stroke={K.honing} strokeWidth="5" fill="none" {...S} />
   </>,
+  kristalruil: () => <>
+    <path d="M30 10l18 20-18 20-18-20Z" fill={K.lucht} /><path d="M30 18l10 12-10 12-10-12Z" fill={K.luchtLicht} />
+    <path d="M66 10l18 10v20l-18 10-18-10V20Z" fill={K.blad} /><path d="M66 18l10 6v12l-10 6-10-6V24Z" fill={K.bladDonker} opacity=".5" />
+    <path d="M30 52c10 12 16 20 16 28a16 14 0 0 1-32 0c0-8 6-16 16-28Z" fill={K.terra} />
+    <path d="M66 54l6 13 14 2-10 10 3 14-13-7-13 7 3-14-10-10 14-2Z" fill={K.honing} />
+    <path d="M22 26l5-6M24 74l4-6" stroke={K.wit} strokeWidth="4" {...S} />
+  </>,
   hapvis: () => <>
     <ellipse cx="56" cy="56" rx="26" ry="19" fill={K.honing} /><path d="M78 56l14-13v26z" fill={K.honing} />
     <path d="M52 37l10-9 6 11z" fill={K.honingDonker} /><circle cx="40" cy="50" r="5" fill={K.wit} /><circle cx="39" cy="50" r="2.5" fill={K.diep} />

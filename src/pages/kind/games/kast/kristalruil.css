@@ -1,0 +1,48 @@
+/* Kristalruil: ruilspel met kristallen. Groot bord voor kinderhanden op de tablet, donkere nachtlucht zodat de kristallen glanzen. */
+.kr-keuze { text-align: center; padding: 1rem 0 2rem; }
+.kr-keuze h2 { margin: .2rem 0; font-size: 1.8rem; }
+.kr-keuze p { font-weight: 700; font-size: 1.15rem; }
+.kr-knoppen { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; max-width: 720px; margin: 1rem auto 0; }
+.kr-knoppen button { display: flex; flex-direction: column; align-items: center; gap: .5rem; padding: 1.2rem 1rem; border: 0; border-radius: 24px;
+  font-size: 1.2rem; font-weight: 800; color: #fff; background: #3d8fd1; box-shadow: 0 6px 0 #28679e; cursor: pointer; }
+.kr-knoppen button.avontuur { background: #3aa66a; box-shadow: 0 6px 0 #2b8253; }
+.kr-knoppen button.snel { background: #c8643b; box-shadow: 0 6px 0 #a54f2c; }
+.kr-knoppen button:active { transform: translateY(4px); box-shadow: 0 2px 0 #0003; }
+.kr-knop-icoon { display: grid; place-items: center; width: 72px; height: 72px; font-size: 3rem; line-height: 1; }
+.kr-knop-icoon .kr-steen { width: 72px; height: 72px; }
+
+.kr-stand { display: flex; align-items: center; gap: .7rem; width: min(92vw, 70vh, 600px); margin: 0 auto .5rem; font-weight: 800; }
+.kr-balk { position: relative; flex: 1; height: 34px; border-radius: 999px; background: #fff; overflow: hidden; box-shadow: inset 0 0 0 3px #163a5b22; }
+.kr-balk span { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #3d8fd1, #8a5ad1, #efc56b); border-radius: 999px; transition: width .4s ease; }
+.kr-balk b { position: relative; display: block; text-align: center; line-height: 34px; color: #163a5b; text-shadow: 0 0 4px #fff, 0 0 8px #fff; }
+.kr-klok { padding: .3rem .8rem; border-radius: 999px; background: #fdf1d3; color: #163a5b; font-size: 1.2rem; min-width: 4.2em; text-align: center; }
+.kr-klok.bijna { background: #f8d6c2; animation: kr-tik 1s ease-in-out infinite; }
+
+.kr-bord { position: relative; width: min(92vw, 70vh, 600px); aspect-ratio: 1; margin: 0 auto 1rem; border-radius: 22px; overflow: hidden;
+  background: radial-gradient(circle at 50% 0, #2d6aa0 0, #163a5b 70%); box-shadow: 0 6px 0 #0f2a44, 0 16px 34px #1f4e7940;
+  touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.kr-veld { position: absolute; background: #ffffff14; border-radius: 6px; box-shadow: inset 0 0 0 1px #ffffff10; }
+.kr-veld.b { background: #ffffff22; }
+.kr-vak { position: absolute; display: grid; place-items: center; transition: top .26s cubic-bezier(.3, 1.3, .6, 1), left .19s ease; }
+.kr-vak.valt { transition: none; }
+.kr-vak .kr-steen { width: 86%; height: 86%; transition: transform .2s ease, opacity .2s ease; pointer-events: none; filter: drop-shadow(0 3px 2px #0005); }
+.kr-vak.gekozen .kr-steen { transform: scale(1.15); filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 12px #efc56b); }
+.kr-vak.hint .kr-steen { animation: kr-hint 1s ease-in-out infinite; }
+.kr-vak.weg .kr-steen { transform: scale(1.5); opacity: 0; filter: brightness(2) drop-shadow(0 0 10px #fff); }
+.kr-vak.nieuw .kr-steen { animation: nm-pop .35s var(--nm-veer) both; }
+.kr-steen.kr-bom, .kr-steen.kr-kruis, .kr-steen.kr-prisma { animation: kr-gloed 1.4s ease-in-out infinite; }
+.kr-steen.kr-prisma { animation: kr-draai 4s linear infinite, kr-gloed 1.4s ease-in-out infinite; }
+.kr-plus { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); font-size: 2.2rem; font-weight: 900; color: #fff;
+  text-shadow: 0 2px 0 #c8643b, 0 0 12px #efc56b; pointer-events: none; animation: kr-plus .9s ease-out both; }
+.kr-melding { position: absolute; inset: auto 8% 40% 8%; padding: .7rem 1rem; border-radius: 18px; text-align: center; font-weight: 800;
+  background: #ffffffee; color: #163a5b; box-shadow: 0 8px 20px #0003; }
+.kr-hulpjes { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; font-weight: 700; margin-bottom: 1rem; }
+.kr-hulpjes span { display: inline-flex; align-items: center; gap: .3rem; }
+.kr-hulpjes .kr-steen { width: 40px; height: 40px; animation: none; }
+
+@keyframes kr-hint { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2) rotate(-8deg); } }
+@keyframes kr-gloed { 0%, 100% { filter: drop-shadow(0 0 2px #fff); } 50% { filter: drop-shadow(0 0 12px #fff) drop-shadow(0 0 6px #efc56b); } }
+@keyframes kr-draai { to { transform: rotate(360deg); } }
+@keyframes kr-tik { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+@keyframes kr-plus { 0% { opacity: 0; transform: translate(-50%, -20%) scale(.6); } 25% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); } 100% { opacity: 0; transform: translate(-50%, -120%) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .kr-vak, .kr-vak .kr-steen { transition: none; } .kr-steen, .kr-plus { animation: none !important; } }

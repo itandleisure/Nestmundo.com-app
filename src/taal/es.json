@@ -7619,6 +7619,23 @@
     "ui.kind.games.feest.mini.tellen.uitleg": "Pasa volando una bandada de pájaros. ¡Cuenta bien! Después toca el número correcto. Quien acierte primero consigue más puntos.",
     "ui.kind.games.feest.mini.sjouwen.naam": "Cargad juntos",
     "ui.kind.games.feest.mini.sjouwen.uitleg": "Dos contra dos: llevad juntos la rama grande al nido. ¡Tocad por turnos con tu compañero! Si tocas dos veces seguidas, la rama se tambalea.",
-    "ui.kind.games.feest.mini.sjouwen.uitleg_samen": "Juntos contra el reloj: llevad la rama grande al nido antes de que se acabe el tiempo. ¡Tocad por turnos! Si tocas dos veces seguidas, la rama se tambalea."
+    "ui.kind.games.feest.mini.sjouwen.uitleg_samen": "Juntos contra el reloj: llevad la rama grande al nido antes de que se acabe el tiempo. ¡Tocad por turnos! Si tocas dos veces seguidas, la rama se tambalea.",
+    "spel.spellenkast.kristalruil": "Cambiacristales",
+    "spel.kristalruil.titel": "Cambiacristales",
+    "spel.kristalruil.kies": "¿Cómo quieres jugar?",
+    "spel.kristalruil.rustig": "Jugar con calma",
+    "spel.kristalruil.avontuur": "Aventura: un tablero nuevo en cada nivel",
+    "spel.kristalruil.snel": "Rápido: {n} segundos",
+    "spel.kristalruil.uitleg": "Desliza un cristal a la casilla de al lado. Tres o más iguales en línea desaparecen y dan puntos. Si al caer se forma otra línea, los puntos cuentan doble. Llega a la meta de puntos. Cuatro en línea dan un cristal explosivo, una esquina un cristal estrella y cinco en línea un prisma. Desliza un cristal ayudante o tócalo dos veces para usarlo.",
+    "spel.kristalruil.uitleg-avontuur": "Cada nivel tiene un tablero con otra forma, con huecos y muescas. Los cristales caen por encima de un hueco. Desliza cristales para hacer líneas de tres o más y llega a la meta de puntos.",
+    "spel.kristalruil.uitleg-snel": "Tienes {n} segundos. Haz líneas de tres o más cristales iguales lo más rápido que puedas y llega a la meta de puntos. El reloj empieza con tu primer movimiento.",
+    "spel.kristalruil.uitleg-kleuter": "Desliza un cristal al sitio de al lado. ¿Tres iguales en línea? ¡Plop, fuera! Llena la barra de arriba.",
+    "spel.kristalruil.punten": "{n} / {d} puntos",
+    "spel.kristalruil.gewonnen": "¡Meta alcanzada! {n} puntos",
+    "spel.kristalruil.tijd-op": "Se acabó el tiempo. Has hecho {n} puntos. ¡Inténtalo otra vez!",
+    "spel.kristalruil.geschud": "No quedan jugadas. ¡Nesto mezcla los cristales!",
+    "spel.kristalruil.vier": "4 en línea",
+    "spel.kristalruil.hoek": "Esquina",
+    "spel.kristalruil.vijf": "5 en línea"
   }
 }

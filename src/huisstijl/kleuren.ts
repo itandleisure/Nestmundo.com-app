@@ -74,6 +74,7 @@ export const VAK_STIJL: Record<string, { icoon: string; kleur: TegelKleur }> = {
   dammen: { icoon: "dammen", kleur: "terra" },
   schaken: { icoon: "schaken", kleur: "lucht" },
   blokstapel: { icoon: "blokstapel", kleur: "navy" },
+  kristalruil: { icoon: "kristalruil", kleur: "navy" },
   grijpmachine: { icoon: "grijpmachine", kleur: "perzik" },
   turbosprint: { icoon: "turbosprint", kleur: "honing" },
   poolen: { icoon: "poolen", kleur: "blad" },

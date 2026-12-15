@@ -7613,6 +7613,23 @@
     "ui.kind.games.feest.mini.tellen.uitleg": "A flock of birds flies past. Count carefully! Then tap the right number. The first one to get it right gets the most points.",
     "ui.kind.games.feest.mini.sjouwen.naam": "Carry It Together",
     "ui.kind.games.feest.mini.sjouwen.uitleg": "Two against two: carry the big branch to the nest together. Take turns tapping with your partner! Tap twice in a row and the branch wobbles.",
-    "ui.kind.games.feest.mini.sjouwen.uitleg_samen": "Together against the clock: carry the big branch to the nest before time runs out. Take turns tapping! Tap twice in a row and the branch wobbles."
+    "ui.kind.games.feest.mini.sjouwen.uitleg_samen": "Together against the clock: carry the big branch to the nest before time runs out. Take turns tapping! Tap twice in a row and the branch wobbles.",
+    "spel.spellenkast.kristalruil": "Crystal swap",
+    "spel.kristalruil.titel": "Crystal swap",
+    "spel.kristalruil.kies": "How do you want to play?",
+    "spel.kristalruil.rustig": "Play calmly",
+    "spel.kristalruil.avontuur": "Adventure: a new board every level",
+    "spel.kristalruil.snel": "Quick: {n} seconds",
+    "spel.kristalruil.uitleg": "Slide a crystal to the square next to it. Three or more of the same in a row disappear and score points. If falling crystals make another row, the points count double. Reach the points goal. Four in a row gives a blast crystal, a corner a star crystal and five in a row a prism. Slide a helper crystal or tap it twice to use it.",
+    "spel.kristalruil.uitleg-avontuur": "Every level has a board in a different shape, with notches and holes. Crystals fall past a hole. Slide crystals to make rows of three or more and reach the points goal.",
+    "spel.kristalruil.uitleg-snel": "You have {n} seconds. Make rows of three or more of the same crystals as fast as you can and reach the points goal. The clock starts with your first move.",
+    "spel.kristalruil.uitleg-kleuter": "Slide a crystal to the spot next to it. Three the same in a row? Pop, gone! Fill up the bar at the top.",
+    "spel.kristalruil.punten": "{n} / {d} points",
+    "spel.kristalruil.gewonnen": "Goal reached! {n} points",
+    "spel.kristalruil.tijd-op": "Time's up. You scored {n} points. Try again!",
+    "spel.kristalruil.geschud": "No moves left. Nesto shakes up the crystals!",
+    "spel.kristalruil.vier": "4 in a row",
+    "spel.kristalruil.hoek": "Corner",
+    "spel.kristalruil.vijf": "5 in a row"
   }
 }

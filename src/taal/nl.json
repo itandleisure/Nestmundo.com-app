@@ -7817,6 +7817,23 @@
     "ui.kind.games.feest.mini.tellen.uitleg": "Er vliegt een zwerm vogels voorbij. Tel goed! Tik daarna op het goede aantal. Wie het eerst goed heeft, krijgt de meeste punten.",
     "ui.kind.games.feest.mini.sjouwen.naam": "Samen sjouwen",
     "ui.kind.games.feest.mini.sjouwen.uitleg": "Twee tegen twee: draag samen de grote tak naar het nest. Tik om de beurt met je maatje! Tik je twee keer achter elkaar, dan wiebelt de tak.",
-    "ui.kind.games.feest.mini.sjouwen.uitleg_samen": "Samen tegen de klok: draag de grote tak naar het nest voordat de tijd op is. Tik om de beurt! Tik je twee keer achter elkaar, dan wiebelt de tak."
+    "ui.kind.games.feest.mini.sjouwen.uitleg_samen": "Samen tegen de klok: draag de grote tak naar het nest voordat de tijd op is. Tik om de beurt! Tik je twee keer achter elkaar, dan wiebelt de tak.",
+    "spel.spellenkast.kristalruil": "Kristalruil",
+    "spel.kristalruil.titel": "Kristalruil",
+    "spel.kristalruil.kies": "Hoe wil je spelen?",
+    "spel.kristalruil.rustig": "Rustig spelen",
+    "spel.kristalruil.avontuur": "Avontuur: elk level een ander veld",
+    "spel.kristalruil.snel": "Snel: {n} seconden",
+    "spel.kristalruil.uitleg": "Schuif een kristal naar het vakje ernaast. Drie of meer dezelfde op een rij verdwijnen en geven punten. Vallen er daarna weer drie op een rij, dan tellen de punten dubbel. Haal het puntendoel. Vier op een rij geeft een knalkristal, een hoekje een sterkristal en vijf op een rij een prisma. Schuif een hulpkristal of tik er twee keer op om het te laten werken.",
+    "spel.kristalruil.uitleg-avontuur": "Elk level heeft een speelveld in een andere vorm, met inkepingen en gaten. Kristallen vallen over een gat heen. Schuif kristallen tot er drie of meer dezelfde op een rij liggen en haal het puntendoel.",
+    "spel.kristalruil.uitleg-snel": "Je hebt {n} seconden. Maak zo snel mogelijk rijtjes van drie of meer dezelfde kristallen en haal het puntendoel. De klok begint bij je eerste zet.",
+    "spel.kristalruil.uitleg-kleuter": "Schuif een kristal naar het plekje ernaast. Drie dezelfde op een rij? Plop, weg! Maak de balk bovenaan helemaal vol.",
+    "spel.kristalruil.punten": "{n} / {d} punten",
+    "spel.kristalruil.gewonnen": "Doel gehaald! {n} punten",
+    "spel.kristalruil.tijd-op": "De tijd is op. Je haalde {n} punten. Probeer het nog eens!",
+    "spel.kristalruil.geschud": "Geen zet meer mogelijk. Nesto schudt de kristallen!",
+    "spel.kristalruil.vier": "4 op een rij",
+    "spel.kristalruil.hoek": "Hoekje",
+    "spel.kristalruil.vijf": "5 op een rij"
   }
 }

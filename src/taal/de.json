@@ -7819,6 +7819,23 @@
     "ui.kind.games.feest.mini.tellen.uitleg": "Ein Schwarm Vögel fliegt vorbei. Zähl gut! Tippe danach auf die richtige Zahl. Wer zuerst richtig liegt, bekommt die meisten Punkte.",
     "ui.kind.games.feest.mini.sjouwen.naam": "Zusammen tragen",
     "ui.kind.games.feest.mini.sjouwen.uitleg": "Zwei gegen zwei: Tragt zusammen den großen Ast zum Nest. Tippt abwechselnd mit eurem Partner! Tippst du zweimal hintereinander, wackelt der Ast.",
-    "ui.kind.games.feest.mini.sjouwen.uitleg_samen": "Zusammen gegen die Uhr: Tragt den großen Ast zum Nest, bevor die Zeit um ist. Tippt abwechselnd! Tippst du zweimal hintereinander, wackelt der Ast."
+    "ui.kind.games.feest.mini.sjouwen.uitleg_samen": "Zusammen gegen die Uhr: Tragt den großen Ast zum Nest, bevor die Zeit um ist. Tippt abwechselnd! Tippst du zweimal hintereinander, wackelt der Ast.",
+    "spel.spellenkast.kristalruil": "Kristalltausch",
+    "spel.kristalruil.titel": "Kristalltausch",
+    "spel.kristalruil.kies": "Wie möchtest du spielen?",
+    "spel.kristalruil.rustig": "In Ruhe spielen",
+    "spel.kristalruil.avontuur": "Abenteuer: jedes Level ein neues Feld",
+    "spel.kristalruil.snel": "Schnell: {n} Sekunden",
+    "spel.kristalruil.uitleg": "Schieb einen Kristall auf das Feld daneben. Drei oder mehr gleiche in einer Reihe verschwinden und bringen Punkte. Entsteht beim Herunterfallen wieder eine Reihe, zählen die Punkte doppelt. Erreiche das Punkteziel. Vier in einer Reihe gibt einen Knallkristall, eine Ecke einen Sternkristall und fünf in einer Reihe ein Prisma. Schieb einen Helferkristall oder tippe zweimal darauf, um ihn zu benutzen.",
+    "spel.kristalruil.uitleg-avontuur": "Jedes Level hat ein Spielfeld in einer anderen Form, mit Einkerbungen und Löchern. Kristalle fallen über ein Loch hinweg. Schieb Kristalle, bis drei oder mehr gleiche in einer Reihe liegen, und erreiche das Punkteziel.",
+    "spel.kristalruil.uitleg-snel": "Du hast {n} Sekunden. Mach so schnell wie möglich Reihen aus drei oder mehr gleichen Kristallen und erreiche das Punkteziel. Die Uhr startet mit deinem ersten Zug.",
+    "spel.kristalruil.uitleg-kleuter": "Schieb einen Kristall auf den Platz daneben. Drei gleiche in einer Reihe? Plopp, weg! Mach den Balken oben ganz voll.",
+    "spel.kristalruil.punten": "{n} / {d} Punkte",
+    "spel.kristalruil.gewonnen": "Ziel erreicht! {n} Punkte",
+    "spel.kristalruil.tijd-op": "Die Zeit ist um. Du hast {n} Punkte. Versuch es noch einmal!",
+    "spel.kristalruil.geschud": "Kein Zug mehr möglich. Nesto mischt die Kristalle!",
+    "spel.kristalruil.vier": "4 in einer Reihe",
+    "spel.kristalruil.hoek": "Ecke",
+    "spel.kristalruil.vijf": "5 in einer Reihe"
   }
 }
