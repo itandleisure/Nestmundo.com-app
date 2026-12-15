@@ -32,6 +32,7 @@ export const VAK_STIJL: Record<string, { icoon: string; kleur: TegelKleur }> = {
   salto: { icoon: "salto", kleur: "terra" },
   oogst: { icoon: "oogst", kleur: "honing" },
   landjepik: { icoon: "landjepik", kleur: "blad" },
+  feest: { icoon: "feest", kleur: "honing" },
   samen: { icoon: "samen", kleur: "terra" },
   vier: { icoon: "vierinhetnest", kleur: "lucht" }, // zelfde icoon als in de Spellenkast
   zee: { icoon: "zee", kleur: "lucht" },

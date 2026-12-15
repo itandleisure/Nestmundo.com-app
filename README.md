@@ -74,6 +74,10 @@ voor spelletjes en filmpjes.
   en telt de minuten meteen mee; later stuurt de tablet ze door (`device_offline_bonus`: alleen vandaag, max. 120 min
   per kind per dag, nooit dubbel). Ouders zien ze terug als extra minuten. Op het ouderscherm staat bij elk kind ook
   een knop "+10 min extra". Een ouderpincode is nu nodig bij het klaarzetten van elke tablet (niet alleen in de app).
+- **Feestspel** (Spelletjes → Feestspel): korte minigames voor 1 tot 4 spelers op één tablet, elk met een eigen vak onderaan
+  (grote knop, keuzeknoppen of links/rechts). Alleen spelen? Dan spelen Mila, Teo en Lina mee als computer; hun niveau
+  groeit mee (`spel-feest`, 1-5). Elf minigames, voor alle leeftijdsgroepen (kleuters met plaatjes en voorlezen). Na elke
+  minigame punten, na de laatste wint wie de meeste punten heeft de kroon. Offline, geen reclame. Lijst: `docs/spellenlijst.md`.
 - **Spellenkast** (Spelletjes → Spellenkast): bekende soorten spellen met een eigen naam en eigen ontwerp, elk in 4 leeftijdsgroepen
   met niveau 1-5 (`src/pages/kind/games/kast/`): Drie op een tak, Vier in het nest (tegen de vogels van Nesto), Vogelzang (kleurenreeks
   nazingen), Kiekeboe-mollen, Schuifplaatje, Lantaarntjes, Kronkelworm, Nestjes stapelen, Schelpenstrand en Raad het woord (NL/ES/EN).

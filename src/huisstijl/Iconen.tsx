@@ -190,6 +190,14 @@ const iconen: Record<string, () => React.ReactNode> = {
     <circle cx="66" cy="72" r="9" fill={K.diep} /><circle cx="66" cy="72" r="4" fill={K.honing} />
     <path d="M70 52h14" stroke={K.diep} strokeWidth="5" {...S} />
   </>,
+  feest: () => <>
+    <path d="M14 86L40 30l26 26z" fill={K.terra} />
+    <path d="M24 64l14 8M31 48l20 12" stroke={K.honing} strokeWidth="6" {...S} />
+    <path d="M58 20c4-8 12-8 14 0M74 36c8-2 12 4 8 10M50 12l4-6" stroke={K.lucht} strokeWidth="5" fill="none" {...S} />
+    <circle cx="84" cy="20" r="5" fill={K.blad} /><circle cx="66" cy="54" r="4" fill={K.honing} /><circle cx="86" cy="62" r="5" fill={K.perzik} />
+    <ellipse cx="74" cy="80" rx="13" ry="10" fill={K.lucht} /><circle cx="83" cy="71" r="7" fill={K.lucht} />
+    <circle cx="85" cy="70" r="2" fill={K.diep} /><path d="M89 72l5 2-5 2z" fill={K.honingDonker} />
+  </>,
   // Samen spelen (spellen voor twee spelers)
   zee: () => <>
     <rect x="10" y="10" width="76" height="76" rx="12" fill={K.lucht} />
