@@ -688,12 +688,12 @@ const iconen: Record<string, () => React.ReactNode> = {
     <rect x="22" y="10" width="52" height="78" rx="6" fill={K.terra} /><rect x="28" y="16" width="40" height="66" rx="4" fill={K.terraDonker} />
     <circle cx="60" cy="50" r="4" fill={K.honing} /><path d="M66 30a10 10 0 1 1 0 .1M74 38l12 12M80 44l4-4" stroke={K.honing} strokeWidth="5" fill="none" {...S} />
   </>,
-  vruchtenruil: () => <>
-    <rect x="8" y="8" width="80" height="80" rx="14" fill={K.zand} />
-    <circle cx="28" cy="28" r="12" fill={K.terra} /><circle cx="48" cy="28" r="12" fill={K.terra} /><circle cx="68" cy="28" r="12" fill={K.terra} />
-    <circle cx="28" cy="68" r="12" fill={K.lucht} /><path d="M48 54c8 0 12 6 12 14s-6 14-12 14-12-6-12-14 4-14 12-14z" fill={K.blad} />
-    <ellipse cx="68" cy="68" rx="10" ry="13" fill={K.honing} />
-    <path d="M38 50h20M54 46l4 4-4 4M42 46l-4 4 4 4" stroke={K.navy} strokeWidth="4" fill="none" {...S} />
+  kristalruil: () => <>
+    <path d="M30 10l18 20-18 20-18-20Z" fill={K.lucht} /><path d="M30 18l10 12-10 12-10-12Z" fill={K.luchtLicht} />
+    <path d="M66 10l18 10v20l-18 10-18-10V20Z" fill={K.blad} /><path d="M66 18l10 6v12l-10 6-10-6V24Z" fill={K.bladDonker} opacity=".5" />
+    <path d="M30 52c10 12 16 20 16 28a16 14 0 0 1-32 0c0-8 6-16 16-28Z" fill={K.terra} />
+    <path d="M66 54l6 13 14 2-10 10 3 14-13-7-13 7 3-14-10-10 14-2Z" fill={K.honing} />
+    <path d="M22 26l5-6M24 74l4-6" stroke={K.wit} strokeWidth="4" {...S} />
   </>,
   ster: () => <path d="M48 10l11 23 25 3-18 17 5 25-23-12-23 12 5-25-18-17 25-3z" fill={K.honing} />,
 };
