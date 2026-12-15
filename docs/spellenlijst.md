@@ -133,6 +133,28 @@ Leeftijd: K = 3-5, B = 6-7, M = 8-9, G = 10-12
 | 101 | Flipperkast | Bessenflipper | K-G | 🆕 |
 | 102 | Vis eet vis (groeispel) | Hapvis | K-G | 🆕 |
 
+## Feestspel (1 tot 4 spelers op één tablet)
+Korte minigames van 30 tot 60 seconden, zoals bij een feestspel voor de hele familie. Iedereen heeft een eigen vak onderaan
+het scherm. Alleen spelen kan ook: dan spelen Mila, Teo en Lina mee (de computer, sterker naarmate het niveau stijgt).
+Na elke minigame punten, na de laatste wint wie de meeste punten heeft de kroon. Code: `src/pages/kind/games/feest/`.
+
+| Minigame | Soort spelregel | Bediening | Leeftijd | Status |
+|---|---|---|---|---|
+| Knoppenrace | snel tikken | knop | K-G | 🆕 (uit prototype) |
+| Wie is het snelst? | reactie | knop | K-G | 🆕 (uit prototype) |
+| Ballon oppompen | snel tikken | knop | K-G | 🆕 (uit prototype) |
+| Precies op de streep | timing | knop | K-G | 🆕 (uit prototype) |
+| Jouw kleur! | reactie, opletten | knop | K-G | 🆕 (uit prototype) |
+| Pas op, de uil! | reactie, stoppen op tijd | knop | K-G | 🆕 |
+| Nestbouwers | snel tikken, gouden takje | knop | K-G | 🆕 |
+| Bessenvangers | behendigheid | links/rechts | K-G | 🆕 |
+| Wie zat waar? | geheugen, volgen | keuze | K-G | 🆕 |
+| Hoeveel vogels? | tellen | keuze | K-G (aantallen per groep) | 🆕 |
+| Samen sjouwen | samenwerken, om de beurt | knop (2 of 4 spelers) | K-G | 🆕 |
+
+Nog bedacht, niet gebouwd: Eitje vangen, Snavel-duel, Wolkenstop, Ritmevogels, Takkenwip, Windvlaag, Zing het na,
+Verstoppertje in het bos, Muntjesmarkt, Sommenrace. Later mogelijk: een spelbord met dobbelsteen waarop elk vakje een minigame start.
+
 ## Volgorde
 1. Pakket 1 (gebouwd): Spellenkast met Drie op een tak, Vier in het nest, Raad het woord, Schelpenstrand, Nestjes stapelen, Kronkelworm, Schuifplaatje, Lantaarntjes, Vogelzang, Kiekeboe-mollen.
 2. Pakket 3 (gebouwd, 12 december): Bessenflipper, Takken en touwtjes, Nestjestoren, Verfplas, Hoger of lager, Wat komt erna?, Dag en Nacht, Zaadjes zaaien, Kleurcode.
