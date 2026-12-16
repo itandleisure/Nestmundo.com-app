@@ -1,5 +1,7 @@
 import { vertaald, ui, uiv } from "../../../../lib/taalpakket";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
+import { supabase } from "../../../../lib/supabase";
+import { isSelfPlay } from "../../../../lib/session";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import { useGameLevel, type RoundResult } from "../../../../lib/gameLevel";
 import { COMPUTER_SPELERS } from "../spelbasis/shared";
@@ -13,7 +15,7 @@ import { EindScherm, SpelDoek, StartScherm, geluid, isStoer, taalVan, useToetsen
 
 interface BotNiv { react: number; l1: [number, number]; l2: [number, number]; marge: number; jacht: number; maxSpoor: number; kijk: number; slim: number }
 const BOTS: BotNiv[] = [
-  { react: 0.42, l1: [3, 6], l2: [3, 6], marge: 0.55, jacht: 0, maxSpoor: 22, kijk: 0.5, slim: 0 },
+  { react: 0.42, l1: [3, 6], l2: [3, 6], marge: 0.55, jacht: 3, maxSpoor: 22, kijk: 0.5, slim: 0 },
   { react: 0.24, l1: [4, 8], l2: [4, 8], marge: 1, jacht: 5, maxSpoor: 32, kijk: 0.85, slim: 0.3 },
   { react: 0.12, l1: [5, 11], l2: [5, 10], marge: 1.4, jacht: 9, maxSpoor: 44, kijk: 1, slim: 0.7 },
   { react: 0.06, l1: [6, 14], l2: [6, 13], marge: 1.8, jacht: 14, maxSpoor: 56, kijk: 1, slim: 1 },
@@ -31,7 +33,8 @@ function cfgVoor(band: AgeLevel, niveau: number, keuze?: Keuze): Cfg {
     const n = keuze.aantal + 1, niv = keuze.niv;
     return {
       G: n <= 2 ? 40 : n <= 4 ? 52 : 62, ai: keuze.aantal, snel: band === "6-7" ? 4.8 : band === "8-9" ? 5.6 : 6.2, botSnel: [4.4, 5.2, 5.8, 6.2][niv],
-      doel: WINST, tijd: RONDE, dodelijk: band !== "6-7", vriendelijk: band === "6-7" && niv === 0, bot: niv, jacht: niv >= 1,
+      // Echte regels: raak je iemands lijn, dan is die af; bots op je eigen lijn = af. Ook de vogels jagen op lijnen.
+      doel: WINST, tijd: RONDE, dodelijk: true, vriendelijk: false, bot: niv, jacht: true,
       aiMax: 100, zicht: band === "6-7" ? 14 : band === "8-9" ? 17 : 19, ronde: true,
     };
   }
@@ -523,18 +526,61 @@ function bewaarLokaal(sleutel: string, waarde: unknown) { try { localStorage.set
 
 const procentTekst = (p: number, taal: string) => p.toLocaleString(taal, { maximumFractionDigits: 1 });
 
-function Top10({ lijst, nieuw, taal }: { lijst: Score[]; nieuw?: number; taal: string }) {
+// Ranglijst: Gezin (naam en plaatje), Land en Wereld (alleen bijnaam + vlag). Zonder internet: de lijst op dit toestel.
+type Bereik = "gezin" | "land" | "wereld";
+interface Rij { plek: number; naam: string | null; avatar: string | null; vogel: number | null; nummer: number | null; land: string | null; score: number; aantal: number; eigen: boolean }
+const vlag = (land: string | null) => land && /^[A-Z]{2}$/.test(land) ? String.fromCodePoint(...[...land].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65)) : "🌍";
+const online = (memberId?: string) => !!memberId && !isSelfPlay() && navigator.onLine;
+
+function Ranglijst({ memberId, lokaal, niv, nieuw, taal, versie }: { memberId?: string; lokaal: Score[]; niv: number; nieuw?: number; taal: string; versie: number }) {
+  const [bereik, setBereik] = useState<Bereik>("gezin");
+  const [rijen, setRijen] = useState<Rij[] | null>(null);
+  const [mag, setMag] = useState(true);
+  const kan = online(memberId);
+  useEffect(() => {
+    if (!kan) return;
+    let weg = false;
+    setRijen(null);
+    supabase.rpc("spel_ranglijst", { p_member_id: memberId, p_spel: "landjepik", p_niveau: niv, p_bereik: bereik })
+      .then(({ data, error }) => { if (!weg) setRijen(error ? [] : (data as Rij[])); });
+    if (bereik !== "gezin") supabase.from("child_settings").select("ranglijst_openbaar").eq("member_id", memberId!).maybeSingle()
+      .then(({ data }) => { if (!weg) setMag(data?.ranglijst_openbaar !== false); });
+    return () => { weg = true; };
+  }, [kan, memberId, niv, bereik, versie]);
+  const kop = <strong>{ui("ui.kind.games.actie.landjepik.top10")} · {nivNaam(niv)}</strong>;
+  if (!kan) {
+    const lijst = lokaal.filter((x) => x.n === niv);
+    return (
+      <div className="lp-top">
+        {kop}
+        {lijst.length === 0 ? <p>{ui("ui.kind.games.actie.landjepik.top10_leeg")}</p> : (
+          <ol>{lijst.map((x) => (
+            <li key={x.t} className={x.t === nieuw ? "nieuw" : ""}><b>{procentTekst(x.p, taal)}%</b><span>🐦×{x.a}</span></li>
+          ))}</ol>
+        )}
+        {memberId && <p className="lp-klein">{ui("ui.kind.games.actie.landjepik.ranglijst_offline")}</p>}
+      </div>
+    );
+  }
   return (
     <div className="lp-top">
-      <strong>{ui("ui.kind.games.actie.landjepik.top10")}</strong>
-      {lijst.length === 0 ? <p>{ui("ui.kind.games.actie.landjepik.top10_leeg")}</p> : (
-        <ol>{lijst.map((s) => (
-          <li key={s.t} className={s.t === nieuw ? "nieuw" : ""}>
-            <b>{procentTekst(s.p, taal)}%</b>
-            <span>{nivNaam(s.n)} · 🐦×{s.a}</span>
+      {kop}
+      <div className="lp-tabs" role="tablist">
+        {(["gezin", "land", "wereld"] as Bereik[]).map((b) => (
+          <button key={b} role="tab" aria-selected={bereik === b} className={bereik === b ? "gekozen" : ""} onClick={() => setBereik(b)}>
+            {b === "gezin" ? "🏠" : b === "land" ? "🚩" : "🌍"} {ui(`ui.kind.games.actie.landjepik.tab_${b}`)}
+          </button>
+        ))}
+      </div>
+      {rijen === null ? <p>…</p> : rijen.length === 0 ? <p>{ui(bereik === "gezin" ? "ui.kind.games.actie.landjepik.top10_leeg" : "ui.kind.games.actie.landjepik.ranglijst_nog_leeg")}</p> : (
+        <ol>{rijen.map((r) => (
+          <li key={r.plek} className={r.eigen ? "nieuw" : ""}>
+            <b>{procentTekst(Number(r.score), taal)}%</b>
+            <span>{r.naam !== null ? `${r.avatar ?? ""} ${r.naam}` : `${vlag(r.land)} ${ui(`ui.kind.games.actie.landjepik.vogel_${r.vogel}`)} ${r.nummer}`} · 🐦×{r.aantal}</span>
           </li>
         ))}</ol>
       )}
+      {bereik !== "gezin" && !mag && <p className="lp-klein">{ui("ui.kind.games.actie.landjepik.ranglijst_uit")}</p>}
     </div>
   );
 }
@@ -563,7 +609,7 @@ export default function Landjepik({ memberId, band, lang, onSluit }: { memberId?
   const [niveau, bewaar] = useGameLevel(memberId, "spel-landjepik");
   const [ronde, setRonde] = useState(0);
   const [speelt, setSpeelt] = useState(false);
-  const [einde, setEinde] = useState<{ gewonnen: boolean; titel: string; tekst: string; extra?: ReactNode } | null>(null);
+  const [einde, setEinde] = useState<{ gewonnen: boolean; titel: string; tekst: string; lijst?: { lokaal: Score[]; nieuw?: number } } | null>(null);
   const stoer = isStoer(band);
   const kiezen = band !== "3-5";
   // Eerste keer: het niveau volgt wat het kind kan (niveau 1-5 → Makkelijk t/m Expert). Daarna de laatste keuze.
@@ -571,12 +617,26 @@ export default function Landjepik({ memberId, band, lang, onSluit }: { memberId?
   const keuze: Keuze = gekozen ?? { niv: niveau <= 2 ? 0 : niveau - 2, aantal: 3 };
   const zet = (k: Keuze) => { setGekozen(k); bewaarLokaal(opslag(memberId, "keuze"), k); };
   const [top, setTop] = useState<Score[]>(() => lees<Score[]>(opslag(memberId, "top10"), []));
+  const [versie, setVersie] = useState(0);
+  // Scores die nog niet naar de ranglijst konden (geen internet) gaan mee zodra het weer kan.
+  async function verstuur(nieuw: Score[]) {
+    const sleutel = opslag(memberId, "wacht"), wacht = [...lees<Score[]>(sleutel, []), ...nieuw];
+    if (!online(memberId)) { bewaarLokaal(sleutel, wacht.slice(-20)); return; }
+    const over: Score[] = [];
+    for (const x of wacht) {
+      const { error } = await supabase.rpc("bewaar_spel_score", { p_member_id: memberId, p_spel: "landjepik", p_score: x.p, p_niveau: x.n, p_aantal: x.a });
+      if (error && !navigator.onLine) over.push(x);
+    }
+    bewaarLokaal(sleutel, over);
+    setVersie((v) => v + 1);
+  }
+  useEffect(() => { if (lees<Score[]>(opslag(memberId, "wacht"), []).length) verstuur([]); }, [memberId]); // eslint-disable-line react-hooks/exhaustive-deps
   const cfg = cfgVoor(band, niveau, kiezen ? keuze : undefined);
   const regels = cfg.ronde ? [
     ui("ui.kind.games.actie.landjepik.veeg_over_het_speelveld_of"),
     ui("ui.kind.games.actie.landjepik.ga_uit_je_eigen_land"),
-    cfg.dodelijk ? ui("ui.kind.games.actie.landjepik.pas_op_bots_niet_op") : ui("ui.kind.games.actie.landjepik.raakt_een_vogel_je_lijn"),
-    ...(cfg.dodelijk ? [ui("ui.kind.games.actie.landjepik.ronde_af")] : []),
+    ui("ui.kind.games.actie.landjepik.pas_op_bots_niet_op"),
+    ui("ui.kind.games.actie.landjepik.ronde_af"),
     ui("ui.kind.games.actie.landjepik.ronde_winnen"),
   ] : [
     ui("ui.kind.games.actie.landjepik.veeg_over_het_speelveld_of"),
@@ -595,11 +655,12 @@ export default function Landjepik({ memberId, band, lang, onSluit }: { memberId?
       const lijst = [...top, score].sort((a, b) => b.p - a.p || b.n - a.n).slice(0, 10);
       const erin = lijst.includes(score);
       setTop(lijst); bewaarLokaal(opslag(memberId, "top10"), lijst);
+      if (memberId && !isSelfPlay()) verstuur([score]);
       const extra = erin ? ui(lijst[0] === score && lijst.length > 1 ? "ui.kind.games.actie.landjepik.nieuw_record" : "ui.kind.games.actie.landjepik.nieuw_top10") : "";
       setEinde({
         gewonnen: plek === 1, titel: ["🏆", "🥈", "🥉"][plek - 1] ?? "🎯",
         tekst: `${uiv("ui.kind.games.actie.landjepik.plek", { plek, n, pct: procentTekst(score.p, taal) })}${extra ? " " + extra : ""}`,
-        extra: <Top10 lijst={lijst} nieuw={erin ? score.t : undefined} taal={taal} />,
+        lijst: { lokaal: lijst, nieuw: erin ? score.t : undefined },
       });
       return;
     }
@@ -612,12 +673,12 @@ export default function Landjepik({ memberId, band, lang, onSluit }: { memberId?
   if (!speelt) {
     return <StartScherm titel={ui("ui.kind.games.actie.landjepik.landjepik")} icoon="🟩" vak="landjepik" band={band} taal={taal} niveau={niveau} stoer={stoer} regels={regels}
       plaatjes={["👆", "🟦", "➰", "🟩"]} voorlezen={T.uitleg} onStart={() => setSpeelt(true)}
-      extra={kiezen ? <><KeuzeKnoppen keuze={keuze} zet={zet} />{top.length > 0 && <Top10 lijst={top} taal={taal} />}</> : undefined} />;
+      extra={kiezen ? <><KeuzeKnoppen keuze={keuze} zet={zet} /><Ranglijst memberId={memberId} lokaal={top} niv={keuze.niv} taal={taal} versie={versie} /></> : undefined} />;
   }
   return (
     <div className={`ac-speel ${stoer ? "ac-stoer" : ""}`}>
       <Spel key={ronde} band={band} niveau={niveau} keuze={kiezen ? keuze : undefined} taal={taal} onEinde={klaar} />
-      {einde && <EindScherm gewonnen={einde.gewonnen} titel={einde.titel} tekst={einde.tekst} extra={einde.extra} taal={taal}
+      {einde && <EindScherm gewonnen={einde.gewonnen} titel={einde.titel} tekst={einde.tekst} extra={einde.lijst && <Ranglijst memberId={memberId} lokaal={einde.lijst.lokaal} niv={keuze.niv} nieuw={einde.lijst.nieuw} taal={taal} versie={versie} />} taal={taal}
         onNog={() => { setEinde(null); setRonde((r) => r + 1); }} onSluit={onSluit} />}
     </div>
   );
