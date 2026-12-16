@@ -1,14 +1,17 @@
-import { vertaald } from "../../../../lib/taalpakket";
+import { vertaald, vertaaldMet } from "../../../../lib/taalpakket";
 import { useEffect, useRef, useState } from "react";
 import Kader, { tx } from "../puzzels/Kader";
 import { useRonde } from "../puzzels/ronde";
 import { speak } from "../../../../lib/words";
-import { Bes, Blad, GROEP, kleuter, leest, type SpelProps } from "./gemeen";
+import { GROEP, kleuter, leest, type SpelProps } from "./gemeen";
+import { FiguurTekening } from "../../../../huisstijl/Figuurtje";
+import { karakterNaam } from "../../../../huisstijl/karakters";
 import { BORD } from "./bord";
 
 // Takken en touwtjes: gooi de dobbelsteen en loop naar de top van de boom. Kom je onderaan een touwtje,
 // dan klim je omhoog. Kom je bovenaan een tak, dan glij je naar beneden. Vanaf 6 jaar tik je zelf het vakje aan
-// waar je uitkomt (tellen!); kleuters zien hun blaadje vanzelf huppen en horen de getallen.
+// waar je uitkomt (tellen!); kleuters zien Mila vanzelf huppen en horen de getallen.
+// Het kind speelt met Mila, Nesto speelt tegen. Na twee keer mis tikken licht het goede vakje op.
 
 type Pad = { van: number; naar: number }; // vakjes, 0 = start
 const MATEN = [[5, 4], [6, 5], [7, 6], [8, 7]] as const;
@@ -37,6 +40,13 @@ function Steen({ ogen }: { ogen: number }) {
   </svg>;
 }
 
+const gooiTekst = (w: number) => vertaaldMet(w === 1 ? "spel.takkentouwtjes.je-gooide-een" : "spel.takkentouwtjes.je-gooide", { n: w });
+
+// Een karakter als pion: alleen het figuurtje, zonder lege rand eromheen.
+function Pion({ wie }: { wie: "mila" | "nesto" }) {
+  return <svg viewBox="30 22 145 170" className="tt-figuur" aria-hidden="true"><FiguurTekening naam={wie} /></svg>;
+}
+
 export default function TakkenEnTouwtjes({ lang = "nl", band = "6-7", startLevel = 1, onRound }: SpelProps) {
   const g = GROEP[band];
   const [kol, rij] = MATEN[g];
@@ -47,10 +57,12 @@ export default function TakkenEnTouwtjes({ lang = "nl", band = "6-7", startLevel
   const [wacht, setWacht] = useState<number | null>(null); // vakje waar het kind zelf op moet tikken
   const [bezig, setBezig] = useState(false);
   const [fout, setFout] = useState<number | null>(null);
+  const [mis, setMis] = useState(0); // hoe vaak het kind deze worp naast het vakje tikte
+  const [nestoAan, setNestoAan] = useState(false);
   const [uitslag, setUitslag] = useState<"win" | "verlies" | null>(null);
   const timers = useRef<number[]>([]);
   const later = (f: () => void, ms: number) => { timers.current.push(window.setTimeout(f, ms)); };
-  useEffect(() => { setPos([0, 0]); setWorp(null); setWacht(null); setBezig(false); setUitslag(null); }, [ronde.id]);
+  useEffect(() => { setPos([0, 0]); setWorp(null); setWacht(null); setBezig(false); setUitslag(null); setNestoAan(false); setMis(0); }, [ronde.id]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   const paden = ronde.p.paden;
@@ -71,11 +83,12 @@ export default function TakkenEnTouwtjes({ lang = "nl", band = "6-7", startLevel
     stap(0);
   }
   function vogel() {
+    setNestoAan(true);
     later(() => {
       const w = 1 + Math.floor(Math.random() * 6); setWorp(w);
       later(() => loop(1, pos[1], w, (eind) => {
         if (eind === n - 1) { setUitslag("verlies"); ronde.klaar("same"); }
-        setBezig(false); setWorp(null);
+        setBezig(false); setWorp(null); setNestoAan(false);
       }), 500);
     }, 400);
   }
@@ -84,7 +97,10 @@ export default function TakkenEnTouwtjes({ lang = "nl", band = "6-7", startLevel
     ronde.begin();
     const w = 1 + Math.floor(Math.random() * 6); setWorp(w);
     if (kleuter(band)) { setBezig(true); later(() => loop(0, pos[0], w, naZet), 500); }
-    else setWacht(Math.min(pos[0] + w, n - 1));
+    else {
+      setWacht(Math.min(pos[0] + w, n - 1)); setMis(0);
+      if (leest(band)) speak(tx(lang, gooiTekst(w)), lang);
+    }
   }
   function naZet(eind: number) {
     if (eind === n - 1) { setUitslag("win"); ronde.klaar("up"); setBezig(false); return; }
@@ -92,7 +108,7 @@ export default function TakkenEnTouwtjes({ lang = "nl", band = "6-7", startLevel
   }
   function tik(i: number) {
     if (wacht === null) return;
-    if (i !== wacht) { setFout(i); later(() => setFout(null), 600); return; }
+    if (i !== wacht) { setFout(i); setMis((m) => m + 1); later(() => setFout(null), 600); return; }
     const w = wacht - pos[0]; setWacht(null); setBezig(true);
     loop(0, pos[0], w, naZet);
   }
@@ -105,19 +121,41 @@ export default function TakkenEnTouwtjes({ lang = "nl", band = "6-7", startLevel
       voorlezen={leest(band)} klaar={uitslag !== null} result={ronde.result} onNieuw={ronde.nieuw}
       klaarTitel={tx(lang, uitslag === "win" ? BORD.gewonnen : BORD.verloren)} rustig={uitslag === "verlies"}>
       <div className="tt-balk">
-        <button className="tt-gooi" onClick={gooi} disabled={bezig || wacht !== null || !!uitslag}>
-          {worp ? <Steen ogen={worp} /> : <Steen ogen={6} />}
-          <span>{bezig ? tx(lang, BORD.denkt) : wacht !== null ? tx(lang, vertaald("spel.takkentouwtjes.tik-op-het-vakje")) : tx(lang, vertaald("spel.takkentouwtjes.gooi"))}</span>
-        </button>
+        {nestoAan ? (
+          <div className="tt-melding nesto" aria-live="polite">
+            <span className="tt-wie"><Pion wie="nesto" /></span>
+            {worp ? <Steen ogen={worp} /> : null}
+            <span>{tx(lang, vertaald("spel.takkentouwtjes.nesto-is-aan-de-beurt"))}</span>
+          </div>
+        ) : wacht !== null ? (
+          <div className="tt-melding" aria-live="polite">
+            <Steen ogen={worp ?? 1} />
+            <span>{tx(lang, gooiTekst(worp ?? 1))}</span>
+          </div>
+        ) : bezig || uitslag ? (
+          <div className="tt-melding">
+            <span className="tt-wie"><Pion wie="mila" /></span>
+            {worp ? <Steen ogen={worp} /> : null}
+          </div>
+        ) : (
+          <button className="tt-gooi" onClick={gooi}>
+            <Steen ogen={6} />
+            <span>{tx(lang, vertaald("spel.takkentouwtjes.gooi"))}</span>
+          </button>
+        )}
+      </div>
+      <div className="tt-spelers" aria-hidden="true">
+        <span className={!nestoAan ? "aan" : ""}><Pion wie="mila" /> {tx(lang, BORD.jij)}</span>
+        <span className={nestoAan ? "aan" : ""}><Pion wie="nesto" /> {karakterNaam("nesto", lang)}</span>
       </div>
       <div className="ks-bord tt-bord" style={{ gridTemplateColumns: `repeat(${kol}, 1fr)` }}>
         {vakken.map((k) => {
           const r = rij - 1 - Math.floor(k / kol), c = k % kol;
           const i = (r % 2 ? r * kol + (kol - 1 - c) : r * kol + c);
-          return <button key={i} className={`tt-vak ${i === n - 1 ? "top" : ""} ${fout === i ? "fout" : ""} ${(r + c) % 2 ? "b" : ""}`} onClick={() => tik(i)}>
+          return <button key={i} className={`tt-vak ${i === n - 1 ? "top" : ""} ${fout === i ? "fout" : ""} ${(r + c) % 2 ? "b" : ""} ${wacht !== null && pos[0] === i ? "start" : ""} ${wacht === i && mis >= 2 ? "tip" : ""}`} onClick={() => tik(i)}>
             <small>{i + 1}</small>
-            {pos[0] === i && <span className="tt-pion jij"><Blad klein /></span>}
-            {pos[1] === i && <span className="tt-pion vogel"><Bes klein /></span>}
+            {pos[0] === i && <span className={`tt-pion jij ${pos[1] === i ? "samen" : ""}`}><Pion wie="mila" /></span>}
+            {pos[1] === i && <span className={`tt-pion vogel ${pos[0] === i ? "samen" : ""}`}><Pion wie="nesto" /></span>}
           </button>;
         })}
         <svg className="tt-paden" viewBox={`0 0 ${kol} ${rij}`} preserveAspectRatio="none" aria-hidden="true">
