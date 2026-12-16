@@ -193,12 +193,36 @@
 .nt-teller { font-weight: 700; }
 
 /* Verfplas */
-.vp-doek { gap: 0; padding: 8px; }
-.vp-vak { aspect-ratio: 1; transition: background .25s; }
+.vp-doek { gap: 0; padding: 8px; margin-top: 0; box-sizing: border-box; }
+.vp-vak { aspect-ratio: 1; min-width: 0; transition: background .25s; }
 .vp-vak.plas { filter: saturate(1.1); }
-.vp-potjes { display: flex; justify-content: center; gap: .6rem; flex-wrap: wrap; margin-bottom: 1rem; }
-.vp-pot { width: 58px; height: 58px; border: 0; border-radius: 50% 50% 40% 40%; background: var(--kl); box-shadow: 0 5px 0 #1f4e7940 !important; }
-.vp-pot.nu { opacity: .35; }
+/* Bij de start knippert de plas zachtjes, zodat je ziet waar hij begint. */
+.vp-doek.start .vp-vak.plas { animation: vp-plas 1.1s ease-in-out infinite; }
+@keyframes vp-plas { 50% { filter: brightness(1.35) saturate(1.2); } }
+/* Nesto zit linksboven bij het doek en wijst met een pijl naar de plas. */
+.vp-kop { position: relative; width: min(92vw, 520px); margin: 0 auto; min-height: 64px; display: flex; align-items: flex-end; justify-content: center; }
+.vp-kop .ks-beurt { margin: 0 0 .4rem; }
+.vp-nesto { position: absolute; z-index: 2; left: 0; bottom: -6px; display: flex; align-items: flex-end; transition: opacity .3s, transform .3s var(--nm-veer); }
+.vp-nesto .vp-pijl { position: absolute; left: 0; bottom: -30px; width: 40px; height: 40px; color: var(--nm-honing); transform: rotate(60deg); opacity: 0;
+  filter: drop-shadow(0 2px 0 #0004); }
+.vp-nesto .pip { margin-left: 26px; }
+.vp-nesto.start .vp-pijl { opacity: 1; animation: vp-wijs-schuin .8s ease-in-out infinite; }
+.vp-nesto.weg { opacity: 0; transform: translateY(12px) scale(.8); }
+@keyframes vp-wijs-schuin { 50% { transform: rotate(60deg) translate(5px, 5px); } }
+/* Alle potjes op één rij, met een witte rand zodat ook donkere kleuren goed te zien zijn. */
+.vp-potjes { display: grid; justify-content: center; gap: .6rem; width: min(92vw, 520px); margin: 0 auto 1rem; }
+.vp-plek { position: relative; display: flex; flex-direction: column; align-items: center; }
+.vp-pot { width: 100%; aspect-ratio: 1; padding: 0; border: 4px solid #fff; border-radius: 50% 50% 40% 40%; background: var(--kl);
+  box-shadow: 0 5px 0 #163a5b40 !important; transition: transform .2s var(--nm-veer), opacity .2s; }
+/* De kleur die de plas nu al heeft: kleiner en wat lichter, maar wel zichtbaar. */
+.vp-pot.nu { opacity: .45; transform: scale(.8); box-shadow: none !important; border-style: dashed; }
+.vp-pot.tip { animation: vp-tip .8s ease-in-out infinite; box-shadow: 0 0 0 6px #efc56b99 !important; }
+@keyframes vp-tip { 50% { transform: scale(1.1); } }
+/* Tip: Nesto springt onder het potje en wijst het aan. */
+.vp-wijzer { display: flex; flex-direction: column; align-items: center; margin-top: .2rem; animation: nm-pop .35s var(--nm-veer) both; }
+.vp-wijzer .vp-pijl { width: 28px; height: 28px; color: var(--nm-honing); transform: rotate(-135deg); animation: vp-wijs-op .8s ease-in-out infinite; }
+@keyframes vp-wijs-op { 50% { transform: rotate(-135deg) translate(4px, 4px); } }
+@media (prefers-reduced-motion: reduce) { .vp-doek.start .vp-vak.plas, .vp-nesto .vp-pijl, .vp-pot.tip, .vp-wijzer .vp-pijl { animation: none !important; } }
 
 /* Kleurcode */
 .kc-bord { display: flex; flex-direction: column; gap: 6px; align-items: center; margin: .4rem auto .8rem; }
