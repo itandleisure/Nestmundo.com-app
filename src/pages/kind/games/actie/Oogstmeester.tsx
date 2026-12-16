@@ -2,6 +2,7 @@ import { vertaald, ui, uiv } from "../../../../lib/taalpakket";
 import { useEffect, useRef, useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import { useGameLevel, type RoundResult } from "../../../../lib/gameLevel";
+import { figuurBeeld } from "../../../../huisstijl/Figuurtje";
 import { EindScherm, SpelDoek, StartScherm, geluid, isStoer, rondRect, taalVan, useToetsen, zeg, type Taal, type Tekst } from "./basis";
 
 // Oogstmeester: een eigen Nestmundo-spel. Je rijdt met de Kevermaaier over de velden, maait tarwe, wortels en
@@ -248,6 +249,12 @@ class Wereld {
     }
     for (const d of this.deeltjes) { ctx.fillStyle = d.kleur; ctx.fillRect(d.x - 0.08, d.y - 0.08, 0.16, 0.16); }
     this.maaierTekenen(ctx);
+    // Teo zit in de cabine (rechtop, zodat je hem altijd goed ziet)
+    const teo = figuurBeeld("teo");
+    if (teo.complete && teo.naturalWidth > 0) {
+      const cx = this.x + Math.cos(this.hoek) * 0.3, cy = this.y + Math.sin(this.hoek) * 0.3;
+      ctx.drawImage(teo, cx - 0.55, cy - 0.95, 1.1, 1.1);
+    }
     // Pijl naar de schuur als de bak vol is
     if (this.lading >= this.bak) {
       const sx = this.schuur.x + this.schuur.w / 2, sy = this.schuur.y + this.schuur.h / 2;

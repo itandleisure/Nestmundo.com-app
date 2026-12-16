@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import Figuurtje from "./Figuurtje";
+import type { Karakter } from "./karakters";
 import Nesto from "./Nesto";
 import { VakIcoon } from "./Iconen";
 import { vakStijl } from "./kleuren";
@@ -54,13 +56,18 @@ export function SpelUitleg({ children, voorlezen, stemming = "rustig" }: {
 
 // Feestje als een spel af is: confetti, Nesto springt, sterren en de knoppen eronder.
 // rustig: verloren of niet gelukt. Geen confetti, Nesto zit rustig (hij is nooit boos of verdrietig).
+// Bij een feestje juicht er ook iemand uit de Nestmundo-familie mee (steeds een ander).
+const JUICHERS: Karakter[] = ["mila", "teo", "lina", "kiko", "oma", "opa"];
+
 export function SpelKlaar({ titel, children, sterren, knoppen, geluid = false, compact = false, rustig = false }: {
   titel: string; children?: ReactNode; sterren?: { aantal: number; van: number }; knoppen?: ReactNode;
   geluid?: boolean; compact?: boolean; rustig?: boolean;
 }) {
+  const [juicher] = useState(() => JUICHERS[Math.floor(Math.random() * JUICHERS.length)]);
   return <div className={`spel-klaar ${compact ? "compact" : ""} ${rustig ? "rustig" : ""}`} role="status">
     {!rustig && <Confetti aantal={36} geluid={geluid} />}
-    <div className="skl-nesto"><Nesto size={compact ? 72 : 96} stemming={rustig ? "rustig" : "blij"} /></div>
+    <div className="skl-nesto"><Nesto size={compact ? 72 : 96} stemming={rustig ? "rustig" : "blij"} />
+      {!rustig && <span className="skl-juicher"><Figuurtje naam={juicher} size={compact ? 64 : 84} /></span>}</div>
     <div className="skl-tekst">
       <strong>{titel}</strong>
       {sterren && <span className="skl-sterren"><NiveauSterren niveau={sterren.aantal} max={sterren.van} label={ui("ui.huisstijl.spel.sterren")} /></span>}

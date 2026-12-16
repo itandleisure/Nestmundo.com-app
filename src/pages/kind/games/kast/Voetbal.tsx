@@ -4,8 +4,9 @@ import Kader, { tx } from "../puzzels/Kader";
 import { useRonde } from "../puzzels/ronde";
 import { SpelDoek, geluid, rondRect } from "../actie/basis";
 import { GROEP, leest, type SpelProps } from "./gemeen";
+import { figuurBeeld } from "../../../../huisstijl/Figuurtje";
 
-// Voetbal: penalty's tegen keeper Kiko (een vogel van Nesto). Veeg vanaf de bal naar het doel. Waar je naartoe veegt,
+// Voetbal: penalty's tegen keeper Kiko (de hond van het gezin, zie huisstijl/karakters.ts). Veeg vanaf de bal naar het doel. Waar je naartoe veegt,
 // gaat de bal heen. Vijf schoten; scoor genoeg doelpunten. Kleuters: groot doel en de bal gaat altijd tussen de palen.
 // Oudere kinderen: Kiko raadt vaker de goede hoek, dus mik in de hoekjes. Vanaf 10 jaar beweegt Kiko al voor het schot.
 
@@ -73,13 +74,11 @@ export default function Voetbal({ lang = "nl", band = "6-7", startLevel = 1, onR
     for (let x = links; x <= rechts; x += 14) { ctx.beginPath(); ctx.moveTo(x, DOELY - 40); ctx.lineTo(x, DOELY + 30); ctx.stroke(); }
     ctx.strokeStyle = "#fff"; ctx.lineWidth = 8; ctx.lineCap = "round";
     ctx.beginPath(); ctx.moveTo(links, DOELY + 30); ctx.lineTo(links, DOELY - 40); ctx.lineTo(rechts, DOELY - 40); ctx.lineTo(rechts, DOELY + 30); ctx.stroke();
-    // keeper Kiko
-    const kx = s.keeper, ky = DOELY + 8;
-    ctx.fillStyle = "#c8643b"; ctx.beginPath(); ctx.ellipse(kx, ky, 22, 26, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = "#a54f2c"; ctx.beginPath(); ctx.ellipse(kx - 28, ky - 4, 18, 8, -0.5, 0, 7); ctx.ellipse(kx + 28, ky - 4, 18, 8, 0.5, 0, 7); ctx.fill();
-    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(kx - 7, ky - 10, 6, 0, 7); ctx.arc(kx + 7, ky - 10, 6, 0, 7); ctx.fill();
-    ctx.fillStyle = "#163a5b"; ctx.beginPath(); ctx.arc(kx - 6, ky - 10, 3, 0, 7); ctx.arc(kx + 8, ky - 10, 3, 0, 7); ctx.fill();
-    ctx.fillStyle = "#efc56b"; ctx.beginPath(); ctx.moveTo(kx - 5, ky - 3); ctx.lineTo(kx + 5, ky - 3); ctx.lineTo(kx, ky + 5); ctx.fill();
+    // keeper Kiko, met handschoenen
+    const kx = s.keeper, ky = DOELY + 8, kiko = figuurBeeld("kiko");
+    ctx.fillStyle = "#efc56b"; ctx.beginPath(); ctx.arc(kx - 40, ky - 6, 11, 0, 7); ctx.arc(kx + 40, ky - 6, 11, 0, 7); ctx.fill();
+    if (kiko.complete && kiko.naturalWidth > 0) ctx.drawImage(kiko, kx - 42, ky - 52, 84, 84);
+    else { ctx.fillStyle = "#c8643b"; ctx.beginPath(); ctx.ellipse(kx, ky, 22, 26, 0, 0, 7); ctx.fill(); }
     // bal
     const r = 16 - s.bal.t * 6;
     ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(s.bal.x, s.bal.y, r, 0, 7); ctx.fill();

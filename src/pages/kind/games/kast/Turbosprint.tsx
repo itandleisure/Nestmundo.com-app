@@ -4,6 +4,7 @@ import Kader, { tx } from "../puzzels/Kader";
 import { useRonde } from "../puzzels/ronde";
 import { SpelDoek, geluid, rondRect, useToetsen } from "../actie/basis";
 import { GROEP, leest, type SpelProps } from "./gemeen";
+import { figuurBeeld } from "../../../../huisstijl/Figuurtje";
 
 // Turbosprint: rij met je autootje over de weg naar de finish. Tik links of rechts (of sleep) om van baan te wisselen.
 // Pak de sterren, ontwijk de pionnen en plassen. Kleuters: drie brede banen, rustig tempo en geen botsingen
@@ -92,6 +93,9 @@ export default function Turbosprint({ lang = "nl", band = "6-7", startLevel = 1,
     ctx.fillStyle = "#efc56b"; rondRect(ctx, ax - 22, ay - 40, 44, 80, 16); ctx.fill();
     ctx.fillStyle = "#a9d0f0"; rondRect(ctx, ax - 15, ay - 22, 30, 18, 6); ctx.fill();
     ctx.fillStyle = "#c8643b"; rondRect(ctx, ax - 4, ay - 40, 8, 80, 3); ctx.fill();
+    // Mila stuurt
+    const mila = figuurBeeld("mila");
+    if (mila.complete && mila.naturalWidth > 0) ctx.drawImage(mila, ax - 26, ay - 30, 52, 52);
     if (!s.rijdt && !s.uit) { ctx.fillStyle = "#fff"; ctx.font = "bold 24px system-ui"; ctx.fillText(tx(lang, vertaald("spel.turbosprint.tik-om-te-starten")), B / 2, H / 2); }
     ctx.restore();
   }
