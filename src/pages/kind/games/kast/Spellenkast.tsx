@@ -1,13 +1,8 @@
 import { vertaald } from "../../../../lib/taalpakket";
-import { useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
-import { telSpelStart, useGameLevel } from "../../../../lib/gameLevel";
-import { speak } from "../../../../lib/words";
-import Welkom from "../../../../huisstijl/Welkom";
-import VakTegel from "../../../../huisstijl/VakTegel";
-import { VakIcoon } from "../../../../huisstijl/Iconen";
-import { vakStijl } from "../../../../huisstijl/kleuren";
-import { PuzzelSluiten, tx } from "../puzzels/Kader";
+import { useGameLevel } from "../../../../lib/gameLevel";
+import { PuzzelSluiten } from "../puzzels/Kader";
+import type { KastId } from "../../../../lib/games";
 import DrieOpEenTak from "./DrieOpEenTak";
 import VierInHetNest from "./VierInHetNest";
 import RaadHetWoord from "./RaadHetWoord";
@@ -51,7 +46,8 @@ import "../puzzels/puzzels.css";
 import "./kast.css";
 import "./kast2.css";
 
-// De Spellenkast: bekende soorten spellen (zie docs/spellenlijst.md), elk met een eigen naam en eigen ontwerp.
+// Spellen uit de vroegere Spellenkast: bekende soorten spellen (zie docs/spellenlijst.md), elk met een eigen naam en eigen ontwerp.
+// Elk spel heeft nu een eigen tegel op het spelletjesscherm (lijst en leeftijden: src/lib/games.ts).
 // Elk spel heeft een eigen niveau (1-5) binnen de leeftijdsgroep, in learn_levels met subject "spel-<id>".
 
 const SPELLEN = [
@@ -100,34 +96,17 @@ const SPELLEN = [
   // Nieuw: eet de kleinere vissen, ontwijk de grotere
   { id: "hapvis", naam: vertaald("spel.spellenkast.hapvis"), C: Hapvis, groepen: "alle" },
 ] as const;
-type Id = (typeof SPELLEN)[number]["id"];
 
-export default function Spellenkast({ memberId, lang = "nl", band, onKeuze }: {
-  memberId?: string; lang?: string; band: AgeLevel; onKeuze?: (gekozen: boolean) => void;
+// Eén spel uit de kast, met een eigen tegel op het spelletjesscherm. Sluiten in het spel gaat terug naar alle spelletjes.
+export default function KastSpel({ id, memberId, lang = "nl", band, onSluit }: {
+  id: KastId; memberId?: string; lang?: string; band: AgeLevel; onSluit: () => void;
 }) {
-  const [keuze, setKeuze] = useState<Id | null>(null);
-  const kies = (id: Id | null) => { setKeuze(id); onKeuze?.(id !== null); if (id) telSpelStart(memberId, id); };
-  if (!keuze) {
-    const zichtbaar = SPELLEN.filter((s) => s.groepen === "alle" || band !== "3-5");
-    const kop = tx(lang, vertaald("spel.spellenkast.wat-spelen-we-vandaag"));
-    const sub = tx(lang, vertaald("spel.spellenkast.bekende-spellen-op-de-nestmundo-manier-s"));
-    return (
-      <div className="pz-menu">
-        <Welkom tekst={kop} sub={sub} voorlezen={() => speak(kop, lang)} rechts={<VakIcoon naam="kast" size={64} />} />
-        <div className="vaktegels">
-          {zichtbaar.map((s, n) => <VakTegel key={s.id} nr={n} {...vakStijl(s.id)} titel={tx(lang, s.naam)} onClick={() => kies(s.id)} />)}
-        </div>
-      </div>
-    );
-  }
-  const s = SPELLEN.find((x) => x.id === keuze)!;
+  const s = SPELLEN.find((x) => x.id === id);
+  if (!s) return null;
   return (
-    <>
-      <button className="nest-terug" onClick={() => kies(null)} style={{ marginBottom: ".6rem", border: 0 }}>← {tx(lang, vertaald("spel.spellenkast.andere-spellen"))}</button>
-      <PuzzelSluiten.Provider value={() => kies(null)}>
-        <Speel key={s.id} id={s.id} C={s.C} memberId={memberId} lang={lang} band={band} />
-      </PuzzelSluiten.Provider>
-    </>
+    <PuzzelSluiten.Provider value={onSluit}>
+      <Speel key={s.id} id={s.id} C={s.C} memberId={memberId} lang={lang} band={band} />
+    </PuzzelSluiten.Provider>
   );
 }
 

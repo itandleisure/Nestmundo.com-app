@@ -2,7 +2,7 @@ import { useState } from "react";
 import { errText, supabase, type Member } from "../lib/supabase";
 import { memberAgeLevel } from "../lib/ageLevel";
 import { bandInfo } from "../lib/ageBands";
-import { groepenTekst, SPELLEN, standaardSpellen, type SpelId } from "../lib/games";
+import { groepenTekst, SPELLEN, standaardSpellen, zonderKast, type SpelId } from "../lib/games";
 import { ui, uiv } from "../lib/taalpakket";
 
 // Welke spelletjes ziet een kind? Standaard die van zijn leeftijdsgroep; een ouder kan dat per spel aanpassen.
@@ -10,7 +10,7 @@ import { ui, uiv } from "../lib/taalpakket";
 export default function SpelVinkjes({ kid, onSaved }: { kid: Member; onSaved: () => void }) {
   const band = memberAgeLevel(kid);
   const standaard = standaardSpellen(band);
-  const [list, setList] = useState<SpelId[] | null>((kid.games as SpelId[] | null | undefined) ?? null);
+  const [list, setList] = useState<SpelId[] | null>(zonderKast(kid.games as string[] | null | undefined));
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
   const huidig = list ?? standaard;

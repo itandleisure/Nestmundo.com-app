@@ -11,7 +11,7 @@ import Brush from "./games/Brush";
 import VliegUit from "./games/vlieguit/VliegUit";
 import Kiezels from "./games/kiezels/Kiezels";
 import Puzzels from "./games/puzzels/Puzzels";
-import Spellenkast from "./games/kast/Spellenkast";
+import KastSpel from "./games/kast/Spellenkast";
 import Pixels from "./games/pixels/Pixels";
 import HupPakkie from "./games/actie/HupPakkie";
 import Oogstmeester from "./games/actie/Oogstmeester";
@@ -20,7 +20,7 @@ import Feestspel from "./games/feest/Feestspel";
 import { memberAgeLevel } from "../../lib/ageLevel";
 import { telSpelStart, useGameLevel } from "../../lib/gameLevel";
 import SlotMelding from "../../huisstijl/SlotMelding";
-import { SPELLEN, zichtbareSpellen, type SpelId } from "../../lib/games";
+import { isKastSpel, SPELLEN, zichtbareSpellen, type SpelId } from "../../lib/games";
 import Welkom from "../../huisstijl/Welkom";
 import VakTegel from "../../huisstijl/VakTegel";
 import { VakIcoon } from "../../huisstijl/Iconen";
@@ -32,7 +32,7 @@ import { SAMEN_INFO, tegenNaam, useSamenPartijen, wachtOpMij, type SamenSpelId }
 import { useOnline } from "../../lib/online";
 import { huidigeLeesTaal, ui, uiv } from "../../lib/taalpakket";
 
-const TWEE: SamenSpelId[] = ["zee", "hokjes"]; // Vier in het Nest en Drie op een Tak tegen de computer: Spellenkast
+const TWEE: SamenSpelId[] = ["zee", "hokjes"]; // Vier in het Nest en Drie op een Tak tegen de computer: eigen tegel (uit de kast)
 
 const EMOJI = ["🐶", "🐱", "🦊", "🐸", "🐵", "🦄", "🐙", "🐢", "🐳", "🦋", "🍓", "🚀",
   "🐼", "🐨", "🦁", "🐯", "🐷", "🐮", "🐔", "🐧", "🦉", "🐝", "🐞", "🦀",
@@ -166,7 +166,7 @@ export default function Games() {
       {game === "vlieguit" && <VliegUit standaardLeeftijd={memberAgeLevel(member)} onSluit={() => setGame(null)} />}
       {game === "kiezels" && <Kiezels standaardLeeftijd={memberAgeLevel(member)} onSluit={() => setGame(null)} />}
       {game === "puzzels" && <Puzzels memberId={member?.id} lang={homeLang(member, family)} band={memberAgeLevel(member)} />}
-      {game === "kast" && <Spellenkast memberId={member?.id} lang={homeLang(member, family)} band={memberAgeLevel(member)} />}
+      {isKastSpel(game) && <KastSpel key={game} id={game} memberId={member?.id} lang={homeLang(member, family)} band={memberAgeLevel(member)} onSluit={() => setGame(null)} />}
       {game === "pixels" && <Pixels memberId={member?.id} band={memberAgeLevel(member)} lang={homeLang(member, family)} />}
       {game === "salto" && <HupPakkie memberId={member?.id} band={memberAgeLevel(member)} lang={homeLang(member, family)} onSluit={() => setGame(null)} />}
       {game === "oogst" && <Oogstmeester memberId={member?.id} band={memberAgeLevel(member)} lang={homeLang(member, family)} onSluit={() => setGame(null)} />}
