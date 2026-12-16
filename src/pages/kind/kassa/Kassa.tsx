@@ -13,7 +13,7 @@ import { supabase } from "../../../lib/supabase";
 import { flushPending, recordShift, type RecordResult } from "../../../lib/leerWachtrij";
 import "./kassa.css";
 import Welkom from "../../../huisstijl/Welkom";
-import Nesto from "../../../huisstijl/Nesto";
+import { leerMaatje, NestoMetMaatje } from "../../../huisstijl/Maatje";
 import { VakIcoon } from "../../../huisstijl/Iconen";
 import { Confetti } from "../../../huisstijl/Feest";
 import { passMark } from "../../../lib/questions";
@@ -175,7 +175,7 @@ export default function Kassa() {
   if (!playing) return (
     <div className="wrap">
       <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind/leren">{ui("ui.kind.kassa.kassa.terug")}</Link></p>
-      <Welkom tekst={ui("ui.kind.kassa.kassa.jij_staat_achter_de_kassa")} sub={ui("ui.kind.kassa.kassa.scan_de_boodschappen_op_de")}
+      <Welkom maatje={leerMaatje("kassa")} tekst={ui("ui.kind.kassa.kassa.jij_staat_achter_de_kassa")} sub={ui("ui.kind.kassa.kassa.scan_de_boodschappen_op_de")}
         rechts={<VakIcoon naam="kassa" size={64} />} voorlezen={() => say(ui("ui.kind.kassa.kassa.jij_staat_achter_de_kassa_2"), "nl", true)} />
       {synced > 0 && <div className="ok">{uiv("ui.kind.kassa.kassa.je_spelletjes_van_zonet_zijn", { a: synced === 1 ? ui("ui.kind.kassa.kassa.je_hebt_een_nieuwe_sticker") : uiv("ui.kind.kassa.kassa.je_hebt_synced_nieuwe_stickers", { synced }) })}</div>}
       <h2 style={{ marginTop: "1rem" }}>{ui("ui.kind.kassa.kassa.kies_je_niveau")}</h2>
@@ -196,7 +196,7 @@ export default function Kassa() {
   if (n >= CUSTOMERS) return (
     <div className="wrap nest-feest">
       {score >= passMark(CUSTOMERS) && <Confetti geluid={score === CUSTOMERS} />}
-      <Nesto size={130} stemming={score >= passMark(CUSTOMERS) ? "blij" : "rustig"} />
+      <NestoMetMaatje maatje={leerMaatje("kassa")} blij={score >= passMark(CUSTOMERS)} />
       <h1>{uiv("ui.kind.kassa.kassa.winkel_dicht_score_van_de", { score, CUSTOMERS })}</h1>
       {result == null && <p>{ui("ui.kind.kassa.kassa.even_opslaan")}</p>}
       {result === "offline" && <p style={{ fontSize: "1.2rem" }}>{ui("ui.kind.kassa.kassa.je_speelt_zonder_internet_je")}</p>}
@@ -268,8 +268,8 @@ export default function Kassa() {
           {phase === "feedback" && (
             <div style={{ textAlign: "center" }}>
               {level === 0
-                ? <Feedback good={right}>{t.correct && <span className="kassa-feedback-groot">{t.correct}</span>}</Feedback>
-                : <Feedback good={right} title={right ? ui("ui.kind.kassa.kassa.goed_zo") : ui("ui.kind.kassa.kassa.bijna")}>
+                ? <Feedback good={right} maatje={leerMaatje("kassa")}>{t.correct && <span className="kassa-feedback-groot">{t.correct}</span>}</Feedback>
+                : <Feedback good={right} maatje={leerMaatje("kassa")} title={right ? ui("ui.kind.kassa.kassa.goed_zo") : ui("ui.kind.kassa.kassa.bijna")}>
                     {t.explain}{t.correct && !right && <>{" "}{ui("ui.kind.kassa.kassa.het_goede_antwoord_is")}{" "}<strong>{t.correct}</strong>.</>}
                   </Feedback>}
               {!right && t.target != null && (

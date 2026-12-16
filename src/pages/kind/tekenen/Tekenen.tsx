@@ -13,6 +13,7 @@ import LesTekening, { lesTekeningPlaatje, tekenDuur } from "./LesTekening";
 import Scene from "./Scene";
 import { knipUit, laadCanvas } from "./uitknippen";
 import Welkom from "../../../huisstijl/Welkom";
+import { leerMaatje } from "../../../huisstijl/Maatje";
 import { VakIcoon } from "../../../huisstijl/Iconen";
 import { ui, huidigeLeesTaal } from "../../../lib/taalpakket";
 
@@ -176,7 +177,7 @@ export default function Tekenen() {
   return (
     <div className="wrap">
       <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind/leren">{ui("ui.kind.tekenen.tekenen.terug")}</Link></p>
-      <Welkom tekst={ui("ui.kind.tekenen.tekenen.wat_wil_je_tekenen")} sub={ui("ui.kind.tekenen.tekenen.pak_een_papier_en_een")}
+      <Welkom maatje={leerMaatje("tekenen")} tekst={ui("ui.kind.tekenen.tekenen.wat_wil_je_tekenen")} sub={ui("ui.kind.tekenen.tekenen.pak_een_papier_en_een")}
         rechts={<VakIcoon naam="tekenen" size={64} />} />
       <div className="tiles">
         {lessenVoor(band).map((l) => (

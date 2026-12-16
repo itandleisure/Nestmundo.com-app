@@ -105,7 +105,7 @@ export default function Klusjes() {
   return (
       <div className="wrap">
         <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind">{ui("ui.kind.klusjes.klusjes.terug")}</Link></p>
-        <Welkom tekst={kop} sub={sub} stemming={lijst?.length && !open ? "blij" : "zwaai"}
+        <Welkom maatje="oma" tekst={kop} sub={sub} stemming={lijst?.length && !open ? "blij" : "zwaai"}
           voorlezen={() => spreek(`${kop}. ${sub}`, huidigeLeesTaal())} rechts={<VakIcoon naam="klusjes" size={64} />} />
         {feest && <Confetti geluid />}
         {!online && <div className="card"><p>{ui("ui.kind.klusjes.klusjes.klusjes_werken_alleen_met_internet")}</p></div>}

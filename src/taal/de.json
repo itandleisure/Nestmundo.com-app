@@ -7891,6 +7891,17 @@
     "ui.kind.games.actie.landjepik.vogel_9": "Krähe",
     "ui.kind.games.actie.landjepik.vogel_10": "Möwe",
     "ui.kind.games.actie.landjepik.vogel_11": "Pfau",
-    "ui.ouder.childsettings.ranglijst_openbaar": "Darf bei den Ranglisten für Land und Welt mitmachen (nur mit Spitzname und Flagge, nie mit dem echten Namen)"
+    "ui.ouder.childsettings.ranglijst_openbaar": "Darf bei den Ranglisten für Land und Welt mitmachen (nur mit Spitzname und Flagge, nie mit dem echten Namen)",
+    "ui.huisstijl.maatje.goed_1": "Gut gemacht!",
+    "ui.huisstijl.maatje.goed_2": "Super gemacht!",
+    "ui.huisstijl.maatje.goed_3": "Ja, ganz richtig!",
+    "ui.huisstijl.maatje.bijna_1": "Fast! Beim nächsten Mal klappt's.",
+    "ui.huisstijl.maatje.bijna_2": "Macht nichts, weiter zur nächsten!",
+    "ui.huisstijl.maatje.kiko_goed": "Wuff wuff!",
+    "ui.huisstijl.maatje.kiko_bijna": "Wuff?",
+    "ui.ouder.parenthome.familie_groet_1": "Schön, dass du da bist! Wir helfen den Kindern beim Lesen, Rechnen und mehr.",
+    "ui.ouder.parenthome.familie_groet_2": "Beim Lernen hilft in jedem Fach jemand aus der Nestmundo-Familie mit.",
+    "ui.ouder.parenthome.familie_groet_3": "Lust auf einen Ausflug? Schau mal bei Ausflüge.",
+    "ui.ouder.beheer.familie_groet": "Hier regelst du alles für deine Familie: Spielzeit, Lernen und wer was darf."
   }
 }

@@ -19,6 +19,7 @@ import { KlusjesMelding, useWachtendeKlusjes } from "./KlusjesOuder";
 import { usePrikbordNieuw } from "./Prikbord";
 import Startscherm, { type Snelkoppeling, type Tegel } from "./Startscherm";
 import { ui, uiv } from "../../lib/taalpakket";
+import { FamilieGroet } from "../../huisstijl/Maatje";
 
 // Startscherm voor ouders: eerst de kinderen van vandaag (speeltijd, verdiend met leren, extra minuten geven), dan de
 // tegels in eigen volgorde (plus vastgezette snelkoppelingen): leren, spelletjes, filmpjes, en daarna de verhuishulp.
@@ -130,6 +131,7 @@ export default function ParentHome() {
           <p style={{ margin: ".25rem 0 0" }}>{ui("ui.ouder.parenthome.bekijk_het_op_het_prikbord")}</p>
         </Link>}
         <h1>{ui("ui.ouder.parenthome.hoi")}{" "}{member?.display_name}!</h1>
+        <FamilieGroet tekst={ui(`ui.ouder.parenthome.familie_groet_${(Math.floor(Date.now() / 86_400_000) % 3) + 1}`)} />
         {kids.length > 0 && <>
           <h2>{ui("ui.ouder.parenthome.kinderen_vandaag")}</h2>
           <div className="grid" style={{ marginBottom: "1rem" }}>

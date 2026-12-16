@@ -8,6 +8,7 @@ import { fmtMin, usePlaytimeStatus } from "../../lib/playtime";
 import { flushPending } from "../../lib/leerWachtrij";
 import CoachlesBanner from "./CoachlesBanner";
 import Welkom from "../../huisstijl/Welkom";
+import { dagMaatje } from "../../huisstijl/Maatje";
 import VakTegel from "../../huisstijl/VakTegel";
 import { nestThema } from "../../huisstijl/kleuren";
 import { speak } from "../../lib/words";
@@ -65,7 +66,7 @@ export default function KidHome() {
   return (
     <div className={nestThema(member?.age_band)}>
     <div className="wrap">
-      <Welkom tekst={uiv("ui.kind.kidhome.hoi_naam", { naam: member?.display_name ?? "" })} stemming="zwaai"
+      <Welkom maatje={dagMaatje()} tekst={uiv("ui.kind.kidhome.hoi_naam", { naam: member?.display_name ?? "" })} stemming="zwaai"
         sub={status && status.earned_minutes < status.max_earn_minutes
           ? uiv(status.max_earn_minutes - status.earned_minutes === 1 ? "ui.kind.kidhome.leer_nog_1_minuut_te_verdienen" : "ui.kind.kidhome.leer_nog_n_minuten_te_verdienen",
             { n: status.max_earn_minutes - status.earned_minutes }) : undefined}

@@ -10,6 +10,7 @@ import { boekjesVoor, type Boekje } from "./boekjes";
 import Plaatje from "./Plaatje";
 import Lezer from "./Lezer";
 import Welkom from "../../../huisstijl/Welkom";
+import { leerMaatje } from "../../../huisstijl/Maatje";
 import { VakIcoon } from "../../../huisstijl/Iconen";
 import { Confetti } from "../../../huisstijl/Feest";
 import { ui, uiv } from "../../../lib/taalpakket";
@@ -132,7 +133,7 @@ export default function Voorlezen() {
   return (
     <div className="wrap">
       <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind/leren">{ui("ui.kind.voorlezen.voorlezen.terug")}</Link></p>
-      <Welkom tekst={ui("ui.kind.voorlezen.voorlezen.welk_boekje_lezen_we")} sub={ui("ui.kind.voorlezen.voorlezen.kies_een_boekje_ik_lees")}
+      <Welkom maatje={leerMaatje("voorlezen")} tekst={ui("ui.kind.voorlezen.voorlezen.welk_boekje_lezen_we")} sub={ui("ui.kind.voorlezen.voorlezen.kies_een_boekje_ik_lees")}
         rechts={<VakIcoon naam="voorlezen" size={64} />} />
       <div className="tiles boek-tegels">{eigen.map(tegel)}</div>
       {meer.length > 0 && <>

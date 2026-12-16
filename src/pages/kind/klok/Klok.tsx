@@ -14,7 +14,7 @@ import { isTaal, kt, ktLijst, taalNaam, talen, VLAG, type Taal } from "./tijd";
 import Wijzerklok, { Digitaal } from "./Wijzerklok";
 import "./klok.css";
 import Welkom from "../../../huisstijl/Welkom";
-import Nesto from "../../../huisstijl/Nesto";
+import { leerMaatje, NestoMetMaatje } from "../../../huisstijl/Maatje";
 import { VakIcoon } from "../../../huisstijl/Iconen";
 import { Confetti, SterrenRij } from "../../../huisstijl/Feest";
 import { passMark } from "../../../lib/questions";
@@ -133,7 +133,7 @@ export default function Klok() {
   if (!vragen) return (
     <div className="wrap klok">
       <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind/leren">{ui("ui.kind.klok.klok.terug")}</Link></p>
-      <Welkom tekst={ui("ui.kind.klok.klok.hoe_laat_is_het")} sub={ui("ui.kind.klok.klok.lees_de_klok_zet_de")}
+      <Welkom maatje={leerMaatje("klok")} tekst={ui("ui.kind.klok.klok.hoe_laat_is_het")} sub={ui("ui.kind.klok.klok.lees_de_klok_zet_de")}
         rechts={<VakIcoon naam="klok" size={64} />} voorlezen={() => say(ui("ui.kind.klok.klok.hoe_laat_is_het_kies"), "nl")} />
       {synced > 0 && <div className="ok">{uiv("ui.kind.klok.klok.je_rondes_van_zonet_zijn", { a: synced === 1 ? ui("ui.kind.klok.klok.je_hebt_een_nieuwe_sticker") : uiv("ui.kind.klok.klok.je_hebt_synced_nieuwe_stickers", { synced }) })}</div>}
       <div className="klok-talen" role="group" aria-label={ui("ui.kind.klok.klok.taal")}>
@@ -167,7 +167,7 @@ export default function Klok() {
     return (
       <div className="wrap nest-feest">
         {score >= passMark(vragen.length) && <Confetti geluid={score === vragen.length} />}
-        <Nesto size={130} stemming={score >= passMark(vragen.length) ? "blij" : "rustig"} />
+        <NestoMetMaatje maatje={leerMaatje("klok")} blij={score >= passMark(vragen.length)} />
         <h1>{uiv("ui.kind.klok.klok.score_van_de_length_goed", { score, length: vragen.length })}</h1>
         <SterrenRij aantal={score} van={vragen.length} />
         {result == null && <p>{ui("ui.kind.klok.klok.even_opslaan")}</p>}
@@ -236,7 +236,7 @@ export default function Klok() {
 
       {klaar && (
         <div style={{ textAlign: "center" }}>
-          <Feedback good={goed} title={goed ? goedZo(taal, 0) : kt(taal, "klok.bijna")}>{v.uitleg}</Feedback>
+          <Feedback good={goed} maatje={leerMaatje("klok")} title={goed ? goedZo(taal, 0) : kt(taal, "klok.bijna")}>{v.uitleg}</Feedback>
           {!goed && <button className="opnieuw" style={{ marginTop: ".6rem", fontSize: "1.2rem" }} onClick={volgende}>
             {i + 1 < vragen.length ? ui("ui.kind.klok.klok.volgende") : ui("ui.kind.klok.klok.klaar_3")}</button>}
         </div>

@@ -7,6 +7,7 @@ import { functionsUrl, publishableKey, supabase } from "../../lib/supabase";
 import { getDevice } from "../../lib/device";
 import { useSession } from "../../lib/session";
 import Welkom from "../../huisstijl/Welkom";
+import { dagMaatje } from "../../huisstijl/Maatje";
 import Nesto from "../../huisstijl/Nesto";
 import { ui, uiv } from "../../lib/taalpakket";
 
@@ -94,7 +95,7 @@ export default function KidPicker() {
   return (
     <div className="wrap" style={{ textAlign: "center" }}>
       {!kid ? <>
-        <div style={{ textAlign: "left", marginTop: "1rem" }}><Welkom tekst={ui("ui.kind.kidpicker.wie_ben_jij")} sub={ui("ui.kind.kidpicker.tik_op_je_naam")} /></div>
+        <div style={{ textAlign: "left", marginTop: "1rem" }}><Welkom maatje={dagMaatje(2)} tekst={ui("ui.kind.kidpicker.wie_ben_jij")} sub={ui("ui.kind.kidpicker.tik_op_je_naam")} /></div>
         <div className="tiles" style={{ marginTop: "1rem" }}>
           {kids.map((k) => (
             <button key={k.id} className="tile" onClick={() => { setKid(k); setCode([]); setErr(""); }}>

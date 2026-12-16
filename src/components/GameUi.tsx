@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
-import { ui, uiv } from "../lib/taalpakket";
+import { huidigeLeesTaal, ui, uiv } from "../lib/taalpakket";
+import Figuurtje from "../huisstijl/Figuurtje";
+import type { Karakter } from "../huisstijl/karakters";
 
 // Gedeelde onderdelen voor leer- en spelschermen: een kopregel met stopknop en voortgang,
 // en een kaartje dat zegt of het antwoord goed was. Werkt ook voor kinderen die nog niet lezen.
@@ -16,10 +18,13 @@ export function GameHeader({ onStop, step, total, right }: { onStop: () => void;
   );
 }
 
-export function Feedback({ good, title, children }: { good: boolean; title?: string; children?: ReactNode }) {
+// maatje: iemand uit de Nestmundo-familie reageert in plaats van het plaatje (springt bij goed, denkt mee bij bijna).
+export function Feedback({ good, title, children, maatje }: { good: boolean; title?: string; children?: ReactNode; maatje?: Karakter }) {
   return (
     <div className={`game-feedback ${good ? "goed" : "bijna"}`} role="status">
-      <span className="game-feedback-icoon" aria-hidden>{good ? "🎉" : "🤔"}</span>
+      {maatje
+        ? <span className="game-feedback-icoon met-maatje" aria-hidden><Figuurtje naam={maatje} size={64} taal={huidigeLeesTaal()} /></span>
+        : <span className="game-feedback-icoon" aria-hidden>{good ? "🎉" : "🤔"}</span>}
       <div className="game-feedback-tekst">
         {title && <strong className="game-feedback-titel">{title}</strong>}
         {children && <div>{children}</div>}

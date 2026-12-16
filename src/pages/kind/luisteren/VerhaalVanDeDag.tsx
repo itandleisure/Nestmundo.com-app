@@ -68,7 +68,7 @@ export default function VerhaalVanDeDag() {
   return (
     <div className="wrap">
       <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind">{ui("ui.kind.luisteren.verhaalvandedag.terug_2")}</Link></p>
-      <Welkom tekst={ui("ui.kind.luisteren.verhaalvandedag.het_verhaal_van_vandaag")} sub={ui("ui.kind.luisteren.verhaalvandedag.elke_dag_een_nieuw_verhaal")}
+      <Welkom maatje="oma" tekst={ui("ui.kind.luisteren.verhaalvandedag.het_verhaal_van_vandaag")} sub={ui("ui.kind.luisteren.verhaalvandedag.elke_dag_een_nieuw_verhaal")}
         rechts={<VakIcoon naam="luisteren" size={64} />} />
       <button className="luister-vandaag" onClick={() => { setEinde(false); setOpen(vandaag); }}>
         <img className="ls-omslag" src={vandaag.map + vandaag.stukken[0].plaatje} alt="" />

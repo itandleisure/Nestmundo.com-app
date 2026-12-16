@@ -1,12 +1,16 @@
 import Nesto from "./Nesto";
+import Figuurtje from "./Figuurtje";
+import type { Karakter } from "./karakters";
+import { huidigeLeesTaal } from "../lib/taalpakket";
 import "./huisstijl.css";
 
 const STERREN = [[30, 12, 0], [44, 30, 1.2], [58, 10, .6], [70, 34, 2], [84, 50, .3], [92, 14, 1.6], [52, 46, 2.4]];
 
 // Kop boven een kinderscherm: Nesto in zijn nest met een tekstballon, op een heuvel onder de lucht.
 // Tik op Nesto om de tekst te laten voorlezen (handig voor kinderen die nog niet lezen).
-export default function Welkom({ tekst, sub, voorlezen, stemming = "zwaai", rechts }: {
-  tekst: string; sub?: string; voorlezen?: () => void; stemming?: "zwaai" | "blij" | "rustig"; rechts?: React.ReactNode;
+// maatje: iemand uit de Nestmundo-familie die rechts op de heuvel staat (zie Maatje.tsx).
+export default function Welkom({ tekst, sub, voorlezen, stemming = "zwaai", rechts, maatje }: {
+  tekst: string; sub?: string; voorlezen?: () => void; stemming?: "zwaai" | "blij" | "rustig"; rechts?: React.ReactNode; maatje?: Karakter;
 }) {
   return (
     <div className="nest-kop">
@@ -23,7 +27,10 @@ export default function Welkom({ tekst, sub, voorlezen, stemming = "zwaai", rech
         <strong>{tekst}</strong>
         {sub && <span>{sub}</span>}
       </div>
-      {rechts && <div className="nk-rechts">{rechts}</div>}
+      {(rechts || maatje) && <div className="nk-rechts">
+        {maatje && <span className="nk-maatje"><Figuurtje naam={maatje} size={112} onClick={voorlezen} taal={huidigeLeesTaal()} /></span>}
+        {rechts}
+      </div>}
     </div>
   );
 }
