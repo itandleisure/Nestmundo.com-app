@@ -12,6 +12,21 @@ import { GROEP, kleuter, leest, type SpelProps } from "./gemeen";
 const BEREIK = [[6, 6, 6, 8, 10], [10, 10, 12, 15, 20], [20, 30, 50, 75, 100], [50, 100, 100, 500, 1000]];
 const RONDE = 10;
 
+// Balk onder de open kaart: van 1 tot het hoogste getal, met een streepje waar de kaart zit. Het stuk links
+// (lager) is blauw en het stuk rechts (hoger) groen, net als de knoppen. Zo zie je zonder te lezen welke kant groter is.
+function Bereikbalk({ v, max }: { v: number; max: number }) {
+  const pos = max > 1 ? ((v - 1) / (max - 1)) * 100 : 50;
+  return <div className="hl-balk" aria-hidden="true">
+    <span className="hl-balk-eind">1</span>
+    <span className="hl-balk-baan">
+      <span className="hl-balk-lager" style={{ width: `${pos}%` }} />
+      <span className="hl-balk-hoger" style={{ width: `${100 - pos}%` }} />
+      <span className="hl-balk-punt" style={{ left: `${pos}%` }}>{v}</span>
+    </span>
+    <span className="hl-balk-eind">{max}</span>
+  </div>;
+}
+
 function Kaart({ v, stippen, dicht }: { v: number; stippen: boolean; dicht?: boolean }) {
   if (dicht) return <span className="hl-kaart dicht" aria-hidden="true"><svg viewBox="0 0 60 80"><path d="M14 56C12 34 26 18 48 18c2 22-12 38-34 38z" fill="#fff" opacity=".5" /></svg></span>;
   const p: Record<number, number[][]> = { 1: [[30, 40]], 2: [[20, 26], [40, 54]], 3: [[18, 22], [30, 40], [42, 58]],
@@ -51,11 +66,13 @@ export default function HogerOfLager({ lang = "nl", band = "6-7", startLevel = 1
       uitleg={tx(lang, vertaald("spel.hogerlager.uitleg"))} voorlezen={leest(band)} klaar={af} result={ronde.result} onNieuw={ronde.nieuw}
       klaarTitel={tx(lang, vertaaldMet("spel.hogerlager.goed-van", { n: goed, van: RONDE }))}>
       <div className="hl-tafel">
+        <p className="hl-bereik">{tx(lang, vertaaldMet("spel.hogerlager.bereik", { max: ronde.p.max }))}</p>
         <div className="hl-vorige">{kaarten.slice(-5, -1).map((v, i) => <Kaart key={i} v={v} stippen={kleuter(band)} />)}</div>
         <div className={`hl-nu ${laatste === true ? "goed" : laatste === false ? "fout" : ""}`}>
           <Kaart v={open} stippen={kleuter(band)} />
           {!af && <Kaart v={0} stippen={false} dicht />}
         </div>
+        <Bereikbalk v={open} max={ronde.p.max} />
         <p className="ks-beurt">{tx(lang, vertaaldMet("spel.hogerlager.kaart-van", { n: Math.min(kaarten.length, RONDE), van: RONDE }))} · ⭐ {goed}</p>
         {!af && <div className="hl-knoppen">
           <button className="hl-knop hoger" onClick={() => raad(true)}>▲ {tx(lang, vertaald("spel.hogerlager.hoger"))}</button>

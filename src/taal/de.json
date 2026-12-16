@@ -7094,6 +7094,7 @@
     "spel.hogerlager.lager": "Tiefer",
     "spel.hogerlager.goed-van": "{n} von {van} richtig!",
     "spel.hogerlager.kaart-van": "Karte {n} von {van}",
+    "spel.hogerlager.bereik": "Karten von 1 bis {max}",
     "spel.watkomterna.wat-komt-erna": "Was kommt danach?",
     "spel.watkomterna.uitleg": "Schau dir die Zahlenreihe genau an. Welche Zahl gehört in die Lücke?",
     "spel.watkomterna.uitleg-kleuter": "Schau dir die Reihe an. Was kommt in die Lücke? Tippe darauf!",
