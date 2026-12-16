@@ -7297,6 +7297,7 @@
     "spel.hogerlager.lager": "Lager",
     "spel.hogerlager.goed-van": "{n} van de {van} goed!",
     "spel.hogerlager.kaart-van": "Kaart {n} van {van}",
+    "spel.hogerlager.bereik": "Kaarten van 1 tot {max}",
     "spel.watkomterna.wat-komt-erna": "Wat komt erna?",
     "spel.watkomterna.uitleg": "Kijk goed naar het rijtje getallen. Welk getal hoort op het lege plekje?",
     "spel.watkomterna.uitleg-kleuter": "Kijk naar het rijtje. Wat komt er op het lege plekje? Tik erop!",

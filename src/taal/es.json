@@ -7097,6 +7097,7 @@
     "spel.hogerlager.lager": "Menor",
     "spel.hogerlager.goed-van": "¡{n} de {van} bien!",
     "spel.hogerlager.kaart-van": "Carta {n} de {van}",
+    "spel.hogerlager.bereik": "Cartas del 1 al {max}",
     "spel.watkomterna.wat-komt-erna": "¿Qué viene después?",
     "spel.watkomterna.uitleg": "Mira bien la fila de números. ¿Qué número va en el hueco?",
     "spel.watkomterna.uitleg-kleuter": "Mira la fila. ¿Qué va en el hueco? ¡Tócalo!",

@@ -7093,6 +7093,7 @@
     "spel.hogerlager.lager": "Lower",
     "spel.hogerlager.goed-van": "{n} out of {van} right!",
     "spel.hogerlager.kaart-van": "Card {n} of {van}",
+    "spel.hogerlager.bereik": "Cards from 1 to {max}",
     "spel.watkomterna.wat-komt-erna": "What comes next?",
     "spel.watkomterna.uitleg": "Look carefully at the row of numbers. Which number goes in the empty spot?",
     "spel.watkomterna.uitleg-kleuter": "Look at the row. What goes in the empty spot? Tap it!",
