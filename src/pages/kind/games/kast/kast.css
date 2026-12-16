@@ -5,6 +5,12 @@
 .ks-stuk { width: 78%; height: 78%; animation: nm-pop .35s var(--nm-veer) both; }
 .ks-lijn { background: #fdf1d3 !important; box-shadow: inset 0 0 0 4px var(--nm-honing) !important; }
 .ks-beurt { text-align: center; font-weight: 700; }
+/* Nesto als tegenstander naast het bord */
+.ks-nesto { display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 62px; }
+.ks-nesto .ks-beurt { margin: 0; }
+.ks-nesto.denkt .figuurtje { animation: ks-nesto-denkt .5s ease-in-out infinite alternate; }
+@keyframes ks-nesto-denkt { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+@media (prefers-reduced-motion: reduce) { .ks-nesto.denkt .figuurtje { animation: none; } }
 
 /* Drie op een tak */
 .ks-ttt { grid-template-columns: repeat(3, 1fr); width: min(88vw, 420px); background: #8a5a3c; box-shadow: 0 6px 0 #5e3d28, 0 16px 34px #1f4e7926; }

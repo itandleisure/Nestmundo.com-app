@@ -20,13 +20,12 @@ export const NIVEAUS: { id: Niveau; naam: string; uitleg: string }[] = [
   { id: "slim", naam: ui("ui.kind.games.spelbasis.shared.slim"), uitleg: ui("ui.kind.games.spelbasis.shared.de_computer_denkt_goed_na") },
 ];
 
-// Computerspelers: vogels uit het nest.
-export const COMPUTER_SPELERS = [
-  { naam: ui("ui.kind.games.spelbasis.shared.uil"), icoon: "🦉" },
-  { naam: ui("ui.kind.games.spelbasis.shared.mus"), icoon: "🐦" },
-  { naam: ui("ui.kind.games.spelbasis.shared.kuiken"), icoon: "🐥" },
-];
+// Computerspelers: de vaste figuren van Nestmundo (docs/huisstijl.md, "Karakters"). Hun namen klinken in elke taal hetzelfde.
+// Spellen met één tegenstander spelen tegen Nesto; spellen met meer tegenstanders nemen ze in deze volgorde.
+export const COMPUTER_FIGUREN: Karakter[] = ["mila", "teo", "lina", "kiko", "nesto"];
+export const COMPUTER_SPELERS = COMPUTER_FIGUREN.map((k) => ({ naam: KARAKTERS[k].naam, karakter: k }));
 import { ui } from "../../../../lib/taalpakket";
+import { KARAKTERS, type Karakter } from "../../../../huisstijl/karakters";
 
 export function schud<T>(lijst: T[]): T[] {
   const a = [...lijst];

@@ -1,7 +1,8 @@
 // Samen spelen: spellen voor twee spelers.
-// - LokaalSpel: tegen een vogel uit het nest (werkt zonder internet) of samen op deze tablet.
+// - LokaalSpel: tegen Nesto (werkt zonder internet) of samen op deze tablet.
 // - SamenSpelen: online tegen broertjes, zusjes en vriendjes die beide ouders hebben goedgekeurd, met klassementen.
 // - OnlineSpel: één online partij, live bijgewerkt. De server controleert elke zet.
+import Figuurtje from "../../../../huisstijl/Figuurtje";
 import { useEffect, useMemo, useState } from "react";
 import { REGELS, type Groep, type Niveau, type SamenSpelId, type Speler } from "../../../../../supabase/functions/_shared/samen/index.ts";
 import { SpelKlaar, SpelKop, SpelUitleg } from "../../../../huisstijl/Spel";
@@ -90,7 +91,7 @@ export function LokaalSpel({ spel, band, memberId, onSluit, onOnline }: {
     <h2>{ui("ui.kind.games.samen.samen.tegen_wie_speel_je")}</h2>
     <div className="sm-keuzes">
       <button className="sm-keuze" onClick={() => { opnieuw(); setStand("vogel"); }}>
-        <span className="sm-keuze-icoon">🦉</span><b>{ui("ui.kind.games.samen.samen.tegen_de_uil")}</b><small>{ui("ui.kind.games.samen.samen.werkt_altijd_ook_zonder_internet")}</small>
+        <span className="sm-keuze-icoon"><Figuurtje naam="nesto" size={64} /></span><b>{ui("ui.kind.games.samen.samen.tegen_de_uil")}</b><small>{ui("ui.kind.games.samen.samen.werkt_altijd_ook_zonder_internet")}</small>
       </button>
       {spel !== "zee" && <button className="sm-keuze" onClick={() => { opnieuw(); setStand("samen"); }}>
         <span className="sm-keuze-icoon">👫</span><b>{ui("ui.kind.games.samen.samen.samen_op_deze_tablet")}</b><small>{ui("ui.kind.games.samen.samen.om_de_beurt_tikken")}</small>

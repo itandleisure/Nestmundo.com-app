@@ -1,6 +1,7 @@
 import { vertaald } from "../../../../lib/taalpakket";
+import Figuurtje from "../../../../huisstijl/Figuurtje";
 
-// Gedeelde teksten voor de bordspellen tegen de vogels (Dag en Nacht, Zaadjes zaaien, Takken en touwtjes).
+// Gedeelde teksten voor de bordspellen tegen Nesto (Dag en Nacht, Zaadjes zaaien, Takken en touwtjes).
 export const BORD = {
   gewonnen: vertaald("spel.bord.jij-hebt-gewonnen"),
   gelijk: vertaald("spel.bord.gelijkspel-allebei-knap"),
@@ -13,3 +14,8 @@ export const BORD = {
 };
 export type Uitslag = "win" | "gelijk" | "verlies";
 export const uitslagNiveau = (u: Uitslag) => (u === "win" ? "up" : u === "gelijk" ? "same" : "down") as "up" | "same" | "down";
+
+// Nesto zit naast het bord: zo zie je tegen wie je speelt. Denkt hij na, dan wiebelt hij even.
+export function NestoBeurt({ tekst, denkt }: { tekst: string; denkt: boolean }) {
+  return <div className={`ks-nesto ${denkt ? "denkt" : ""}`}><Figuurtje naam="nesto" size={58} /><span className="ks-beurt">{tekst}</span></div>;
+}

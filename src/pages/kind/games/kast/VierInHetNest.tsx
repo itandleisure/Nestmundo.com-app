@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Kader, { tx } from "../puzzels/Kader";
 import { useRonde } from "../puzzels/ronde";
 import { Bes, Blad, GROEP, leest, type SpelProps } from "./gemeen";
+import { BORD, NestoBeurt } from "./bord";
 
 // Vier in het nest: laat om de beurt een blaadje of bes in een kolom vallen. Wie eerst een rij heeft (liggend,
 // staand of schuin), wint. Kleuters spelen op een klein bord met drie op een rij. De vogel denkt verder vooruit
@@ -112,6 +113,7 @@ export default function VierInHetNest({ lang = "nl", band = "6-7", startLevel = 
     <Kader lang={lang} id="vierinhetnest" titel={tx(lang, vertaald("spel.vierinhetnest.vier-in-het-nest"))} lvl={ronde.lvl}
       uitleg={uitleg} voorlezen={leest(band)} klaar={uitslag !== null} result={ronde.result} onNieuw={ronde.nieuw}
       klaarTitel={titel} rustig={uitslag === "verlies"}>
+      <NestoBeurt denkt={denkt} tekst={denkt ? tx(lang, vertaald("spel.vierinhetnest.de-vogel-denkt-na")) : uitslag ? "" : tx(lang, BORD.beurt)} />
       <div className="ks-bord ks-vier" style={{ gridTemplateColumns: `repeat(${c.k}, 1fr)` }}>
         {b.map((v, i) => (
           <button key={`${ronde.id}-${i}`} className={`ks-gat ${rij?.vakken.includes(i) ? "ks-lijn" : ""} ${i === laatste ? "ks-val" : ""}`}
@@ -121,7 +123,6 @@ export default function VierInHetNest({ lang = "nl", band = "6-7", startLevel = 
           </button>
         ))}
       </div>
-      {denkt && <p className="ks-beurt">{tx(lang, vertaald("spel.vierinhetnest.de-vogel-denkt-na"))}</p>}
     </Kader>
   );
 }

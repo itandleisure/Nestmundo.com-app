@@ -5,6 +5,7 @@ import { isSelfPlay } from "../../../../lib/session";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import { useGameLevel, type RoundResult } from "../../../../lib/gameLevel";
 import { COMPUTER_SPELERS } from "../spelbasis/shared";
+import Figuurtje, { figuurBeeld } from "../../../../huisstijl/Figuurtje";
 import { EindScherm, SpelDoek, StartScherm, geluid, isStoer, taalVan, useToetsen, zeg, type Taal, type Tekst } from "./basis";
 
 // Landjepik: een eigen Nestmundo-spel. Je blokje rijdt vrij in alle richtingen; je stuurt met een joystick
@@ -58,7 +59,7 @@ const T: Record<string, Tekst> = {
 };
 
 const KLEUREN = ["#2f7cf6", "#9b4dea", "#2fbf71", "#ff7a1a", "#ff5fa2", "#18b6c9"];
-const botNamen = () => [...COMPUTER_SPELERS.map((c) => c.naam), ui("ui.kind.games.actie.landjepik.bot_merel"), ui("ui.kind.games.actie.landjepik.bot_specht")];
+// De computerspelers zijn de figuren van Nestmundo: Mila, Teo, Lina, Kiko en Nesto (zie spelbasis/shared.ts).
 const NIV_SLEUTELS = ["niveau_makkelijk", "niveau_normaal", "niveau_moeilijk", "niveau_expert"];
 const nivNaam = (n: number) => ui(`ui.kind.games.actie.landjepik.${NIV_SLEUTELS[n]}`);
 const DRAAI = 9; // hoe snel een blokje draait (radialen per seconde)
@@ -77,7 +78,7 @@ const rgb = (hex: string) => { const n = parseInt(hex.slice(1), 16); return [n >
 
 type Punt = [number, number];
 interface Speler {
-  k: number; naam: string; kleur: string; mens: boolean; snel: number;
+  k: number; naam: string; kleur: string; mens: boolean; snel: number; figuur: HTMLImageElement | null;
   x: number; y: number; hoek: number; doel: number; stil: boolean;
   levend: boolean; wacht: number; pad: number[]; cellen: number; cel: number; thuis: number;
   plan: { punten: Punt[]; i: number } | null; denkT: number; modus: "plan" | "terug" | "paniek" | "jacht";
@@ -97,11 +98,12 @@ class Wereld {
     const G = (this.G = cfg.G);
     this.land = new Uint8Array(G * G); this.spoor = new Uint8Array(G * G);
     this.afstand = new Int16Array(G * G); this.vorige = new Int32Array(G * G); this.rij = new Int32Array(G * G);
-    const n = cfg.ai + 1, a0 = Math.PI * 0.75, namen = botNamen();
+    const n = cfg.ai + 1, a0 = Math.PI * 0.75;
     for (let i = 0; i < n; i++) {
       const mens = i === 0;
       const p: Speler = {
-        k: i + 1, naam: mens ? ui("ui.kind.games.actie.landjepik.jij") : namen[i - 1], kleur: KLEUREN[i], mens,
+        k: i + 1, naam: mens ? ui("ui.kind.games.actie.landjepik.jij") : COMPUTER_SPELERS[i - 1].naam, kleur: KLEUREN[i], mens,
+        figuur: mens ? null : figuurBeeld(COMPUTER_SPELERS[i - 1].karakter),
         snel: mens ? cfg.snel : cfg.botSnel, x: 0, y: 0, hoek: 0, doel: 0, stil: mens,
         levend: true, wacht: 0, pad: [], cellen: 0, cel: -1, thuis: -1, plan: null, denkT: rnd(0, 0.5), modus: "plan",
       };
@@ -417,14 +419,20 @@ class Wereld {
       const gr = g.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r * 1.1); gr.addColorStop(0, licht(p.kleur, 0.45)); gr.addColorStop(1, licht(p.kleur, -0.15));
       g.fillStyle = gr; g.strokeStyle = "#fff"; g.lineWidth = Math.max(2, cs * 0.1);
       g.beginPath(); g.roundRect(-r, -r, r * 2, r * 2, r * 0.45); g.fill(); g.stroke();
-      for (const s of [-1, 1]) {
+      const fig = p.figuur && p.figuur.complete && p.figuur.naturalWidth > 0 ? p.figuur : null;
+      if (!fig) for (const s of [-1, 1]) {
         g.fillStyle = "#fff"; g.beginPath(); g.arc(r * 0.3, s * r * 0.36, r * 0.27, 0, 7); g.fill();
         g.fillStyle = "#1d2340"; g.beginPath(); g.arc(r * 0.4, s * r * 0.36, r * 0.13, 0, 7); g.fill();
       }
+      else { g.fillStyle = "#fff"; g.beginPath(); g.arc(r * 0.55, 0, r * 0.2, 0, 7); g.fill(); } // stipje: deze kant rijdt hij op
       g.restore();
+      // De figuur staat rechtop in zijn blokje (voeten onderaan het blokje), zodat je ziet wie het is.
+      const fs = r * 3.2, top = fig ? py + r * 0.75 - fs * 0.94 : py - r;
+      if (fig) g.drawImage(fig, px - fs / 2, top, fs, fs);
+      const naamY = fig ? top + fs * 0.12 : py - r;
       g.font = `800 ${Math.max(11, cs * 0.48)}px ${LETTER}`; const tw = g.measureText(p.naam).width;
-      g.fillStyle = "rgba(16,32,90,.7)"; g.beginPath(); g.roundRect(px - tw / 2 - 6, py - r - cs * 0.95, tw + 12, cs * 0.7, 8); g.fill();
-      g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(p.naam, px, py - r - cs * 0.6);
+      g.fillStyle = "rgba(16,32,90,.7)"; g.beginPath(); g.roundRect(px - tw / 2 - 6, naamY - cs * 0.95, tw + 12, cs * 0.7, 8); g.fill();
+      g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(p.naam, px, naamY - cs * 0.6);
     }
     // deeltjes en zwevende procenten
     this.deeltjes = this.deeltjes.filter((d) => (d.l -= dt * 1.2) > 0);
@@ -555,7 +563,7 @@ function Ranglijst({ memberId, lokaal, niv, nieuw, taal, versie }: { memberId?: 
         {kop}
         {lijst.length === 0 ? <p>{ui("ui.kind.games.actie.landjepik.top10_leeg")}</p> : (
           <ol>{lijst.map((x) => (
-            <li key={x.t} className={x.t === nieuw ? "nieuw" : ""}><b>{procentTekst(x.p, taal)}%</b><span>🐦×{x.a}</span></li>
+            <li key={x.t} className={x.t === nieuw ? "nieuw" : ""}><b>{procentTekst(x.p, taal)}%</b><span className="lp-tegen"><Figuurtje naam="mila" size={22} />×{x.a}</span></li>
           ))}</ol>
         )}
         {memberId && <p className="lp-klein">{ui("ui.kind.games.actie.landjepik.ranglijst_offline")}</p>}
@@ -576,7 +584,7 @@ function Ranglijst({ memberId, lokaal, niv, nieuw, taal, versie }: { memberId?: 
         <ol>{rijen.map((r) => (
           <li key={r.plek} className={r.eigen ? "nieuw" : ""}>
             <b>{procentTekst(Number(r.score), taal)}%</b>
-            <span>{r.naam !== null ? `${r.avatar ?? ""} ${r.naam}` : `${vlag(r.land)} ${ui(`ui.kind.games.actie.landjepik.vogel_${r.vogel}`)} ${r.nummer}`} · 🐦×{r.aantal}</span>
+            <span>{r.naam !== null ? `${r.avatar ?? ""} ${r.naam}` : `${vlag(r.land)} ${ui(`ui.kind.games.actie.landjepik.vogel_${r.vogel}`)} ${r.nummer}`} · <Figuurtje naam="mila" size={20} />×{r.aantal}</span>
           </li>
         ))}</ol>
       )}
@@ -597,7 +605,9 @@ function KeuzeKnoppen({ keuze, zet }: { keuze: Keuze; zet: (k: Keuze) => void })
       <div className="lp-rij">
         <span className="lp-label">{ui("ui.kind.games.actie.landjepik.aantal")}</span>
         {AANTALLEN.map((a) => (
-          <button key={a} className={`lp-aantal ${keuze.aantal === a ? "gekozen" : ""}`} aria-pressed={keuze.aantal === a} onClick={() => zet({ ...keuze, aantal: a })}>{a}</button>
+          <button key={a} className={`lp-aantal ${keuze.aantal === a ? "gekozen" : ""}`} aria-pressed={keuze.aantal === a} onClick={() => zet({ ...keuze, aantal: a })}>
+            <span className="lp-figuren">{COMPUTER_SPELERS.slice(0, a).map((c) => <Figuurtje key={c.karakter} naam={c.karakter} size={30} />)}</span>{a}
+          </button>
         ))}
       </div>
     </div>

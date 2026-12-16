@@ -1,3 +1,5 @@
+import { createRoot } from "react-dom/client";
+import { flushSync } from "react-dom";
 import { K } from "./kleuren";
 import { karakterNaam, type Karakter } from "./karakters";
 import "./huisstijl.css";
@@ -156,3 +158,24 @@ export default function Figuurtje({ naam, size = 140, onClick, taal = "nl" }:
 }
 
 export const FIGUUR_NAAM = (k: Karakter, taal = "nl") => karakterNaam(k, taal);
+
+// Een figuur als plaatje voor een <canvas> (bijvoorbeeld in Landjepik). Wordt één keer per figuur gemaakt en
+// werkt zonder internet: de tekening wordt hier in het toestel omgezet, er wordt niets opgehaald.
+const beelden = new Map<Karakter, HTMLImageElement>();
+export function figuurBeeld(naam: Karakter): HTMLImageElement {
+  let img = beelden.get(naam);
+  if (img) return img;
+  const nieuw = (img = new Image());
+  beelden.set(naam, nieuw);
+  // Even later tekenen: dit mag ook vanuit een render worden aangeroepen. Teken pas als het plaatje klaar is
+  // (img.complete en img.naturalWidth > 0).
+  setTimeout(() => {
+    const div = document.createElement("div");
+    const root = createRoot(div);
+    flushSync(() => root.render(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">{TEKENING[naam]()}</svg>));
+    const svg = div.innerHTML;
+    root.unmount();
+    nieuw.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }, 0);
+  return nieuw;
+}

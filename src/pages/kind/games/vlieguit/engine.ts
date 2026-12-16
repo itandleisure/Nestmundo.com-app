@@ -14,7 +14,8 @@ export interface Kaart {
 
 export interface Speler {
   naam: string;
-  icoon: string;
+  icoon?: string;
+  karakter?: string; // een vaste Nestmundo-figuur (computerspeler), zie huisstijl/karakters.ts
   mens: boolean;
   hand: Kaart[];
 }

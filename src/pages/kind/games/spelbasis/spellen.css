@@ -70,3 +70,8 @@
   .kz-steen { width: 38px; height: 54px; }
   .kz-rij { --steen-max: 38px; }
 }
+
+/* Computerspelers zijn de figuren van Nestmundo (Mila, Teo, Lina). */
+.nm-opzet .chip.nm-groot { display: inline-flex; align-items: center; gap: .4rem; }
+.nm-opzet-figuren { display: inline-flex; }
+.nm-opzet-figuren .figuurtje + .figuurtje { margin-left: -12px; }

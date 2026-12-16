@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { SpelKlaar } from "../../../../huisstijl/Spel";
+import Figuurtje from "../../../../huisstijl/Figuurtje";
+import type { Karakter } from "../../../../huisstijl/karakters";
 import { COMPUTER_SPELERS, KLEUREN, KLEUR_INFO, type Leeftijd } from "../spelbasis/shared";
 import Opzet, { type Instellingen } from "../spelbasis/Opzet";
 import { bedenkBeurt, computerBeurt, controleer, legBeurt, nieuwSpel, orden, pakSteen, regelsVoor, type Rij, type Staat, type Steen } from "./engine";
@@ -141,7 +143,7 @@ function Spel({ inst, onSluit }: { inst: Instellingen; onSluit: () => void }) {
       <div className="nm-tegenstanders">
         {staat.spelers.slice(1).map((p, i) => (
           <div key={i} className={`nm-tegenstander ${staat.beurt === i + 1 ? "aan" : ""}`}>
-            <span className="big-emoji">{p.icoon}</span>
+            {p.karakter ? <Figuurtje naam={p.karakter as Karakter} size={52} /> : <span className="big-emoji">{p.icoon}</span>}
             <div><strong>{p.naam}</strong><div className="muted">{uiv("ui.kind.games.kiezels.kiezels.length_stenen", { length: p.rek.length })}</div></div>
           </div>
         ))}
@@ -173,7 +175,7 @@ function Spel({ inst, onSluit }: { inst: Instellingen; onSluit: () => void }) {
       <p className="nm-melding" aria-live="polite">
         {staat.winnaar === null ? (mijnBeurt ? (ik.uitgekomen ? ui("ui.kind.games.kiezels.kiezels.jij_bent_aan_de_beurt") : regels.minimumEerste
           ? uiv("ui.kind.games.kiezels.kiezels.jij_bent_aan_de_beurt_2", { minimumEerste: regels.minimumEerste }) : ui("ui.kind.games.kiezels.kiezels.jij_bent_aan_de_beurt"))
-          : `${aanDeBeurt.icoon} ${aanDeBeurt.naam} denkt na…`) : ""}
+          : uiv("ui.kind.games.spelbasis.shared.naam_denkt_na", { naam: aanDeBeurt.naam })) : ""}
         <br /><span className="muted">{staat.melding}</span>
       </p>
       {fout && <div className="error">{fout}</div>}

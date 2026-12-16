@@ -85,3 +85,6 @@ Elke puzzel heeft een eigen getekend icoon in `Iconen.tsx` en het puzzelmenu geb
 Borden zijn wit met een rand in navy en een zachte schaduw; toetsen en keuzes zijn dik en indrukbaar (geen dunne randjes).
 Plaatjes in spellen (zon en maan, ballonnen) worden met code getekend in de logokleuren, geen emoji.
 Nieuw spel? Voeg een icoon en een regel in `VAK_STIJL` toe en gebruik `SpelKop`, `SpelUitleg` en `SpelKlaar`.
+Computerspelers zijn altijd onze eigen figuren, nooit naamloze vogels of emoji. Eén tegenstander (bordspellen, Samen spelen) is Nesto,
+met `NestoBeurt` uit `kast/bord.tsx` naast het bord. Meer tegenstanders (Landjepik, Vlieg Uit!, Kiezels) komen uit `COMPUTER_SPELERS`
+(Mila, Teo, Lina, Kiko, Nesto). Op een canvas teken je ze met `figuurBeeld(naam)` uit `Figuurtje.tsx`.
