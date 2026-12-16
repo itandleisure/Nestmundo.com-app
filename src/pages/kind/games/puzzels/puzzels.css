@@ -104,17 +104,36 @@
 .cl-getal.past { background: var(--terrabg); border-color: var(--terra); }
 .cl-getal.weg { text-decoration: line-through; opacity: .35; }
 .cl-getal.fout { border-color: var(--rood); animation: wz-shake .4s; }
-.tp-ladder { display: grid; gap: 3px; justify-content: center; align-items: center; margin: .5rem auto; }
-.tp-woord { background: none; color: var(--ink); justify-content: flex-start; padding: .2rem .6rem .2rem 0; font-weight: 700; }
-.tp-vak { position: relative; aspect-ratio: 1; border: 2px solid var(--navy); border-radius: 6px; background: #fff;
-  display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.2rem; cursor: pointer; }
-.tp-vak small { position: absolute; top: 0; left: 2px; font-size: .55rem; color: var(--zacht); font-weight: 600; }
+/* Tegenpolen-ladder: witte kaart (leesbaar op de donkere achtergrond), woord links, vierkante vakjes rechts.
+   De vakjes krimpen mee met het scherm zodat lange woorden altijd passen. */
+.tp-ladder { --label: 8.5rem; --vak: min(2.6rem, calc((min(94vw, 600px) - 2.2rem - var(--label)) / var(--n) - 3px));
+  background: #fff; border: 3px solid var(--navy); border-radius: 18px; padding: .6rem .7rem; margin: .5rem auto;
+  width: fit-content; max-width: 100%; display: flex; flex-direction: column; gap: 4px; user-select: none; -webkit-user-select: none; }
+.tp-rij { display: flex; align-items: center; gap: .5rem; border-radius: 10px; padding: 2px 4px; cursor: pointer; }
+.tp-rij.on { background: var(--terrabg); }
+.nest-sfeer .tp-ladder button.tp-woord, .tp-woord { flex: 0 0 var(--label); width: var(--label); background: none; color: var(--ink);
+  border: 0; box-shadow: none !important; justify-content: flex-start; text-align: left; white-space: normal; line-height: 1.15;
+  padding: .15rem 0; font-weight: 700; font-size: 1.05rem; min-height: 0; transform: none; }
+.tp-woord b { color: var(--zacht); font-weight: 700; margin-right: .15rem; }
+.tp-vakken { display: grid; grid-template-columns: repeat(var(--n), var(--vak)); gap: 3px; }
+.tp-vak { position: relative; width: var(--vak); height: var(--vak); box-sizing: border-box; border: 2px solid var(--navy); border-radius: 6px;
+  background: #fff; color: var(--navy); display: flex; align-items: center; justify-content: center; font-weight: 800;
+  font-size: calc(var(--vak) * .55); line-height: 1; }
+.tp-vak small { position: absolute; top: 1px; left: 2px; font-size: max(.5rem, calc(var(--vak) * .22)); color: var(--zacht); font-weight: 600; }
+.tp-vak:has(small) { padding-top: calc(var(--vak) * .16); font-size: calc(var(--vak) * .5); }
 .tp-vak.kolom { background: #f7d9c8; }
-.tp-rij.on .tp-vak { border-color: var(--terra); box-shadow: 0 0 0 2px var(--terrabg); }
+.tp-rij.on .tp-vak { border-color: var(--terra); }
 .tp-rij.on .tp-woord { color: var(--terra); }
 .tp-rij.af .tp-vak { color: var(--groen); }
+.tp-rij.af .tp-vak.kolom { color: var(--ink); }
 .tp-rij.fout .tp-vak { color: var(--rood); border-color: var(--rood); }
-.tp-oplossing { text-align: center; font-size: 1.6rem; font-weight: 800; color: var(--terra); letter-spacing: .1em; }
+.tp-oplossing { text-align: center; font-size: 1.6rem; font-weight: 800; color: var(--terra); letter-spacing: .1em; margin-top: .4rem; }
+/* Telefoon: het woord staat boven de vakjes, zodat de vakjes de hele breedte krijgen. */
+@media (max-width: 640px) {
+  .tp-ladder { --label: 0rem; width: 100%; padding: .5rem; }
+  .tp-rij { flex-direction: column; align-items: flex-start; gap: 2px; padding: 3px 4px; }
+  .nest-sfeer .tp-ladder button.tp-woord, .tp-woord { flex: none; width: auto; font-size: 1rem; }
+}
 .pz-done-knoppen { gap: .5rem; flex-wrap: wrap; }
 /* Verbind de stippen: aan het eind wordt de vorm een echt plaatje */
 .vb-weg { animation: vb-in .6s ease-out, vb-vervaag 1.2s ease-in .9s forwards; }
