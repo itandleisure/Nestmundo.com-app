@@ -612,3 +612,7 @@ img { -webkit-touch-callout: none; }
 /* Zelf spelen: niveau kiezen met één tik */
 .niveaukiezer-rij { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .8rem; }
 .niveaukiezer-rij button { font-size: 1.05rem; }
+/* Bij een geopend spel: voor welke leeftijd het staat (ouders zien zo wat ze ooit hebben ingesteld) */
+.spel-niveau { display: inline-flex; align-items: center; gap: .3rem; background: rgba(255,255,255,.85); color: var(--navy);
+  border: 0; border-radius: 999px; padding: .35rem .8rem; font-size: .95rem; font-weight: 600; white-space: nowrap; }
+button.spel-niveau { cursor: pointer; }
