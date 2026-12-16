@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { isSelfPlay, useSession } from "../../lib/session";
 import NiveauKiezer from "../../components/NiveauKiezer";
+import { bandInfo } from "../../lib/ageBands";
 import { fmtMin, usePlaytimeMeter } from "../../lib/playtime";
 import TimeUp from "../../components/TimeUp";
 import Brush from "./games/Brush";
@@ -135,7 +136,13 @@ export default function Games() {
     <div className="wrap">
       <div className="row" style={{ justifyContent: "space-between", margin: ".5rem 0 1rem" }}>
         {game ? <button className="nest-terug" style={{ border: 0 }} onClick={() => setGame(null)}>{ui("ui.kind.games.andere_spelletjes")}</button> : <Link className="nest-terug" to="/kind">{ui("ui.kind.games.terug")}</Link>}
-        {game && !kiezen && <span className="clock">⏰ {fmtMin(remaining)}</span>}
+        {game && !kiezen && <div className="row" style={{ gap: ".5rem", alignItems: "center" }}>
+          {/* Laat zien voor welke leeftijd dit spel staat. Een ouder die zelf speelt kan hier opnieuw kiezen. */}
+          {zelf
+            ? <button className="spel-niveau" onClick={() => setNiveauGekozen(false)}>{bandInfo(memberAgeLevel(member)).emoji} {bandInfo(memberAgeLevel(member)).label}</button>
+            : <span className="spel-niveau">{bandInfo(memberAgeLevel(member)).emoji} {bandInfo(memberAgeLevel(member)).label}</span>}
+          <span className="clock">⏰ {fmtMin(remaining)}</span>
+        </div>}
       </div>
       {!game && <>
         <Welkom tekst={ui("ui.kind.games.waar_heb_je_zin_in")} sub={ui("ui.kind.games.spelletjes_kosten_speeltijd")} rechts={<VakIcoon naam="spelletjes" size={64} />} />
