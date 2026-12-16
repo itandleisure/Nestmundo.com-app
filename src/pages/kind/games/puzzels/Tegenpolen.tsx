@@ -1,5 +1,5 @@
 import { vertaald, ui } from "../../../../lib/taalpakket";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import type { RoundResult } from "../../../../lib/gameLevel";
 import { speak } from "../../../../lib/words";
@@ -146,25 +146,27 @@ function LadderBord({ lang, taal, l, onBegin, onKlaar }: {
 
   return (
     <>
-      <div className="tp-ladder" style={{ gridTemplateColumns: `minmax(6rem, auto) repeat(${breedte}, minmax(0, 2.4rem))` }}>
+      <div className="tp-ladder" style={{ "--n": breedte } as CSSProperties}>
         {l.rijen.map((r, i) => (
-          <div key={i} className={`tp-rij ${rij === i && !klaar ? "on" : ""} ${fout === i ? "fout" : ""} ${af(i) ? "af" : ""}`} style={{ display: "contents" }}
+          <div key={i} className={`tp-rij ${rij === i && !klaar ? "on" : ""} ${fout === i ? "fout" : ""} ${af(i) ? "af" : ""}`}
             onClick={() => !klaar && setRij(i)}>
-            <button className="tp-woord" onClick={() => !klaar && setRij(i)}>{i + 1}. {r.v.vraag}</button>
-            {Array.from({ length: breedte }, (_, c) => {
-              const j = c - r.inspring;
-              if (j < 0 || j >= r.v.letters.length) return <span key={c} />;
-              const code = l.codes?.get(r.v.letters[j]);
-              return (
-                <span key={c} className={`tp-vak ${c === l.kolom ? "kolom" : ""}`} onClick={() => !klaar && setRij(i)}>
-                  {code && <small>{code}</small>}{inv[i][j] ?? ""}
-                </span>
-              );
-            })}
+            <button className="tp-woord" onClick={() => !klaar && setRij(i)}><b>{i + 1}.</b> {r.v.vraag}</button>
+            <div className="tp-vakken">
+              {Array.from({ length: breedte }, (_, c) => {
+                const j = c - r.inspring;
+                if (j < 0 || j >= r.v.letters.length) return <span key={c} />;
+                const code = l.codes?.get(r.v.letters[j]);
+                return (
+                  <span key={c} className={`tp-vak ${c === l.kolom ? "kolom" : ""}`}>
+                    {code && <small>{code}</small>}{inv[i][j] ?? ""}
+                  </span>
+                );
+              })}
+            </div>
           </div>
         ))}
+        {klaar && <div className="tp-oplossing">⬇ {l.woord} {lexicon(taal).find((w) => w.letters === l.woord)?.emoji}</div>}
       </div>
-      {klaar && <div className="tp-oplossing">⬇ {l.woord} {lexicon(taal).find((w) => w.letters === l.woord)?.emoji}</div>}
       {!klaar && <>
         <Toetsen taal={taal} onLetter={typ} onWis={() => setInv((x) => x.map((y, i) => (i === rij ? y.slice(0, -1) : y)))} />
         <div className="row pz-tools"><button className="secondary" onClick={tip}>{tx(lang, TIP)}</button></div>
