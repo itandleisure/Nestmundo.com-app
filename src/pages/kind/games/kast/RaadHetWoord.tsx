@@ -8,8 +8,10 @@ import { speak } from "../../../../lib/words";
 import { GROEP, kies, leest, type SpelProps } from "./gemeen";
 
 // Raad het woord: kies letters. Elke foute letter laat één ballon van Nesto's mandje wegvliegen.
-// Alle letters gevonden voordat de ballonnen op zijn = gewonnen. Jongere kinderen zien een plaatje als hint.
+// Alle letters gevonden voordat de ballonnen op zijn = gewonnen. Jongere kinderen krijgen een plaatje als hint,
+// maar pas na HINT_NA foute letters: anders verklapt het plaatje het woord meteen. Aan het eind is het altijd te zien.
 
+const HINT_NA = 2;
 const kaal = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
 
 function maakRonde(band: string, l: number, taal: Taal) {
@@ -52,7 +54,11 @@ export default function RaadHetWoord({ lang = "nl", band = "6-7", startLevel = 1
         {Array.from({ length: p.levens }, (_, i) => (
           <span key={i} className={`rw-ballon ${i < fout ? "weg" : ""}`} style={{ ["--i" as string]: i }}><BallonTekening kleur={i} /></span>
         ))}
-        {p.plaatje && <span className="rw-plaatje" onClick={() => speak(p.woord, taal)}>{p.emoji}</span>}
+        {(p.plaatje || gevonden || op) && (
+          (fout >= HINT_NA || gevonden || op)
+            ? <span key="open" className="rw-plaatje open">{p.emoji}</span>
+            : <span key="dicht" className="rw-plaatje dicht" aria-hidden="true">?</span>
+        )}
       </div>
       <div className="rw-woord">
         {[...p.woord].map((ch, i) => <span key={i} className={geraden.has(kaal(ch)) || op ? "aan" : ""}>{geraden.has(kaal(ch)) || op ? ch.toUpperCase() : ""}</span>)}
