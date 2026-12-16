@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Kader, { tx } from "../puzzels/Kader";
 import { useRonde } from "../puzzels/ronde";
 import { Bes, Blad, GROEP, leest, type SpelProps } from "./gemeen";
-import { BORD, uitslagNiveau, type Uitslag } from "./bord";
+import { BORD, NestoBeurt, uitslagNiveau, type Uitslag } from "./bord";
 
 // Dag en Nacht: leg een blaadje zo dat je bessen van de vogel insluit (recht of schuin). Ingesloten bessen
 // worden blaadjes. Wie aan het eind de meeste stukken heeft, wint. Kleuters spelen op een klein bord.
@@ -91,7 +91,7 @@ export default function DagEnNacht({ lang = "nl", band = "6-7", startLevel = 1, 
       onNieuw={ronde.nieuw} klaarTitel={titel} rustig={uitslag === "verlies"}>
       <div className="dn-stand">
         <span><Blad klein /> {tx(lang, BORD.jij)}: <b>{tel(b, 1)}</b></span>
-        <span className="ks-beurt">{denkt ? tx(lang, BORD.denkt) : melding || (uitslag ? "" : tx(lang, BORD.beurt))}</span>
+        <NestoBeurt denkt={denkt} tekst={denkt ? tx(lang, BORD.denkt) : melding || (uitslag ? "" : tx(lang, BORD.beurt))} />
         <span><Bes klein /> {tx(lang, BORD.vogel)}: <b>{tel(b, 2)}</b></span>
       </div>
       <div className="ks-bord dn-bord" style={{ gridTemplateColumns: `repeat(${n}, 1fr)` }}>

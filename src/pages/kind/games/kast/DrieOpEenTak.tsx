@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Kader, { tx } from "../puzzels/Kader";
 import { useRonde } from "../puzzels/ronde";
 import { Bes, Blad, GROEP, leest, type SpelProps } from "./gemeen";
+import { BORD, NestoBeurt } from "./bord";
 
 // Drie op een tak: om de beurt een blaadje (jij) of een bes (de vogel). Drie op een rij wint.
 // De vogel speelt slimmer naarmate het niveau en de leeftijdsgroep hoger zijn.
@@ -70,6 +71,7 @@ export default function DrieOpEenTak({ lang = "nl", band = "6-7", startLevel = 1
     <Kader lang={lang} id="drieopeentak" titel={tx(lang, vertaald("spel.drieopeentak.drie-op-een-tak"))} lvl={ronde.lvl}
       uitleg={tx(lang, UITLEG)} voorlezen={leest(band)} klaar={uitslag !== null} result={ronde.result} onNieuw={ronde.nieuw}
       klaarTitel={titel} rustig={uitslag === "verlies"}>
+      <NestoBeurt denkt={denkt} tekst={denkt ? tx(lang, BORD.denkt) : uitslag ? "" : tx(lang, BORD.beurt)} />
       <div className="ks-bord ks-ttt">
         {b.map((v, i) => (
           <button key={i} className={`ks-vak ${w?.lijn.includes(i) ? "ks-lijn" : ""}`} onClick={() => zet(i)}

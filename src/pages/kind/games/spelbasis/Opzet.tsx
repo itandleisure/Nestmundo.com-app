@@ -1,5 +1,6 @@
 import { useState } from "react";
-import type { Leeftijd } from "./shared";
+import { COMPUTER_SPELERS, type Leeftijd } from "./shared";
+import Figuurtje from "../../../../huisstijl/Figuurtje";
 import { SpelKop } from "../../../../huisstijl/Spel";
 import { ui } from "../../../../lib/taalpakket";
 
@@ -27,7 +28,8 @@ export default function Opzet(props: {
       <div className="row">
         {[1, 2, 3].map((n) => (
           <button key={n} className={`chip nm-groot ${n === tegenstanders ? "on" : ""}`} onClick={() => setTegenstanders(n)}>
-            {["🦉", "🦉🐦", "🦉🐦🐥"][n - 1]} {n}
+            <span className="nm-opzet-figuren">{COMPUTER_SPELERS.slice(0, n).map((c) => <Figuurtje key={c.karakter} naam={c.karakter} size={40} />)}</span>
+            {n}
           </button>
         ))}
       </div>

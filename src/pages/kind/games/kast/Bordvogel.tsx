@@ -5,7 +5,7 @@ import { useRonde } from "../puzzels/ronde";
 import { DamBord, SchaakBord } from "../../../../components/BelBorden";
 import { DAM, SCHAAK, damZetten, schaakZetten, type DamStaat, type Groep, type SchaakStaat, type SpelRegels, type Speler } from "../../../../../supabase/functions/_shared/samen/index.ts";
 import { GROEP, leest, type SpelProps } from "./gemeen";
-import { BORD, uitslagNiveau, type Uitslag } from "./bord";
+import { BORD, NestoBeurt, uitslagNiveau, type Uitslag } from "./bord";
 import "../../../../components/belscherm.css";
 
 // Dammen (Dam in het Nest) en Schaken (Koningsjacht) tegen een vogel van Nesto. Dezelfde spelregels als bij het
@@ -102,7 +102,7 @@ function TegenVogel<S>({ soort, lang = "nl", band = "6-7", startLevel = 1, onRou
       uitleg={tx(lang, vertaald(soort === "dam" ? (g <= 1 ? "spel.dammen.uitleg-klein" : g === 2 ? "spel.dammen.uitleg" : "spel.dammen.uitleg-groot") : "spel.schaken.uitleg"))}
       voorlezen={leest(band)} klaar={uitslag !== null} result={ronde.result} onNieuw={ronde.nieuw} rustig={uitslag === "verlies"}
       klaarTitel={tx(lang, uitslag === "win" ? BORD.gewonnen : uitslag === "gelijk" ? BORD.gelijk : BORD.verloren)}>
-      <p className="ks-beurt">{denkt ? tx(lang, BORD.denkt) : verder ? tx(lang, vertaald("spel.dammen.verder-springen")) : mijnBeurt ? tx(lang, BORD.beurt) : " "}</p>
+      <NestoBeurt denkt={denkt} tekst={denkt ? tx(lang, BORD.denkt) : verder ? tx(lang, vertaald("spel.dammen.verder-springen")) : mijnBeurt ? tx(lang, BORD.beurt) : " "} />
       {soort === "schaak" && <p className="ks-beurt bv-geslagen">
         {tx(lang, vertaaldMet("spel.schaken.gepakt", { a: (s as SchaakStaat).geslagen[0].length, b: (s as SchaakStaat).geslagen[1].length }))}</p>}
       <div className="bv-bord">

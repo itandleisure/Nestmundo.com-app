@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Kader, { tx } from "../puzzels/Kader";
 import { useRonde } from "../puzzels/ronde";
 import { GROEP, leest, type SpelProps } from "./gemeen";
-import { BORD, uitslagNiveau, type Uitslag } from "./bord";
+import { BORD, NestoBeurt, uitslagNiveau, type Uitslag } from "./bord";
 
 // Zaadjes zaaien: pak alle zaadjes uit een kuiltje aan jouw kant en leg ze één voor één in de volgende
 // kuiltjes, tegen de klok in. Valt het laatste zaadje in jouw schuurtje, dan mag je nog een keer. Valt het in een
@@ -87,7 +87,7 @@ export default function ZaadjesZaaien({ lang = "nl", band = "6-7", startLevel = 
     <Kader lang={lang} id="zaadjeszaaien" titel={tx(lang, vertaald("spel.zaadjeszaaien.zaadjes-zaaien"))} lvl={ronde.lvl}
       uitleg={tx(lang, vertaald("spel.zaadjeszaaien.uitleg"))} voorlezen={leest(band)} klaar={uitslag !== null} result={ronde.result}
       onNieuw={ronde.nieuw} klaarTitel={titel} rustig={uitslag === "verlies"}>
-      <p className="ks-beurt">{denkt ? tx(lang, BORD.denkt) : uitslag ? "" : tx(lang, BORD.beurt)}</p>
+      <NestoBeurt denkt={denkt} tekst={denkt ? tx(lang, BORD.denkt) : uitslag ? "" : tx(lang, BORD.beurt)} />
       <div className="ks-bord zz-bord">
         <div className="zz-schuur vogel" aria-label={tx(lang, BORD.vogel)}><Zaadjes n={b[13]} /><small>{tx(lang, BORD.vogel)}</small></div>
         <div className="zz-rij">

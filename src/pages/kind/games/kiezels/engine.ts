@@ -32,7 +32,8 @@ export function regelsVoor(leeftijd: Leeftijd): Regels {
 
 export interface Speler {
   naam: string;
-  icoon: string;
+  icoon?: string;
+  karakter?: string; // een vaste Nestmundo-figuur (computerspeler), zie huisstijl/karakters.ts
   mens: boolean;
   rek: Steen[];
   uitgekomen: boolean; // heeft de eerste keer al gelegd

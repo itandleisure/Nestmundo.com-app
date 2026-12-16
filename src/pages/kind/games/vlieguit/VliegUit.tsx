@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { SpelKlaar } from "../../../../huisstijl/Spel";
+import Figuurtje from "../../../../huisstijl/Figuurtje";
+import type { Karakter } from "../../../../huisstijl/karakters";
 import { COMPUTER_SPELERS, KLEUREN, KLEUR_INFO, type Kleur, type Leeftijd } from "../spelbasis/shared";
 import Opzet, { type Instellingen } from "../spelbasis/Opzet";
 import { ACTIE_INFO, bovenste, computerZet, doeZet, nieuwSpel, pastOp, regelsVoor, type Kaart, type Staat } from "./engine";
@@ -83,7 +85,7 @@ function Spel({ inst, onSluit }: { inst: Instellingen; onSluit: () => void }) {
       <div className="nm-tegenstanders">
         {staat.spelers.slice(1).map((p, i) => (
           <div key={i} className={`nm-tegenstander ${staat.beurt === i + 1 ? "aan" : ""}`}>
-            <span className="big-emoji">{p.icoon}</span>
+            {p.karakter ? <Figuurtje naam={p.karakter as Karakter} size={52} /> : <span className="big-emoji">{p.icoon}</span>}
             <div><strong>{p.naam}</strong><div className="vu-ruggen" aria-label={`${p.hand.length} kaarten`}>
               {Array.from({ length: Math.min(p.hand.length, 10) }, (_, j) => <i key={j} />)}
               <span>{p.hand.length}</span>
@@ -104,7 +106,7 @@ function Spel({ inst, onSluit }: { inst: Instellingen; onSluit: () => void }) {
       </div>
 
       <p className="nm-melding" aria-live="polite">
-        {staat.winnaar === null ? (mijnBeurt ? (staat.getrokken ? ui("ui.kind.games.vlieguit.vlieguit.leg_de_nieuwe_kaart_of") : ui("ui.kind.games.vlieguit.vlieguit.jij_bent_aan_de_beurt")) : `${aanDeBeurt.icoon} ${aanDeBeurt.naam} denkt na…`) : ""}
+        {staat.winnaar === null ? (mijnBeurt ? (staat.getrokken ? ui("ui.kind.games.vlieguit.vlieguit.leg_de_nieuwe_kaart_of") : ui("ui.kind.games.vlieguit.vlieguit.jij_bent_aan_de_beurt")) : uiv("ui.kind.games.spelbasis.shared.naam_denkt_na", { naam: aanDeBeurt.naam })) : ""}
         <br /><span className="muted">{staat.melding}</span>
       </p>
 

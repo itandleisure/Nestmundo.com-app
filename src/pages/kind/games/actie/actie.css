@@ -35,7 +35,10 @@
 .lp-niv, .lp-aantal { min-height: 52px; border-radius: 16px; font-weight: 800; font-size: 1.15rem; padding: .4rem 1.1rem; color: #fff;
   border: 3px solid transparent; box-shadow: 0 4px 0 rgba(0,0,0,.25); }
 .lp-niv-0 { background: #22a653; } .lp-niv-1 { background: #f08c00; } .lp-niv-2 { background: #e0383e; } .lp-niv-3 { background: #7c4ddb; }
-.lp-aantal { background: #1d2636; min-width: 60px; }
+.lp-aantal { background: #1d2636; min-width: 60px; display: inline-flex; align-items: center; gap: .3rem; }
+.lp-figuren { display: inline-flex; }
+.lp-figuren .figuurtje + .figuurtje { margin-left: -10px; }
+.lp-tegen { display: inline-flex; align-items: center; }
 .lp-niv.gekozen, .lp-aantal.gekozen { border-color: #ffd23f; box-shadow: 0 0 0 3px rgba(255,210,63,.35), 0 4px 0 rgba(0,0,0,.25); }
 .lp-top { text-align: left; margin: .6rem auto 0; max-width: 340px; width: 100%; }
 .lp-top strong { font-size: 1.1rem; }
