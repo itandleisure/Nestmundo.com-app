@@ -1,12 +1,13 @@
 import { vertaald, vertaaldMet, ui } from "../../../../lib/taalpakket";
-import { useEffect, useState } from "react";
-import Kader, { tx } from "../puzzels/Kader";
+import { useEffect, useRef, useState } from "react";
+import Kader, { TIP, tx } from "../puzzels/Kader";
 import { useRonde } from "../puzzels/ronde";
 import Nesto from "../../../../huisstijl/Nesto";
 import { GROEP, leest, type SpelProps } from "./gemeen";
 
 // Schuifplaatje: een plaatje in stukjes met één leeg vakje. Schuif de stukjes terug tot het plaatje klopt.
 // Gehusseld door echte schuifjes vanaf het goede plaatje, dus hij is altijd op te lossen.
+// De tipknop laat het stukje oplichten dat je nu het beste kunt schuiven.
 
 function cfg(band: string, l: number) {
   const g = GROEP[band as keyof typeof GROEP] ?? 1;
@@ -14,16 +15,57 @@ function cfg(band: string, l: number) {
   const stappen = [[4, 6, 9, 12, 16], [10, 16, 24, 32, 44], [30, 45, 60, 80, 100], [60, 90, 120, 120, 160]][g][l - 1];
   return { n, stappen, nummers: g >= 2, plaatje: l % 3 };
 }
-function husselen(n: number, stappen: number): number[] {
+const opgelost = (b: number[]) => b.every((v, j) => v === (j + 1) % b.length);
+
+// Husselt met echte schuifjes en onthoudt elk tussenbord: terug langs die weg is altijd een oplossing.
+function husselen(n: number, stappen: number): number[][] {
   const b = Array.from({ length: n * n }, (_, i) => (i + 1) % (n * n)); // 0 = leeg, rechtsonder
+  const pad = [[...b]];
   let leeg = n * n - 1, vorig = -1;
   for (let s = 0; s < stappen; s++) {
     const r = Math.floor(leeg / n), k = leeg % n;
     const opties = [[r - 1, k], [r + 1, k], [r, k - 1], [r, k + 1]].filter(([a, b2]) => a >= 0 && a < n && b2 >= 0 && b2 < n).map(([a, b2]) => a * n + b2).filter((i) => i !== vorig);
     const kies = opties[Math.floor(Math.random() * opties.length)];
     [b[leeg], b[kies]] = [b[kies], b[leeg]]; vorig = leeg; leeg = kies;
+    const al = pad.findIndex((p) => p.every((v, j) => v === b[j]));
+    if (al >= 0) pad.length = al + 1; else pad.push([...b]);
   }
-  return b;
+  return pad;
+}
+
+// Zoekt de kortste oplossing (IDA* met afstand per stukje) en geeft het vakje dat je als eerste moet aantikken.
+// Duurt het te lang (grote borden), dan null: dan volgt de tip de weg terug.
+function besteZet(bord: number[], n: number): number | null {
+  const b = [...bord], N = n * n;
+  const afst = (v: number, i: number) => Math.abs(Math.floor((v - 1) / n) - Math.floor(i / n)) + Math.abs(((v - 1) % n) - (i % n));
+  let h = 0; for (let i = 0; i < N; i++) if (b[i]) h += afst(b[i], i);
+  if (h === 0) return null;
+  let knopen = 0, eerste = -1;
+  const zoek = (leeg: number, g: number, h: number, grens: number, vorig: number): number => {
+    const f = g + h; if (f > grens) return f;
+    if (h === 0) return -1;
+    if (++knopen > 150000) return Infinity;
+    let min = Infinity;
+    const r = Math.floor(leeg / n), k = leeg % n;
+    for (const i of [r > 0 ? leeg - n : -1, r < n - 1 ? leeg + n : -1, k > 0 ? leeg - 1 : -1, k < n - 1 ? leeg + 1 : -1]) {
+      if (i < 0 || i === vorig) continue;
+      const v = b[i], nh = h - afst(v, i) + afst(v, leeg);
+      b[leeg] = v; b[i] = 0;
+      const t = zoek(i, g + 1, nh, grens, leeg);
+      b[i] = v; b[leeg] = 0;
+      if (t === -1) { if (g === 0) eerste = i; return -1; }
+      if (t === Infinity) return Infinity;
+      if (t < min) min = t;
+    }
+    return min;
+  };
+  for (let grens = h; grens < 200;) {
+    const t = zoek(b.indexOf(0), 0, h, grens, -1);
+    if (t === -1) return eerste;
+    if (t === Infinity) return null;
+    grens = t;
+  }
+  return null;
 }
 
 // Drie eigen plaatjes, met code getekend (viewBox 300x300).
@@ -53,10 +95,16 @@ export function Plaatje({ soort }: { soort: number }) {
 export default function Schuifplaatje({ lang = "nl", band = "6-7", startLevel = 1, onRound }: SpelProps) {
   const ronde = useRonde(startLevel, (l) => cfg(band, l), onRound);
   const c = ronde.p;
-  const [b, setB] = useState<number[]>(() => husselen(c.n, c.stappen));
+  const pad = useRef<number[][]>([]); // van het goede plaatje tot nu, zonder rondjes
+  const [b, setB] = useState<number[]>(() => { pad.current = husselen(c.n, c.stappen); return pad.current[pad.current.length - 1]; });
   const [zetten, setZetten] = useState(0);
   const [af, setAf] = useState(false);
-  useEffect(() => { setB(husselen(c.n, c.stappen)); setZetten(0); setAf(false); }, [ronde.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [tips, setTips] = useState(0);
+  const [wijs, setWijs] = useState<number | null>(null);
+  useEffect(() => {
+    pad.current = husselen(c.n, c.stappen);
+    setB(pad.current[pad.current.length - 1]); setZetten(0); setAf(false); setTips(0); setWijs(null);
+  }, [ronde.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function schuif(i: number) {
     if (af) return;
@@ -68,19 +116,33 @@ export default function Schuifplaatje({ lang = "nl", band = "6-7", startLevel = 
     const stap = r === lr ? (k < lk ? -1 : 1) : (r < lr ? -c.n : c.n);
     for (let j = leeg; j !== i; j += stap) n[j] = n[j + stap];
     n[i] = 0;
-    setB(n); setZetten((z) => z + 1);
-    if (n.every((v, j) => v === (j + 1) % (c.n * c.n))) { setAf(true); ronde.klaar(zetten + 1 <= c.stappen * 1.5 ? "up" : zetten + 1 > c.stappen * 4 ? "down" : "same"); }
+    const al = pad.current.findIndex((p) => p.every((v, j) => v === n[j]));
+    if (al >= 0) pad.current.length = al + 1; else pad.current.push(n);
+    setB(n); setZetten((z) => z + 1); setWijs(null);
+    if (opgelost(n)) {
+      setAf(true);
+      ronde.klaar(tips === 0 && zetten + 1 <= c.stappen * 1.5 ? "up" : tips >= 3 || zetten + 1 > c.stappen * 4 ? "down" : "same");
+    }
+  }
+  // Tip: het stukje dat je nu het beste kunt aantikken gaat oplichten.
+  function tip() {
+    if (af) return;
+    let i = besteZet(b, c.n);
+    if (i === null && pad.current.length > 1) i = pad.current[pad.current.length - 2].indexOf(0);
+    if (i === null) return;
+    setTips((t) => t + 1); setWijs(i);
   }
   const z = 300 / c.n;
   return (
     <Kader lang={lang} id="schuifplaatje" titel={tx(lang, vertaald("spel.schuifplaatje.schuifplaatje"))} lvl={ronde.lvl}
       uitleg={tx(lang, vertaald("spel.schuifplaatje.tik-op-een-stukje-naast-het-lege-vakje-o"))}
       voorlezen={leest(band)} klaar={af} result={ronde.result} onNieuw={ronde.nieuw}
-      klaarTitel={tx(lang, vertaaldMet("spel.schuifplaatje.het-plaatje-is-heel-in-schuifjes", { a: zetten }))}>
+      klaarTitel={tx(lang, vertaaldMet("spel.schuifplaatje.het-plaatje-is-heel-in-schuifjes", { a: zetten }))}
+      extra={<div className="row pz-tools"><button className="secondary" onClick={tip}>{tx(lang, TIP)}</button></div>}>
       <div className="sch-rij">
         <div className="ks-bord sch-bord" style={{ gridTemplateColumns: `repeat(${c.n}, 1fr)` }}>
           {b.map((v, i) => v === 0 && !af ? <span key={i} className="sch-leeg" /> : (
-            <button key={i} className="sch-stuk" onClick={() => schuif(i)} aria-label={`stukje ${v || c.n * c.n}`}>
+            <button key={i} className={`sch-stuk ${wijs === i ? "tip" : ""}`} onClick={() => schuif(i)} aria-label={`stukje ${v || c.n * c.n}`}>
               <svg viewBox={`${((v || c.n * c.n) - 1) % c.n * z} ${Math.floor(((v || c.n * c.n) - 1) / c.n) * z} ${z} ${z}`} preserveAspectRatio="none"><Plaatje soort={c.plaatje} /></svg>
               {c.nummers && !af && <small>{v}</small>}
             </button>
