@@ -260,6 +260,9 @@ function Speelveld(props: {
   const [breedte, setBreedte] = useState(600);
   const [af, setAf] = useState(false);
   const houder = useRef<HTMLDivElement>(null);
+  const spel = useRef<HTMLDivElement>(null);
+  const potjesBalk = useRef<HTMLDivElement>(null);
+  const [hoogte, setHoogte] = useState<number | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const tekenen = useRef<{ aan: boolean; laatste: number }>({ aan: false, laatste: -1 });
 
@@ -298,6 +301,35 @@ function Speelveld(props: {
     }
     setZoom(nz);
   }
+
+  // Ingezoomd: het plaatje mag niet onder de verfpotjes (die onderaan blijven plakken) of onder de rand van
+  // het scherm doorlopen, anders kun je de onderste rijen niet meer bereiken. Daarom meten we hoeveel ruimte
+  // er tussen de bovenkant van het plaatje en de verfpotjes is, en maken we het schuifvak precies zo hoog.
+  function meetHoogte() {
+    const h = houder.current;
+    if (!h) return;
+    const potjes = potjesBalk.current?.offsetHeight ?? 0;
+    const boven = Math.max(0, h.getBoundingClientRect().top);
+    setHoogte(Math.max(180, Math.floor(window.innerHeight - boven - potjes - 12)));
+  }
+  useEffect(() => {
+    if (zoom <= 1) return;
+    meetHoogte();
+    const opties = { passive: true, capture: true } as const;
+    window.addEventListener("scroll", meetHoogte, opties);
+    window.addEventListener("resize", meetHoogte);
+    return () => { window.removeEventListener("scroll", meetHoogte, opties); window.removeEventListener("resize", meetHoogte); };
+  }, [zoom > 1]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Net ingezoomd: schuif de pagina zo dat de knoppen bovenaan staan en het plaatje de rest van het scherm krijgt.
+  const wasIngezoomd = useRef(false);
+  useEffect(() => {
+    const nu = zoom > 1;
+    if (nu && !wasIngezoomd.current && spel.current) {
+      const top = spel.current.getBoundingClientRect().top;
+      if (top > 8) window.scrollBy({ top: top - 8, behavior: "smooth" });
+    }
+    wasIngezoomd.current = nu;
+  }, [zoom]);
 
   // Hoeveel vakjes per kleur nog te doen.
   const over = kleuren.map(() => 0);
@@ -497,7 +529,7 @@ function Speelveld(props: {
   const gedaan = kleurbaar - over.reduce((a, b) => a + b, 0);
   const s = stand.current;
   return (
-    <div className="px-spel">
+    <div ref={spel} className="px-spel">
       <div className="row px-boven">
         <button className="link" onClick={props.onTerug}>{ui("ui.kind.games.pixels.pixels.andere_plaatjes")}</button>
         <div className="px-voortgang" aria-label={`${gedaan} van ${kleurbaar} vakjes`}>
@@ -520,7 +552,8 @@ function Speelveld(props: {
       {!af && cel < KLEIN && !emmerAan && <p className="px-hint">{ui("ui.kind.games.pixels.pixels.tik_op_het_plaatje_om")}</p>}
       {emmerAan && <p className="px-hint">{uiv("ui.kind.games.pixels.pixels.tik_op_een_vlak_met", { a: modus === "kleur" ? ui("ui.kind.games.pixels.pixels.deze_kleur") : `nummer ${potjes[gekozen].getal}` })}</p>}
 
-      <div ref={houder} className={`px-houder ${zoom > 1 ? "px-zoom" : ""} ${schuiven ? "px-schuif" : ""}`}>
+      <div ref={houder} className={`px-houder ${zoom > 1 ? "px-zoom" : ""} ${schuiven ? "px-schuif" : ""}`}
+        style={zoom > 1 && hoogte ? { maxHeight: hoogte } : undefined}>
         <div className={af ? "px-leeft" : ""}>
           <canvas
             ref={canvas}
@@ -541,7 +574,7 @@ function Speelveld(props: {
           <span>{s.fouten === 0 ? ui("ui.kind.games.pixels.pixels.helemaal_zonder_foutjes_knap") : (s.fouten === 1 ? ui("ui.kind.games.pixels.pixels.een_foutje_verbeterd") : uiv("ui.kind.games.pixels.pixels.n_foutjes_verbeterd", { n: s.fouten }))}</span>
         </SpelKlaar>
       ) : (
-        <div className="px-potjes" role="group" aria-label={ui("ui.kind.games.pixels.pixels.verfpotjes")}>
+        <div ref={potjesBalk} className="px-potjes" role="group" aria-label={ui("ui.kind.games.pixels.pixels.verfpotjes")}>
           {kleuren.map((k, i) => (
             <button key={i}
               className={`px-potje ${i === gekozen ? "px-aan" : ""} ${over[i] === 0 ? "px-op" : ""} ${modus === "reken" ? "px-som" : ""}`}
