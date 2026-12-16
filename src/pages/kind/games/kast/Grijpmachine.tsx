@@ -4,20 +4,23 @@ import Kader, { tx } from "../puzzels/Kader";
 import { useRonde } from "../puzzels/ronde";
 import { SpelDoek, geluid, rondRect, useToetsen } from "../actie/basis";
 import { GROEP, leest, type SpelProps } from "./gemeen";
+import { figuurBeeld } from "../../../../huisstijl/Figuurtje";
+import type { Karakter } from "../../../../huisstijl/karakters";
 
 // Grijpmachine: de grijper schuift heen en weer. Tik op het juiste moment: de grijper zakt en pakt het knuffeltje
 // eronder. Breng het naar het luik. Kleuters: brede grijper die langzaam gaat en altijd goed vasthoudt.
 // Oudere kinderen: smallere grijper, sneller, de knuffels liggen op een lopende band en glippen soms weg.
 
 const B = 400, H = 520;
-const KNUFFELS = ["🧸", "🐰", "🦊", "🐸", "🐵", "🦄", "🐙", "🐥", "🐳", "🐼"];
+// De knuffels zijn de figuren van Nestmundo.
+const KNUFFELS: Karakter[] = ["nesto", "mila", "teo", "kiko", "lina", "oma", "opa"];
 function cfg(g: number, l: number) {
   return {
     snel: [70, 100, 140, 175][g] + l * 12, marge: [34, 26, 20, 15][g] - l, band: g >= 2 ? (g === 2 ? 22 : 34) + l * 4 : 0,
     glip: [0, 0.05, 0.15, 0.25][g], beurten: [6, 7, 8, 8][g], doel: [3, 4, 5, 6][g],
   };
 }
-interface Knuffel { x: number; t: string; weg: boolean }
+interface Knuffel { x: number; t: Karakter; weg: boolean }
 
 export default function Grijpmachine({ lang = "nl", band = "6-7", startLevel = 1, onRound }: SpelProps) {
   const g = GROEP[band];
@@ -81,7 +84,8 @@ export default function Grijpmachine({ lang = "nl", band = "6-7", startLevel = 1
     ctx.fillStyle = c.band ? "#8a9bb0" : "#e9d9b3"; ctx.fillRect(96, BODEM - 20, B - 112, 20);
     if (c.band) { ctx.strokeStyle = "#00000030"; for (let x = 100 - ((performance.now() / 1000) * c.band) % 20; x < B - 16; x += 20) { ctx.beginPath(); ctx.moveTo(x, BODEM - 20); ctx.lineTo(x, BODEM); ctx.stroke(); } }
     ctx.font = "44px system-ui"; ctx.textBaseline = "middle";
-    for (const k of s.knuffels) if (!k.weg) ctx.fillText(k.t, k.x, BODEM - 46);
+    const knuffel = (k: Karakter, x: number, y: number) => { const img = figuurBeeld(k); if (img.complete && img.naturalWidth > 0) ctx.drawImage(img, x - 27, y - 30, 54, 54); };
+    for (const k of s.knuffels) if (!k.weg) knuffel(k.t, k.x, BODEM - 46);
     // grijper
     const gx = s.x, gy = 44 + s.y;
     ctx.strokeStyle = "#163a5b"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(gx, 44); ctx.lineTo(gx, gy); ctx.stroke();
@@ -89,7 +93,7 @@ export default function Grijpmachine({ lang = "nl", band = "6-7", startLevel = 1
     const open = s.fase === "zak" || s.fase === "schuif" ? 1 : 0.3;
     ctx.strokeStyle = "#d9a441"; ctx.lineWidth = 6; ctx.lineCap = "round";
     for (const z of [-1, 1]) { ctx.beginPath(); ctx.moveTo(gx + z * 12, gy + 8); ctx.lineTo(gx + z * (12 + c.marge * 0.5 * open), gy + 34); ctx.lineTo(gx + z * 8, gy + 50); ctx.stroke(); }
-    if (s.vast) ctx.fillText(s.vast.t, gx, gy + 48);
+    if (s.vast) knuffel(s.vast.t, gx, gy + 48);
     ctx.restore();
   }
   return (

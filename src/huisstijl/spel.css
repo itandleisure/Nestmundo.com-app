@@ -34,6 +34,9 @@
   margin: 1rem auto; max-width: 600px; padding: 1rem 1.3rem 1.2rem; border-radius: var(--nm-rond);
   background: linear-gradient(170deg, #ffffff, #eef8f1); color: var(--nm-diep); box-shadow: 0 6px 0 #2b8253, 0 14px 30px #1f4e7926;
   animation: nm-pop .55s var(--nm-veer) both; }
+.skl-nesto { display: flex; align-items: flex-end; }
+.skl-juicher { margin-left: -14px; animation: skl-juich .7s ease-in-out 3 alternate; }
+@keyframes skl-juich { from { transform: translateY(0); } to { transform: translateY(-14px); } }
 .skl-tekst { display: flex; flex-direction: column; gap: .25rem; font-size: 1.1rem; }
 .skl-tekst strong { font-size: 1.5rem; line-height: 1.2; }
 .skl-sterren .spel-sterren svg { width: 34px; height: 34px; }
