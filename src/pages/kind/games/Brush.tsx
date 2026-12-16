@@ -1,3 +1,4 @@
+import { geluid } from "../../../lib/geluid";
 import { vertaald, tekstenPerTaal } from "../../../lib/taalpakket";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { speak } from "../../../lib/words";
@@ -80,9 +81,7 @@ function makeLevel(cfg: Cfg) {
 function useSounds() {
   const ctx = useRef<AudioContext | null>(null);
   const unlock = useCallback(() => {
-    if (ctx.current) return;
-    const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (AC) ctx.current = new AC();
+    try { ctx.current = geluid(); } catch { /* geen geluid */ }
   }, []);
   const tone = useCallback((freq: number, at = 0, dur = 0.18, vol = 0.12) => {
     const c = ctx.current;

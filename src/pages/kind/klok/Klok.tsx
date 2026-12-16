@@ -1,3 +1,4 @@
+import { geluid } from "../../../lib/geluid";
 import { Feedback, GameHeader } from "../../../components/GameUi";
 import StarReward from "../../../components/StarReward";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -30,7 +31,7 @@ function say(text: string, taal: Taal, cancel = true) {
 let audio: AudioContext | null = null;
 function tone(freqs: number[], dur = 0.09) {
   try {
-    audio ??= new AudioContext();
+    audio = geluid();
     let t = audio.currentTime;
     for (const f of freqs) {
       const o = audio.createOscillator(), g = audio.createGain();

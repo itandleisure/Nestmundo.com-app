@@ -1,3 +1,4 @@
+import { geluid } from "../../../../lib/geluid";
 import { vertaald } from "../../../../lib/taalpakket";
 import { useEffect, useRef, useState } from "react";
 import Kader, { tx } from "../puzzels/Kader";
@@ -19,7 +20,7 @@ const LIEDJES: { id: string; noten: number[] }[] = [
 let ctx: AudioContext | null = null;
 function speel(i: number) {
   try {
-    ctx ??= new AudioContext();
+    ctx = geluid();
     const t = ctx.currentTime;
     for (const [m, v, d] of [[1, 0.3, 1.2], [4, 0.05, 0.3], [10, 0.02, 0.2]]) {
       const o = ctx.createOscillator(), g = ctx.createGain();
