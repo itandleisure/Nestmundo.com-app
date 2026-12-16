@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { SpelKlaar } from "../../../../huisstijl/Spel";
 import { COMPUTER_SPELERS, KLEUREN, KLEUR_INFO, type Leeftijd } from "../spelbasis/shared";
 import Opzet, { type Instellingen } from "../spelbasis/Opzet";
@@ -153,12 +153,13 @@ function Spel({ inst, onSluit }: { inst: Instellingen; onSluit: () => void }) {
         {tafel.map((t, i) => {
           const o = orden(t, regels.hoogsteGetal);
           const stenen = o ? o.stenen : t;
+          const plusje = mijnBeurt && gekozen.length > 0 && (ik.uitgekomen || !vasteIds.has(t[0].id));
           return (
-            <div key={i} className={`kz-rij ${o ? "" : "kz-fout"}`}>
+            <div key={i} className={`kz-rij ${o ? "" : "kz-fout"}`} style={{ "--n": stenen.length + (plusje ? 1 : 0) } as CSSProperties}>
               {stenen.map((x) => (
                 <SteenView key={x.id} steen={x} gekozen={gekozen.includes(x.id)} onClick={mijnBeurt ? () => kies(x) : undefined} />
               ))}
-              {mijnBeurt && gekozen.length > 0 && (ik.uitgekomen || !vasteIds.has(t[0].id)) && (
+              {plusje && (
                 <button className="kz-hier" onClick={() => naarRij(i)} aria-label={ui("ui.kind.games.kiezels.kiezels.leg_hier")}>＋</button>
               )}
             </div>
