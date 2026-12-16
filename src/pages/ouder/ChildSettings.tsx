@@ -11,7 +11,7 @@ import { bandInfo, type AgeBand } from "../../lib/ageBands";
 import { ui, uiv } from "../../lib/taalpakket";
 
 interface Settings {
-  daily_base_minutes: number; max_earn_minutes: number; minutes_per_sticker: number; youtube_kids_mode: boolean;
+  daily_base_minutes: number; max_earn_minutes: number; minutes_per_sticker: number; youtube_kids_mode: boolean; ranglijst_openbaar: boolean;
   stars_per_sticker: number; stickers_per_book: number; book_bonus_minutes: number;
   stars: number; stickers_in_book: number; books_full: number;
 }
@@ -54,7 +54,7 @@ export default function ChildSettings({ memberId, embedded = false, onChanged }:
     if (!s) return;
     const { error } = await supabase.from("child_settings").update({
       daily_base_minutes: s.daily_base_minutes, max_earn_minutes: s.max_earn_minutes,
-      minutes_per_sticker: s.minutes_per_sticker, youtube_kids_mode: s.youtube_kids_mode,
+      minutes_per_sticker: s.minutes_per_sticker, youtube_kids_mode: s.youtube_kids_mode, ranglijst_openbaar: s.ranglijst_openbaar,
       stars_per_sticker: s.stars_per_sticker, stickers_per_book: s.stickers_per_book, book_bonus_minutes: s.book_bonus_minutes,
     }).eq("member_id", id);
     if (error) return setErr(errText(error));
@@ -154,6 +154,8 @@ export default function ChildSettings({ memberId, embedded = false, onChanged }:
 
           <label style={{ display: "flex", gap: ".5rem", alignItems: "center" }}>
             <input type="checkbox" checked={s.youtube_kids_mode} onChange={(e) => setS({ ...s, youtube_kids_mode: e.target.checked })} />{ui("ui.ouder.childsettings.youtube_kids_stand_alleen_filmpjes")}</label>
+          <label style={{ display: "flex", gap: ".5rem", alignItems: "center" }}>
+            <input type="checkbox" checked={s.ranglijst_openbaar !== false} onChange={(e) => setS({ ...s, ranglijst_openbaar: e.target.checked })} />{ui("ui.ouder.childsettings.ranglijst_openbaar")}</label>
           {err && <div className="error">{err}</div>}
           {msg && <div className="ok">{msg}</div>}
           <button style={{ marginTop: "1rem" }} onClick={save}>{ui("ui.ouder.childsettings.opslaan")}</button>

@@ -44,6 +44,11 @@
 .lp-top li { padding: .1rem .3rem; border-radius: 8px; }
 .lp-top li b { display: inline-block; min-width: 4.2em; }
 .lp-top li span { opacity: .75; font-size: .92em; }
+.lp-tabs { display: flex; gap: .35rem; margin: .4rem 0; flex-wrap: wrap; }
+.lp-tabs button { min-height: 40px; padding: .25rem .8rem; border-radius: 12px; font-weight: 700; font-size: .95rem;
+  background: #fff; color: var(--ink); border: 2px solid var(--lijn); }
+.lp-tabs button.gekozen { background: #2f7cf6; color: #fff; border-color: #2f7cf6; }
+.lp-klein { font-size: .85rem; }
 .lp-top li.nieuw { background: #ffd23f55; }
 
 /* Stoer ontwerp voor 8-12 jaar */
