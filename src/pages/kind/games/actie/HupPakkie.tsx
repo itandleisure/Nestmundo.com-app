@@ -2,6 +2,7 @@ import { vertaald, ui, uiv } from "../../../../lib/taalpakket";
 import { useRef, useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import { useGameLevel, type RoundResult } from "../../../../lib/gameLevel";
+import { figuurBeeld } from "../../../../huisstijl/Figuurtje";
 import { EindScherm, SpelDoek, StartScherm, geluid, isStoer, rondRect, taalVan, useToetsen, willekeurig, zeg, type Taal, type Tekst } from "./basis";
 
 // Hup Pakkie! Een eigen Nestmundo-behendigheidsspel: Pakkie (een sappakje met een gezichtje) springt met een salto
@@ -51,6 +52,7 @@ class Wereld {
   x = 0; y = 0; vx = 0; vy = 0; hoek = 0; t = 0; tLand = 1; doelPlank: number | null = null; kiepKant = 1;
   laad = 0; laadOp = true; meterFase = 0; tijd = 0; acc = 0; cam = 0; squash = 0; wacht = 0;
   gehaald = 0; fouten = 0; perfect = 0; levens: number;
+  juich = 0; // Mila en Teo aan de zijlijn springen even op na een goede sprong
   berichten: Bericht[] = [];
   lucht: { x: number; w: number; h: number; ramen: boolean[] }[] = [];
   constructor(public cfg: Cfg, public stoer: boolean, public taal: Taal, public band: AgeLevel, public onEinde: (g: boolean, w: Wereld) => void) {
@@ -165,6 +167,7 @@ class Wereld {
       }
     }
     if (this.squash > 0) this.squash = Math.max(0, this.squash - dt * 4);
+    if (this.juich > 0) this.juich = Math.max(0, this.juich - dt);
   }
   kiepVal = false;
   land(i: number, top: number) {
@@ -182,7 +185,7 @@ class Wereld {
     this.hoek = 0; this.squash = 1;
     const nieuw = i - this.hier;
     if (nieuw > 0) {
-      this.gehaald += nieuw;
+      this.gehaald += nieuw; this.juich = 1.2;
       if (Math.abs(off) < 0.2) { this.perfect++; this.bericht(`⭐ ${tt(this.taal, "perfect")}`, "#f2b01e"); geluid.ping(); }
       else { this.bericht(tt(this.taal, "goed"), "#2aa876"); geluid.plof(); }
     } else geluid.plof();
@@ -264,6 +267,14 @@ class Wereld {
     else ctx.scale(1 + sq, 1 - sq);
     this.pakkie(ctx, u);
     ctx.restore();
+
+    // Mila en Teo aan de zijlijn (linksonder, op de vloer, waar Pakkie al geweest is): ze juichen als Pakkie goed landt
+    [["mila", 0], ["teo", 1]].forEach(([k, i]) => {
+      const img = figuurBeeld(k as "mila" | "teo");
+      if (!img.complete || !img.naturalWidth) return;
+      const fs = u * (i ? 1.45 : 1.7), sprong = this.juich > 0 ? Math.abs(Math.sin((this.juich + Number(i) * 0.2) * 9)) * u * 0.35 : 0;
+      ctx.drawImage(img, u * (i ? 2.3 : 1.05) - fs / 2, grond + u * 0.55 - fs * 0.94 - sprong, fs, fs);
+    });
 
     // Krachtmeter
     if (this.fase === "staan" || this.fase === "laden") {
