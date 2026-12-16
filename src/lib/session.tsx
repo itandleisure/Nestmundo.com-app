@@ -144,7 +144,10 @@ export const useSession = () => useContext(SessionCtx);
 const PREVIEW_KEY = "nestmundo.preview";
 export const getPreviewId = () => sessionStorage.getItem(PREVIEW_KEY);
 export const startPreview = (memberId: string) => sessionStorage.setItem(PREVIEW_KEY, memberId);
-export const stopPreview = () => sessionStorage.removeItem(PREVIEW_KEY);
+export const stopPreview = () => { sessionStorage.removeItem(PREVIEW_KEY); sessionStorage.removeItem(ZELF_GEKOZEN_KEY); };
+// Of de ouder in dit tabblad al een niveau gekozen heeft (dan vraagt Leren het niet opnieuw).
+const ZELF_GEKOZEN_KEY = "nestmundo.zelf.gekozen";
+export const zelfNiveauGekozen = () => sessionStorage.getItem(ZELF_GEKOZEN_KEY) === "1";
 
 // "Zelf spelen": een ouder speelt zelf, in een gekozen leeftijdsgroep. Sterren en stickers van leren worden wel bewaard.
 const SELF = ui("ui.lib.session.zelf");
@@ -156,3 +159,10 @@ export const startSelfPlay = (band: string = lastSelfBand()) => {
 };
 export const selfPlayBand = () => { const v = getPreviewId(); return v?.startsWith(SELF) ? v.slice(SELF.length) : null; };
 export const isSelfPlay = () => selfPlayBand() !== null;
+// Een ouder kiest met één tik het niveau ("zoals Mila" of een leeftijdsgroep). Het kinderscherm volgt meteen.
+export const ZELF_BAND_EVENT = "nestmundo-zelfband";
+export const kiesZelfBand = (band: string) => {
+  startSelfPlay(band);
+  sessionStorage.setItem(ZELF_GEKOZEN_KEY, "1");
+  window.dispatchEvent(new Event(ZELF_BAND_EVENT));
+};

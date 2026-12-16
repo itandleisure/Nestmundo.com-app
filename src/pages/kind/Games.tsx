@@ -2,7 +2,8 @@ import { homeLang } from "../../lib/lang";
 import Ballonnen from "./games/Ballonnen";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { useSession } from "../../lib/session";
+import { isSelfPlay, useSession } from "../../lib/session";
+import NiveauKiezer from "../../components/NiveauKiezer";
 import { fmtMin, usePlaytimeMeter } from "../../lib/playtime";
 import TimeUp from "../../components/TimeUp";
 import Brush from "./games/Brush";
@@ -109,7 +110,12 @@ const BAND_OFFSET: Record<string, number> = { "3-5": 0, "6-7": 1, "8-9": 2, "10-
 export default function Games() {
   const { member, family, preview } = useSession();
   const [params] = useSearchParams();
-  const [game, setGame] = useState<SpelId | null>(() => (params.get("spel") === "samen" ? "samen" : null));
+  const [game, kiesSpel] = useState<SpelId | null>(() => (params.get("spel") === "samen" ? "samen" : null));
+  // Een ouder die zelf speelt kiest na het openen van een spel eerst met één tik het niveau.
+  const zelf = isSelfPlay();
+  const [niveauGekozen, setNiveauGekozen] = useState(false);
+  const setGame = (g: SpelId | null) => { setNiveauGekozen(false); kiesSpel(g); };
+  const kiezen = zelf && game !== null && !niveauGekozen;
   const [samenStart, setSamenStart] = useState<SamenSpelId | undefined>();
   const online = useOnline();
   // Uitnodigingen en "jouw beurt" van online spellen (bolletje op de tegel en een melding bovenaan).
@@ -120,16 +126,16 @@ export default function Games() {
   // Gratis speelvriend-gezin: alleen Samen spelen en de spellen voor twee; de andere spellen zijn te zien maar op slot.
   const gratis = family?.soort === "speelvriend";
   const magGratis = ["samen", ...TWEE] as SpelId[];
-  const zichtbaar = gratis ? [...new Set([...magGratis, ...zichtbareSpellen(member, memberAgeLevel(member))])] : zichtbareSpellen(member, memberAgeLevel(member));
+  const zichtbaar = zelf ? SPELLEN.map((sp) => sp.id) : gratis ? [...new Set([...magGratis, ...zichtbareSpellen(member, memberAgeLevel(member))])] : zichtbareSpellen(member, memberAgeLevel(member));
   const [slotWat, setSlotWat] = useState<string | null>(null);
   // Niveau binnen de leeftijdsgroep (1-5) per spel, uit learn_levels (subject "spel-...").
   const [brushLevel, saveBrushLevel] = useGameLevel(member?.id, "spel-poetsen");
-  const remaining = usePlaytimeMeter(member?.id, "games", game !== null);
+  const remaining = usePlaytimeMeter(member?.id, "games", game !== null && !kiezen);
   return (
     <div className="wrap">
       <div className="row" style={{ justifyContent: "space-between", margin: ".5rem 0 1rem" }}>
         {game ? <button className="nest-terug" style={{ border: 0 }} onClick={() => setGame(null)}>{ui("ui.kind.games.andere_spelletjes")}</button> : <Link className="nest-terug" to="/kind">{ui("ui.kind.games.terug")}</Link>}
-        {game && <span className="clock">⏰ {fmtMin(remaining)}</span>}
+        {game && !kiezen && <span className="clock">⏰ {fmtMin(remaining)}</span>}
       </div>
       {!game && <>
         <Welkom tekst={ui("ui.kind.games.waar_heb_je_zin_in")} sub={ui("ui.kind.games.spelletjes_kosten_speeltijd")} rechts={<VakIcoon naam="spelletjes" size={64} />} />
@@ -145,6 +151,8 @@ export default function Games() {
         </div>
         {slotWat && <SlotMelding wat={slotWat} onSluit={() => setSlotWat(null)} />}
       </>}
+      {kiezen && <NiveauKiezer onGekozen={() => setNiveauGekozen(true)} />}
+      {!kiezen && <>
       {game === "paartjes" && <Paartjes start={MEMORY_PAIRS[memberAgeLevel(member)] ?? 6} memberId={member?.id} onSluit={() => setGame(null)} />}
       {game === "ballonnen" && <Ballonnen memberId={member?.id} startOffset={BAND_OFFSET[memberAgeLevel(member)] ?? 0} />}
       {game === "poetsen" && <Brush lang={homeLang(member, family)} band={memberAgeLevel(member)} startLevel={brushLevel} onRound={saveBrushLevel} />}
@@ -160,7 +168,8 @@ export default function Games() {
       {game === "samen" && <SamenSpelen memberId={member?.id} band={memberAgeLevel(member)} taal={homeLang(member, family)}
         preview={preview || member?.role !== "child"} startSpel={samenStart} onSluit={() => { setGame(null); setSamenStart(undefined); }} />}
       {game && (TWEE as string[]).includes(game) && <LokaalSpel key={game} spel={game as SamenSpelId} band={memberAgeLevel(member)} memberId={member?.id}
-        onSluit={() => setGame(null)} onOnline={() => { setSamenStart(game as SamenSpelId); setGame("samen"); }} />}
+        onSluit={() => setGame(null)} onOnline={() => { setSamenStart(game as SamenSpelId); kiesSpel("samen"); }} />}
+      </>}
       {game && remaining === 0 && <TimeUp memberId={member?.id} />}
     </div>
   );
