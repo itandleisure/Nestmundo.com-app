@@ -2,7 +2,7 @@ import Versie from "../../components/Versie";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import TopBar from "../../components/TopBar";
-import { startPreview, startSelfPlay, useSession } from "../../lib/session";
+import { startPreview, startSelfPlay, stopPreview, useSession } from "../../lib/session";
 import { supabase, type Member, type PlaytimeStatus } from "../../lib/supabase";
 import { useOnline } from "../../lib/online";
 import { getDevice } from "../../lib/device";
@@ -56,7 +56,7 @@ export default function ParentHome() {
     const { data, error } = await supabase.rpc("grant_bonus", { p_member_id: id, p_minutes: 10, p_reason: null });
     if (!error && data) setStatus((s) => ({ ...s, [id]: data as PlaytimeStatus }));
   }
-  const self = (path: string) => () => { startSelfPlay(); nav(path); };
+  const self = (path: string) => () => { stopPreview(); startSelfPlay(); nav(path); };
   const aan = (id: string) => isOn(member?.home_sections, id);
 
   // De vaste tegels, in de standaardvolgorde: eerst leren met beloning en wat de kinderen doen, daarna de hulp

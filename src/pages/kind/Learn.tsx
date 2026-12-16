@@ -2,7 +2,8 @@ import { learnLang } from "../../lib/lang";
 import { GameHeader } from "../../components/GameUi";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { useSession } from "../../lib/session";
+import { isSelfPlay, useSession, zelfNiveauGekozen } from "../../lib/session";
+import NiveauKiezer from "../../components/NiveauKiezer";
 import { isOn } from "../../lib/sections";
 import { supabase } from "../../lib/supabase";
 import { flushPending, recordShift } from "../../lib/leerWachtrij";
@@ -141,6 +142,7 @@ export default function Learn() {
     <div className={nestThema(band)}>
       <div className="wrap">
         <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind">{ui("ui.kind.learn.terug")}</Link></p>
+        {isSelfPlay() && !zelfNiveauGekozen() ? <NiveauKiezer onGekozen={() => undefined} /> : <>
         <Welkom tekst={groet} sub={bandInfo(band).canRead ? ui("ui.kind.learn.kies_een_vak") : undefined}
           voorlezen={() => speak(`${groet} ${ui("ui.kind.learn.tik_op_een_plaatje")}`, huidigeLeesTaal())} />
         <div className={`vaktegels${band === "3-5" ? " groot" : ""}`}>
@@ -157,6 +159,7 @@ export default function Learn() {
           ))}
         </div>
         <p className="nest-tip"><VakIcoon naam="ster" size={28} />{ui("ui.kind.learn.verzamel_sterren_voor_stickers")}</p>
+        </>}
       </div>
     </div>
   );
