@@ -36,7 +36,7 @@ export default function StickerBook() {
   return (
     <div className="wrap">
       <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind">{ui("ui.kind.stickerbook.terug")}</Link></p>
-      <Welkom tekst={ui("ui.kind.stickerbook.mijn_stickerboek")} stemming={book.stickers_in_book > 0 ? "blij" : "zwaai"}
+      <Welkom maatje="mila" tekst={ui("ui.kind.stickerbook.mijn_stickerboek")} stemming={book.stickers_in_book > 0 ? "blij" : "zwaai"}
         sub={uiv(nog === 1 ? "ui.kind.stickerbook.stand_nog_1_ster" : "ui.kind.stickerbook.stand_nog_sterren", { in: book.stickers_in_book, per: book.stickers_per_book, nog })}
         rechts={<VakIcoon naam="stickers" size={64} />} />
       <div className="nest-boekbalk"><Link className="btn secondary" to="/kind/tekenboek">{ui("ui.kind.stickerbook.ons_tekenboek")}</Link></div>

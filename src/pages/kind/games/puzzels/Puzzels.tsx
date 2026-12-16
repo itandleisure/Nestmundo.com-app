@@ -62,7 +62,7 @@ export default function Puzzels({ memberId, lang = "nl", band, onKeuze }: {
     const sub = tx(lang, vertaald("spel.puzzels.elke-puzzel-wordt-een-beetje-moeilijker"));
     return (
       <div className="pz-menu">
-        <Welkom tekst={kop} sub={sub} voorlezen={() => speak(kop, lang)} rechts={<VakIcoon naam="puzzels" size={64} />} />
+        <Welkom maatje="lina" tekst={kop} sub={sub} voorlezen={() => speak(kop, lang)} rechts={<VakIcoon naam="puzzels" size={64} />} />
         <div className="vaktegels">
           {zichtbaar.map((p, n) => (
             <VakTegel key={p.id} nr={n} {...vakStijl(p.id)} titel={tx(lang, p.naam)} onClick={() => kies(p.id)} />

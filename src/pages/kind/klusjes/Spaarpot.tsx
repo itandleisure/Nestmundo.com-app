@@ -87,7 +87,7 @@ export default function Spaarpot() {
   return (
     <div className="wrap">
       <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind/klusjes">{ui("ui.kind.klusjes.spaarpot.terug")}</Link></p>
-      <Welkom tekst={kop} sub={zakgeldZin || ui("ui.kind.klusjes.spaarpot.verdien_geld_met_klusjes")} stemming="blij"
+      <Welkom maatje="opa" tekst={kop} sub={zakgeldZin || ui("ui.kind.klusjes.spaarpot.verdien_geld_met_klusjes")} stemming="blij"
         voorlezen={() => spreek(voorlees, huidigeLeesTaal())} rechts={<VakIcoon naam="spaarpot" size={64} />} />
       {fout && <div className="error">{fout}</div>}
 

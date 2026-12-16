@@ -223,3 +223,35 @@
 /* Melding bij een tegel op slot (gratis speelvriend-account) */
 .slot-scherm { position: fixed; inset: 0; background: rgba(20, 40, 60, .45); display: grid; place-items: center; z-index: 50; padding: 1rem; }
 .slot-kaart { max-width: 380px; text-align: center; }
+
+/* De Nestmundo-familie helpt mee (Maatje.tsx) */
+.nk-rechts { display: flex; align-items: flex-end; gap: .4rem; z-index: 2; }
+.nk-maatje { display: block; margin-bottom: -18px; animation: nm-pop .5s var(--nm-veer) .35s both; }
+.nk-maatje .figuurtje { display: block; }
+@media (max-width: 600px) { .nk-maatje .figuurtje { width: 80px; height: 80px; } }
+.nest-met-maatje { display: inline-flex; align-items: flex-end; justify-content: center; }
+.nmm-maatje { margin-left: -18px; }
+.nest-met-maatje.blij .nmm-maatje { animation: skl-juich .7s ease-in-out 4 alternate; }
+.meeleer { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 96px; margin: .2rem auto 0; }
+.meeleer .ml-fig { display: block; }
+.meeleer.goed .ml-fig { animation: ml-spring .45s ease-in-out 2 alternate; }
+.meeleer.bijna .ml-fig { animation: ml-knik .5s ease-in-out 2 alternate; transform-origin: 50% 100%; }
+.ml-ballon { position: relative; background: #fff; color: var(--nm-diep); font-weight: 700; font-size: 1.15rem; border-radius: 18px;
+  padding: .45rem .85rem; box-shadow: 0 3px 0 #0000001a; animation: nm-pop .35s var(--nm-veer) both; }
+.ml-ballon::before { content: ""; position: absolute; left: -10px; top: 50%; margin-top: -8px; border: 8px solid transparent; border-right: 11px solid #fff; border-left: 0; }
+.meeleer.goed .ml-ballon { color: #1f7a4a; }
+@keyframes ml-spring { from { transform: translateY(0); } to { transform: translateY(-16px); } }
+@keyframes ml-knik { from { transform: rotate(0); } to { transform: rotate(-6deg); } }
+@keyframes skl-juich { from { transform: translateY(0); } to { transform: translateY(-14px); } }
+.game-feedback-icoon.met-maatje { font-size: 0; line-height: 0; width: 64px; height: 64px; background: none; box-shadow: none; }
+.game-feedback.goed .game-feedback-icoon.met-maatje { animation: ml-spring .45s ease-in-out 2 alternate; }
+.familie-groet { display: flex; align-items: center; gap: .5rem; margin: -.3rem 0 .9rem; }
+.familie-groet .figuurtje { flex: none; }
+.fgr-ballon { position: relative; margin: 0; background: #fff; color: var(--nm-diep, #1f4e79); border-radius: 16px; padding: .55rem .8rem;
+  box-shadow: 0 2px 8px #1f4e7918; line-height: 1.35; }
+.fgr-ballon::before { content: ""; position: absolute; left: -9px; top: 50%; margin-top: -7px; border: 7px solid transparent; border-right: 10px solid #fff; border-left: 0; }
+.uitjes-familie { display: inline-flex; align-items: flex-end; margin-left: -.2rem; }
+.uitjes-familie .figuurtje + .figuurtje { margin-left: -10px; }
+@media (prefers-reduced-motion: reduce) {
+  .nk-maatje, .nmm-maatje, .meeleer *, .game-feedback-icoon.met-maatje { animation: none !important; }
+}

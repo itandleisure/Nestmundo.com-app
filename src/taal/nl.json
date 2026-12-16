@@ -7889,6 +7889,17 @@
     "ui.kind.games.actie.landjepik.vogel_9": "Kraai",
     "ui.kind.games.actie.landjepik.vogel_10": "Meeuw",
     "ui.kind.games.actie.landjepik.vogel_11": "Pauw",
-    "ui.ouder.childsettings.ranglijst_openbaar": "Mag meedoen met de ranglijsten van het land en de wereld (alleen met een bijnaam en vlag, nooit de echte naam)"
+    "ui.ouder.childsettings.ranglijst_openbaar": "Mag meedoen met de ranglijsten van het land en de wereld (alleen met een bijnaam en vlag, nooit de echte naam)",
+    "ui.huisstijl.maatje.goed_1": "Goed zo!",
+    "ui.huisstijl.maatje.goed_2": "Knap gedaan!",
+    "ui.huisstijl.maatje.goed_3": "Ja, helemaal goed!",
+    "ui.huisstijl.maatje.bijna_1": "Bijna! Volgende keer lukt het.",
+    "ui.huisstijl.maatje.bijna_2": "Geeft niks, we doen de volgende!",
+    "ui.huisstijl.maatje.kiko_goed": "Woef woef!",
+    "ui.huisstijl.maatje.kiko_bijna": "Woef?",
+    "ui.ouder.parenthome.familie_groet_1": "Fijn dat je er bent! Wij helpen de kinderen met lezen, rekenen en meer.",
+    "ui.ouder.parenthome.familie_groet_2": "Bij elk vak in Leren helpt iemand uit de Nestmundo-familie mee.",
+    "ui.ouder.parenthome.familie_groet_3": "Zin in een dagje weg? Kijk eens bij Uitjes.",
+    "ui.ouder.beheer.familie_groet": "Hier regel je alles voor je gezin: speeltijd, leren en wie waarbij mag."
   }
 }

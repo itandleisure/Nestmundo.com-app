@@ -145,7 +145,7 @@ export default function Games() {
         </div>}
       </div>
       {!game && <>
-        <Welkom tekst={ui("ui.kind.games.waar_heb_je_zin_in")} sub={ui("ui.kind.games.spelletjes_kosten_speeltijd")} rechts={<VakIcoon naam="spelletjes" size={64} />} />
+        <Welkom maatje="teo" tekst={ui("ui.kind.games.waar_heb_je_zin_in")} sub={ui("ui.kind.games.spelletjes_kosten_speeltijd")} rechts={<VakIcoon naam="spelletjes" size={64} />} />
         {uitnodiging && zichtbaar.includes("samen") && <button className="card sm-melding" onClick={() => setGame("samen")}>
           🎉 <Uitnodiging naam={tegenNaam(uitnodiging, homeLang(member, family))} spel={SAMEN_INFO[uitnodiging.spel].naam} />
         </button>}

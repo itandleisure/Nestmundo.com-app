@@ -79,7 +79,7 @@ export function VerhuisPad() {
   if (!geladen) return <div className={nestThema(member?.age_band)}><div className="wrap"><p className="muted">{ui("ui.kind.verhuizen.verhuizen.even_laden")}</p></div></div>;
   if (!ctx) return <div className={nestThema(member?.age_band)}><div className="wrap">
     <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind">{ui("ui.kind.verhuizen.verhuizen.terug")}</Link></p>
-    <Welkom tekst={ui("ui.kind.verhuizen.verhuizen.ons_verhuisavontuur")} sub={ui("ui.kind.verhuizen.verhuizen.vraag_papa_of_mama_om")}
+    <Welkom maatje="lina" tekst={ui("ui.kind.verhuizen.verhuizen.ons_verhuisavontuur")} sub={ui("ui.kind.verhuizen.verhuizen.vraag_papa_of_mama_om")}
       voorlezen={() => lees(ui("ui.kind.verhuizen.verhuizen.vraag_papa_of_mama_om"))} stemming="rustig" />
   </div></div>;
 
@@ -94,7 +94,7 @@ export function VerhuisPad() {
     <div className={nestThema(member?.age_band)}>
       <div className="wrap vh">
         <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind">{ui("ui.kind.verhuizen.verhuizen.terug")}</Link></p>
-        <Welkom tekst={ui("ui.kind.verhuizen.verhuizen.ons_verhuisavontuur")} sub={ballon} voorlezen={() => lees(ballon)} stemming={nieuw ? "zwaai" : "blij"}
+        <Welkom maatje="lina" tekst={ui("ui.kind.verhuizen.verhuizen.ons_verhuisavontuur")} sub={ballon} voorlezen={() => lees(ballon)} stemming={nieuw ? "zwaai" : "blij"}
           rechts={<span className="vh-nachtjes">{nachtjes > 0 ? <>{ui("ui.kind.verhuizen.verhuizen.nog")}{" "}<b>{nachtjes}</b> {ui(nachtjes === 1 ? "ui.kind.verhuizen.verhuizen.nachtje" : "ui.kind.verhuizen.verhuizen.nachtjes")}</> : <>{uiv("ui.kind.verhuizen.verhuizen.a_we_wonen_in_naam", { a: landVlag(ctx.route.naar), naam: LANDEN[ctx.route.naar].naam })}</>}</span>} />
         <div className="vh-figuren">{(["mila", "teo", "kiko", "oma", "opa", "lina"] as const).map((f) =>
           <figure key={f}><Figuurtje naam={f} size={f === "kiko" ? 80 : 100} /><figcaption>{karakterNaam(f, huidigeLeesTaal())}</figcaption></figure>)}</div>

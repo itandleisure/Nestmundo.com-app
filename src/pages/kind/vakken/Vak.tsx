@@ -13,7 +13,7 @@ import { bandInfo, MAX_LEVEL } from "../../../lib/ageBands";
 import { isOn } from "../../../lib/sections";
 import { flushPending, recordShift, type RecordResult } from "../../../lib/leerWachtrij";
 import Welkom from "../../../huisstijl/Welkom";
-import Nesto from "../../../huisstijl/Nesto";
+import { leerMaatje, Meeleer, NestoMetMaatje } from "../../../huisstijl/Maatje";
 import { VakIcoon } from "../../../huisstijl/Iconen";
 import { Confetti, SterrenRij } from "../../../huisstijl/Feest";
 import { nestThema, vakStijl } from "../../../huisstijl/kleuren";
@@ -173,7 +173,7 @@ function VakSpel({ vak }: { vak: Vak }) {
       <div className={nestThema(eigen)}>
         <div className="wrap vk">
           <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind/leren">{ui("ui.kind.vakken.vak.terug")}</Link></p>
-          <Welkom tekst={groet} sub={`${l.groep}: ${l.themas}`} voorlezen={() => zeg(`${groet}. ${l.themas}. ${ui("ui.kind.vakken.vak.druk_op_start")}`)}
+          <Welkom tekst={groet} sub={`${l.groep}: ${l.themas}`} maatje={leerMaatje(vak.id)} voorlezen={() => zeg(`${groet}. ${l.themas}. ${ui("ui.kind.vakken.vak.druk_op_start")}`)}
             rechts={<span className={`vk-kop-icoon vt-${stijl.kleur}`}><VakIcoon naam={stijl.icoon} size={64} /></span>} />
           {synced > 0 && <div className="ok">{uiv("ui.kind.vakken.vak.je_rondes_van_zonet_zijn", { a: synced === 1 ? ui("ui.kind.vakken.vak.je_hebt_een_nieuwe_sticker") : uiv("ui.kind.vakken.vak.je_hebt_synced_nieuwe_stickers", { synced }) })}</div>}
           <div className="vk-groepen" role="group" aria-label={ui("ui.kind.vakken.vak.kies_je_leerlijn")}>
@@ -208,7 +208,7 @@ function VakSpel({ vak }: { vak: Vak }) {
       <div className={nestThema(eigen)}>
         <div className="wrap nest-feest">
           {blij && <Confetti geluid={score === vragen.length} />}
-          <Nesto size={130} stemming={blij ? "blij" : "rustig"} />
+          <NestoMetMaatje maatje={leerMaatje(vak.id)} blij={blij} />
           <h1>{uiv("ui.kind.vakken.vak.score_van_de_length_goed", { score, length: vragen.length })}</h1>
           <SterrenRij aantal={score} van={vragen.length} />
           {result == null && <p>{ui("ui.kind.vakken.vak.even_opslaan")}</p>}
@@ -279,7 +279,7 @@ function VakSpel({ vak }: { vak: Vak }) {
 
         {klaar && (
           <div className="vk-uitleg">
-            <Feedback good={goed} title={goed ? ui("ui.kind.vakken.vak.goed_zo") : ui("ui.kind.vakken.vak.bijna")}>{v.uitleg}</Feedback>
+            <Feedback good={goed} maatje={leerMaatje(vak.id)} title={goed ? ui("ui.kind.vakken.vak.goed_zo") : ui("ui.kind.vakken.vak.bijna")}>{v.uitleg}</Feedback>
             <button className="opnieuw" onClick={volgende}>{i + 1 < vragen.length ? ui("ui.kind.vakken.vak.volgende") : ui("ui.kind.vakken.vak.klaar")}</button>
           </div>
         )}

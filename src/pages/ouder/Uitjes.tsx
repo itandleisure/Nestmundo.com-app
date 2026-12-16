@@ -13,6 +13,7 @@ import { soortNaam,
   zoekOpNaam, type KaartPlek, type OsmPlek, type Prijs,
 } from "../../lib/kaart";
 import { ui, uiv, datumTaal } from "../../lib/taalpakket";
+import Figuurtje from "../../huisstijl/Figuurtje";
 
 const FILTER_KEY = "kaart.filter";
 const WEERGAVE_KEY = "kaart.weergave";
@@ -337,6 +338,7 @@ export default function Uitjes() {
       <div className="uitjes-kop">
         <Link to="/" className="uitjes-terug" aria-label={ui("ui.ouder.uitjes.terug")}>←</Link>
         <h1>{ui("ui.ouder.uitjes.uitjes")}</h1>
+        <span className="uitjes-familie" aria-hidden><Figuurtje naam="mila" size={40} /><Figuurtje naam="kiko" size={40} /></span>
         <div className="uitjes-wissel" role="tablist">
           <button role="tab" aria-selected={weergave === "kaart"} onClick={() => zetWeergave("kaart")}>{ui("ui.ouder.uitjes.kaart")}</button>
           <button role="tab" aria-selected={weergave === "lijst"} onClick={() => zetWeergave("lijst")}>{ui("ui.ouder.uitjes.lijst")}</button>

@@ -7685,6 +7685,17 @@
     "ui.kind.games.actie.landjepik.vogel_9": "Crow",
     "ui.kind.games.actie.landjepik.vogel_10": "Seagull",
     "ui.kind.games.actie.landjepik.vogel_11": "Peacock",
-    "ui.ouder.childsettings.ranglijst_openbaar": "May take part in the country and world rankings (only with a nickname and flag, never the real name)"
+    "ui.ouder.childsettings.ranglijst_openbaar": "May take part in the country and world rankings (only with a nickname and flag, never the real name)",
+    "ui.huisstijl.maatje.goed_1": "Well done!",
+    "ui.huisstijl.maatje.goed_2": "Clever you!",
+    "ui.huisstijl.maatje.goed_3": "Yes, that's right!",
+    "ui.huisstijl.maatje.bijna_1": "Almost! You'll get the next one.",
+    "ui.huisstijl.maatje.bijna_2": "No problem, on to the next one!",
+    "ui.huisstijl.maatje.kiko_goed": "Woof woof!",
+    "ui.huisstijl.maatje.kiko_bijna": "Woof?",
+    "ui.ouder.parenthome.familie_groet_1": "Great to see you! We help the children with reading, maths and more.",
+    "ui.ouder.parenthome.familie_groet_2": "In Learning, someone from the Nestmundo family helps with every subject.",
+    "ui.ouder.parenthome.familie_groet_3": "Fancy a day out? Have a look at Days out.",
+    "ui.ouder.beheer.familie_groet": "Here you manage everything for your family: playtime, learning and who can use what."
   }
 }

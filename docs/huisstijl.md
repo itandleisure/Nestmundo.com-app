@@ -88,3 +88,12 @@ Nieuw spel? Voeg een icoon en een regel in `VAK_STIJL` toe en gebruik `SpelKop`,
 Computerspelers zijn altijd onze eigen figuren, nooit naamloze vogels of emoji. Eén tegenstander (bordspellen, Samen spelen) is Nesto,
 met `NestoBeurt` uit `kast/bord.tsx` naast het bord. Meer tegenstanders (Landjepik, Vlieg Uit!, Kiezels) komen uit `COMPUTER_SPELERS`
 (Mila, Teo, Lina, Kiko, Nesto). Op een canvas teken je ze met `figuurBeeld(naam)` uit `Figuurtje.tsx`.
+
+### De familie helpt mee (`Maatje.tsx`)
+Nesto blijft de gids; naast hem staat een "maatje" uit de familie. Bij leren heeft elk vak een vast maatje (`leerMaatje`):
+lezen en taal Lina, rekenen Mila (bij kleuters telt Teo mee), klokkijken oma Rosa, winkeltje opa Max, tekenen Teo,
+voorlezen oma Rosa, aardrijkskunde Mila, topografie Lina, geschiedenis opa Max, natuur Kiko.
+- `Welkom maatje="…"`: het maatje staat rechts op de heuvel van de kop. Beginschermen wisselen per dag (`dagMaatje`).
+- `Meeleer`: tijdens een les springt het maatje bij een goed antwoord en moedigt aan bij een fout (Kiko blaft alleen).
+- `Feedback maatje="…"`: het maatje reageert in plaats van het emoji-plaatje. `NestoMetMaatje`: feestje na een les.
+- Ouders: `FamilieGroet` (figuur met korte ballon) op het startscherm en in beheer; bij Uitjes staan Mila en Kiko in de kop.

@@ -59,7 +59,7 @@ export default function Videos() {
       </div>
 
       {!channel && <>
-        <Welkom tekst={ui("ui.kind.videos.welk_filmpje_kijken_we")} sub={ui("ui.kind.videos.alleen_kanalen_van_papa_mama")} rechts={<VakIcoon naam="filmpjes" size={64} />} />
+        <Welkom maatje="kiko" tekst={ui("ui.kind.videos.welk_filmpje_kijken_we")} sub={ui("ui.kind.videos.alleen_kanalen_van_papa_mama")} rechts={<VakIcoon naam="filmpjes" size={64} />} />
         {channels.length === 0 ? <p>{ui("ui.kind.videos.nog_geen_kanalen")}</p> :
           <div className="tiles">
             {channels.map((c) => (

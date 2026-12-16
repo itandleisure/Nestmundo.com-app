@@ -19,6 +19,7 @@ import Abonnement from "./Abonnement";
 import VriendenUitnodigen from "./VriendenUitnodigen";
 import GezinOpheffen from "../../components/GezinOpheffen";
 import { ui } from "../../lib/taalpakket";
+import { FamilieGroet } from "../../huisstijl/Maatje";
 
 const TABS = [
   { id: "speeltijd", icoon: "🎮", label: ui("ui.ouder.beheer.speeltijd"), kleur: "#dde6f2" },
@@ -92,6 +93,7 @@ export default function Beheer() {
       <div className="wrap">
         <p><Link to="/">{ui("ui.ouder.beheer.terug")}</Link></p>
         <h1>{ui("ui.ouder.beheer.beheer")}</h1>
+        <FamilieGroet naam="opa" tekst={ui("ui.ouder.beheer.familie_groet")} />
         <nav className="beheer-tegels" role="tablist">
           {TABS.map((t) => (
             <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => choose(t.id)} style={{ background: t.kleur }}>
