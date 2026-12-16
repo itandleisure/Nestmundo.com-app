@@ -1,3 +1,4 @@
+import { geluid } from "./geluid";
 // Opa en oma: bellen met de kleinkinderen (met een spelletje erbij), zien wat ze leren en iets geven.
 // Alles gaat via de serverfunctie `opa-oma`. Opa/oma met een link (zonder account) sturen hun link mee,
 // een ingelogd kind of opa/oma met een account het eigen gezinslid-id.
@@ -83,7 +84,7 @@ export function useBelgeluid(aan: boolean) {
     if (!aan) return;
     const speel = () => {
       try {
-        ctx.current ??= new AudioContext();
+        ctx.current = geluid();
         const c = ctx.current;
         [0, 0.18, 0.36].forEach((t, i) => {
           const o = c.createOscillator(), g = c.createGain();

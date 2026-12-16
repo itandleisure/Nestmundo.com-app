@@ -11,9 +11,11 @@ import { startOffline } from "./lib/offline";
 import { laadTaalpakketten } from "./lib/taalpakket";
 import { startAppUpdates } from "./lib/appUpdate";
 import { refUitAdres, refUitWinkel } from "./lib/aanbrengen";
+import { startGeluid } from "./lib/geluid";
 
 startUpdateControle();
 startOffline();
+startGeluid(); // geluid van spelletjes aanzetten bij de eerste tik (nodig op iPhone/iPad)
 void laadTaalpakketten();
 void startAppUpdates();
 refUitAdres(); // aanbrengen: code uit een ?ref-link onthouden

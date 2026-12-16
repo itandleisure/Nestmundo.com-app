@@ -1,3 +1,4 @@
+import { geluid } from "../../../../lib/geluid";
 import { useEffect, useState } from "react";
 import type { RoundResult } from "../../../../lib/gameLevel";
 
@@ -29,7 +30,7 @@ export function Stippen({ n, nu }: { n: number; nu: number }) {
 let ctx: AudioContext | null = null;
 export function toon(goed: boolean | number, ms = 160) {
   try {
-    ctx ??= new AudioContext();
+    ctx = geluid();
     const fs = typeof goed === "number" ? [goed] : goed ? [660, 880] : [220];
     fs.forEach((f, i) => {
       const t = ctx!.currentTime + i * 0.09, o = ctx!.createOscillator(), g = ctx!.createGain();

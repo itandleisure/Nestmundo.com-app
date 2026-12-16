@@ -1,3 +1,4 @@
+import { geluid } from "../../../lib/geluid";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useGameLevel } from "../../../lib/gameLevel";
 import { SpelKlaar, SpelKop } from "../../../huisstijl/Spel";
@@ -38,7 +39,7 @@ function Plop({ kleur }: { kleur: number }) {
 let audio: AudioContext | null = null;
 function toon(freq: number, ms: number, delay = 0, type: OscillatorType = "triangle") {
   try {
-    audio ??= new AudioContext();
+    audio = geluid();
     const t = audio.currentTime + delay / 1000;
     const o = audio.createOscillator(); const g = audio.createGain();
     o.type = type; o.frequency.setValueAtTime(freq, t);

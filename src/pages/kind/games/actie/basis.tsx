@@ -1,3 +1,4 @@
+import { geluid as geluidskaart } from "../../../../lib/geluid";
 import { vertaald, ui } from "../../../../lib/taalpakket";
 import { useEffect, useRef, type ReactNode } from "react";
 import { SpelKlaar, SpelKop } from "../../../../huisstijl/Spel";
@@ -24,7 +25,7 @@ export function zeg(taal: Taal, t: Tekst, band: AgeLevel) {
 let audio: AudioContext | null = null;
 export function toon(freq: number, ms: number, delay = 0, type: OscillatorType = "triangle", vol = 0.18) {
   try {
-    audio ??= new AudioContext();
+    audio = geluidskaart();
     const t = audio.currentTime + delay / 1000;
     const o = audio.createOscillator(); const g = audio.createGain();
     o.type = type; o.frequency.setValueAtTime(freq, t);

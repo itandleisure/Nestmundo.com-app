@@ -1,3 +1,4 @@
+import { geluid } from "../../../../lib/geluid";
 import { vertaald, vertaaldMet } from "../../../../lib/taalpakket";
 import { useEffect, useRef, useState } from "react";
 import Kader, { tx } from "../puzzels/Kader";
@@ -14,7 +15,7 @@ const VOGELS = [
 let ctx: AudioContext | null = null;
 function fluit(f: number, ms: number) {
   try {
-    ctx ??= new AudioContext();
+    ctx = geluid();
     const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
     o.type = "sine"; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * 1.06, t + ms / 2000);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + ms / 1000);
