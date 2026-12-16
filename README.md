@@ -78,7 +78,7 @@ voor spelletjes en filmpjes.
   (grote knop, keuzeknoppen of links/rechts). Alleen spelen? Dan spelen Mila, Teo en Lina mee als computer; hun niveau
   groeit mee (`spel-feest`, 1-5). Elf minigames, voor alle leeftijdsgroepen (kleuters met plaatjes en voorlezen). Na elke
   minigame punten, na de laatste wint wie de meeste punten heeft de kroon. Offline, geen reclame. Lijst: `docs/spellenlijst.md`.
-- **Spellenkast** (Spelletjes → Spellenkast): bekende soorten spellen met een eigen naam en eigen ontwerp, elk in 4 leeftijdsgroepen
+- **Spellen uit de kast** (elk een eigen tegel onder Spelletjes; vroeger samen achter de tegel Spellenkast): bekende soorten spellen met een eigen naam en eigen ontwerp, elk in 4 leeftijdsgroepen
   met niveau 1-5 (`src/pages/kind/games/kast/`): Drie op een tak, Vier in het nest (tegen de vogels van Nesto), Vogelzang (kleurenreeks
   nazingen), Kiekeboe-mollen, Schuifplaatje, Lantaarntjes, Kronkelworm, Nestjes stapelen, Schelpenstrand en Raad het woord (NL/ES/EN).
   Alles met code getekend, offline, geen reclame. De lijst met de top 100 en wat er nog komt: `docs/spellenlijst.md`.
@@ -92,7 +92,7 @@ voor spelletjes en filmpjes.
 - **Samen spelen** (spellen voor 2 spelers, `src/pages/kind/games/samen/`): **Vier in het Nest** (eitjes op een rij; 3-5 jaar klein rek en 3 op een rij),
   **Zeezoeker** (bootjes zoeken in elkaars zee; raak = nog een keer), **Hokjespik** (streepjes trekken en hokjes pikken) en **Drie op een Tak**
   (3-7 jaar). Eigen namen en ontwerp. Zeezoeker en Hokjespik hebben een eigen tegel (tegen de Uil, offline, niveau 1-5 via `spel-<id>`, of samen op één tablet);
-  Vier in het Nest en Drie op een Tak tegen de computer staan in de Spellenkast. Alle vier kunnen **online** in Samen spelen: tegen broertjes en zusjes, of tegen een vriendje dat **beide ouders** hebben goedgekeurd (ouder A vult de vriendcode van
+  Vier in het Nest en Drie op een Tak tegen de computer hebben ook een eigen tegel. Alle vier kunnen **online** in Samen spelen: tegen broertjes en zusjes, of tegen een vriendje dat **beide ouders** hebben goedgekeurd (ouder A vult de vriendcode van
   kind B in, ouder B keurt goed; ouders: `/samenspelen`, mobile first, melding op het ouderscherm). Andere kinderen zien alleen een
   speelnaam van vaste woorden ("Dappere Vos 17", tabel `spel_profielen`); ouders kunnen een vriendje een eigen naam geven die alleen
   zij zien. **Geen chat** en geen privékanaal: na afloop van een potje kan een kind de ander alleen één van zes vaste
