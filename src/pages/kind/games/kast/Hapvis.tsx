@@ -9,15 +9,15 @@ import { GROEP, leest, type SpelProps } from "./gemeen";
 // Hapvis: jij bent de gele vis met een paar punten. Vissen met minder punten dan jij eet je op; hun punten komen erbij
 // en je wordt groter. Vissen met evenveel of meer punten ontwijk je. Af en toe zwemt de reuzenvis voorbij: pas als jij
 // meer punten hebt dan hij, kun je hem opeten en heb je gewonnen. Sleep met je vinger (of de pijltjes) om te zwemmen.
-// Kleuters: kleine getallen, de grote vissen kijken boos en je kunt niet af (je botst alleen even weg).
-// 6-7: tellen tot ongeveer 30, drie hartjes. 8-9 en 10-12: grote getallen tot honderden, grote vissen jagen op je.
+// De reuzenvis heeft altijd 5000 punten. Kleuters: de grote vissen kijken boos en je kunt niet af (je botst alleen even weg).
+// 6-7: drie hartjes. 8-9 en 10-12: grote vissen jagen op je.
 
 const B = 960, H = 600, BODEM = H - 46;
 function cfg(g: number, l: number) {
   const i = l - 1;
   return {
     start: [2, 2, 4, 4][g],
-    baas: [[10, 12, 14, 16, 20], [20, 25, 30, 35, 40], [100, 150, 200, 300, 400], [400, 600, 900, 1200, 1500]][g][i],
+    baas: 5000, // de reuzenvis heeft altijd 5000 punten (wens van Frans); het niveau maakt het spel sneller en lastiger
     vissen: [6, 8, 9, 10][g] + (l >= 4 ? 1 : 0),
     klein: [0.78, 0.68, 0.62, 0.58][g] - i * 0.025, // kans dat een nieuwe vis kleiner is dan jij
     tempo: [45, 60, 75, 90][g] * (1 + i * 0.08),
@@ -64,6 +64,10 @@ export default function Hapvis({ lang = "nl", band = "8-9", startLevel = 1, onRo
     else if (Math.random() < c.klein || s.v > c.baas) v = Math.max(1, Math.min(s.v - 1, Math.ceil(s.v * kans(0.12, 0.85))));
     else v = Math.min(c.baas - 1, Math.max(s.v + 1, Math.ceil(s.v * kans(1.15, 2.4))));
     if (!baas && v >= c.baas) v = Math.max(1, Math.min(s.v - 1, Math.ceil(s.v * 0.5)));
+    // Groter dan de reuzenvis? Dan nog maar kleine hapjes, zodat je punten niet doorschieten tot tienduizenden.
+    // Vlak onder de reuzenvis: niet in één hap ver over hem heen.
+    if (!baas && s.v <= c.baas) v = Math.max(1, Math.min(v, Math.ceil(c.baas * 1.15) - s.v));
+    if (!baas && s.v > c.baas) v = Math.max(1, Math.min(v, Math.ceil(c.baas * 0.05)));
     const r = straal(v), snel = c.tempo * (baas ? 0.55 : kans(0.7, 1.3));
     return { x: links ? -r * 1.6 : B + r * 1.6, y: kans(r + 20, BODEM - r - 10), vx: links ? snel : -snel, v,
       kleur: baas ? "#163a5b" : KLEUREN[Math.floor(Math.random() * KLEUREN.length)], fase: Math.random() * 6, baas };
@@ -112,9 +116,10 @@ export default function Hapvis({ lang = "nl", band = "8-9", startLevel = 1, onRo
       const gewoon = s.vissen.filter((v) => !v.baas && !v.weg).length;
       if (gewoon < c.vissen && Math.random() < dt * 1.6) s.vissen.push(nieuweVis());
       const baasEr = s.vissen.some((v) => v.baas && !v.weg);
-      if (!baasEr) { s.baasKlok -= dt * (s.v > c.baas ? 4 : 1); if (s.baasKlok <= 0) { s.vissen.push(nieuweVis(true)); s.baasKlok = c.baasNa; } }
+      if (!baasEr) { s.baasKlok -= dt * (s.v > c.baas ? 6 : 1); if (s.baasKlok <= 0) { s.vissen.push(nieuweVis(true)); s.baasKlok = c.baasNa; } }
       if (!s.groot && s.v > c.baas) {
         s.groot = true; geluid.kassa();
+        if (!baasEr) { s.vissen.push(nieuweVis(true)); s.baasKlok = c.baasNa; } // de reuzenvis komt meteen
         if (leest(band)) speak(tx(lang, vertaald("spel.hapvis.groot-genoeg")), lang);
       }
 
