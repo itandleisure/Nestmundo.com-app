@@ -8,7 +8,9 @@ import type { Karakter } from "../huisstijl/karakters";
 // 2. Lukt dat niet (geen internet, daglimiet, een zin met een naam erin), dan leest het toestel zelf voor.
 // Beluisterde opnames blijven op het toestel bewaard, zodat ze ook zonder internet klinken.
 
-export type StemKarakter = Exclude<Karakter, "kiko">;
+// "woord": een woord in de taal die het kind leert. Dat spreekt altijd een stem van die taal uit (in het Engels Emily),
+// ook waar Nesto zelf een Nederlandse stem heeft, zodat "water" in het Engels ook Engels klinkt.
+export type StemKarakter = Exclude<Karakter, "kiko"> | "woord";
 const MENSELIJK = ["nl", "es", "en", "de"]; // talen met een gekozen stem
 const CACHE = "nestmundo-stemmen";
 const ONTHOUD = "nestmundo.stemmen.v6"; // v6: Engels en Duits opnieuw, met de taal erbij (zie functie stem)

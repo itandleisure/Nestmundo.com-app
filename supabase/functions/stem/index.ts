@@ -28,6 +28,10 @@ const STEMMEN: Record<string, Record<string, string>> = {
   teo: beide("awkQxhhcMytABHFHH3TX"),  // Devin
   lina: beide("lK0ONLTrmcFYJ2Of0rej"), // Candela
   oma: beide("F6nGuJbivpy6qJE45XFS"),  // Johanna
+  // Woordjes in de leertaal: een stem van die taal, zodat het kind de echte uitspraak hoort. Daantje las Engelse
+  // woorden die ook Nederlands zijn ("water") met een Nederlandse uitspraak, ook met de taal erbij (17-12-2026).
+  // Engels: Emily (Amerikaans, voor kinderen). Duits nog Daantje, tot er een Duitse stem gekozen is.
+  woord: { ...NESTO, en: "d8WcCpplp8meHt10UhL8" },
   opa: beide("4ClinlRko5CbUgYm5jsb"),  // Jeroen
 };
 

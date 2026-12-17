@@ -92,7 +92,7 @@ export default function Learn() {
     if (subject !== "woordjes" || !stop) return;
     const rest = questions.slice(i);
     const teksten = rest.flatMap((q) => (q.say ? [q.say] : q.answers));
-    if (teksten.length) void haalVooraf([...new Set(teksten)], lang);
+    if (teksten.length) void haalVooraf([...new Set(teksten)], lang, "woord");
   }, [questions, subject, stop, lang]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // De complimentjes van het maatje alvast ophalen, zodat ze meteen klinken (en daarna ook zonder internet).
@@ -243,7 +243,7 @@ export default function Learn() {
         <Meeleer naam={leerMaatje(subject, band)} goed={picked ? picked === q.correct : null} nr={i} />
         <div className={`answer-grid${subject === "woordjes" && q.say ? " plaatjes" : ""}`} style={{ margin: ".8rem auto 1.5rem" }}>
           {q.answers.map((a) => (
-            <button key={a} onClick={() => { if (!picked) choose(a, reverse ? spreek(a, lang) : undefined); }}
+            <button key={a} onClick={() => { if (!picked) choose(a, reverse ? spreek(a, lang, { karakter: "woord" }) : undefined); }}
               className={picked && a === q.correct ? "nm-goed" : picked && a === picked ? "nm-fout" : undefined}
               style={{ background: picked ? (a === q.correct ? "var(--groen)" : a === picked ? "var(--rood)" : "#fff") : "#fff",
                 color: picked && (a === q.correct || a === picked) ? "#fff" : "var(--ink)", border: "2px solid var(--lijn)",
