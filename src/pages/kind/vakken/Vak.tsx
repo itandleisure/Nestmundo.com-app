@@ -17,14 +17,14 @@ import { leerMaatje, maatjeStem, NestoMetMaatje } from "../../../huisstijl/Maatj
 import { VakIcoon } from "../../../huisstijl/Iconen";
 import { Confetti, SterrenRij } from "../../../huisstijl/Feest";
 import { nestThema, vakStijl } from "../../../huisstijl/kleuren";
-import { kiesUitBank, vanBank, type Bank } from "./bank";
+import { kiesUitBank, vanBank, voorLanden, type Bank } from "./bank";
 import { AARDRIJKSKUNDE } from "./aardrijkskunde";
 import { GESCHIEDENIS } from "./geschiedenis";
 import { NATUUR } from "./natuur";
-import { topoLanden, topografieRonde, type TopoLand } from "./topografie";
+import { inhoudLanden, topografieRonde, type TopoLand } from "./topografie";
 import { routeOpToestel } from "../../../lib/verhuisverhaalData";
 import { KaartBeeld, type Kleur } from "./kaart";
-import { vakInfo, vakSubject, VRAGEN_PER_RONDE, type Vak, type VakId, type VakVraag } from "./vakken";
+import { themasVoor, vakInfo, vakSubject, VRAGEN_PER_RONDE, type Vak, type VakId, type VakVraag } from "./vakken";
 import Leerpad, { PadAfloop, RondeTitel, Tijdbalk } from "../../../huisstijl/Leerpad";
 import { niveauVan, padSleutel, SNEL_SECONDEN, SOORT_UITLEG, useLeerpad, type Afloop, type Stop } from "../../../lib/leerpad";
 import "./vakken.css";
@@ -32,10 +32,10 @@ import { ui, uiv, huidigeLeesTaal } from "../../../lib/taalpakket";
 
 const BANKEN: Record<Exclude<VakId, "topografie">, Bank> = { aardrijkskunde: AARDRIJKSKUNDE, geschiedenis: GESCHIEDENIS, natuur: NATUUR };
 
-export function maakRonde(vak: VakId, groep: AgeLevel, niveau: number, landen?: TopoLand[]): VakVraag[] {
+export function maakRonde(vak: VakId, groep: AgeLevel, niveau: number, landen: TopoLand[] = inhoudLanden()): VakVraag[] {
   const n = VRAGEN_PER_RONDE(groep);
   if (vak === "topografie") return topografieRonde(groep, niveau, n, landen);
-  return kiesUitBank(BANKEN[vak][groep], niveau, n, `nm-vak-${vak}-${groep}`).map(vanBank);
+  return kiesUitBank(voorLanden(BANKEN[vak][groep], landen), niveau, n, `nm-vak-${vak}-${groep}`).map(vanBank);
 }
 
 function zeg(text: string, cancel = true) {
@@ -114,7 +114,7 @@ function VakSpel({ vak }: { vak: Vak }) {
   function start(st: Stop) {
     window.clearTimeout(timer.current);
     setStop(st); setAfloop(null); setRonde((r) => r + 1);
-    setVragen(maakRonde(vak.id, groep, niveauVan(st, pad.moeiteBij === st.nr), topoLanden(routeOpToestel(member?.id)))); setI(0); setScore(0); setResult(null);
+    setVragen(maakRonde(vak.id, groep, niveauVan(st, pad.moeiteBij === st.nr), inhoudLanden(routeOpToestel(member?.id)))); setI(0); setScore(0); setResult(null);
     if (st.soort !== "les") zeg(SOORT_UITLEG[st.soort]);
   }
   function terugNaarPad() {
@@ -173,12 +173,13 @@ function VakSpel({ vak }: { vak: Vak }) {
   // --- Beginscherm: leerlijn kiezen ---
   if (!vragen) {
     const l = vak.leerlijn[groep];
+    const themas = themasVoor(l, inhoudLanden(routeOpToestel(member?.id)));
     const groet = vak.naam;
     return (
       <div className={nestThema(eigen)}>
         <div className="wrap vk">
           <p style={{ marginTop: ".5rem" }}><Link className="nest-terug" to="/kind/leren">{ui("ui.kind.vakken.vak.terug")}</Link></p>
-          <Welkom tekst={groet} sub={`${l.groep}: ${l.themas}`} maatje={leerMaatje(vak.id)} voorlezen={() => zeg(`${groet}. ${l.themas}. ${ui("ui.kind.vakken.vak.druk_op_start")}`)}
+          <Welkom tekst={groet} sub={`${l.groep}: ${themas}`} maatje={leerMaatje(vak.id)} voorlezen={() => zeg(`${groet}. ${themas}. ${ui("ui.kind.vakken.vak.druk_op_start")}`)}
             rechts={<span className={`vk-kop-icoon vt-${stijl.kleur}`}><VakIcoon naam={stijl.icoon} size={64} /></span>} />
           {synced > 0 && <div className="ok">{uiv("ui.kind.vakken.vak.je_rondes_van_zonet_zijn", { a: synced === 1 ? ui("ui.kind.vakken.vak.je_hebt_een_nieuwe_sticker") : uiv("ui.kind.vakken.vak.je_hebt_synced_nieuwe_stickers", { synced }) })}</div>}
           <div className="vk-groepen" role="group" aria-label={ui("ui.kind.vakken.vak.kies_je_leerlijn")}>
