@@ -22,18 +22,19 @@ const TAAL_ERBIJ = ["en", "de"]; // talen waarvoor we ElevenLabs de taal meegeve
 // spreken Spaans met een Nederlandse klank (ze leren het nog), Lina spreekt Nederlands met een Spaanse klank.
 // Engels sinds 17-12-2026: echte Engelse moedertaalstemmen (gekozen door Frans), zodat niemand Engels met een
 // Nederlandse of Spaanse klank spreekt. Nesto: Cozy Storyteller, Mila: Jessica, Teo: Valf, Lina: Ella, Oma: Nan,
-// Opa: Michael. Duits volgt na de keuze van Frans.
-const NESTO = { nl: "5pgkLSuItdAOUCjok3EW", es: "SDVJaMLoJa7wc3s2sn7d", en: "PLlb1XaXXh5kRitDNgCT", de: "5pgkLSuItdAOUCjok3EW" };
-const beide = (id: string, en = id) => ({ nl: id, es: id, en, de: id });
+// Opa: Michael. Duits ook sinds 17-12-2026: Nesto Lumi, Mila Milly Maple, Oma Irene. Teo, Lina en Opa houden in het
+// Duits nog hun eigen stem tot Frans een Duitse stem kiest.
+const NESTO = { nl: "5pgkLSuItdAOUCjok3EW", es: "SDVJaMLoJa7wc3s2sn7d", en: "PLlb1XaXXh5kRitDNgCT", de: "zndmYEEoWWxRYyEL2ZZY" };
+const beide = (id: string, en = id, de = id) => ({ nl: id, es: id, en, de });
 const STEMMEN: Record<string, Record<string, string>> = {
   nesto: NESTO,
-  mila: beide("L8qZJEV989Y3D0xnaVCa", "cgSgspJ2msm6clMCkdW9"), // Mette, Engels: Jessica
+  mila: beide("L8qZJEV989Y3D0xnaVCa", "cgSgspJ2msm6clMCkdW9", "VD1if7jDVYtAKs4P0FIY"), // Mette, Engels: Jessica, Duits: Milly Maple
   teo: beide("awkQxhhcMytABHFHH3TX", "loY1uopAz31XyhAEhNSa"),  // Devin, Engels: Valf
   lina: beide("lK0ONLTrmcFYJ2Of0rej", "kC1WIuSSgwH2T8iOV4iJ"), // Candela, Engels: Ella
-  oma: beide("F6nGuJbivpy6qJE45XFS", "jVMsZEw3hfmEAe9OUUtS"),  // Johanna, Engels: Nan
+  oma: beide("F6nGuJbivpy6qJE45XFS", "jVMsZEw3hfmEAe9OUUtS", "6BJSwM3QRbAChpMT6OLF"),  // Johanna, Engels: Nan, Duits: Irene
   // Woordjes in de leertaal: een stem van die taal, zodat het kind de echte uitspraak hoort. Daantje las Engelse
   // woorden die ook Nederlands zijn ("water") met een Nederlandse uitspraak, ook met de taal erbij (17-12-2026).
-  // Engels: Emily (Amerikaans, voor kinderen). Duits nog Daantje, tot er een Duitse stem gekozen is.
+  // Engels: Emily (Amerikaans, voor kinderen). Duits: Lumi, de Duitse stem van Nesto.
   woord: { ...NESTO, en: "d8WcCpplp8meHt10UhL8" },
   opa: beide("4ClinlRko5CbUgYm5jsb", "PerZoH0r6nxBZXCoIPpv"),  // Jeroen, Engels: Michael
 };
