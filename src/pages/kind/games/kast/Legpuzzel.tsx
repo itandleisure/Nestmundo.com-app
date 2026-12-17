@@ -83,26 +83,26 @@ export default function Legpuzzel({ lang = "nl", band = "6-7", startLevel = 1, o
     <Kader lang={lang} id="legpuzzel" titel={tx(lang, vertaald("spel.legpuzzel.titel"))} lvl={ronde.lvl}
       uitleg={tx(lang, vertaald(c.draai ? "spel.legpuzzel.uitleg-draai" : "spel.legpuzzel.uitleg"))} voorlezen={leest(band)}
       klaar={af} result={ronde.result} onNieuw={ronde.nieuw} klaarTitel={tx(lang, vertaald("spel.legpuzzel.klaar"))}>
-      <div className="lp-rij">
-        <div className="lp-bord" style={{ gridTemplateColumns: `repeat(${c.kol}, 1fr)`, gridTemplateRows: `repeat(${c.rij}, 1fr)` }}>
-          {c.hulp > 0 && <svg className="lp-hulp" viewBox="0 0 300 300" preserveAspectRatio="none" style={{ opacity: c.hulp }}><Plaatje soort={c.plaatje} /></svg>}
+      <div className="lg-rij">
+        <div className="lg-bord" style={{ gridTemplateColumns: `repeat(${c.kol}, 1fr)`, gridTemplateRows: `repeat(${c.rij}, 1fr)` }}>
+          {c.hulp > 0 && <svg className="lg-hulp" viewBox="0 0 300 300" preserveAspectRatio="none" style={{ opacity: c.hulp }}><Plaatje soort={c.plaatje} /></svg>}
           {Array.from({ length: totaal }, (_, i) => (
-            <button key={i} data-vak={i} className={`lp-vak ${gelegd[i] ? "vol" : ""} ${mis === i ? "k2-schud" : ""} ${gekozen !== null && !gelegd[i] ? "wacht" : ""}`} onClick={() => leg(i)} aria-label={String(i + 1)}>
+            <button key={i} data-vak={i} className={`lg-vak ${gelegd[i] ? "vol" : ""} ${mis === i ? "k2-schud" : ""} ${gekozen !== null && !gelegd[i] ? "wacht" : ""}`} onClick={() => leg(i)} aria-label={String(i + 1)}>
               {gelegd[i] && stukje(i)}
             </button>
           ))}
         </div>
-        {g >= 2 && <div className="sch-voorbeeld lp-voorbeeld"><svg viewBox="0 0 300 300"><Plaatje soort={c.plaatje} /></svg></div>}
+        {g >= 2 && <div className="sch-voorbeeld lg-voorbeeld"><svg viewBox="0 0 300 300"><Plaatje soort={c.plaatje} /></svg></div>}
       </div>
-      <div className="lp-bak">
+      <div className="lg-bak">
         {bak.map((s) => (
-          <div key={s.id} className={`lp-los ${gekozen === s.id ? "gekozen" : ""}`} style={{ aspectRatio: `${w} / ${h}` }}>
-            <button className="lp-stuk" style={{ transform: `rotate(${s.rot}deg)` }} onClick={() => setGekozen(gekozen === s.id ? null : s.id)}
+          <div key={s.id} className={`lg-los ${gekozen === s.id ? "gekozen" : ""}`} style={{ aspectRatio: `${w} / ${h}` }}>
+            <button className="lg-stuk" style={{ transform: `rotate(${s.rot}deg)` }} onClick={() => setGekozen(gekozen === s.id ? null : s.id)}
               onPointerUp={(e) => {
                 const doel = (document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null)?.closest("[data-vak]") as HTMLElement | null;
                 if (doel && gekozen === s.id) leg(Number(doel.dataset.vak));
               }} aria-pressed={gekozen === s.id}>{stukje(s.id)}</button>
-            {c.draai && <button className="lp-draai" onClick={() => { draai(s.id); setGekozen(s.id); }} aria-label="↻">↻</button>}
+            {c.draai && <button className="lg-draai" onClick={() => { draai(s.id); setGekozen(s.id); }} aria-label="↻">↻</button>}
           </div>
         ))}
       </div>
