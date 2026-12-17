@@ -1,4 +1,5 @@
 import { TIJDZONES_PER_LAND } from "./tijdzonesData";
+import { huidigeLeesTaal } from "./taalpakket";
 
 // Land en tijdzone van een gezin. De dag (speeltijd, klusjes, stickers) begint om middernacht in de tijdzone van het gezin.
 
@@ -6,14 +7,19 @@ export const browserTijdzone = (): string => {
   try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return "Europe/Madrid"; }
 };
 
-let namen: Intl.DisplayNames | null = null;
-export function landNaam(code: string, taal = "nl"): string {
-  try { namen ??= new Intl.DisplayNames([taal], { type: "region" }); return namen.of(code) ?? code; } catch { return code; }
+// Landnamen in de taal van de app (Spaans gezin ziet "España", "Países Bajos"). Per taal een eigen vertaler.
+const namen = new Map<string, Intl.DisplayNames>();
+export function landNaam(code: string, taal = huidigeLeesTaal()): string {
+  try {
+    let n = namen.get(taal);
+    if (!n) { n = new Intl.DisplayNames([taal, "nl"], { type: "region" }); namen.set(taal, n); }
+    return n.of(code) ?? code;
+  } catch { return code; }
 }
 
 // Alle landen, op naam gesorteerd. Nederland, België, Spanje, Duitsland en Portugal bovenaan voor snel kiezen.
 const BOVENAAN = ["NL", "BE", "ES", "DE", "PT", "FR", "IT", "GB"];
-export function alleLanden(taal = "nl"): { code: string; naam: string }[] {
+export function alleLanden(taal = huidigeLeesTaal()): { code: string; naam: string }[] {
   const rest = Object.keys(TIJDZONES_PER_LAND).filter((c) => !BOVENAAN.includes(c))
     .map((code) => ({ code, naam: landNaam(code, taal) }))
     .sort((a, b) => a.naam.localeCompare(b.naam, taal));
