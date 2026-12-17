@@ -42,6 +42,11 @@ import Voetbal from "./Voetbal";
 import Ontsnap from "./Ontsnap";
 import Kristalruil from "./Kristalruil";
 import Hapvis from "./Hapvis";
+import Bellenschieter from "./Bellenschieter";
+import Blokkenkist from "./Blokkenkist";
+import Bessenketting from "./Bessenketting";
+import Heuvelcrosser from "./Heuvelcrosser";
+import Koppenduel from "./Koppenduel";
 import "../puzzels/puzzels.css";
 import "./kast.css";
 import "./kast2.css";
@@ -95,6 +100,12 @@ const SPELLEN = [
   { id: "kristalruil", naam: vertaald("spel.spellenkast.kristalruil"), C: Kristalruil, groepen: "alle" },
   // Nieuw: eet de kleinere vissen, ontwijk de grotere
   { id: "hapvis", naam: vertaald("spel.spellenkast.hapvis"), C: Hapvis, groepen: "alle" },
+  // Pakket 8: nieuwe soorten uit de voorbeeldlijst van Frans (bellen schieten, blokjes leggen, stippen verbinden, crossfiets, 1 tegen 1)
+  { id: "bellenschieter", naam: vertaald("spel.spellenkast.bellenschieter"), C: Bellenschieter, groepen: "alle" },
+  { id: "blokkenkist", naam: vertaald("spel.spellenkast.blokkenkist"), C: Blokkenkist, groepen: "alle" },
+  { id: "bessenketting", naam: vertaald("spel.spellenkast.bessenketting"), C: Bessenketting, groepen: "alle" },
+  { id: "heuvelcrosser", naam: vertaald("spel.spellenkast.heuvelcrosser"), C: Heuvelcrosser, groepen: "alle" },
+  { id: "koppenduel", naam: vertaald("spel.spellenkast.koppenduel"), C: Koppenduel, groepen: "alle" },
 ] as const;
 
 // Eén spel uit de kast, met een eigen tegel op het spelletjesscherm. Sluiten in het spel gaat terug naar alle spelletjes.

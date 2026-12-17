@@ -121,7 +121,7 @@ Leeftijd: K = 3-5, B = 6-7, M = 8-9, G = 10-12
 | 89 | Flappy-achtig | Fladdervogel | B-G | ⬜ |
 | 90 | Endless runner | Hup Pakkie! | K-G | ✅ |
 | 91 | Fruit snijden | Fruitzwaard | B-G | ⬜ |
-| 92 | Bubble shooter | Bellenschieter | B-G | ⬜ |
+| 92 | Bubble shooter | Bellenschieter (Nesto's bellenblazer; kleuters kunnen niet af) | K-G | 🆕 |
 | 93 | Match-3 (ruilen, drie op een rij) | Kristalruil (rustig, avontuur met speelvelden in vormen, snel 1 minuut) | K-G | 🆕 |
 | 94 | Racen | Turbosprint | K-G | 🆕 |
 | 95 | Pool / biljart | Poolen | K-G | 🆕 |
@@ -132,6 +132,10 @@ Leeftijd: K = 3-5, B = 6-7, M = 8-9, G = 10-12
 | 100 | Muziek maken | Xylofoon | K | 🆕 |
 | 101 | Flipperkast | Bessenflipper | K-G | 🆕 |
 | 102 | Vis eet vis (groeispel) | Hapvis (reuzenvis 5000 punten) | K-G | 🆕 |
+| 103 | Blokjes leggen op een raster (rijen, kolommen en vakken van 3×3 vol maken) | Blokkenkist | K-G | 🆕 |
+| 104 | Stippen verbinden (ketting van dezelfde kleur, rondje = alle van die kleur) | Bessenketting | K-G | 🆕 |
+| 105 | Crossmotor-stuntspel (heuvels, salto's, scheef landen = vallen) | Heuvelcrosser (Lina op haar crossfiets) | K-G | 🆕 |
+| 106 | Een tegen een met grote hoofden (voetbal en basketbal) | Koppenduel (Lina tegen de Uil) | K-G | 🆕 |
 
 ## Feestspel (1 tot 4 spelers op één tablet)
 Korte minigames van 30 tot 60 seconden, zoals bij een feestspel voor de hele familie. Iedereen heeft een eigen vak onderaan
@@ -164,5 +168,8 @@ Verstoppertje in het bos, Muntjesmarkt, Sommenrace. Later mogelijk: een spelbord
 4. Pakket 4: kaartspellen (Kwartet, Wie heeft de koekoek?, Vissen, Kaartjestrap, Maak 21, Snel tikken).
 5. Pakket 5: bordspellen (Nestjesbord, Vogelhuisjes race, Molentje, Hokjes, Vijf op een rij, Domino, Vos en kippen, Pinnetjes springen).
 6. Pakket 6: actie (Muurtjesbreker, Fladdervogel, Bellenschieter, Fruitzwaard, Snelle vogel). Kristalruil (match-3) is al gebouwd (15 december).
-7. Pakket 7: taal (Letterhussel, Woordslang, Letterbord, Welke letter?, Zinnetjes) en denkpuzzels (Pixelraadsel, Somkruis, Kistjes schuiven, Waterbuizen, Kleurdraadjes).
-8. Daarna: elk spel ook in thema's (dieren, verhuizen, het nieuwe land, zee, ruimte), en het spelmenu in groepen (Puzzels, Rekenen, Taal, Bordspellen, Kaarten, Actie).
+7. Pakket 8 (gebouwd, 17 december, naar de voorbeeldlijst van Frans): Bellenschieter, Blokkenkist, Bessenketting, Heuvelcrosser en Koppenduel.
+   Uit die lijst stonden er al in: Sudoku, Dammen, Kiezels (stenen-rummy), Voetbal (penalty's), Turbosprint (racen). Logicapuzzels komen in een eigen pakket.
+   Nesto legt uit, Lina speelt mee (Heuvelcrosser, Koppenduel) en juicht aan het eind.
+8. Pakket 7: taal (Letterhussel, Woordslang, Letterbord, Welke letter?, Zinnetjes) en denkpuzzels (Pixelraadsel, Somkruis, Kistjes schuiven, Waterbuizen, Kleurdraadjes).
+9. Daarna: elk spel ook in thema's (dieren, verhuizen, het nieuwe land, zee, ruimte), en het spelmenu in groepen (Puzzels, Rekenen, Taal, Bordspellen, Kaarten, Actie).

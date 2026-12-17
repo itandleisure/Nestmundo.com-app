@@ -81,6 +81,8 @@ voor spelletjes en filmpjes.
 - **Spellen uit de kast** (elk een eigen tegel onder Spelletjes; vroeger samen achter de tegel Spellenkast): bekende soorten spellen met een eigen naam en eigen ontwerp, elk in 4 leeftijdsgroepen
   met niveau 1-5 (`src/pages/kind/games/kast/`): Drie op een tak, Vier in het nest (tegen de vogels van Nesto), Vogelzang (kleurenreeks
   nazingen), Kiekeboe-mollen, Schuifplaatje, Lantaarntjes, Kronkelworm, Nestjes stapelen, Schelpenstrand en Raad het woord (NL/ES/EN).
+  Ook Bellenschieter, Blokkenkist, Bessenketting, Heuvelcrosser (Lina op de crossfiets, salto's vanaf 8 jaar) en Koppenduel
+  (Lina tegen de Uil, voetbal of basketbal); bij deze spellen juicht Lina mee aan het eind (`maatje` in `Kader`).
   Alles met code getekend, offline, geen reclame. De lijst met de top 100 en wat er nog komt: `docs/spellenlijst.md`.
 - **Spelletjes**: Memory, Ballonnen prikken en Tanden poetsen (volgt de leeftijdsgroep van het kind, met niveau 1-5; werkt zonder internet).
   Actiespellen in eigen ontwerp (`src/pages/kind/games/actie/`, alles met code getekend op een canvas, geen plaatjes, geen reclame, offline):
