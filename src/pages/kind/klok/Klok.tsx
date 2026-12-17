@@ -14,7 +14,7 @@ import { isTaal, kt, ktLijst, taalNaam, talen, VLAG, type Taal } from "./tijd";
 import Wijzerklok, { Digitaal } from "./Wijzerklok";
 import "./klok.css";
 import Welkom from "../../../huisstijl/Welkom";
-import { leerMaatje, NestoMetMaatje } from "../../../huisstijl/Maatje";
+import { leerMaatje, maatjeStem, NestoMetMaatje } from "../../../huisstijl/Maatje";
 import { VakIcoon } from "../../../huisstijl/Iconen";
 import { Confetti, SterrenRij } from "../../../huisstijl/Feest";
 import { passMark } from "../../../lib/questions";
@@ -101,8 +101,8 @@ export default function Klok() {
 
   function antwoord(ok: boolean) {
     setGoed(ok);
-    if (ok) { ping(); setScore((s) => s + 1); say(goedZo(taal), taal); timer.current = window.setTimeout(volgende, 1100); }
-    else { oeps(); say(kt(taal, "klok.bijna"), taal); say(v!.uitleg, taal, false); if (v!.soort === "zet") setStand(v!.doel!); }
+    if (ok) { ping(); setScore((s) => s + 1); void spreek(goedZo(taal), taal, { karakter: maatjeStem(leerMaatje("klok")) }); timer.current = window.setTimeout(volgende, 1100); }
+    else { oeps(); void spreek(kt(taal, "klok.bijna"), taal, { karakter: maatjeStem(leerMaatje("klok")) }); say(v!.uitleg, taal, false); if (v!.soort === "zet") setStand(v!.doel!); }
   }
 
   function kies(o: Optie) {

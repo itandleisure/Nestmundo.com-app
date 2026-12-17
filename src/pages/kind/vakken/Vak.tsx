@@ -13,7 +13,7 @@ import { bandInfo, MAX_LEVEL } from "../../../lib/ageBands";
 import { isOn } from "../../../lib/sections";
 import { flushPending, recordShift, type RecordResult } from "../../../lib/leerWachtrij";
 import Welkom from "../../../huisstijl/Welkom";
-import { leerMaatje, Meeleer, NestoMetMaatje } from "../../../huisstijl/Maatje";
+import { leerMaatje, maatjeStem, NestoMetMaatje } from "../../../huisstijl/Maatje";
 import { VakIcoon } from "../../../huisstijl/Iconen";
 import { Confetti, SterrenRij } from "../../../huisstijl/Feest";
 import { nestThema, vakStijl } from "../../../huisstijl/kleuren";
@@ -129,15 +129,20 @@ function VakSpel({ vak }: { vak: Vak }) {
     antwoord(false);
   }
 
+  // Het complimentje zegt het maatje van het vak met zijn eigen stem; de uitleg doet Nesto erachteraan.
+  function lof(tekst: string) {
+    void spreek(tekst, huidigeLeesTaal(), { karakter: maatjeStem(leerMaatje(vak.id)), snelheid: 0.9 });
+  }
+
   function antwoord(ok: boolean) {
     setGoed(ok);
     if (ok) {
       setScore((s) => s + 1);
-      zeg(GOED[Math.floor(Math.random() * GOED.length)]);
+      lof(GOED[Math.floor(Math.random() * GOED.length)]);
       zeg(v!.uitleg, false);
       timer.current = window.setTimeout(volgende, Math.min(6000, 1800 + v!.uitleg.length * 45));
     } else {
-      zeg(ui("ui.kind.vakken.vak.bijna")); zeg(v!.uitleg, false);
+      lof(ui("ui.kind.vakken.vak.bijna")); zeg(v!.uitleg, false);
     }
   }
 

@@ -15,7 +15,7 @@ import { bandInfo, MAX_LEVEL } from "../../lib/ageBands";
 import { passMark, sumQuestions, wordQuestions } from "../../lib/questions";
 import VakTegel from "../../huisstijl/VakTegel";
 import Welkom from "../../huisstijl/Welkom";
-import { dagMaatje, leerMaatje, Meeleer, NestoMetMaatje } from "../../huisstijl/Maatje";
+import { dagMaatje, leerMaatje, maatjeStem, maatjeZegtHardop, Meeleer, NestoMetMaatje } from "../../huisstijl/Maatje";
 import { VakIcoon } from "../../huisstijl/Iconen";
 import { Confetti, SterrenRij } from "../../huisstijl/Feest";
 import { nestThema, vakStijl } from "../../huisstijl/kleuren";
@@ -95,6 +95,14 @@ export default function Learn() {
     if (teksten.length) void haalVooraf([...new Set(teksten)], lang);
   }, [questions, subject, stop, lang]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // De complimentjes van het maatje alvast ophalen, zodat ze meteen klinken (en daarna ook zonder internet).
+  useEffect(() => {
+    if (!subject || !stop) return;
+    const m = leerMaatje(subject, band);
+    const zinnen = [0, 1, 2].flatMap((n) => [maatjeZegtHardop(m, true, n), maatjeZegtHardop(m, false, n)]);
+    void haalVooraf([...new Set(zinnen)], huidigeLeesTaal(), maatjeStem(m));
+  }, [subject, stop, band]);
+
   // Vak kiezen: eerst het leerpad. Een stop op het pad kiezen: de les begint.
   function kiesVak(s: Subject) {
     setSubject(s); setStop(null); setNetKlaar(undefined);
@@ -118,7 +126,10 @@ export default function Learn() {
     const newScore = score + (ok ? 1 : 0);
     setScore(newScore);
     const wacht = (ms: number) => new Promise<void>((klaar) => setTimeout(klaar, ms));
-    void Promise.all([wacht(ok ? 600 : 1200), klank ? Promise.race([klank, wacht(4000)]) : null]).then(async () => {
+    // Het maatje zegt het complimentje met zijn eigen stem, na het woord (wacht: true), zodat niets wordt afgebroken.
+    const m = leerMaatje(subject!, band);
+    const lof = spreek(maatjeZegtHardop(m, ok, i), huidigeLeesTaal(), { karakter: maatjeStem(m), wacht: !!klank });
+    void Promise.all([wacht(ok ? 600 : 1200), Promise.race([klank ? Promise.all([klank, lof]) : lof, wacht(klank ? 6000 : 3000)])]).then(async () => {
       setPicked(null);
       if (i + 1 < questions.length) { setI(i + 1); return; }
       setAfloop(pad.afronden(stop!.nr, newScore, questions.length));
