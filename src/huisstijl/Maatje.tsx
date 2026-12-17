@@ -3,6 +3,7 @@ import Figuurtje from "./Figuurtje";
 import Nesto from "./Nesto";
 import type { Karakter } from "./karakters";
 import { huidigeLeesTaal, ui } from "../lib/taalpakket";
+import type { StemKarakter } from "../lib/stem";
 import "./huisstijl.css";
 
 // De Nestmundo-familie helpt mee in de hele app. Nesto blijft de gids; naast hem staat een "maatje" uit de familie.
@@ -39,6 +40,12 @@ export function maatjeZegt(naam: Karakter, goed: boolean, n = 0) {
   if (naam === "kiko") return ui(goed ? "ui.huisstijl.maatje.kiko_goed" : "ui.huisstijl.maatje.kiko_bijna");
   return goed ? ui(`ui.huisstijl.maatje.goed_${(n % 3) + 1}`) : ui(`ui.huisstijl.maatje.bijna_${(n % 2) + 1}`);
 }
+
+// Met welke stem het maatje praat. Kiko blaft alleen, dus dan zegt Nesto het complimentje.
+export const maatjeStem = (naam: Karakter): StemKarakter => (naam === "kiko" ? "nesto" : naam);
+
+// Wat het maatje hardop zegt na een antwoord (voor kinderen die nog niet lezen). Bij Kiko zegt Nesto het in woorden.
+export const maatjeZegtHardop = (naam: Karakter, goed: boolean, n = 0) => maatjeZegt(naam === "kiko" ? "mila" : naam, goed, n);
 
 // Het maatje leert mee tijdens een les: staat erbij, springt bij een goed antwoord en moedigt aan bij een fout.
 // goed: null = nog geen antwoord.

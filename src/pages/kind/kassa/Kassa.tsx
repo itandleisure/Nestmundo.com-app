@@ -13,7 +13,7 @@ import { supabase } from "../../../lib/supabase";
 import { flushPending, recordShift, type RecordResult } from "../../../lib/leerWachtrij";
 import "./kassa.css";
 import Welkom from "../../../huisstijl/Welkom";
-import { leerMaatje, NestoMetMaatje } from "../../../huisstijl/Maatje";
+import { leerMaatje, maatjeStem, NestoMetMaatje } from "../../../huisstijl/Maatje";
 import { VakIcoon } from "../../../huisstijl/Iconen";
 import { Confetti } from "../../../huisstijl/Feest";
 import { passMark } from "../../../lib/questions";
@@ -154,11 +154,11 @@ export default function Kassa() {
     if (ok) {
       kaching(); setScore((s) => s + 1);
       const a = adapt.current; a.streak++; if (a.streak >= 2) a.boost = 1;
-      say([ui("ui.kind.kassa.kassa.goed_zo"), ui("ui.kind.kassa.kassa.super"), ui("ui.kind.kassa.kassa.top"), ui("ui.kind.kassa.kassa.knap_gedaan")][Math.floor(Math.random() * 4)], "nl", true);
+      void spreek([ui("ui.kind.kassa.kassa.goed_zo"), ui("ui.kind.kassa.kassa.super"), ui("ui.kind.kassa.kassa.top"), ui("ui.kind.kassa.kassa.knap_gedaan")][Math.floor(Math.random() * 4)], "nl", { karakter: maatjeStem(leerMaatje("kassa")), snelheid: 0.9 });
     } else {
       oops();
       const a = adapt.current; a.streak = 0; a.boost = a.boost > 0 ? 0 : -1;
-      say(ui("ui.kind.kassa.kassa.bijna"), "nl", true);
+      void spreek(ui("ui.kind.kassa.kassa.bijna"), "nl", { karakter: maatjeStem(leerMaatje("kassa")), snelheid: 0.9 });
     }
     // De uitleg wordt altijd voorgelezen, want de jongste kinderen kunnen nog niet lezen.
     say(t.sayExplain ?? t.explain, "nl");
