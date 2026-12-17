@@ -167,9 +167,9 @@ Verstoppertje in het bos, Muntjesmarkt, Sommenrace. Later mogelijk: een spelbord
    Pakket 2b (gebouwd, 12 december): de actiespellen uit het prototype: Blokstapel, Grijpmachine, Turbosprint (2D, van bovenaf), Poolen, Voetbal (penalty's tegen Kiko) en Ontsnap! (elke kamer nieuw gemaakt). Daarmee is het hele prototype overgezet.
 4. Pakket 4: kaartspellen (Kwartet, Wie heeft de koekoek?, Vissen, Kaartjestrap, Maak 21, Snel tikken).
 5. Pakket 5: bordspellen (Nestjesbord, Vogelhuisjes race, Molentje, Hokjes, Vijf op een rij, Domino, Vos en kippen, Pinnetjes springen).
-6. Pakket 6: actie (Muurtjesbreker, Fladdervogel, Bellenschieter, Fruitzwaard, Snelle vogel). Kristalruil (match-3) is al gebouwd (15 december).
+6. Pakket 6: actie (Muurtjesbreker, Fladdervogel, Fruitzwaard, Snelle vogel). Kristalruil (match-3) is al gebouwd (15 december).
 7. Pakket 8 (gebouwd, 17 december, naar de voorbeeldlijst van Frans): Bellenschieter, Blokkenkist, Bessenketting, Heuvelcrosser en Koppenduel.
-   Uit die lijst stonden er al in: Sudoku, Dammen, Kiezels (stenen-rummy), Voetbal (penalty's), Turbosprint (racen). Logicapuzzels komen in een eigen pakket.
+   Uit die lijst stonden er al in: Sudoku, Dammen, Kiezels (stenen-rummy), Voetbal (penalty's), Turbosprint (racen). De logicapuzzel is Speurneus (bij Puzzels).
    Nesto legt uit, Lina speelt mee (Heuvelcrosser, Koppenduel) en juicht aan het eind.
 8. Pakket 7: taal (Letterhussel, Woordslang, Letterbord, Welke letter?, Zinnetjes) en denkpuzzels (Pixelraadsel, Somkruis, Kistjes schuiven, Waterbuizen, Kleurdraadjes).
 9. Daarna: elk spel ook in thema's (dieren, verhuizen, het nieuwe land, zee, ruimte), en het spelmenu in groepen (Puzzels, Rekenen, Taal, Bordspellen, Kaarten, Actie).
