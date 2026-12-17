@@ -15,12 +15,13 @@ export const GECONTROLEERD = "december 2026";
 
 export type Land = "NL" | "ES" | "IT" | "DE" | "GB";
 export type Vertrekland = Land | "anders";
-export const LANDEN: Record<Land, { naam: string; taal: string; vlag: string }> = {
-  NL: { naam: ui("ui.lib.verhuisgids.nederland"), taal: ui("ui.lib.zinnen.taal.nl"), vlag: "🇳🇱" },
-  ES: { naam: ui("ui.lib.verhuisgids.spanje"), taal: ui("ui.lib.zinnen.taal.es"), vlag: "🇪🇸" },
-  DE: { naam: ui("ui.lib.verhuisgids.duitsland"), taal: ui("ui.lib.zinnen.taal.de"), vlag: "🇩🇪" },
-  GB: { naam: ui("ui.lib.verhuisgids.engeland"), taal: ui("ui.lib.zinnen.taal.en"), vlag: "🇬🇧" },
-  IT: { naam: ui("ui.lib.verhuisgids.italie"), taal: ui("ui.lib.zinnen.taal.it"), vlag: "🇮🇹" },
+// naam en taal als getter: zo volgen ze de gekozen app-taal, ook als die na het laden verandert.
+export const LANDEN: Record<Land, { readonly naam: string; readonly taal: string; vlag: string }> = {
+  NL: { get naam() { return ui("ui.lib.verhuisgids.nederland"); }, get taal() { return ui("ui.lib.zinnen.taal.nl"); }, vlag: "🇳🇱" },
+  ES: { get naam() { return ui("ui.lib.verhuisgids.spanje"); }, get taal() { return ui("ui.lib.zinnen.taal.es"); }, vlag: "🇪🇸" },
+  DE: { get naam() { return ui("ui.lib.verhuisgids.duitsland"); }, get taal() { return ui("ui.lib.zinnen.taal.de"); }, vlag: "🇩🇪" },
+  GB: { get naam() { return ui("ui.lib.verhuisgids.engeland"); }, get taal() { return ui("ui.lib.zinnen.taal.en"); }, vlag: "🇬🇧" },
+  IT: { get naam() { return ui("ui.lib.verhuisgids.italie"); }, get taal() { return ui("ui.lib.zinnen.taal.it"); }, vlag: "🇮🇹" },
 };
 export const BESTEMMINGEN = Object.keys(LANDEN) as Land[];
 export const VERTREKLANDEN: Vertrekland[] = [...BESTEMMINGEN, "anders"];

@@ -1,13 +1,14 @@
 import { useMemo, useState } from "react";
 import { errText, supabase, type Family } from "../lib/supabase";
 import { alleLanden, BOVENAAN_AANTAL, tijdzoneNaam, tijdzonesVan, tijdzoneVoor } from "../lib/tijdzones";
-import { ui, uiv } from "../lib/taalpakket";
+import { datumTaal, huidigeLeesTaal, ui, uiv } from "../lib/taalpakket";
 
 // Keuzelijst met alle landen, en bij landen met meer tijdzones (Verenigde Staten, Canada, Australië...) ook de tijdzone.
 export function LandKeuze({ land, tijdzone, onChange, id = "land" }: {
   land: string | null; tijdzone: string; onChange: (land: string, tijdzone: string) => void; id?: string;
 }) {
-  const landen = useMemo(() => alleLanden(), []);
+  const taal = huidigeLeesTaal();
+  const landen = useMemo(() => alleLanden(taal), [taal]);
   const zones = land ? tijdzonesVan(land) : [];
   return (
     <>
@@ -41,7 +42,7 @@ export function GezinLand({ family, onSaved }: { family: Family; onSaved: () => 
     if (error) return setErr(errText(error));
     setMsg(ui("ui.comp.opgeslagen")); onSaved();
   }
-  const nu = new Intl.DateTimeFormat("nl", { timeZone: tz, hour: "2-digit", minute: "2-digit" }).format(new Date());
+  const nu = new Intl.DateTimeFormat(datumTaal(), { timeZone: tz, hour: "2-digit", minute: "2-digit" }).format(new Date());
   return (
     <div className="card">
       <h2>{ui("ui.comp.landkeuze.waar_wonen_jullie")}</h2>
