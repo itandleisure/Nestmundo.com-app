@@ -81,6 +81,11 @@ export const VAK_STIJL: Record<string, { icoon: string; kleur: TegelKleur }> = {
   voetbal: { icoon: "voetbal", kleur: "lucht" },
   ontsnap: { icoon: "ontsnap", kleur: "terra" },
   hapvis: { icoon: "hapvis", kleur: "lucht" },
+  bellenschieter: { icoon: "bellenschieter", kleur: "lucht" },
+  blokkenkist: { icoon: "blokkenkist", kleur: "honing" },
+  bessenketting: { icoon: "bessenketting", kleur: "blad" },
+  heuvelcrosser: { icoon: "heuvelcrosser", kleur: "terra" },
+  koppenduel: { icoon: "koppenduel", kleur: "navy" },
   // Puzzels
   sudoku: { icoon: "sudoku", kleur: "lucht" },
   woordzoeker: { icoon: "woordzoeker", kleur: "perzik" },

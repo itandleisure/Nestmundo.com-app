@@ -23,12 +23,14 @@ const KAST: [KastId, string, "alle" | "6+"][] = [
   ["kronkelpad", "kronkelpad", "alle"], ["dammen", "dammen", "alle"], ["schaken", "schaken", "6+"], ["vijfletters", "vijf-letters", "6+"],
   ["grijpmachine", "grijpmachine", "alle"], ["turbosprint", "turbosprint", "alle"], ["voetbal", "voetbal", "alle"], ["ontsnap", "ontsnap", "alle"],
   ["blokstapel", "blokstapel", "alle"], ["poolen", "poolen", "alle"], ["kristalruil", "kristalruil", "alle"], ["hapvis", "hapvis", "alle"],
+  ["bellenschieter", "bellenschieter", "alle"], ["blokkenkist", "blokkenkist", "alle"], ["bessenketting", "bessenketting", "alle"], ["heuvelcrosser", "heuvelcrosser", "alle"], ["koppenduel", "koppenduel", "alle"],
 ];
 export type KastId = "drieopeentak" | "vierinhetnest" | "vogelzang" | "kiekeboemollen" | "schuifplaatje" | "lantaarntjes" | "kronkelworm"
   | "nestjesstapelen" | "schelpenstrand" | "raadhetwoord" | "bessenflipper" | "takkentouwtjes" | "nestjestoren" | "verfplas" | "hogerlager"
   | "watkomterna" | "dagennacht" | "zaadjeszaaien" | "kleurcode" | "tellen" | "sorteren" | "patroon" | "nietbij" | "schaduw" | "legpuzzel"
   | "xylofoon" | "rijmpjes" | "letters" | "kronkelpad" | "dammen" | "schaken" | "vijfletters" | "grijpmachine" | "turbosprint" | "voetbal"
-  | "ontsnap" | "blokstapel" | "poolen" | "kristalruil" | "hapvis";
+  | "ontsnap" | "blokstapel" | "poolen" | "kristalruil" | "hapvis"
+  | "bellenschieter" | "blokkenkist" | "bessenketting" | "heuvelcrosser" | "koppenduel";
 export const KAST_IDS = KAST.map(([id]) => id);
 export const isKastSpel = (id: string | null): id is KastId => !!id && (KAST_IDS as string[]).includes(id);
 export const ALLE_GROEPEN: AgeLevel[] = ["3-5", "6-7", "8-9", "10-12"];

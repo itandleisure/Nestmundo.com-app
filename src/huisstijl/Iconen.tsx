@@ -716,7 +716,40 @@ const iconen: Record<string, () => React.ReactNode> = {
     <ellipse cx="20" cy="26" rx="11" ry="8" fill={K.terra} /><path d="M29 26l9-7v14z" fill={K.terra} />
     <circle cx="15" cy="24" r="2.5" fill={K.wit} />
   </>,
-  ster: () => <path d="M48 10l11 23 25 3-18 17 5 25-23-12-23 12 5-25-18-17 25-3z" fill={K.honing} />,
+  bellenschieter: () => <>
+    {[[20, 18, K.terra], [40, 18, K.lucht], [60, 18, K.blad], [80, 18, K.honing], [30, 35, K.honing], [50, 35, K.terra], [70, 35, K.lucht]].map(([x, y, k], i) =>
+      <circle key={i} cx={x as number} cy={y as number} r="9.5" fill={k as string} />)}
+    <path d="M48 76L60 48" stroke={K.wit} strokeWidth="4" strokeDasharray="2 7" {...S} />
+    <circle cx="48" cy="78" r="10" fill={K.blad} /><circle cx="45" cy="75" r="3" fill={K.wit} opacity=".7" />
+  </>,
+  blokkenkist: () => <>
+    <rect x="12" y="12" width="72" height="72" rx="10" fill={K.honingDonker} />
+    {[[18, 18], [42, 18], [42, 42], [18, 66], [42, 66], [66, 66]].map(([x, y], i) =>
+      <rect key={i} x={x} y={y} width="21" height="21" rx="4" fill={i < 3 ? K.terra : K.terraDonker} />)}
+    <rect x="66" y="18" width="21" height="21" rx="4" fill={K.zand} opacity=".5" />
+  </>,
+  bessenketting: () => <>
+    <path d="M22 24H50V52H74" stroke={K.terra} strokeWidth="8" fill="none" {...S} />
+    {[[22, 24], [50, 24], [50, 52], [74, 52]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="10" fill={K.terra} />)}
+    {[[22, 52, K.lucht], [22, 76, K.blad], [50, 76, K.honing], [74, 24, K.blad], [74, 76, K.lucht]].map(([x, y, k], i) =>
+      <circle key={i} cx={x as number} cy={y as number} r="9" fill={k as string} />)}
+  </>,
+  heuvelcrosser: () => <>
+    <path d="M0 80q24-26 48-10t48-8v34H0z" fill={K.blad} />
+    <circle cx="30" cy="56" r="12" stroke={K.diep} strokeWidth="5" fill="none" /><circle cx="66" cy="50" r="12" stroke={K.diep} strokeWidth="5" fill="none" />
+    <path d="M30 56l18-4 10-16M48 52l-8-14h16M66 50l-8-14" stroke={K.terra} strokeWidth="5" fill="none" {...S} />
+    <path d="M44 36l8-12" stroke={K.honing} strokeWidth="8" {...S} /><circle cx="54" cy="16" r="8" fill="#c98f62" />
+    <path d="M46 14a8 8 0 0 1 16 0z" fill={K.lucht} />
+  </>,
+  koppenduel: () => <>
+    <path d="M10 84h76" stroke={K.wit} strokeWidth="4" {...S} />
+    <circle cx="28" cy="40" r="17" fill="#c98f62" /><path d="M11 40c0-20 34-22 34-2-8-6-20-8-34 2z" fill="#2a1d18" />
+    <circle cx="33" cy="42" r="2.5" fill={K.diep} />
+    <circle cx="70" cy="40" r="17" fill="#7a5a3a" /><circle cx="64" cy="38" r="5" fill={K.wit} /><circle cx="63" cy="38" r="2.5" fill={K.diep} />
+    <path d="M56 26l2-9 6 7M84 26l-2-9-6 7" fill="#7a5a3a" />
+    <circle cx="49" cy="70" r="10" fill={K.wit} /><circle cx="49" cy="70" r="4" fill={K.diep} />
+  </>,
+  ster:() => <path d="M48 10l11 23 25 3-18 17 5 25-23-12-23 12 5-25-18-17 25-3z" fill={K.honing} />,
 };
 
 export const ICOON_NAMEN = Object.keys(iconen);

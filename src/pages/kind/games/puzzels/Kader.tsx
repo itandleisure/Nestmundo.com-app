@@ -4,6 +4,7 @@ import { MAX_LEVEL } from "../../../../lib/ageBands";
 import type { RoundResult } from "../../../../lib/gameLevel";
 import { speak } from "../../../../lib/words";
 import { SpelKlaar, SpelKop, SpelUitleg } from "../../../../huisstijl/Spel";
+import type { Karakter } from "../../../../huisstijl/karakters";
 import "./puzzels.css";
 
 // Gedeelde omlijsting voor de denkpuzzels: titel, sterren voor het niveau, uitleg (voorgelezen voor
@@ -43,8 +44,9 @@ export function uitslag(fouten: number, tips: number): RoundResult {
 }
 
 // klaarTitel/rustig: voor spellen die je ook kunt verliezen (bordspellen tegen de vogels).
-export default function Kader({ lang, id, titel, lvl, uitleg, voorlezen, klaar, result, onNieuw, children, extra, klaarTitel, rustig }: {
-  lang: string; id: string; titel: string; lvl: number; uitleg: string; voorlezen: boolean; klaarTitel?: string; rustig?: boolean;
+// maatje: het familielid dat bij dit spel meejuicht (Spelletjes: Nesto legt uit, Lina juicht).
+export default function Kader({ lang, id, titel, lvl, uitleg, voorlezen, klaar, result, onNieuw, children, extra, klaarTitel, rustig, maatje }: {
+  lang: string; id: string; titel: string; lvl: number; uitleg: string; voorlezen: boolean; klaarTitel?: string; rustig?: boolean; maatje?: Karakter;
   klaar: boolean; result: RoundResult | null; onNieuw: () => void; children: ReactNode; extra?: ReactNode;
 }) {
   const sluit = useContext(PuzzelSluiten);
@@ -59,7 +61,7 @@ export default function Kader({ lang, id, titel, lvl, uitleg, voorlezen, klaar, 
       {children}
       {!klaar && extra}
       {klaar && (
-        <SpelKlaar titel={klaarTitel ?? tx(lang, KLAAR)} rustig={rustig} geluid={result === "up" && !rustig} sterren={{ aantal: lvl, van: MAX_LEVEL }}
+        <SpelKlaar titel={klaarTitel ?? tx(lang, KLAAR)} rustig={rustig} maatje={maatje} geluid={result === "up" && !rustig} sterren={{ aantal: lvl, van: MAX_LEVEL }}
           knoppen={<>
             <button className="opnieuw" onClick={onNieuw}>{tx(lang, NIEUW)}</button>
             {sluit && <button className="secondary" onClick={sluit}>{tx(lang, SLUITEN)}</button>}

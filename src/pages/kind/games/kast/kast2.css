@@ -187,3 +187,16 @@
 .hv-stand { width: min(96vw, 960px); gap: .6rem; flex-wrap: wrap; }
 .hv-stand .hv-groot { color: var(--nm-blad, #3aa66a); animation: nm-pop .4s var(--nm-veer) both; }
 .ac-doek.hv-doek { width: min(96vw, 960px); aspect-ratio: 16 / 10; height: auto; max-height: 74vh; margin: 0 auto 1rem; background: transparent; touch-action: none; }
+
+/* Pakket 8: Bellenschieter, Blokkenkist en Bessenketting (staand speelveld), Heuvelcrosser en Koppenduel (liggend) */
+.bs-stand { width: min(92vw, 520px); gap: .6rem; flex-wrap: wrap; }
+.ac-doek.bs-doek { width: min(92vw, 520px); aspect-ratio: 600 / 820; height: auto; max-height: 76vh; margin: 0 auto 1rem; background: transparent; touch-action: none; }
+.hc-saltos { text-align: center; font-weight: 800; font-size: 1.2rem; }
+.kd-keuze { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; margin: 1.2rem 0; }
+.kd-stand { justify-content: space-between; }
+.ac-doek.kd-doek { aspect-ratio: 960 / 560; margin-bottom: .4rem; }
+.kd-knoppen { display: flex; justify-content: space-between; width: min(96vw, 960px); margin: 0 auto 1rem; gap: 1rem; }
+.kd-knoppen > div { display: flex; gap: .7rem; }
+.kd-knoppen .ac-knop { min-width: 84px; min-height: 76px; touch-action: none; user-select: none; -webkit-user-select: none; }
+/* Liggende speelvelden (Hapvis, Heuvelcrosser, Koppenduel) mogen breder zijn dan de gewone 600px, anders steken ze rechts uit beeld */
+.pz-game:has(.hv-doek) { max-width: 980px; }

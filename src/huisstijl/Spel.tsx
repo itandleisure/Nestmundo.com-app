@@ -59,11 +59,12 @@ export function SpelUitleg({ children, voorlezen, stemming = "rustig" }: {
 // Bij een feestje juicht er ook iemand uit de Nestmundo-familie mee (steeds een ander).
 const JUICHERS: Karakter[] = ["mila", "teo", "lina", "kiko", "oma", "opa"];
 
-export function SpelKlaar({ titel, children, sterren, knoppen, geluid = false, compact = false, rustig = false }: {
+// maatje: een vast familielid dat bij dit spel hoort (bijvoorbeeld Lina bij de spelletjes) juicht dan altijd mee.
+export function SpelKlaar({ titel, children, sterren, knoppen, geluid = false, compact = false, rustig = false, maatje }: {
   titel: string; children?: ReactNode; sterren?: { aantal: number; van: number }; knoppen?: ReactNode;
-  geluid?: boolean; compact?: boolean; rustig?: boolean;
+  geluid?: boolean; compact?: boolean; rustig?: boolean; maatje?: Karakter;
 }) {
-  const [juicher] = useState(() => JUICHERS[Math.floor(Math.random() * JUICHERS.length)]);
+  const [juicher] = useState(() => maatje ?? JUICHERS[Math.floor(Math.random() * JUICHERS.length)]);
   return <div className={`spel-klaar ${compact ? "compact" : ""} ${rustig ? "rustig" : ""}`} role="status">
     {!rustig && <Confetti aantal={36} geluid={geluid} />}
     <div className="skl-nesto"><Nesto size={compact ? 72 : 96} stemming={rustig ? "rustig" : "blij"} />
