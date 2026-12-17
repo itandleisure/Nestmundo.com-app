@@ -15,6 +15,7 @@ import Rebus from "./Rebus";
 import Kruiswoord from "./Kruiswoord";
 import Tegenpolen from "./Tegenpolen";
 import Cijferleggen from "./Cijferleggen";
+import Speurneus from "./Speurneus";
 import { PuzzelSluiten, tx } from "./Kader";
 import Welkom from "../../../../huisstijl/Welkom";
 import VakTegel from "../../../../huisstijl/VakTegel";
@@ -40,13 +41,15 @@ const PUZZELS = [
   { id: "tegenpolen", emoji: "↔️", naam: vertaald("spel.puzzels.tegenpolen"), C: Tegenpolen },
   { id: "cijferleggen", emoji: "🔟", naam: vertaald("spel.puzzels.cijferleggen"), C: Cijferleggen },
   { id: "verschillen", emoji: "🔍", naam: vertaald("spel.puzzels.zoek-de-verschillen"), C: Verschillen },
+  // Logicapuzzel met aanwijzingen (soort: logigram). Kleuters in plaatjes en voorgelezen.
+  { id: "speurneus", emoji: "🕵️", naam: vertaald("spel.puzzels.speurneus"), C: Speurneus },
 ] as const;
 type PuzzelId = (typeof PUZZELS)[number]["id"];
 
 // Welke puzzels een kind ziet, hangt af van de leeftijdsgroep. Kleuters krijgen alleen puzzels zonder lezen.
 const PER_GROEP: Record<AgeLevel, readonly PuzzelId[] | "alles"> = {
-  "3-5": ["doolhof", "verbind", "verschillen", "tegenpolen", "zonmaan"],
-  "6-7": ["doolhof", "verbind", "verschillen", "tegenpolen", "sudoku", "woordzoeker", "zonmaan", "tentjes", "rebus"],
+  "3-5": ["doolhof", "verbind", "verschillen", "tegenpolen", "zonmaan", "speurneus"],
+  "6-7": ["doolhof", "verbind", "verschillen", "tegenpolen", "sudoku", "woordzoeker", "zonmaan", "tentjes", "rebus", "speurneus"],
   "8-9": "alles",
   "10-12": "alles",
 };

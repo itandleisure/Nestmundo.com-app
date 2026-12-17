@@ -496,6 +496,12 @@ const iconen: Record<string, () => React.ReactNode> = {
     <circle cx="78" cy="30" r="12" fill="none" stroke={K.terra} strokeWidth="4.5" strokeDasharray="5 4" />
     <circle cx="38" cy="76" r="10" fill={K.wit} stroke={K.navy} strokeWidth="5" /><path d="M45 83l8 8" stroke={K.navy} strokeWidth="6" {...S} />
   </>,
+  speurneus: () => <>
+    <rect x="10" y="14" width="50" height="62" rx="8" fill={K.wit} />
+    {[28, 42, 56].map((y, i) => <g key={y}><path d={`M18 ${y}h8`} stroke={i === 1 ? K.terra : K.blad} strokeWidth="4" {...S} /><path d={`M32 ${y}h20`} stroke={K.luchtLicht} strokeWidth="4" {...S} /></g>)}
+    <circle cx="60" cy="56" r="18" fill={K.luchtLicht} stroke={K.navy} strokeWidth="6" /><path d="M73 69l14 14" stroke={K.navy} strokeWidth="8" {...S} />
+    <path d="M52 50a9 9 0 0 1 7-6" stroke={K.wit} strokeWidth="4" fill="none" {...S} />
+  </>,
   klusjes: () => <>
     <path d="M62 10L44 52" stroke={K.terraDonker} strokeWidth="7" {...S} />
     <path d="M30 48l26 10-8 24c-1 3-4 4-7 3L18 76c-3-1-4-4-3-7z" fill={K.honing} />

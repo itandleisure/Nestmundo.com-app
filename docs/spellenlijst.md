@@ -37,7 +37,7 @@ Leeftijd: K = 3-5, B = 6-7, M = 8-9, G = 10-12
 | 25 | Toren van Hanoi | Nestjestoren | K-G | 🆕 |
 | 26 | Lucifer-puzzels | Takjespuzzel | M-G | ⬜ |
 | 27 | Getallenrij afmaken | Wat komt erna? | K-G | 🆕 |
-| 28 | Logigram | Wie woont waar? | M-G | ⬜ |
+| 28 | Logigram (bekend als logiquiz) | Speurneus (Lina geeft de aanwijzingen, Nesto de tips; kleuters in plaatjes met vinkje/kruis, voorgelezen) | K-G | 🆕 |
 | 29 | Jigsaw (legpuzzel) | Legpuzzel | K-G | 🆕 |
 | 30 | Spiegelpuzzel | Spiegeltje | B-G | ⬜ |
 

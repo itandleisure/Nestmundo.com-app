@@ -148,3 +148,63 @@
 .zm-cell.given { box-shadow: inset 0 0 0 4px rgba(29, 36, 48, .28); }
 .zm-cell.zon.given { background: #f5b700; }
 .zm-cell.maan.given { background: #14203f; box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .35); }
+/* Speurneus: logicapuzzel. Links de aanwijzingen van Lina, rechts (of eronder) wie wat heeft. Groot genoeg voor de tablet. */
+.pz-game:has(.sn-bord) { max-width: 980px; }
+.sn-bord { display: grid; grid-template-columns: minmax(230px, 1.5fr) 3fr; grid-template-areas: "lina tabel" "kaarten tabel" "nesto nesto" "tools tools"; gap: .4rem 1rem; align-items: start; }
+.sn-bord.klein { grid-template-columns: 1fr; grid-template-areas: "lina" "kaarten" "tabel" "nesto" "tools"; }
+.sn-bord > .pz-tools { grid-area: tools; }
+/* Grote puzzel (veel plaatjes per rij): aanwijzingen in twee kolommen boven de tabel */
+.sn-bord.breed { grid-template-columns: 1fr; grid-template-areas: "lina" "kaarten" "tabel" "nesto" "tools"; }
+.sn-bord.breed .sn-aanwijzingen { display: grid; grid-template-columns: 1fr 1fr; }
+.sn-lina { grid-area: lina; display: flex; align-items: center; gap: .5rem; font-size: 1.05rem; }
+.sn-aanwijzingen { grid-area: kaarten; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
+.sn-bord.klein .sn-aanwijzingen { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+.nest-sfeer .sn-kaart, .sn-kaart { width: 100%; display: flex; align-items: center; gap: .5rem; padding: .4rem .6rem; border-radius: 14px; border: 0;
+  background: #fff; color: #1f4e79; text-align: left; font-size: 1rem; font-weight: 600; line-height: 1.25; box-shadow: 0 3px 0 #1f4e7925; cursor: pointer; }
+.sn-bord.klein .sn-kaart { width: auto; padding: .5rem .8rem; }
+.sn-kaart.gebruikt { opacity: .5; }
+.sn-kaart.gebruikt .sn-zin { text-decoration: line-through; }
+.sn-plaatjes { display: inline-flex; align-items: center; gap: .2rem; flex: none; }
+.sn-zin { flex: 1; }
+.sn-luister { flex: none; font-size: .9rem; opacity: .6; }
+.sn-gezicht { display: inline-flex; width: 40px; height: 40px; overflow: hidden; border-radius: 50%; background: #e3effa; align-items: center; justify-content: center; }
+.sn-gezicht svg { width: 50px !important; height: 50px !important; margin-top: 4px; }
+.sn-teken { font-size: 1.4rem; width: 1.6rem; text-align: center; }
+.sn-teken.is { color: #3aa66a; } .sn-teken.niet { color: #c8643b; } .sn-teken.rel { color: #1f4e79; }
+.sn-plaatjes .sn-huisje, .sn-plaatjes .sn-emoji { width: 36px; height: 36px; font-size: 1.8rem; line-height: 36px; }
+.sn-bord.klein .sn-plaatjes .sn-huisje, .sn-bord.klein .sn-plaatjes .sn-emoji, .sn-bord.klein .sn-gezicht { width: 56px; height: 56px; font-size: 2.6rem; line-height: 56px; }
+.sn-bord.klein .sn-gezicht svg { width: 68px !important; height: 68px !important; margin-top: 6px; }
+.sn-tabel { grid-area: tabel; display: flex; flex-direction: column; gap: .4rem; background: #ffffffe6; border-radius: 18px; padding: .5rem; color: #1f4e79; }
+.sn-rij { display: flex; align-items: flex-end; gap: .6rem; padding: .2rem 0; border-bottom: 2px dashed #1f4e7918; }
+.sn-rij:last-child { border-bottom: 0; }
+.sn-wie { display: flex; flex-direction: column; align-items: center; width: 70px; flex: none; font-size: .8rem; font-weight: 700; text-align: center; }
+.sn-soort { display: flex; flex-direction: column; gap: .15rem; flex: 1; min-width: 0; }
+.sn-kop { font-size: .75rem; font-weight: 700; opacity: .7; }
+.sn-keuzes { display: flex; gap: 4px; flex-wrap: nowrap; }
+.nest-sfeer .sn-keuze, .sn-keuze { position: relative; width: 48px; height: 48px; padding: 2px; border-radius: 12px; border: 0; background: #f7f3ee; box-shadow: none;
+  display: flex; align-items: center; justify-content: center; font-size: 1.7rem; cursor: pointer; transition: transform .15s, opacity .15s; }
+.sn-bord.klein .sn-keuze { width: 74px; height: 74px; font-size: 2.6rem; }
+/* Vijf plaatjes per soort: kleiner, zodat ze op één rij passen */
+.sn-tabel.n5 .sn-keuze { width: 40px; height: 40px; font-size: 1.45rem; border-radius: 10px; }
+.sn-tabel.n5 .sn-wie { width: 58px; }
+.sn-keuze .sn-huisje { width: 100%; height: 100%; }
+.sn-keuze.kruis > :first-child { opacity: .3; }
+.sn-keuze.vink { background: #dff3e7; box-shadow: inset 0 0 0 3px #3aa66a; transform: scale(1.06); }
+.sn-keuze.fout { background: #fdecea; box-shadow: inset 0 0 0 3px #c8643b; animation: sn-schud .4s 2; }
+.sn-keuze.flits { animation: pz-flash .5s 3; }
+.sn-merk { position: absolute; right: -2px; top: -4px; font-style: normal; font-weight: 900; font-size: 1.1rem; }
+.sn-merk.kruis { color: #c8643b; } .sn-merk.vink { color: #3aa66a; }
+.sn-bord.klein .sn-merk { font-size: 1.6rem; }
+.sn-huisje { display: block; }
+.sn-nesto { grid-area: nesto; display: flex; align-items: center; gap: .5rem; background: #fff; color: #1f4e79; border-radius: 16px; padding: .4rem .8rem; font-weight: 600; box-shadow: 0 3px 0 #1f4e7925; }
+@keyframes sn-schud { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) { .sn-keuze.fout, .sn-keuze.flits { animation: none; } }
+/* Staand of telefoon: alles onder elkaar */
+@media (max-width: 900px) {
+  .sn-bord.breed .sn-aanwijzingen { grid-template-columns: 1fr; }
+  .sn-bord { grid-template-columns: 1fr; grid-template-areas: "lina" "kaarten" "tabel" "nesto" "tools"; }
+}
+@media (max-width: 600px) {
+  .sn-keuzes { flex-wrap: wrap; }
+  .sn-keuze, .nest-sfeer .sn-keuze { width: 40px; height: 40px; font-size: 1.4rem; }
+}
