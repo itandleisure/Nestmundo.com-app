@@ -3,12 +3,13 @@
 // van het gezin (het land waar jullie wonen en waar jullie heen gaan) en Europa.
 // Alle kaarten zitten in de app (werkt zonder internet). Alle teksten komen uit de taalpakketten.
 import type { AgeBand } from "../../../lib/ageBands";
-import { type BankVraag, kiesUitBank, maakOpties, schud, vanBank } from "./bank";
+import { type BankVraag, ES, kiesUitBank, maakOpties, NL, schud, vanBank, voorLanden } from "./bank";
 import type { Gebied, Kaart } from "./kaart";
 import { KAART_ES, KAART_EUROPA, KAART_NL, KAART_WERELD } from "./kaartdata";
 import { KAART_DE, KAART_GB } from "./kaartdata_de_gb";
 import type { VakVraag } from "./vakken";
-import { ui, uiv } from "../../../lib/taalpakket";
+import { huidigeLeesTaal, ui, uiv } from "../../../lib/taalpakket";
+import { standaardRoute } from "../../../lib/verhuisgids";
 
 const pak = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 const gebied = (k: Kaart, id: string) => k.gebieden.find((g) => g.id === id)!;
@@ -130,9 +131,9 @@ const HOOFDSTAD_EU: Record<string, string> = {
 
 // --- Kleuters: plaatjes en voorlezen ---
 const KLEUTER: BankVraag[] = [
-  [1, ui("ui.kind.vakken.topografie.welke_vlag_is_van_nederland"), ["🇳🇱", "🇪🇸", "🇩🇪"], ui("ui.kind.vakken.topografie.de_vlag_van_nederland_is")],
+  NL([1, ui("ui.kind.vakken.topografie.welke_vlag_is_van_nederland"), ["🇳🇱", "🇪🇸", "🇩🇪"], ui("ui.kind.vakken.topografie.de_vlag_van_nederland_is")]),
   [1, ui("ui.kind.vakken.topografie.welke_kleur_heeft_water_op"), ["🔵 " + ui("kleur.blauw"), "🔴 " + ui("kleur.rood"), "🟤 " + ui("kleur.bruin")], ui("ui.kind.vakken.topografie.op_een_kaart_is_water")],
-  [2, ui("ui.kind.vakken.topografie.welke_vlag_is_van_spanje"), ["🇪🇸", "🇳🇱", "🇧🇪"], ui("ui.kind.vakken.topografie.de_vlag_van_spanje_is")],
+  ES([2, ui("ui.kind.vakken.topografie.welke_vlag_is_van_spanje"), ["🇪🇸", "🇳🇱", "🇧🇪"], ui("ui.kind.vakken.topografie.de_vlag_van_spanje_is")]),
   [2, ui("ui.kind.vakken.topografie.hoe_ziet_de_aarde_eruit"), [ui("ui.kind.vakken.topografie.rond_als_een_bal"), ui("ui.kind.vakken.topografie.plat_als_een_vierkant"), ui("ui.kind.vakken.topografie.als_een_driehoek")], ui("ui.kind.vakken.topografie.de_aarde_is_rond_daarom")],
   [3, ui("ui.kind.vakken.topografie.wat_zie_je_als_je"), [ui("ui.kind.vakken.topografie.daken_van_huizen"), ui("ui.kind.vakken.topografie.deuren"), ui("ui.kind.vakken.topografie.ramen_van_opzij")], ui("ui.kind.vakken.topografie.van_bovenaf_zie_je_de")],
   [1, ui("ui.kind.vakken.topografie.wat_gebruik_je_als_je"), [ui("ui.kind.vakken.topografie.een_kaart"), ui("ui.kind.vakken.topografie.een_knuffel"), ui("ui.kind.vakken.topografie.een_banaan")], ui("ui.kind.vakken.topografie.op_een_kaart_zie_je")],
@@ -142,7 +143,7 @@ const KLEUTER: BankVraag[] = [
   [3, ui("ui.kind.vakken.topografie.welke_vlag_is_van_belgie"), ["🇧🇪", "🇳🇱", "🇪🇸"], ui("ui.kind.vakken.topografie.de_vlag_van_belgie_is")],
   [3, ui("ui.kind.vakken.topografie.wat_zie_je_op_de"), [ui("ui.kind.vakken.topografie.straten_en_huizen"), ui("ui.kind.vakken.topografie.giraffen"), ui("ui.kind.vakken.topografie.raketten")], ui("ui.kind.vakken.topografie.op_een_kaart_van_de")],
   [4, ui("ui.kind.vakken.topografie.waar_woon_je_op_de"), [ui("ui.kind.vakken.topografie.op_het_land"), ui("ui.kind.vakken.topografie.in_de_zee"), ui("ui.kind.vakken.topografie.in_de_wolken")], ui("ui.kind.vakken.topografie.mensen_wonen_op_het_land")],
-  [4, ui("ui.kind.vakken.topografie.hoe_kom_je_snel_naar"), ["✈️ vliegtuig", "🐢 schildpad", "🛷 slee"], ui("ui.kind.vakken.topografie.met_het_vliegtuig_vlieg_je")],
+  [4, ui("ui.kind.vakken.topografie.hoe_kom_je_snel_naar"), ["✈️ " + ui("ui.kind.vakken.topografie.antw.vliegtuig"), "🐢 " + ui("ui.kind.vakken.topografie.antw.schildpad"), "🛷 " + ui("ui.kind.vakken.topografie.antw.slee")], ui("ui.kind.vakken.topografie.met_het_vliegtuig_vlieg_je")],
   [5, ui("ui.kind.vakken.topografie.welke_vlag_is_van_duitsland"), ["🇩🇪", "🇧🇪", "🇳🇱"], ui("ui.kind.vakken.topografie.de_vlag_van_duitsland_is")],
   [5, ui("ui.kind.vakken.topografie.waar_is_het_het_koudst"), [ui("ui.kind.vakken.topografie.bij_de_noordpool"), ui("ui.kind.vakken.topografie.op_het_strand_in_spanje"), ui("ui.kind.vakken.topografie.bij_de_palmbomen")], ui("ui.kind.vakken.topografie.bij_de_noordpool_en_de")],
 ];
@@ -229,16 +230,30 @@ function gens(band: Exclude<AgeBand, "3-5">, landen: TopoLand[]): Gen[] {
 
 const sleutel = (v: VakVraag) => `${v.vraag}|${v.tik?.join() ?? ""}|${Object.keys(v.kleuren ?? {}).join()}|${v.punt?.naam ?? ""}|${v.opties[v.goed]?.tekst ?? ""}`;
 
-/** De landen voor Topografie: waar het gezin heen gaat en waar het vandaan komt. Zonder route: Nederland en Spanje. */
-export function topoLanden(route?: { van?: string | null; naar?: string | null } | null): TopoLand[] {
-  const l = [route?.naar, route?.van].filter((x): x is TopoLand => !!x && x in LANDEN);
-  return l.length ? [...new Set(l)] : ["NL", "ES"];
+// De taal waarin het kind leest hoort bij een land: wie in het Nederlands leest, kent Nederland.
+const TAAL_LAND: Record<string, TopoLand> = { nl: "NL", es: "ES", de: "DE", en: "GB" };
+
+/**
+ * De landen waar de lesstof over gaat (Topografie, en de vragen over één land bij de andere vakken).
+ * Altijd het land waar het gezin woont of heen gaat. Het land waar het gezin vandaan komt alleen als het kind
+ * ook in de taal van dat land leest: een kind dat in het Spaans of Engels leert, krijgt geen vragen over Drenthe.
+ * Zonder route op dit toestel: de standaardroute (die volgt het land van het gezin en de leestaal).
+ */
+export function inhoudLanden(route?: { van?: string | null; naar?: string | null } | null): TopoLand[] {
+  const r = route?.naar ? route : standaardRoute();
+  const isLand = (x?: string | null): x is TopoLand => !!x && x in LANDEN;
+  const taalLand = TAAL_LAND[huidigeLeesTaal()];
+  const l: TopoLand[] = [];
+  if (isLand(r.naar)) l.push(r.naar);
+  if (isLand(r.van) && r.van === taalLand) l.push(r.van);
+  if (!l.length && taalLand) l.push(taalLand);
+  return l.length ? [...new Set(l)] : ["ES"];
 }
 
-export function topografieRonde(band: AgeBand, niveau: number, n: number, landen: TopoLand[] = ["NL", "ES"]): VakVraag[] {
+export function topografieRonde(band: AgeBand, niveau: number, n: number, landen: TopoLand[] = inhoudLanden()): VakVraag[] {
   if (band === "3-5") {
     const kaart = schud(kleuter(niveau, landen));
-    const bank = kiesUitBank(KLEUTER, niveau, n, "nm-vak-topografie-3-5").map(vanBank);
+    const bank = kiesUitBank(voorLanden(KLEUTER, landen), niveau, n, "nm-vak-topografie-3-5").map(vanBank);
     return schud([...kaart.slice(0, Math.ceil(n / 2)), ...bank.slice(0, n - Math.min(kaart.length, Math.ceil(n / 2)))]);
   }
   const alle = gens(band, landen);

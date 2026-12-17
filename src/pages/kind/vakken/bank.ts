@@ -1,10 +1,22 @@
-// Vragenbank: een vraag is [niveau 1-5, vraag, antwoorden (het eerste is goed), uitleg, plaatje?].
+// Vragenbank: een vraag is [niveau 1-5, vraag, antwoorden (het eerste is goed), uitleg, plaatje?, land?].
 // Een antwoord dat met een plaatje begint ("🐄 koe") krijgt dat plaatje groot op de knop.
+// Een vraag over één land (hunebedden, de Alhambra) heeft dat land erbij: die vraag komt alleen bij gezinnen
+// voor wie dat land telt (zie inhoudLanden in topografie.ts). Vragen zonder land zijn voor iedereen.
 import type { AgeBand } from "../../../lib/ageBands";
 import type { Optie, VakVraag } from "./vakken";
 
-export type BankVraag = [number, string, string[], string, string?];
+export type InhoudLand = "NL" | "ES" | "DE" | "GB";
+export type BankVraag = [number, string, string[], string, (string | undefined)?, InhoudLand?];
 export type Bank = Record<AgeBand, BankVraag[]>;
+
+const metLand = (land: InhoudLand) => (q: BankVraag): BankVraag => [q[0], q[1], q[2], q[3], q[4], land];
+/** Een vraag die alleen over Nederland gaat. */
+export const NL = metLand("NL");
+/** Een vraag die alleen over Spanje gaat. */
+export const ES = metLand("ES");
+
+/** Alleen de vragen voor iedereen en over de landen van dit gezin. */
+export const voorLanden = (bank: BankVraag[], landen: readonly string[]) => bank.filter((q) => !q[5] || landen.includes(q[5]));
 
 export const schud = <T,>(a: T[]): T[] => {
   const b = [...a];

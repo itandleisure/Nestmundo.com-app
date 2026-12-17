@@ -24,7 +24,9 @@ export interface VakVraag {
   silhouet?: boolean;
 }
 
-export interface Leerlijn { groep: string; bouw: string; themas: string }
+// themas: wat er in de leerlijn zit. algemeen: dezelfde leerlijn zonder Nederlandse onderwerpen (hunebedden, VOC),
+// voor kinderen die niet over Nederland leren (zie inhoudLanden in topografie.ts).
+export interface Leerlijn { groep: string; bouw: string; themas: string; algemeen?: string }
 
 export interface Vak {
   id: VakId;
@@ -34,28 +36,34 @@ export interface Vak {
 }
 
 const G: Record<AgeBand, [string, string]> = {
-  "3-5": [ui("ui.kind.vakken.vakken.groep_1_2"), ui("ui.kind.vakken.vakken.onderbouw")],
-  "6-7": [ui("ui.kind.vakken.vakken.groep_3_4"), ui("ui.kind.vakken.vakken.onderbouw")],
-  "8-9": [ui("ui.kind.vakken.vakken.groep_5_6"), ui("ui.kind.vakken.vakken.middenbouw")],
-  "10-12": [ui("ui.kind.vakken.vakken.groep_7_8"), ui("ui.kind.vakken.vakken.bovenbouw")],
+  "3-5": [ui("ui.kind.vakken.vakken.schoolgroep.groep_1_2"), ui("ui.kind.vakken.vakken.onderbouw")],
+  "6-7": [ui("ui.kind.vakken.vakken.schoolgroep.groep_3_4"), ui("ui.kind.vakken.vakken.onderbouw")],
+  "8-9": [ui("ui.kind.vakken.vakken.schoolgroep.groep_5_6"), ui("ui.kind.vakken.vakken.middenbouw")],
+  "10-12": [ui("ui.kind.vakken.vakken.schoolgroep.groep_7_8"), ui("ui.kind.vakken.vakken.bovenbouw")],
 };
-const lijn = (t: Record<AgeBand, string>) =>
-  Object.fromEntries(Object.entries(t).map(([b, themas]) => [b, { groep: G[b as AgeBand][0], bouw: G[b as AgeBand][1], themas }])) as Record<AgeBand, Leerlijn>;
+const lijn = (t: Record<AgeBand, string | [string, string]>) =>
+  Object.fromEntries(Object.entries(t).map(([b, x]) => {
+    const [themas, algemeen] = Array.isArray(x) ? x : [x, undefined];
+    return [b, { groep: G[b as AgeBand][0], bouw: G[b as AgeBand][1], themas, algemeen }];
+  })) as Record<AgeBand, Leerlijn>;
+
+/** De onderwerpen van een leerlijn voor dit gezin: zonder Nederland in de lesstof de algemene versie. */
+export const themasVoor = (l: Leerlijn, landen: readonly string[]) => (!landen.includes("NL") && l.algemeen) || l.themas;
 
 export const VAKKEN: Vak[] = [
   {
     id: "aardrijkskunde", naam: ui("ui.kind.vakken.vakken.aardrijkskunde"), emoji: "🌍",
     leerlijn: lijn({
       "3-5": ui("ui.kind.vakken.vakken.weer_en_seizoenen_wat_trek"),
-      "6-7": ui("ui.kind.vakken.vakken.seizoenen_en_maanden_dijken_en"),
-      "8-9": ui("ui.kind.vakken.vakken.nederland_en_het_water_rivieren"),
+      "6-7": [ui("ui.kind.vakken.vakken.seizoenen_en_maanden_dijken_en"), ui("ui.kind.vakken.vakken.algemeen.aardrijkskunde_6_7")],
+      "8-9": [ui("ui.kind.vakken.vakken.nederland_en_het_water_rivieren"), ui("ui.kind.vakken.vakken.algemeen.aardrijkskunde_8_9")],
       "10-12": ui("ui.kind.vakken.vakken.de_wereld_klimaat_evenaar_vulkanen"),
     }),
   },
   {
     id: "topografie", naam: ui("ui.kind.vakken.vakken.topografie"), emoji: "🗺️",
     leerlijn: lijn({
-      "3-5": ui("ui.kind.vakken.vakken.land_en_water_op_de"),
+      "3-5": [ui("ui.kind.vakken.vakken.land_en_water_op_de"), ui("ui.kind.vakken.vakken.algemeen.topografie_3_5")],
       "6-7": ui("ui.kind.vakken.vakken.werelddelen_de_zee_de_bekendste"),
       "8-9": ui("ui.kind.vakken.vakken.alle_provincies_en_hun_hoofdsteden"),
       "10-12": ui("ui.kind.vakken.vakken.landen_en_hoofdsteden_van_europa"),
@@ -65,9 +73,9 @@ export const VAKKEN: Vak[] = [
     id: "geschiedenis", naam: ui("ui.kind.vakken.vakken.geschiedenis"), emoji: "🏰",
     leerlijn: lijn({
       "3-5": ui("ui.kind.vakken.vakken.vroeger_en_nu_opa_en"),
-      "6-7": ui("ui.kind.vakken.vakken.hunebedden_romeinen_ridders_vikingen_wil"),
-      "8-9": ui("ui.kind.vakken.vakken.tijdvakken_middeleeuwen_gouden_eeuw_en"),
-      "10-12": ui("ui.kind.vakken.vakken.wereldoorlogen_anne_frank_watersnood_dek"),
+      "6-7": [ui("ui.kind.vakken.vakken.hunebedden_romeinen_ridders_vikingen_wil"), ui("ui.kind.vakken.vakken.algemeen.geschiedenis_6_7")],
+      "8-9": [ui("ui.kind.vakken.vakken.tijdvakken_middeleeuwen_gouden_eeuw_en"), ui("ui.kind.vakken.vakken.algemeen.geschiedenis_8_9")],
+      "10-12": [ui("ui.kind.vakken.vakken.wereldoorlogen_anne_frank_watersnood_dek"), ui("ui.kind.vakken.vakken.algemeen.geschiedenis_10_12")],
     }),
   },
   {
