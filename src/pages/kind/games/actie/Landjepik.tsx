@@ -457,7 +457,15 @@ class Wereld {
     const ms = Math.min(130, Math.max(76, Math.min(W, H) * 0.22)), mx = W - ms - 10, my = 10;
     g.fillStyle = "rgba(16,32,90,.55)"; g.fillRect(mx - 4, my - 4, ms + 8, ms + 8);
     g.imageSmoothingEnabled = false; g.drawImage(this.mini, mx, my, ms, ms); g.imageSmoothingEnabled = true;
-    for (const p of this.spelers) if (p.levend) { g.fillStyle = p.mens ? "#fff" : "#1d2340"; g.beginPath(); g.arc(mx + (p.x / G) * ms, my + (p.y / G) * ms, p.mens ? 3.5 : 2.5, 0, 7); g.fill(); }
+    // Jezelf: een geel stipje met een donkere rand en een kloppende ring, zodat je jezelf meteen ziet.
+    for (const p of this.spelers) {
+      if (!p.levend) continue;
+      const kx = mx + (p.x / G) * ms, ky = my + (p.y / G) * ms;
+      if (!p.mens) { g.fillStyle = "#1d2340"; g.beginPath(); g.arc(kx, ky, 2.5, 0, 7); g.fill(); continue; }
+      const klop = (this.tijd * 1.5) % 1;
+      g.strokeStyle = `rgba(255,210,63,${1 - klop})`; g.lineWidth = 2; g.beginPath(); g.arc(kx, ky, 5 + klop * 7, 0, 7); g.stroke();
+      g.fillStyle = "#ffd23f"; g.strokeStyle = "#1d2340"; g.lineWidth = 2; g.beginPath(); g.arc(kx, ky, 5, 0, 7); g.fill(); g.stroke();
+    }
     // ranglijst linksboven
     const kleuter = this.band === "3-5";
     const lijst = [...this.spelers].sort((a, b) => b.cellen - a.cellen);
