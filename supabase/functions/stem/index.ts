@@ -20,19 +20,22 @@ const TAAL_ERBIJ = ["en", "de"]; // talen waarvoor we ElevenLabs de taal meegeve
 // Engels en Duits op 12-12-2026: elk figuur houdt ook in het Engels en Duits zijn eigen stem (Nesto: Daantje).
 // Elk ander figuur houdt in beide talen dezelfde stem, zodat je het figuur blijft herkennen: Mila en Teo
 // spreken Spaans met een Nederlandse klank (ze leren het nog), Lina spreekt Nederlands met een Spaanse klank.
-const NESTO = { nl: "5pgkLSuItdAOUCjok3EW", es: "SDVJaMLoJa7wc3s2sn7d", en: "5pgkLSuItdAOUCjok3EW", de: "5pgkLSuItdAOUCjok3EW" };
-const beide = (id: string) => ({ nl: id, es: id, en: id, de: id });
+// Engels sinds 17-12-2026: echte Engelse moedertaalstemmen (gekozen door Frans), zodat niemand Engels met een
+// Nederlandse of Spaanse klank spreekt. Nesto: Cozy Storyteller, Mila: Jessica, Teo: Valf, Lina: Ella, Oma: Nan,
+// Opa: Michael. Duits volgt na de keuze van Frans.
+const NESTO = { nl: "5pgkLSuItdAOUCjok3EW", es: "SDVJaMLoJa7wc3s2sn7d", en: "PLlb1XaXXh5kRitDNgCT", de: "5pgkLSuItdAOUCjok3EW" };
+const beide = (id: string, en = id) => ({ nl: id, es: id, en, de: id });
 const STEMMEN: Record<string, Record<string, string>> = {
   nesto: NESTO,
-  mila: beide("L8qZJEV989Y3D0xnaVCa"), // Mette
-  teo: beide("awkQxhhcMytABHFHH3TX"),  // Devin
-  lina: beide("lK0ONLTrmcFYJ2Of0rej"), // Candela
-  oma: beide("F6nGuJbivpy6qJE45XFS"),  // Johanna
+  mila: beide("L8qZJEV989Y3D0xnaVCa", "cgSgspJ2msm6clMCkdW9"), // Mette, Engels: Jessica
+  teo: beide("awkQxhhcMytABHFHH3TX", "loY1uopAz31XyhAEhNSa"),  // Devin, Engels: Valf
+  lina: beide("lK0ONLTrmcFYJ2Of0rej", "kC1WIuSSgwH2T8iOV4iJ"), // Candela, Engels: Ella
+  oma: beide("F6nGuJbivpy6qJE45XFS", "jVMsZEw3hfmEAe9OUUtS"),  // Johanna, Engels: Nan
   // Woordjes in de leertaal: een stem van die taal, zodat het kind de echte uitspraak hoort. Daantje las Engelse
   // woorden die ook Nederlands zijn ("water") met een Nederlandse uitspraak, ook met de taal erbij (17-12-2026).
   // Engels: Emily (Amerikaans, voor kinderen). Duits nog Daantje, tot er een Duitse stem gekozen is.
   woord: { ...NESTO, en: "d8WcCpplp8meHt10UhL8" },
-  opa: beide("4ClinlRko5CbUgYm5jsb"),  // Jeroen
+  opa: beide("4ClinlRko5CbUgYm5jsb", "PerZoH0r6nxBZXCoIPpv"),  // Jeroen, Engels: Michael
 };
 
 function dienst(extra: Record<string, string> = {}): Record<string, string> {
