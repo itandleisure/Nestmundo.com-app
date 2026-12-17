@@ -228,7 +228,11 @@
 .nk-rechts { display: flex; align-items: flex-end; gap: .4rem; z-index: 2; }
 .nk-maatje { display: block; margin-bottom: -18px; animation: nm-pop .5s var(--nm-veer) .35s both; }
 .nk-maatje .figuurtje { display: block; }
-@media (max-width: 600px) { .nk-maatje .figuurtje { width: 80px; height: 80px; } }
+@media (max-width: 600px) {
+  .nk-maatje .figuurtje { width: 80px; height: 80px; }
+  /* Op de telefoon is de ballon smal en vaak drie regels: kop iets hoger, zodat het maatje er niet overheen staat. */
+  .nest-kop:has(.nk-maatje) { height: 232px; }
+}
 .nest-met-maatje { display: inline-flex; align-items: flex-end; justify-content: center; }
 .nmm-maatje { margin-left: -18px; }
 .nest-met-maatje.blij .nmm-maatje { animation: skl-juich .7s ease-in-out 4 alternate; }
