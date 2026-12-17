@@ -95,6 +95,7 @@ export const VAK_STIJL: Record<string, { icoon: string; kleur: TegelKleur }> = {
   tegenpolen: { icoon: "tegenpolen", kleur: "perzik" },
   cijferleggen: { icoon: "cijferleggen", kleur: "terra" },
   verschillen: { icoon: "verschillen", kleur: "lucht" },
+  speurneus: { icoon: "speurneus", kleur: "honing" },
 };
 export const vakStijl = (id: string) => VAK_STIJL[id] ?? { icoon: "ster", kleur: "lucht" as TegelKleur };
 
