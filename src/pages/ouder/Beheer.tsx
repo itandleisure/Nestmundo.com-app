@@ -11,7 +11,7 @@ import { GezinTalen, PersoonTalen } from "../../components/Talen";
 import { GezinLand } from "../../components/LandKeuze";
 import { HOME_SECTIONS, LEARN_SUBJECTS } from "../../lib/sections";
 import Leerstof from "./Leerstof";
-import Channels from "./Channels";
+import ProfielFilmpjes from "../../components/ProfielFilmpjes";
 import Invite from "./Invite";
 import Device from "./Device";
 import Support from "./Support";
@@ -24,7 +24,6 @@ import { bandInfo, type AgeBand } from "../../lib/ageBands";
 
 const TABS = [
   { id: "profielen", icoon: "👤", label: ui("ui.ouder.beheer.profielen"), kleur: "#f7ebc8" },
-  { id: "filmpjes", icoon: "📺", label: ui("ui.ouder.beheer.filmpjes"), kleur: "#e8e0f0" },
   { id: "gezin", icoon: "👨‍👩‍👧", label: ui("ui.ouder.beheer.gezin"), kleur: "#e3ebdc" },
   { id: "tablet", icoon: "📱", label: ui("ui.ouder.beheer.tablet"), kleur: "#dcefe6" },
   { id: "abonnement", icoon: "⭐", label: ui("ui.ouder.beheer.abonnement"), kleur: "#fbe7a8" },
@@ -34,21 +33,24 @@ const TABS = [
 type Tab = (typeof TABS)[number]["id"];
 const TAB_KEY = "nestmundo.beheer.tab";
 // Vroegere knoppen Speeltijd en Leerstof zitten nu in het profiel van elk kind.
-const OUD: Record<string, Deel> = { speeltijd: "speeltijd", leerstof: "leren" };
+// Filmpjes ook: kanalen zet je nu per persoon aan in diens profiel.
+const OUD: Record<string, Deel> = { speeltijd: "speeltijd", leerstof: "leren", filmpjes: "filmpjes" };
 const rol = (r: string) => ui(`ui.ouder.beheer.rol_${r}`);
 
 // Onderdelen binnen een profiel. Kinderen: speeltijd, leren, spelletjes en profiel. Jijzelf: profiel, startscherm en leren.
-type Deel = "speeltijd" | "leren" | "spellen" | "profiel" | "startscherm";
+type Deel = "speeltijd" | "leren" | "spellen" | "filmpjes" | "profiel" | "startscherm";
 const KIND_DELEN: { id: Deel; icoon: string; label: string }[] = [
   { id: "speeltijd", icoon: "⏱️", label: ui("ui.ouder.beheer.speeltijd") },
   { id: "leren", icoon: "📚", label: ui("ui.ouder.beheer.deel_leren") },
   { id: "spellen", icoon: "🎮", label: ui("ui.ouder.beheer.deel_spellen") },
+  { id: "filmpjes", icoon: "📺", label: ui("ui.ouder.beheer.filmpjes") },
   { id: "profiel", icoon: "🙂", label: ui("ui.ouder.beheer.deel_profiel") },
 ];
 const MIJN_DELEN: { id: Deel; icoon: string; label: string }[] = [
   { id: "profiel", icoon: "🙂", label: ui("ui.ouder.beheer.deel_profiel") },
   { id: "startscherm", icoon: "🏠", label: ui("ui.ouder.beheer.deel_startscherm") },
   { id: "leren", icoon: "📚", label: ui("ui.ouder.beheer.deel_leren") },
+  { id: "filmpjes", icoon: "📺", label: ui("ui.ouder.beheer.filmpjes") },
 ];
 
 // Beheer voor ouders: knoppen bovenaan, één onderdeel tegelijk. De laatst gekozen knop wordt onthouden.
@@ -128,10 +130,12 @@ export default function Beheer() {
         </>}
         {deel === "startscherm" && <Vinkjes key={`h-${gekozen.id}`} member={gekozen} column="home_sections" items={HOME_SECTIONS} onSaved={saved}
           title={ui("ui.ouder.beheer.mijn_startscherm")} uitleg={ui("ui.ouder.beheer.welke_tegels_wil_je_zelf")} />}
+        {deel === "filmpjes" && <ProfielFilmpjes key={`f-${gekozen.id}`} member={gekozen} />}
         {deel === "leren" && <Vinkjes key={`l-${gekozen.id}`} member={gekozen} column="learn_subjects" items={LEARN_SUBJECTS} onSaved={saved}
           title={ui("ui.ouder.beheer.mijn_vakken_in_leren")} uitleg={ui("ui.ouder.beheer.welke_vakken_wil_je_zelf")} />}
       </> : <>
         {(deel === "speeltijd" || deel === "profiel") && <ChildSettings key={`${gekozen.id}-${deel}`} memberId={gekozen.id} embedded deel={deel} onChanged={saved} />}
+        {deel === "filmpjes" && <ProfielFilmpjes key={`f-${gekozen.id}`} member={gekozen} />}
         {(deel === "leren" || deel === "spellen") && <Leerstof key={`${gekozen.id}-${deel}`} kid={gekozen} deel={deel} onChanged={saved} />}
       </>}
     </>
@@ -154,7 +158,6 @@ export default function Beheer() {
         </nav>}
 
         {tab === "profielen" && (gekozen ? profiel : profielLijst)}
-        {tab === "filmpjes" && <Channels embedded />}
         {tab === "gezin" && <>
           {family && <GezinLand key={`land-${family.id}`} family={family} onSaved={saved} />}
           {family && <GezinTalen key={family.id} family={family} onSaved={saved} />}
