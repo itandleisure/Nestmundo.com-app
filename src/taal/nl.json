@@ -8381,10 +8381,10 @@
     "spel.bessenketting.zetten": "Nog {n} zetten",
     "spel.bessenketting.gewonnen": "Het mandje is vol! Alle bessen verzameld.",
     "spel.bessenketting.op": "De zetten zijn op. Bijna! Nog een keer?",
-    "spel.heuvelcrosser.uitleg-klein": "Help Lina over de heuvels naar de vlag! Houd rechts ingedrukt om te fietsen. Links is remmen.",
+    "spel.heuvelcrosser.uitleg-klein": "Help Lina over de bergen naar de vlag! Houd de groene knop ingedrukt om te fietsen. De oranje knop is de rem.",
     "spel.heuvelcrosser.uitleg": "Rijd met Lina naar de finishvlag. Houd rechts ingedrukt om te trappen en links om te remmen. In de lucht kantel je met rechts naar voren en met links naar achteren. Land op je wielen, anders val je om en begin je weer bij het laatste vlaggetje.",
-    "spel.heuvelcrosser.uitleg-salto": "Rijd met Lina naar de finishvlag. Houd rechts ingedrukt om te trappen en links om te remmen. In de lucht kantel je met rechts naar voren en met links naar achteren. Spring van de schansen en maak een salto voor een bonus! Land op je wielen, anders val je om en begin je weer bij het laatste vlaggetje.",
-    "spel.heuvelcrosser.start": "Houd rechts ingedrukt om te fietsen",
+    "spel.heuvelcrosser.uitleg-salto": "Fiets met Lina over de bergen naar de finishvlag. Houd de groene knop ingedrukt om te trappen, de oranje knop om te remmen. In de lucht draai je met groen voorover en met oranje achterover: zo kun je helemaal rond, een salto! Elke salto haalt 3 seconden van je tijd af. Land wel op je wielen, anders val je om en begin je weer bij het laatste vlaggetje.",
+    "spel.heuvelcrosser.start": "Houd de groene knop ingedrukt om te fietsen",
     "spel.heuvelcrosser.au": "Au! Opnieuw bij het vlaggetje",
     "spel.heuvelcrosser.salto": "Salto! ×{n}",
     "spel.heuvelcrosser.saltos": "Salto's: {n}",
@@ -8406,6 +8406,10 @@
     "spel.koppenduel.verloren": "De Uil won met {b} tegen {a}. Nog een keer?",
     "spel.bessenketting.demo-ketting": "Sleep over dezelfde kleur",
     "spel.bessenketting.demo-rondje": "Rondje = alle bessen van die kleur!",
-    "spel.bessenketting.voordoen": "Laat zien hoe het moet"
+    "spel.bessenketting.voordoen": "Laat zien hoe het moet",
+    "spel.heuvelcrosser.knop-rem": "Remmen · achterover",
+    "spel.heuvelcrosser.knop-gas": "Trappen · voorover",
+    "spel.heuvelcrosser.knop-rem-klein": "Rem",
+    "spel.heuvelcrosser.knop-gas-klein": "Fietsen"
   }
 }

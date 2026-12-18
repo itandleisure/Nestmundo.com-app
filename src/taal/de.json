@@ -8383,10 +8383,10 @@
     "spel.bessenketting.zetten": "Noch {n} Züge",
     "spel.bessenketting.gewonnen": "Der Korb ist voll! Alle Beeren gesammelt.",
     "spel.bessenketting.op": "Keine Züge mehr. Fast! Noch mal?",
-    "spel.heuvelcrosser.uitleg-klein": "Hilf Lina über die Hügel bis zur Fahne! Halte rechts gedrückt, um zu fahren. Links ist die Bremse.",
+    "spel.heuvelcrosser.uitleg-klein": "Hilf Lina über die Berge bis zur Fahne! Halte den grünen Knopf gedrückt, um zu fahren. Der orange Knopf ist die Bremse.",
     "spel.heuvelcrosser.uitleg": "Fahr mit Lina zur Zielfahne. Halte rechts gedrückt, um zu treten, und links, um zu bremsen. In der Luft kippst du mit rechts nach vorn und mit links nach hinten. Lande auf deinen Rädern, sonst fällst du um und startest wieder an der letzten Fahne.",
-    "spel.heuvelcrosser.uitleg-salto": "Fahr mit Lina zur Zielfahne. Halte rechts gedrückt, um zu treten, und links, um zu bremsen. In der Luft kippst du mit rechts nach vorn und mit links nach hinten. Spring von den Schanzen und mach einen Salto für einen Bonus! Lande auf deinen Rädern, sonst fällst du um und startest wieder an der letzten Fahne.",
-    "spel.heuvelcrosser.start": "Rechts gedrückt halten zum Fahren",
+    "spel.heuvelcrosser.uitleg-salto": "Fahr mit Lina über die Berge zur Zielfahne. Halte den grünen Knopf gedrückt, um zu treten, und den orangen, um zu bremsen. In der Luft drehst du dich mit Grün nach vorn und mit Orange nach hinten: einmal ganz herum ist ein Salto! Jeder Salto zieht 3 Sekunden von deiner Zeit ab. Lande aber auf deinen Rädern, sonst fällst du um und startest wieder an der letzten Fahne.",
+    "spel.heuvelcrosser.start": "Halte den grünen Knopf gedrückt, um zu fahren",
     "spel.heuvelcrosser.au": "Autsch! Zurück zur Fahne",
     "spel.heuvelcrosser.salto": "Salto! ×{n}",
     "spel.heuvelcrosser.saltos": "Saltos: {n}",
@@ -8408,6 +8408,10 @@
     "spel.koppenduel.verloren": "Die Eule hat {b} zu {a} gewonnen. Noch mal?",
     "spel.bessenketting.demo-ketting": "Zieh über die gleiche Farbe",
     "spel.bessenketting.demo-rondje": "Kreis = alle Beeren dieser Farbe!",
-    "spel.bessenketting.voordoen": "Zeig mir, wie es geht"
+    "spel.bessenketting.voordoen": "Zeig mir, wie es geht",
+    "spel.heuvelcrosser.knop-rem": "Bremsen · nach hinten",
+    "spel.heuvelcrosser.knop-gas": "Treten · nach vorn",
+    "spel.heuvelcrosser.knop-rem-klein": "Bremse",
+    "spel.heuvelcrosser.knop-gas-klein": "Fahren"
   }
 }

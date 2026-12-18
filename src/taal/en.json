@@ -8177,10 +8177,10 @@
     "spel.bessenketting.zetten": "{n} moves left",
     "spel.bessenketting.gewonnen": "The basket is full! All berries collected.",
     "spel.bessenketting.op": "No moves left. Almost! Again?",
-    "spel.heuvelcrosser.uitleg-klein": "Help Lina over the hills to the flag! Hold the right side to ride. The left side is the brake.",
+    "spel.heuvelcrosser.uitleg-klein": "Help Lina over the mountains to the flag! Hold the green button to ride. The orange button is the brake.",
     "spel.heuvelcrosser.uitleg": "Ride with Lina to the finish flag. Hold the right side to pedal and the left side to brake. In the air, right tilts you forward and left tilts you back. Land on your wheels, or you fall over and start again at the last flag.",
-    "spel.heuvelcrosser.uitleg-salto": "Ride with Lina to the finish flag. Hold the right side to pedal and the left side to brake. In the air, right tilts you forward and left tilts you back. Jump off the ramps and do a flip for a bonus! Land on your wheels, or you fall over and start again at the last flag.",
-    "spel.heuvelcrosser.start": "Hold the right side to ride",
+    "spel.heuvelcrosser.uitleg-salto": "Ride with Lina over the mountains to the finish flag. Hold the green button to pedal and the orange button to brake. In the air, green spins you forward and orange spins you back: go all the way round for a flip! Every flip takes 3 seconds off your time. But land on your wheels, or you fall over and start again at the last flag.",
+    "spel.heuvelcrosser.start": "Hold the green button to ride",
     "spel.heuvelcrosser.au": "Ouch! Back to the flag",
     "spel.heuvelcrosser.salto": "Flip! ×{n}",
     "spel.heuvelcrosser.saltos": "Flips: {n}",
@@ -8202,6 +8202,10 @@
     "spel.koppenduel.verloren": "The Owl won {b} to {a}. Again?",
     "spel.bessenketting.demo-ketting": "Drag over the same colour",
     "spel.bessenketting.demo-rondje": "Loop = all berries of that colour!",
-    "spel.bessenketting.voordoen": "Show me how"
+    "spel.bessenketting.voordoen": "Show me how",
+    "spel.heuvelcrosser.knop-rem": "Brake · lean back",
+    "spel.heuvelcrosser.knop-gas": "Pedal · lean forward",
+    "spel.heuvelcrosser.knop-rem-klein": "Brake",
+    "spel.heuvelcrosser.knop-gas-klein": "Ride"
   }
 }
