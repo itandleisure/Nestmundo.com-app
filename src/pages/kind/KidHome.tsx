@@ -7,6 +7,7 @@ import { useOnline } from "../../lib/online";
 import { fmtMin, usePlaytimeStatus } from "../../lib/playtime";
 import { flushPending } from "../../lib/leerWachtrij";
 import CoachlesBanner from "./CoachlesBanner";
+import StoppenKnop from "../../components/StoppenKnop";
 import Welkom from "../../huisstijl/Welkom";
 import { dagMaatje } from "../../huisstijl/Maatje";
 import VakTegel from "../../huisstijl/VakTegel";
@@ -61,6 +62,11 @@ export default function KidHome() {
   const { data: opaOma } = useOverzicht(opaWie, 8000);
   const belContacten = (opaOma?.contacten ?? []).filter((c) => c.bellen);
   const sec = status?.sections;
+  async function stoppen() {
+    if (preview) { stopPreview(); nav("/"); return; }
+    await supabase.auth.signOut();
+    nav("/kinderen");
+  }
   const off = (s: "learn" | "games" | "videos") => sec && (!sec[s]?.enabled || (s !== "learn" && (sec[s]?.remaining_seconds ?? 0) <= 0));
 
   return (
@@ -71,7 +77,11 @@ export default function KidHome() {
           ? uiv(status.max_earn_minutes - status.earned_minutes === 1 ? "ui.kind.kidhome.leer_nog_1_minuut_te_verdienen" : "ui.kind.kidhome.leer_nog_n_minuten_te_verdienen",
             { n: status.max_earn_minutes - status.earned_minutes }) : undefined}
         voorlezen={() => speak(uiv("ui.kind.kidhome.hoi_naam_wat_gaan_we_doen", { naam: member?.display_name ?? "" }), huidigeLeesTaal())}
-        rechts={<span className="clock" title={ui("ui.kind.kidhome.speeltijd_over_vandaag")}>⏰ {fmtMin(status?.remaining_seconds)}</span>} />
+        rechts={<span style={{ display: "inline-flex", alignItems: "center", gap: ".5rem", flexWrap: "wrap", justifyContent: "flex-end" }}>
+          <span className="clock" title={ui("ui.kind.kidhome.speeltijd_over_vandaag")}>⏰ {fmtMin(status?.remaining_seconds)}</span>
+          {/* Klein bovenin en even vasthouden: zo logt een kind niet per ongeluk uit. Bekijken als ouder: gewoon tikken. */}
+          <StoppenKnop meteen={preview} onStop={stoppen} />
+        </span>} />
       {!preview && <CoachlesBanner />}
       {!preview && <OpaOmaOpStart data={opaOma} wie={opaWie} onSpeeltijd={refresh} />}
       <div className="vaktegels groot">
@@ -88,9 +98,6 @@ export default function KidHome() {
         {gratis && <VakTegel nr={5} icoon="klusjes" kleur="honing" titel={ui("ui.kind.kidhome.klusjes")} slot={slot(ui("ui.kind.kidhome.klusjes"))} />}
       </div>
       {slotWat && <SlotMelding wat={slotWat} onSluit={() => setSlotWat(null)} />}
-      <p style={{ textAlign: "center", marginTop: "2rem" }}>
-        <button className="secondary" onClick={async () => { if (preview) { stopPreview(); nav("/"); return; } await supabase.auth.signOut(); nav("/kinderen"); }}>{ui("ui.kind.kidhome.stoppen")}</button>
-      </p>
     </div>
     </div>
   );

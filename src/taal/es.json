@@ -8374,6 +8374,7 @@
     "ui.kind.vakken.aardrijkskunde.k.vulkaan.a1": "volcán",
     "ui.kind.vakken.aardrijkskunde.k.vulkaan.a2": "montaña nevada",
     "ui.kind.vakken.aardrijkskunde.k.vulkaan.a3": "isla",
-    "ui.kind.vakken.aardrijkskunde.k.vulkaan.uitleg": "De un volcán a veces sale lava muy caliente."
+    "ui.kind.vakken.aardrijkskunde.k.vulkaan.uitleg": "De un volcán a veces sale lava muy caliente.",
+    "ui.comp.stoppenknop.houd_vast": "Mantén pulsado el botón para salir."
   }
 }
