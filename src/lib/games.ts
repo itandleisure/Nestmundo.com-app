@@ -5,7 +5,7 @@ import type { Member } from "./supabase";
 import type { AgeLevel } from "./ageLevel";
 import { ui } from "./taalpakket";
 
-export type SpelId = "paartjes" | "ballonnen" | "poetsen" | "vlieguit" | "kiezels" | "puzzels" | "pixels" | "salto" | "oogst" | "landjepik" | "feest" | "kleurenstapel"
+export type SpelId = "paartjes" | "ballonnen" | "poetsen" | "vlieguit" | "kiezels" | "puzzels" | "pixels" | "salto" | "oogst" | "landjepik" | "feest" | "kleurenstapel" | "eierpad"
   | "samen" | "zee" | "hokjes" | "wolkenwereld" | KastId;
 
 // De spellen die vroeger samen achter één tegel "Spellenkast" zaten. Nu heeft elk spel een eigen tegel
@@ -52,6 +52,8 @@ export const SPELLEN: { id: SpelId; emoji: string; naam: string; groepen: AgeLev
   { id: "feest", emoji: "🎉", naam: ui("ui.lib.games.feestspel"), groepen: ALLE_GROEPEN },
   // Kleurenstapel: kaartspel voor 2 tot 4 spelers, offline of online via de wachtruimte (src/pages/kind/games/viertal/).
   { id: "kleurenstapel", emoji: "🃏", naam: ui("ui.lib.games.kleurenstapel"), groepen: ALLE_GROEPEN },
+  // Eierpad: bordspel met dobbelsteen, gouden eitjes en minispelletjes voor 2 tot 4 spelers (ook via de wachtruimte).
+  { id: "eierpad", emoji: "🥚", naam: ui("ui.lib.games.eierpad"), groepen: ALLE_GROEPEN },
   // Spellen voor twee spelers: online met broertjes, zusjes en vriendjes (src/pages/kind/games/samen/).
   // Vier in het Nest en Drie op een Tak tegen de computer hebben een eigen tegel (hieronder); online in Samen spelen.
   { id: "samen", emoji: "🌍", naam: ui("ui.lib.games.samen_spelen"), groepen: ALLE_GROEPEN },

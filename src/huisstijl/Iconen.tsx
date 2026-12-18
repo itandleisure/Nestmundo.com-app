@@ -757,6 +757,12 @@ const iconen: Record<string, () => React.ReactNode> = {
     <rect x="50" y="26" width="34" height="50" rx="7" fill={K.blad} stroke={K.wit} strokeWidth="3" transform="rotate(22 67 70)" />
     <circle cx="70" cy="50" r="9" fill={K.wit} opacity=".5" transform="rotate(22 67 70)" />
   </>,
+  eierpad: () => <>
+    {[[14, 62], [30, 70], [48, 72], [66, 66], [80, 52], [76, 34]].map(([x, y], i) => <rect key={i} x={x - 8} y={y - 8} width="16" height="16" rx="4" fill={[K.lucht, K.terra, K.lucht, K.blad, K.lucht, K.honing][i]} stroke={K.wit} strokeWidth="2.5" />)}
+    <ellipse cx="44" cy="40" rx="15" ry="19" fill={K.honing} stroke={K.wit} strokeWidth="3" />
+    <ellipse cx="38" cy="33" rx="4" ry="7" fill={K.wit} opacity=".6" />
+    <rect x="62" y="10" width="22" height="22" rx="5" fill={K.wit} /><circle cx="68" cy="16" r="2.6" fill={K.navy} /><circle cx="78" cy="26" r="2.6" fill={K.navy} /><circle cx="73" cy="21" r="2.6" fill={K.navy} />
+  </>,
   wolkenwereld: () => <>
     <path d="M20 46a12 12 0 0 1 4-23 16 16 0 0 1 30-4 12 12 0 0 1 20 9 10 10 0 0 1-2 18z" fill={K.wit} />
     <path d="M14 62h30l-4 8H18z" fill={K.blad} /><path d="M18 70h22l-11 16z" fill={K.terraDonker} />

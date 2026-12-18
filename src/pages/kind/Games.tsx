@@ -18,7 +18,8 @@ import Oogstmeester from "./games/actie/Oogstmeester";
 import Landjepik from "./games/actie/Landjepik";
 import Feestspel from "./games/feest/Feestspel";
 import Kleurenstapel from "./games/viertal/Kleurenstapel";
-import ViertalOnline from "./games/viertal/Viertal";
+import Eierpad from "./games/viertal/Eierpad";
+import ViertalOnline, { VIERTAL_NAAM, VIERTAL_TEGEL } from "./games/viertal/Viertal";
 import { gastheerNaam, useViertalKamers } from "../../lib/viertal";
 import Wolkenwereld from "./games/wolkenwereld/Wolkenwereld";
 import { memberAgeLevel } from "../../lib/ageLevel";
@@ -170,8 +171,8 @@ export default function Games() {
         {uitnodiging && zichtbaar.includes("samen") && <button className="card sm-melding" onClick={() => setGame("samen")}>
           🎉 <Uitnodiging naam={tegenNaam(uitnodiging, homeLang(member, family))} spel={SAMEN_INFO[uitnodiging.spel].naam} />
         </button>}
-        {viertalUitnodiging && zichtbaar.includes("samen") && <button className="card sm-melding" onClick={() => { setViertalOnline(true); setGame("kleurenstapel"); }}>
-          🎉 <Uitnodiging naam={gastheerNaam(viertalUitnodiging, homeLang(member, family))} spel={ui("ui.lib.games.kleurenstapel")} />
+        {viertalUitnodiging && zichtbaar.includes("samen") && <button className="card sm-melding" onClick={() => { setViertalOnline(true); setGame(VIERTAL_TEGEL[viertalUitnodiging.spel] as SpelId); }}>
+          🎉 <Uitnodiging naam={gastheerNaam(viertalUitnodiging, homeLang(member, family))} spel={VIERTAL_NAAM[viertalUitnodiging.spel]?.() ?? ""} />
         </button>}
         {/* Eerst kiezen: online (met een vriendje of broertje/zusje, elk op een eigen tablet) of offline (alles wat zonder
             internet werkt, ook de spellen voor twee tegen Nesto of samen op één tablet). Zonder internet is online grijs,
@@ -197,7 +198,9 @@ export default function Games() {
               onClick={() => { setSamenStart(s); setGame("samen"); telSpelStart(member?.id, "samen"); }} />
           ))}
           {/* Met z'n drieën of vieren: één wachtruimte, wie er niet is wordt aangevuld door Nesto, Lina en Kiko. */}
-          <VakTegel nr={ONLINE.length + 1} {...vakStijl("kleurenstapel")} titel={ui("ui.lib.games.kleurenstapel")}
+          <VakTegel nr={ONLINE.length + 1} {...vakStijl("eierpad")} titel={ui("ui.lib.games.eierpad")}
+            onClick={() => { setViertalOnline(true); setGame("eierpad"); telSpelStart(member?.id, "eierpad"); }} />
+          <VakTegel nr={ONLINE.length + 2} {...vakStijl("kleurenstapel")} titel={ui("ui.lib.games.kleurenstapel")}
             onClick={() => { setViertalOnline(true); setGame("kleurenstapel"); telSpelStart(member?.id, "kleurenstapel"); }} />
         </div> : <div className="vaktegels">
           {SPELLEN.filter((sp) => zichtbaar.includes(sp.id) && sp.id !== "samen")
@@ -226,6 +229,10 @@ export default function Games() {
       {game === "kleurenstapel" && (viertalOnline && member?.role === "child" && !preview
         ? <ViertalOnline memberId={member?.id} band={memberAgeLevel(member)} taal={homeLang(member, family)} spel="kaart" onSluit={() => setGame(null)} />
         : <Kleurenstapel memberId={member?.id} band={memberAgeLevel(member)} naam={member?.display_name ?? undefined}
+          onOnline={online && member?.role === "child" && !preview && zichtbaar.includes("samen") ? () => setViertalOnline(true) : undefined} />)}
+      {game === "eierpad" && (viertalOnline && member?.role === "child" && !preview
+        ? <ViertalOnline memberId={member?.id} band={memberAgeLevel(member)} taal={homeLang(member, family)} spel="pad" onSluit={() => setGame(null)} />
+        : <Eierpad memberId={member?.id} band={memberAgeLevel(member)} naam={member?.display_name ?? undefined}
           onOnline={online && member?.role === "child" && !preview && zichtbaar.includes("samen") ? () => setViertalOnline(true) : undefined} />)}
       {game === "samen" && <SamenSpelen memberId={member?.id} band={memberAgeLevel(member)} taal={homeLang(member, family)}
         preview={preview || member?.role !== "child"} startSpel={samenStart} onSluit={() => { setGame(null); setSamenStart(undefined); }} />}

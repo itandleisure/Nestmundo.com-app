@@ -7,9 +7,10 @@ import { useSession } from "../../../../lib/session";
 import { homeLang } from "../../../../lib/lang";
 import { memberAgeLevel, type AgeLevel } from "../../../../lib/ageLevel";
 import { ui } from "../../../../lib/taalpakket";
-import { viertalActie } from "../../../../lib/viertal";
+import { viertalActie, type ViertalSpelId } from "../../../../lib/viertal";
+import { VIERTAL_SPELLEN } from "../../../../../supabase/functions/_shared/viertal/index.ts";
 import { SpelKop, SpelUitleg } from "../../../../huisstijl/Spel";
-import { Kamer } from "./Viertal";
+import { Kamer, VIERTAL_NAAM, VIERTAL_TEGEL } from "./Viertal";
 import "../feest/feest.css";
 import "./viertal.css";
 
@@ -38,6 +39,7 @@ const GROEPEN: AgeLevel[] = ["3-5", "6-7", "8-9", "10-12"];
 export function SamenOpTv() {
   const { member, family } = useSession();
   const [groep, setGroep] = useState<AgeLevel>("6-7");
+  const [spel, setSpel] = useState<ViertalSpelId>("pad");
   const [aanvullen, setAanvullen] = useState(true);
   const [open, setOpen] = useState<string | null>(null);
   const [fout, setFout] = useState("");
@@ -45,17 +47,17 @@ export function SamenOpTv() {
   async function begin(vorige?: string) {
     setFout("");
     try {
-      const a = await viertalActie({ actie: "nieuw", ik: member!.id, spel: "kaart", gasten: [], groep, aanvullen, vorige });
+      const a = await viertalActie({ actie: "nieuw", ik: member!.id, spel, gasten: [], groep, aanvullen, vorige });
       setOpen(a.kamer.id);
     } catch (e) { setFout((e as Error).message); }
   }
   if (open) return <div className="wrap"><Kamer kamerId={open} memberId={member.id} taal={homeLang(member, family)}
     onTerug={() => setOpen(null)} onNogEens={() => begin(open)} /></div>;
   return <div className="wrap fe-menu">
-    <SpelKop id="kleurenstapel" titel={ui("ui.kind.games.viertal.tv.titel")} links={<Link className="nest-terug sm-terug" to="/">←</Link>} />
+    <SpelKop id={VIERTAL_TEGEL[spel]} titel={ui("ui.kind.games.viertal.tv.titel")} links={<Link className="nest-terug sm-terug" to="/">←</Link>} />
     <SpelUitleg>{ui("ui.kind.games.viertal.tv.ouder_uitleg")}</SpelUitleg>
     <h3>{ui("ui.kind.games.viertal.tv.welk_spel")}</h3>
-    <div className="fe-kies"><button className="fe-chip klein aan" aria-pressed>{ui("ui.lib.games.kleurenstapel")}</button></div>
+    <div className="fe-kies">{VIERTAL_SPELLEN.map((s) => <button key={s} className={`fe-chip klein ${spel === s ? "aan" : ""}`} aria-pressed={spel === s} onClick={() => setSpel(s)}>{VIERTAL_NAAM[s]()}</button>)}</div>
     <h3>{ui("ui.kind.games.viertal.tv.jongste")}</h3>
     <div className="fe-kies">{GROEPEN.map((g) => <button key={g} className={`fe-chip klein ${groep === g ? "aan" : ""}`} aria-pressed={groep === g} onClick={() => setGroep(g)}>{g}</button>)}</div>
     <label className="fe-vink"><input type="checkbox" checked={aanvullen} onChange={(e) => setAanvullen(e.target.checked)} />
