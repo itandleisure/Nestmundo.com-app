@@ -8240,6 +8240,10 @@
     "ui.comp.ouderoptablet.inloggen_lukt_niet": "Ahora no se puede entrar. Comprueba que la tableta tiene internet e inténtalo de nuevo.",
     "ui.comp.ouderoptablet.vanzelf_uitloggen": "En esta tableta infantil se cierra tu sesión sola tras {n} minutos sin actividad.",
     "ui.comp.ouderoptablet.andere_ouder": "Otro padre o madre",
-    "ui.comp.ouderoptablet.met_wachtwoord": "Entrar con correo y contraseña"
+    "ui.comp.ouderoptablet.met_wachtwoord": "Entrar con correo y contraseña",
+    "ui.terugnaarapp.kop": "Vuelve a la app",
+    "ui.terugnaarapp.uitleg": "Todavía estás en el navegador. Toca el botón para seguir en la app de Nestmundo.",
+    "ui.terugnaarapp.open_de_app": "Abrir la app de Nestmundo",
+    "ui.terugnaarapp.verder_op_website": "O sigue en la web"
   }
 }

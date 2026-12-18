@@ -1,5 +1,7 @@
 package com.nestmundo.app;
 
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
 import com.getcapacitor.BridgeActivity;
@@ -14,6 +16,30 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(DoorverwijzingPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        openTerugLink(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        openTerugLink(intent);
+    }
+
+    /**
+     * Terug uit de browser na betalen (Stripe): nestmundo://open?naar=/abonnement?betaald=1
+     * Alleen een pad binnen Nestmundo zelf, nooit een ander adres.
+     */
+    private void openTerugLink(Intent intent) {
+        if (intent == null || !Intent.ACTION_VIEW.equals(intent.getAction())) return;
+        Uri data = intent.getData();
+        if (data == null || !"nestmundo".equals(data.getScheme()) || !"open".equals(data.getHost())) return;
+        String naar = data.getQueryParameter("naar");
+        if (naar == null || !naar.startsWith("/") || naar.startsWith("//") || naar.contains("\\")) return;
+        if (getBridge() == null || getBridge().getWebView() == null) return;
+        final String url = getBridge().getLocalUrl() + naar;
+        getBridge().getWebView().post(() -> getBridge().getWebView().loadUrl(url));
+        // Niet nog een keer openen als Android de activity later opnieuw maakt.
+        intent.setData(null);
     }
 
     @Override
