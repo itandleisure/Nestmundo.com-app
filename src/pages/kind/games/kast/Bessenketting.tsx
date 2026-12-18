@@ -32,7 +32,7 @@ export default function Bessenketting({ lang = "nl", band = "8-9", startLevel = 
   const [stand, setStand] = useState({ nog: c.doel, zetten: c.zetten, klaar: false, gewonnen: false });
   const w = useRef({
     veld: [] as { k: number; y: number }[][], ketting: [] as [number, number][], rond: false, vinger: false,
-    nog: [] as number[], zetten: 0, uit: false, begon: false, plops: [] as { x: number; y: number; k: number; t: number }[], sc: 1, ox: 0, oy: 0, tijd: 0,
+    nog: [] as number[], zetten: 0, uit: false, begon: false, demo: 0, plops: [] as { x: number; y: number; k: number; t: number }[], sc: 1, ox: 0, oy: 0, tijd: 0,
   });
   const CEL = Math.floor((B - 40) / c.n), VX = (B - CEL * c.n) / 2, VY = 150;
   const nieuw = () => Math.floor(Math.random() * c.kleuren);
@@ -40,7 +40,7 @@ export default function Bessenketting({ lang = "nl", band = "8-9", startLevel = 
   useEffect(() => {
     const s = w.current;
     s.veld = Array.from({ length: c.n }, (_, q) => Array.from({ length: c.n }, (_, r) => ({ k: nieuw(), y: r - c.n - q * 0.3 })));
-    Object.assign(s, { ketting: [], rond: false, vinger: false, nog: [...c.doel], zetten: c.zetten, uit: false, begon: false, plops: [] });
+    Object.assign(s, { ketting: [], rond: false, vinger: false, nog: [...c.doel], zetten: c.zetten, uit: false, begon: false, demo: 0, plops: [] });
     setStand({ nog: [...c.doel], zetten: c.zetten, klaar: false, gewonnen: false });
   }, [ronde.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -59,6 +59,7 @@ export default function Bessenketting({ lang = "nl", band = "8-9", startLevel = 
   function neer(x: number, y: number) {
     const s = w.current; if (s.uit) return;
     const cel = celOnder(x, y); if (!cel) return;
+    s.demo = -1; // het kind gaat zelf spelen: het voordoen stopt
     s.vinger = true; s.ketting = [cel]; s.rond = false;
     if (!s.begon) { s.begon = true; ronde.begin(); }
     geluid.tik();
@@ -149,6 +150,7 @@ export default function Bessenketting({ lang = "nl", band = "8-9", startLevel = 
       ctx.globalAlpha = 1 - p.t / 0.45; ctx.strokeStyle = BES[p.k]; ctx.lineWidth = 5;
       ctx.beginPath(); ctx.arc(p.x, p.y, CEL * (0.3 + p.t), 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
     });
+    if (s.demo >= 0 && !s.uit) { s.demo += dt; voordoen(ctx, s.demo, c.rondje, g >= 2, lang); }
     ctx.restore();
   }
 
@@ -161,8 +163,62 @@ export default function Bessenketting({ lang = "nl", band = "8-9", startLevel = 
       {c.zetten > 0 && <div className="bf-stand bs-stand"><span>👆 {tx(lang, vertaaldMet("spel.bessenketting.zetten", { n: stand.zetten }))}</span></div>}
       {!stand.klaar && <SpelDoek className="bs-doek" label={tx(lang, vertaald("spel.bessenketting.titel"))} stap={stap}
         onDown={neer} onMove={beweeg} onUp={los} />}
+      {!stand.klaar && <p className="bk-voordoen"><button className="secondary" onClick={() => { w.current.demo = 0; }}>
+        👆 {tx(lang, vertaald("spel.bessenketting.voordoen"))}</button></p>}
     </Kader>
   );
+}
+
+// Voordoen: over het speelveld ligt een klein voorbeeldveldje. Een vinger trekt een ketting langs drie rode bessen
+// (die gaan in het mandje). Vanaf 6 jaar tekent de vinger daarna een rondje langs vier blauwe bessen: dan gaan alle
+// blauwe bessen mee, ook die verderop. Het herhaalt zich tot het kind zelf het veld aanraakt.
+const VB = [[0, 0, 0, 1], [2, 1, 1, 3], [3, 1, 1, 2]]; // [rij][kolom] -> kleur
+function voordoen(ctx: CanvasRenderingContext2D, t0: number, rondje: boolean, donker: boolean, lang: string) {
+  const C = 96, X = B / 2 - 2 * C, Y = 250;
+  const duur = rondje ? 8 : 3.6, t = t0 % duur, rondjeFase = t >= 3.6;
+  const ft = rondjeFase ? t - 3.6 : t;
+  const pad: [number, number][] = rondjeFase ? [[1, 1], [2, 1], [2, 2], [1, 2], [1, 1]] : [[0, 0], [1, 0], [2, 0]];
+  const kleur = rondjeFase ? 1 : 0;
+  const tekenTijd = rondjeFase ? 2.6 : 2, plopNa = tekenTijd + 0.3;
+  const midden = ([q, r]: [number, number]) => ({ x: X + (q + 0.5) * C, y: Y + (r + 0.5) * C });
+  // waar is de vinger nu langs het pad?
+  const f = Math.min(1, Math.max(0, (ft - 0.3) / (tekenTijd - 0.3))) * (pad.length - 1);
+  const i = Math.min(pad.length - 2, Math.floor(f)), a = midden(pad[i]), b = midden(pad[i + 1]), d = f - i;
+  const vinger = { x: a.x + (b.x - a.x) * d, y: a.y + (b.y - a.y) * d };
+  // achtergrond
+  ctx.fillStyle = donker ? "#163a2cfa" : "#fffffffa";
+  ctx.beginPath(); ctx.roundRect(X - 30, Y - 90, 4 * C + 60, 3 * C + 120, 28); ctx.fill();
+  ctx.fillStyle = donker ? "#fff" : "#163a5b"; ctx.font = "800 26px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(tx(lang, vertaald(rondjeFase ? "spel.bessenketting.demo-rondje" : "spel.bessenketting.demo-ketting")), B / 2, Y - 45, 4 * C + 40);
+  const weg = (q: number, r: number) => ft > plopNa && VB[r][q] === kleur && (rondjeFase || pad.some(([pq, pr]) => pq === q && pr === r));
+  // de lijn van de ketting
+  if (ft > 0.3 && ft < plopNa) {
+    ctx.strokeStyle = BES[kleur]; ctx.lineWidth = C * 0.18; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.beginPath(); ctx.moveTo(midden(pad[0]).x, midden(pad[0]).y);
+    for (let j = 1; j <= i; j++) ctx.lineTo(midden(pad[j]).x, midden(pad[j]).y);
+    ctx.lineTo(vinger.x, vinger.y); ctx.stroke();
+  }
+  for (let r = 0; r < 3; r++) for (let q = 0; q < 4; q++) {
+    const m = midden([q, r]);
+    if (weg(q, r)) {
+      const p = ft - plopNa;
+      if (p < 0.45) { ctx.globalAlpha = 1 - p / 0.45; ctx.strokeStyle = BES[VB[r][q]]; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(m.x, m.y, C * (0.3 + p), 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
+      continue;
+    }
+    // bij het rondje knipperen alle bessen van die kleur, ook die buiten het rondje
+    const knip = rondjeFase && ft > tekenTijd - 0.2 && VB[r][q] === kleur ? 1 + Math.sin(t0 * 14) * 0.1 : 1;
+    bes(ctx, m.x, m.y, C * 0.3 * knip, BES[VB[r][q]]);
+  }
+  // de vinger
+  if (ft < plopNa + 0.2) {
+    const druk = ft > 0.3 && ft < tekenTijd ? 1 : 0;
+    ctx.save(); ctx.translate(vinger.x + 6, vinger.y + 10); ctx.rotate(-0.35);
+    ctx.fillStyle = "#00000022"; ctx.beginPath(); ctx.ellipse(-6, 4, 16, 8, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#f1c9a5"; ctx.strokeStyle = "#a85f3c"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(-10, -6 + (1 - druk) * -10, 20, 54, 10); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(-22, 30 + (1 - druk) * -10, 46, 44, 16); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
 }
 
 // Een besje met een steeltje en een glimlichtje.

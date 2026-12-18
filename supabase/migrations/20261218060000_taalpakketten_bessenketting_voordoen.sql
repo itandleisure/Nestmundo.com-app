@@ -1,0 +1,6 @@
+-- Bessenketting: teksten voor het voordoen (een vinger trekt een ketting en een rondje).
+-- Teksten die al in de database staan blijven staan.
+update public.taalpakketten set teksten = '{"spel.bessenketting.demo-ketting": "Sleep over dezelfde kleur", "spel.bessenketting.demo-rondje": "Rondje = alle bessen van die kleur!", "spel.bessenketting.voordoen": "Laat zien hoe het moet"}'::jsonb || teksten where taal = 'nl';
+update public.taalpakketten set teksten = '{"spel.bessenketting.demo-ketting": "Drag over the same colour", "spel.bessenketting.demo-rondje": "Loop = all berries of that colour!", "spel.bessenketting.voordoen": "Show me how"}'::jsonb || teksten where taal = 'en';
+update public.taalpakketten set teksten = '{"spel.bessenketting.demo-ketting": "Arrastra por el mismo color", "spel.bessenketting.demo-rondje": "¡Círculo = todas las bayas de ese color!", "spel.bessenketting.voordoen": "Enséñame cómo se juega"}'::jsonb || teksten where taal = 'es';
+update public.taalpakketten set teksten = '{"spel.bessenketting.demo-ketting": "Zieh über die gleiche Farbe", "spel.bessenketting.demo-rondje": "Kreis = alle Beeren dieser Farbe!", "spel.bessenketting.voordoen": "Zeig mir, wie es geht"}'::jsonb || teksten where taal = 'de';
