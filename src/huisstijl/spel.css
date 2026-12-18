@@ -144,3 +144,18 @@
 .spel-uitleg.dicht .su-ballon > span:first-child { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .su-pijl { flex: none; font-size: 1.2rem; color: var(--nm-lucht); }
 @media (max-width: 600px) { .su-ballon { font-size: .92rem; line-height: 1.3; } .spel-uitleg .spel-luid { width: 24px; height: 24px; } }
+
+/* Telefoon liggend: weinig hoogte. Kop, uitleg en de balk bovenaan compacter, zodat het speelveld in beeld past. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .kid .wrap:has(.spel-kop) { padding-top: .25rem; }
+  .spel-balk { margin: 0 0 .3rem !important; }
+  .spel-kop { margin: 0 0 .3rem; gap: .5rem; }
+  .spel-kop h1 { font-size: 1.2rem; }
+  .sk-badge { width: 40px; height: 40px; }
+  .sk-badge .vak-icoon { width: 26px; height: 26px; padding: 3px; }
+  .spel-sterren svg { width: 16px; height: 16px; }
+  .spel-uitleg { margin-bottom: .3rem; }
+  .spel-uitleg .pip, .spel-uitleg > svg { width: 36px; height: 36px; }
+  .su-ballon { padding: .3rem .8rem; font-size: .88rem; line-height: 1.25; margin-bottom: 4px; }
+  .spel-uitleg.dicht .su-ballon > span:first-child { -webkit-line-clamp: 1; }
+}
