@@ -8438,6 +8438,10 @@
     "ui.comp.ouderoptablet.inloggen_lukt_niet": "Inloggen lukt nu niet. Controleer of de tablet internet heeft en probeer het opnieuw.",
     "ui.comp.ouderoptablet.vanzelf_uitloggen": "Op deze kindertablet word je na {n} minuten niets doen vanzelf uitgelogd.",
     "ui.comp.ouderoptablet.andere_ouder": "Andere ouder",
-    "ui.comp.ouderoptablet.met_wachtwoord": "Inloggen met e-mail en wachtwoord"
+    "ui.comp.ouderoptablet.met_wachtwoord": "Inloggen met e-mail en wachtwoord",
+    "ui.terugnaarapp.kop": "Terug naar de app",
+    "ui.terugnaarapp.uitleg": "Je bent nog in de browser. Tik op de knop om verder te gaan in de Nestmundo-app.",
+    "ui.terugnaarapp.open_de_app": "Open de Nestmundo-app",
+    "ui.terugnaarapp.verder_op_website": "Of ga verder op de website"
   }
 }

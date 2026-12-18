@@ -16,14 +16,10 @@
 // Optioneel: ABONNEMENT_PROEFDAGEN (standaard 14), FOUNDER_PLEKKEN (standaard 250).
 import { corsHeaders, json } from "../_shared/cors.ts";
 import { stripe } from "../_shared/stripe.ts";
+import { terugNaar } from "../_shared/terug.ts";
 import { gebruikerId, rpcAlsGebruiker } from "../_shared/db.ts";
 import { koppeling, stripeKortingsbon } from "../_shared/aanbreng.ts";
 
-const ALLOWED = (Deno.env.get("ALLOWED_ORIGINS") ?? "https://app.nestmundo.com,https://admin.nestmundo.com,http://localhost:5173").split(",");
-const app = (req: Request) => {
-  const o = req.headers.get("origin") ?? "";
-  return ALLOWED.includes(o) && !o.includes("admin.") ? o : ALLOWED[0];
-};
 const PROEFDAGEN = Number(Deno.env.get("ABONNEMENT_PROEFDAGEN") ?? "14");
 const FOUNDER_PLEKKEN = Number(Deno.env.get("FOUNDER_PLEKKEN") ?? "250");
 const SUPA = Deno.env.get("SUPABASE_URL")!;
@@ -154,7 +150,7 @@ Deno.serve(async (req) => {
         const kp = plan === "jaar" && !st.ooit ? await koppeling(gezin).catch(() => null) : null;
         const korting = kp?.korting && kp.korting_centen > 0 ? await stripeKortingsbon(kp.korting_centen) : null;
         if (kp) meta.aanbreng_code = kp.code;
-        const terug = `${app(req)}/abonnement`;
+        // In de app komt de ouder via /terug-naar-app weer in de app (zie _shared/terug.ts).
         const s = await stripe<{ url: string }>("checkout/sessions", {
           mode: "subscription",
           customer: k,
@@ -167,8 +163,8 @@ Deno.serve(async (req) => {
           locale: ["nl", "en", "es", "de"].includes(body.taal ?? "") ? body.taal : "auto",
           metadata: meta,
           subscription_data: { metadata: meta, ...(PROEFDAGEN > 0 && !st.ooit ? { trial_period_days: PROEFDAGEN } : {}) },
-          success_url: `${terug}?betaald=1`,
-          cancel_url: terug,
+          success_url: terugNaar(req, "/abonnement?betaald=1"),
+          cancel_url: terugNaar(req, "/abonnement"),
         });
         return json(req, { url: s.url });
       }
@@ -176,7 +172,7 @@ Deno.serve(async (req) => {
         const gezin = await ouderVan(req, body.family_id);
         const k = await klant(gezin, false);
         if (!k) return json(req, { error: "geen_klant" }, 404);
-        const s = await stripe<{ url: string }>("billing_portal/sessions", { customer: k, return_url: `${app(req)}/abonnement` });
+        const s = await stripe<{ url: string }>("billing_portal/sessions", { customer: k, return_url: terugNaar(req, "/abonnement") });
         return json(req, { url: s.url });
       }
       case "klaarzetten": {

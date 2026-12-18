@@ -8440,6 +8440,10 @@
     "ui.comp.ouderoptablet.inloggen_lukt_niet": "Anmelden klappt gerade nicht. Prüfe, ob das Tablet Internet hat, und versuche es noch einmal.",
     "ui.comp.ouderoptablet.vanzelf_uitloggen": "Auf diesem Kindertablet wirst du nach {n} Minuten ohne Aktivität automatisch abgemeldet.",
     "ui.comp.ouderoptablet.andere_ouder": "Anderer Elternteil",
-    "ui.comp.ouderoptablet.met_wachtwoord": "Mit E-Mail und Passwort anmelden"
+    "ui.comp.ouderoptablet.met_wachtwoord": "Mit E-Mail und Passwort anmelden",
+    "ui.terugnaarapp.kop": "Zurück zur App",
+    "ui.terugnaarapp.uitleg": "Du bist noch im Browser. Tippe auf den Knopf, um in der Nestmundo-App weiterzumachen.",
+    "ui.terugnaarapp.open_de_app": "Nestmundo-App öffnen",
+    "ui.terugnaarapp.verder_op_website": "Oder auf der Website weitermachen"
   }
 }

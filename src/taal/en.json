@@ -8234,6 +8234,10 @@
     "ui.comp.ouderoptablet.inloggen_lukt_niet": "Logging in doesn't work right now. Check that the tablet has internet and try again.",
     "ui.comp.ouderoptablet.vanzelf_uitloggen": "On this children's tablet you are logged out automatically after {n} minutes of no activity.",
     "ui.comp.ouderoptablet.andere_ouder": "Other parent",
-    "ui.comp.ouderoptablet.met_wachtwoord": "Log in with email and password"
+    "ui.comp.ouderoptablet.met_wachtwoord": "Log in with email and password",
+    "ui.terugnaarapp.kop": "Back to the app",
+    "ui.terugnaarapp.uitleg": "You're still in the browser. Tap the button to continue in the Nestmundo app.",
+    "ui.terugnaarapp.open_de_app": "Open the Nestmundo app",
+    "ui.terugnaarapp.verder_op_website": "Or continue on the website"
   }
 }

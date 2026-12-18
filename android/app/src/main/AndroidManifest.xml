@@ -23,6 +23,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Terug naar de app na betalen in de browser (Stripe): nestmundo://open?naar=/abonnement -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="nestmundo" android:host="open" />
+            </intent-filter>
+
         </activity>
 
         <!-- Kindermodus: Nestmundo als startscherm. Staat uit tot een ouder de kindermodus aanzet. -->
