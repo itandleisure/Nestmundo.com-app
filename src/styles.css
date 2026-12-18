@@ -628,9 +628,24 @@ button.spel-niveau { cursor: pointer; }
 .profiel-kop { display: flex; align-items: center; gap: .75rem; margin: .25rem 0 .75rem; }
 .profiel-kop .avatar { font-size: 3rem; line-height: 1; }
 .profiel-kop h2 { margin: 0; }
-.profiel-delen { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: .4rem; margin: 0 0 1rem; }
+.profiel-delen { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(68px, 1fr); gap: .4rem; margin: 0 -1rem 1rem; padding: 0 1rem .2rem;
+  overflow-x: auto; scrollbar-width: none; }
+.profiel-delen::-webkit-scrollbar { display: none; }
 .profiel-delen button { display: flex; flex-direction: column; align-items: center; gap: .15rem; min-height: 64px; min-width: 0;
-  padding: .4rem .2rem; border-radius: 16px; border: 2px solid var(--line, #e4ddd0); background: #fff; color: var(--ink);
-  font-weight: 600; font-size: .9rem; overflow-wrap: anywhere; }
+  padding: .4rem .1rem; border-radius: 16px; border: 2px solid var(--line, #e4ddd0); background: #fff; color: var(--ink);
+  font-weight: 600; font-size: .8rem; white-space: nowrap; }
 .profiel-delen button.on { background: var(--terrabg); border-color: var(--terra); }
 .profiel-delen .icon { font-size: 1.4rem; line-height: 1; }
+/* Beheer > Profielen > Filmpjes: kanaal zoeken en per persoon aan- of uitzetten. */
+.filmpjes-zoek { display: flex; gap: .5rem; align-items: stretch; }
+.filmpjes-zoek input { flex: 1; min-width: 0; margin: 0; }
+.filmpjes-zoek button { flex: none; margin: 0; }
+.kanaal-lijst { list-style: none; margin: .75rem 0 0; padding: 0; }
+.kanaal-lijst li { display: flex; align-items: center; gap: .6rem; padding: .55rem 0; border-top: 1px solid #eee7da; }
+.kanaal-lijst li:first-child { border-top: 0; }
+.kanaal-lijst img, .kanaal-leeg { width: 44px; height: 44px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--sand); font-size: 1.3rem; }
+.kanaal-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.kanaal-info strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kanaal-info .muted { font-size: .85rem; }
+.kanaal-lijst button { flex: none; margin: 0; }
+.kanaal-aan { flex: none; color: var(--navy); font-weight: 600; font-size: .9rem; }
