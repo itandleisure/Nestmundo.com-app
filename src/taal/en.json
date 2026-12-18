@@ -8368,6 +8368,7 @@
     "ui.kind.vakken.aardrijkskunde.k.vulkaan.a1": "volcano",
     "ui.kind.vakken.aardrijkskunde.k.vulkaan.a2": "snowy mountain",
     "ui.kind.vakken.aardrijkskunde.k.vulkaan.a3": "island",
-    "ui.kind.vakken.aardrijkskunde.k.vulkaan.uitleg": "Sometimes glowing hot lava comes out of a volcano."
+    "ui.kind.vakken.aardrijkskunde.k.vulkaan.uitleg": "Sometimes glowing hot lava comes out of a volcano.",
+    "ui.comp.stoppenknop.houd_vast": "Hold the button down to stop."
   }
 }

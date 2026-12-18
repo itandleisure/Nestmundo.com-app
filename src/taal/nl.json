@@ -8572,6 +8572,7 @@
     "ui.kind.vakken.aardrijkskunde.k.vulkaan.a1": "vulkaan",
     "ui.kind.vakken.aardrijkskunde.k.vulkaan.a2": "sneeuwberg",
     "ui.kind.vakken.aardrijkskunde.k.vulkaan.a3": "eiland",
-    "ui.kind.vakken.aardrijkskunde.k.vulkaan.uitleg": "Uit een vulkaan komt soms gloeiend hete lava."
+    "ui.kind.vakken.aardrijkskunde.k.vulkaan.uitleg": "Uit een vulkaan komt soms gloeiend hete lava.",
+    "ui.comp.stoppenknop.houd_vast": "Houd de knop vast om te stoppen."
   }
 }
