@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import BelScherm from "../components/BelScherm";
 import {
-  GROETEN, groetTeken, opaOma, useBelgeluid, useOverzicht, vakNaam, type Gesprek, type Kleinkind, type Wie,
+  GROETEN, groetTeken, laatstGezien, opaOma, useBelgeluid, useOverzicht, vakNaam, type Gesprek, type Kleinkind, type OnlineStatus, type Wie,
 } from "../lib/opaOma";
 import "../components/belscherm.css";
 import { ui, uiv } from "../lib/taalpakket";
@@ -55,6 +55,8 @@ export function OpaOmaPaneel({ wie, mijnNaam }: { wie: Wie; mijnNaam: string }) 
     finally { setBezig(""); }
   }
 
+  const onlineVan = (id: string) => data?.contacten.find((c) => c.id === id)?.online ?? null;
+
   if (gesprek) return <BelScherm wie={wie} gesprekId={gesprek} mijnNaam={mijnNaam} onKlaar={() => { setGesprek(null); laad(); }} />;
 
   return <>
@@ -87,7 +89,11 @@ export function OpaOmaPaneel({ wie, mijnNaam }: { wie: Wie; mijnNaam: string }) 
           <div><h2 style={{ margin: 0 }}>{k.naam}</h2>
             {k.leren && <span className="muted">{k.vandaag ? uiv("ui.opaoma.vandaag_vandaag_keer_geoefend", { vandaag: k.vandaag }) : ui("ui.opaoma.vandaag_nog_niet_geoefend")}</span>}</div>
         </div>
-        {k.bellen && <button className="oo-bel" disabled={!!bezig} onClick={() => bel(k)}>{uiv("ui.opaoma.bel_naam_met_een_spelletje", { naam: k.naam })}</button>}
+        {k.bellen && <OnlineRegel naam={k.naam} online={data?.contacten.find((c) => c.id === k.id)?.online} />}
+        {k.bellen && <button className={`oo-bel ${onlineVan(k.id)?.status === "weg" ? "oo-bel-stil" : ""}`}
+          disabled={!!bezig || onlineVan(k.id)?.status === "bezet"} onClick={() => bel(k)}>
+          {onlineVan(k.id)?.status === "weg" ? uiv("ui.opaoma.online_toch_bellen", { naam: k.naam }) : uiv("ui.opaoma.bel_naam_met_een_spelletje", { naam: k.naam })}</button>}
+        {!k.bellen && <p className="muted" style={{ margin: ".3rem 0 0" }}>{uiv("ui.opaoma.online_bellen_staat_uit", { naam: k.naam })}</p>}
 
         {k.leren && <>
           <h3 style={{ marginTop: ".6rem" }}>{ui("ui.opaoma.deze_week_geleerd")}</h3>
@@ -120,6 +126,18 @@ export function OpaOmaPaneel({ wie, mijnNaam }: { wie: Wie; mijnNaam: string }) 
       </div>;
     })}
   </>;
+}
+
+// Is het kleinkind nu in de app? Groen bolletje = nu online (een oproep komt meteen binnen), oranje = aan het bellen,
+// grijs = niet online, met wanneer het kind er voor het laatst was. Alleen als de ouders "online zien" aan hebben.
+function OnlineRegel({ naam, online }: { naam: string; online: OnlineStatus | null | undefined }) {
+  if (!online) return null;
+  const tekst = online.status === "online" ? uiv("ui.opaoma.online_nu_online", { naam })
+    : online.status === "bezet" ? uiv("ui.opaoma.online_aan_het_bellen", { naam })
+    : laatstGezien(online.laatst);
+  return <p className={`oo-online oo-online-${online.status}`} role="status">
+    <span className="oo-bolletje" aria-hidden="true" />{tekst}
+  </p>;
 }
 
 // Opa en oma zonder account: alles via hun eigen opa/oma-link.

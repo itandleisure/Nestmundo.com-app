@@ -58,7 +58,7 @@ import Spaarpot from "./pages/kind/klusjes/Spaarpot";
 import Zinnen from "./pages/ouder/Zinnen";
 import GastOpaOma from "./pages/OpaOma";
 import OpaOmaOuder from "./pages/ouder/OpaOmaOuder";
-import KindBellen from "./pages/kind/bellen/Bellen";
+import KindBellen, { BelOveral } from "./pages/kind/bellen/Bellen";
 
 import TerugNaarApp from "./pages/TerugNaarApp";
 import { TabletOuderWacht } from "./components/OuderOpTablet";
@@ -125,7 +125,7 @@ function ChildOnly({ children }: { children: React.ReactNode }) {
     return <div className="kid"><KidPreview><KindSfeer>{children}</KindSfeer></KidPreview></div>;
   }
   if (!session || member?.role !== "child") return <Navigate to="/kinderen" replace />;
-  return <div className="kid"><KindSfeer>{children}</KindSfeer></div>;
+  return <div className="kid"><KindSfeer>{children}</KindSfeer><BelOveral /></div>;
 }
 
 // Aanbrengen: een code uit een ?ref-link koppelen zodra een ouder met een gezin is ingelogd.

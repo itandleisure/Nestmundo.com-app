@@ -6,16 +6,18 @@ import { ui, uiv } from "../lib/taalpakket";
 
 // Tegel in de Nestmundo-huisstijl: gekleurd vlak met een getekend icoon en de naam eronder.
 // Gebruik `to` voor een link of `onClick` voor een knop. `sterren` (0-5) toont het niveau.
-export default function VakTegel({ to, onClick, icoon, kleur, titel, sterren, max = 5, nr = 0, uit, nieuw, alleenOnline, bolletje, slot }: {
+export default function VakTegel({ to, onClick, icoon, kleur, titel, sterren, max = 5, nr = 0, uit, nieuw, alleenOnline, bolletje, slot, er }: {
   to?: string; onClick?: () => void; icoon: string; kleur: TegelKleur; titel: string;
   sterren?: number; max?: number; nr?: number; uit?: boolean; nieuw?: boolean;
   alleenOnline?: boolean; // grijs met "Alleen online" (geen internet)
   bolletje?: number; // aantal dat op je wacht (bijv. uitnodigingen bij Samen spelen)
+  er?: string; // groen bolletje: iemand is er nu (bijv. "Oma is er!" bij Bellen)
   slot?: () => void; // grijs met slotje (zit niet in een gratis account); tikken roept dit aan
 }) {
   const inhoud = <>
     {nieuw && !alleenOnline && <span className="vt-nieuw">{ui("ui.huisstijl.vaktegel.nieuw")}</span>}
     {!!bolletje && <span className="tile-bolletje vt-bolletje" aria-label={uiv("ui.huisstijl.vaktegel.n_wacht_op_jou", { n: bolletje })}>{bolletje}</span>}
+    {er && !alleenOnline && <span className="vt-er" role="status" aria-label={er} title={er} />}
     {alleenOnline && <span className="online-label vt-online">{ui("ui.huisstijl.vaktegel.alleen_online")}</span>}
     {slot && <span className="vt-slot" aria-label={ui("ui.huisstijl.vaktegel.op_slot")}>🔒</span>}
     <span className="vt-vlak"><span className="vt-stip" /><VakIcoon naam={icoon} /></span>

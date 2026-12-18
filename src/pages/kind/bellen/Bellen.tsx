@@ -1,13 +1,15 @@
 // Kind: bellen met opa en oma (alleen als papa of mama dat heeft aangezet), "Oma belt!" op het startscherm,
 // en groetjes van opa en oma (een duimpje, hartje, ster, knuffel of extra speeltijd).
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import BelScherm from "../../../components/BelScherm";
 import { groetTeken, opaOma, useBelgeluid, useOverzicht, type Gesprek, type Groet, type Overzicht, type Wie } from "../../../lib/opaOma";
 import { useSession } from "../../../lib/session";
 import { supabase } from "../../../lib/supabase";
 import { speak } from "../../../lib/words";
 import "../../../components/belscherm.css";
+import Welkom from "../../../huisstijl/Welkom";
+import { useOnline } from "../../../lib/online";
 import { verversInBeeld } from "../../../lib/verversen";
 import { ui, uiv, huidigeLeesTaal } from "../../../lib/taalpakket";
 
@@ -27,7 +29,16 @@ export default function KindBellen() {
   if (gesprek && wie && member) return <BelScherm wie={wie} gesprekId={gesprek} mijnNaam={member.display_name} kind
     onKlaar={() => { setGesprek(null); setParams({}); }} />;
 
-  const contacten = (data?.contacten ?? []).filter((c) => c.bellen);
+  // Wie er nu is (opa/oma heeft de familiepagina open) staat vooraan, met een groen bolletje.
+  const volgorde = { online: 0, bezet: 1, weg: 2 } as const;
+  const contacten = (data?.contacten ?? []).filter((c) => c.bellen)
+    .sort((a, b) => (a.online ? volgorde[a.online.status] : 1) - (b.online ? volgorde[b.online.status] : 1));
+  const erNu = contacten.filter((c) => c.online?.status === "online");
+  // Nesto vertelt wie er is (en leest het voor als je op hem tikt).
+  const nestoZegt = !contacten.length ? ui("ui.kind.bellen.bellen.wie_wil_je_bellen_tik")
+    : erNu.length ? uiv("ui.kind.bellen.bellen.naam_is_er_tik_om_te_bellen", { naam: erNu.map((c) => c.naam).join(" & ") })
+    : contacten.some((c) => c.online) ? ui("ui.kind.bellen.bellen.niemand_is_er_nu")
+    : ui("ui.kind.bellen.bellen.wie_wil_je_bellen_tik");
 
   async function bel(id: string, naam: string) {
     if (!wie) return;
@@ -47,26 +58,33 @@ export default function KindBellen() {
       <h1 style={{ margin: 0 }}>{ui("ui.kind.bellen.bellen.bellen")}</h1>
       <span />
     </div>
-    <p style={{ textAlign: "center", fontSize: "1.2rem" }}>{ui("ui.kind.bellen.bellen.wie_wil_je_bellen_tik")}</p>
+    <Welkom tekst={nestoZegt} stemming={erNu.length ? "blij" : "zwaai"} voorlezen={() => speak(nestoZegt, huidigeLeesTaal())} />
     {melding && <div className="error">{melding}</div>}
     {fout && !data && <div className="error">{ui("ui.kind.bellen.bellen.dat_lukte_niet_is_er")}</div>}
     {!data && !fout && <p className="muted">{ui("ui.kind.bellen.bellen.even_laden")}</p>}
     {data && !contacten.length && <div className="card"><p>{ui("ui.kind.bellen.bellen.papa_of_mama_kan_bellen")}</p></div>}
     <div className="bel-contacten">
-      {contacten.map((c) => <button key={c.id} className="bel-contact" disabled={bezig}
-        onClick={() => bel(c.id, c.naam)}>
-        <span className="bel-groot-avatar">{c.avatar}</span>
-        {c.naam}
-        <small>{ui("ui.kind.bellen.bellen.bellen_2")}</small>
-      </button>)}
+      {contacten.map((c) => {
+        const st = c.online?.status;
+        return <button key={c.id} className={`bel-contact ${st === "weg" ? "weg" : ""}`} disabled={bezig || st === "bezet"}
+          onClick={() => bel(c.id, c.naam)}>
+          {st === "online" && <span className="bel-stip" aria-hidden="true" />}
+          {st === "bezet" && <span className="bel-stip bezet" aria-hidden="true" />}
+          <span className="bel-groot-avatar">{c.avatar}</span>
+          {c.naam}
+          <small>{st === "online" ? uiv("ui.kind.bellen.bellen.naam_is_er", { naam: c.naam })
+            : st === "bezet" ? ui("ui.kind.bellen.bellen.is_aan_het_bellen")
+            : st === "weg" ? ui("ui.kind.bellen.bellen.is_er_nu_niet")
+            : ui("ui.kind.bellen.bellen.bellen_2")}</small>
+        </button>;
+      })}
     </div>
   </div>;
 }
 
-// Op het startscherm van het kind: "Oma belt!" over het hele scherm, en groetjes van opa en oma.
-export function OpaOmaOpStart({ data, wie, onSpeeltijd }: { data: Overzicht | null; wie: Wie | null; onSpeeltijd: () => void }) {
+// Een oproep van opa of oma: "Oma belt!" over het hele scherm, met opnemen of nu niet.
+function InkomendeOproep({ data, wie }: { data: Overzicht | null; wie: Wie | null }) {
   const nav = useNavigate();
-  const { member } = useSession();
   const g = data?.gesprek;
   const inkomend = g && g.status === "belt" && !g.ik_belde ? g : null;
   const [weg, setWeg] = useState<string | null>(null);
@@ -77,15 +95,6 @@ export function OpaOmaOpStart({ data, wie, onSpeeltijd }: { data: Overzicht | nu
     if (toon && gezegd.current !== toon.id) { gezegd.current = toon.id; speak(uiv("ui.comp.belscherm.naam_belt", { naam: toon.ander.naam }), huidigeLeesTaal()); }
   }, [toon]);
 
-  // Groetjes
-  const [groeten, setGroeten] = useState<{ id: string; soort: Groet; minuten: number | null; van: string; avatar: string }[]>([]);
-  useEffect(() => {
-    if (!member || member.role !== "child") return;
-    const laad = () => supabase.rpc("kind_groeten", { p_member_id: member.id }).then(({ data: d }) => setGroeten((d as typeof groeten) ?? []));
-    laad();
-    return verversInBeeld(laad, 30_000);
-  }, [member]);
-
   async function antwoord(ja: boolean) {
     if (!toon || !wie) return;
     setWeg(toon.id);
@@ -94,6 +103,47 @@ export function OpaOmaOpStart({ data, wie, onSpeeltijd }: { data: Overzicht | nu
       if (ja) nav(`/kind/bellen?gesprek=${toon.id}`);
     } catch { /* het gesprek is al voorbij */ }
   }
+
+  if (!toon) return null;
+  return <div className="bel-inkomend" role="dialog" aria-label={`${toon.ander.naam} belt`}>
+    <div>
+      <div className="bel-groot-avatar bel-trilt">{toon.ander.avatar}</div>
+      <h2>{uiv("ui.kind.bellen.bellen.naam_belt", { naam: toon.ander.naam })}</h2>
+      <div className="row">
+        <button className="bel-opnemen" onClick={() => antwoord(true)}>{ui("ui.kind.bellen.bellen.opnemen")}</button>
+        <button className="bel-ophang" onClick={() => antwoord(false)}>{ui("ui.kind.bellen.bellen.nu_niet")}</button>
+      </div>
+    </div>
+  </div>;
+}
+
+// Overal in de kinderapp (tijdens leren, spelletjes of filmpjes): kijken of opa of oma belt. Zo is het kind
+// "online" voor opa en oma zolang de app open is, en komt hun oproep ook echt binnen. Het startscherm en de
+// belpagina doen dit zelf al.
+export function BelOveral() {
+  const { member, preview } = useSession();
+  const { pathname } = useLocation();
+  const online = useOnline();
+  const zelf = pathname === "/kind" || pathname.startsWith("/kind/bellen");
+  const wie = useMemo<Wie | null>(() => (member && member.role === "child" && !preview && online && !zelf ? { ik: member.id } : null),
+    [member, preview, online, zelf]);
+  const { data } = useOverzicht(wie, 8000);
+  if (!wie) return null;
+  return <InkomendeOproep data={data} wie={wie} />;
+}
+
+// Op het startscherm van het kind: "Oma belt!" over het hele scherm, en groetjes van opa en oma.
+export function OpaOmaOpStart({ data, wie, onSpeeltijd }: { data: Overzicht | null; wie: Wie | null; onSpeeltijd: () => void }) {
+  const { member } = useSession();
+
+  // Groetjes
+  const [groeten, setGroeten] = useState<{ id: string; soort: Groet; minuten: number | null; van: string; avatar: string }[]>([]);
+  useEffect(() => {
+    if (!member || member.role !== "child") return;
+    const laad = () => supabase.rpc("kind_groeten", { p_member_id: member.id }).then(({ data: d }) => setGroeten((d as typeof groeten) ?? []));
+    laad();
+    return verversInBeeld(laad, 30_000);
+  }, [member]);
 
   async function bekeken() {
     if (!member) return;
@@ -105,16 +155,7 @@ export function OpaOmaOpStart({ data, wie, onSpeeltijd }: { data: Overzicht | nu
   }
 
   return <>
-    {toon && <div className="bel-inkomend" role="dialog" aria-label={`${toon.ander.naam} belt`}>
-      <div>
-        <div className="bel-groot-avatar bel-trilt">{toon.ander.avatar}</div>
-        <h2>{uiv("ui.kind.bellen.bellen.naam_belt", { naam: toon.ander.naam })}</h2>
-        <div className="row">
-          <button className="bel-opnemen" onClick={() => antwoord(true)}>{ui("ui.kind.bellen.bellen.opnemen")}</button>
-          <button className="bel-ophang" onClick={() => antwoord(false)}>{ui("ui.kind.bellen.bellen.nu_niet")}</button>
-        </div>
-      </div>
-    </div>}
+    <InkomendeOproep data={data} wie={wie} />
     {groeten.length > 0 && <button className="groet-kaart" onClick={bekeken}>
       <span className="groet-tekens">{[...new Set(groeten.map((x) => groetTeken(x.soort)))].slice(0, 3).join("")}</span>
       <span>{groetZin(groeten)}</span>

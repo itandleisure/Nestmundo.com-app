@@ -61,6 +61,8 @@ export default function KidHome() {
   const opaWie = useMemo<Wie | null>(() => (member && member.role === "child" && !preview && online ? { ik: member.id } : null), [member, preview, online]);
   const { data: opaOma } = useOverzicht(opaWie, 8000);
   const belContacten = (opaOma?.contacten ?? []).filter((c) => c.bellen);
+  // Wie is er nu (opa/oma heeft de familiepagina open)? Dan krijgt de Bellen-tegel een groen bolletje.
+  const erNu = belContacten.filter((c) => c.online?.status === "online");
   const sec = status?.sections;
   async function stoppen() {
     if (preview) { stopPreview(); nav("/"); return; }
@@ -93,7 +95,8 @@ export default function KidHome() {
         <VakTegel nr={4} to="/kind/stickers" icoon="stickers" kleur="blad" titel={ui("ui.kind.kidhome.stickerboek")} alleenOnline={!gratis && !online} slot={slot(ui("ui.kind.kidhome.stickerboek"))} />
         {klusjes?.tonen && <VakTegel nr={5} to="/kind/klusjes" icoon="klusjes" kleur="honing" titel={ui("ui.kind.kidhome.klusjes")} bolletje={klusjes.open} />}
         {belContacten.length > 0 && <VakTegel nr={6} to="/kind/bellen" icoon="bellen" kleur="blad"
-          titel={belContacten.length === 1 ? uiv("ui.kind.kidhome.bel_naam", { naam: belContacten[0].naam }) : ui("ui.kind.kidhome.bellen")} alleenOnline={!online} />}
+          titel={belContacten.length === 1 ? uiv("ui.kind.kidhome.bel_naam", { naam: belContacten[0].naam }) : ui("ui.kind.kidhome.bellen")} alleenOnline={!online}
+          er={erNu.length ? uiv("ui.kind.bellen.bellen.naam_is_er", { naam: erNu.map((c) => c.naam).join(" & ") }) : undefined} />}
         {verhaal.gids?.vertrek && <VakTegel nr={7} to="/kind/verhuizen" icoon="verhuizen" kleur="perzik" titel={ui("ui.kind.kidhome.ons_verhuisavontuur")} />}
         {gratis && <VakTegel nr={5} icoon="klusjes" kleur="honing" titel={ui("ui.kind.kidhome.klusjes")} slot={slot(ui("ui.kind.kidhome.klusjes"))} />}
       </div>
