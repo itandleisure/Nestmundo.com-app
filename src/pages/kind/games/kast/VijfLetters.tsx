@@ -56,6 +56,7 @@ export default function VijfLetters({ lang = "nl", band = "8-9", startLevel = 1,
       klaar={geraden || op} result={ronde.result} onNieuw={ronde.nieuw} rustig={op}
       klaarTitel={tx(lang, op ? vertaaldMet("spel.vijfletters.het-woord-was", { w: p.woord.toUpperCase() }) : vertaaldMet("spel.vijfletters.geraden", { n: pogingen.length }))}>
       {p.plaatje && !geraden && !op && <div className="vl-hint">{p.emoji}</div>}
+      <div className="vl-spel">
       <div className="vl-rooster" style={{ ["--n" as string]: p.doel.length }}>
         {rijen.map((w, r) => {
           const k = r < pogingen.length ? kleuren(p.doel, w) : null;
@@ -64,13 +65,14 @@ export default function VijfLetters({ lang = "nl", band = "8-9", startLevel = 1,
           ))}</div>;
         })}
       </div>
-      {!geraden && !op && <>
+      {!geraden && !op && <div className="vl-bedien">
         <div className="pz-toetsen vl-toetsen">
           {letters.map((x) => <button key={x} className={status[x] === 2 ? "vl-groen" : status[x] === 1 ? "vl-geel" : status[x] === 0 ? "vl-grijs" : ""} onClick={() => typ(x)}>{x}</button>)}
           <button className="wis" onClick={() => setNu(nu.slice(0, -1))} aria-label={ui("ui.kind.games.puzzels.toetsen.wissen")}>⌫</button>
         </div>
         <div className="k2-keuzes"><button className="opnieuw" disabled={nu.length !== p.doel.length} onClick={check}>{tx(lang, vertaald("spel.vijfletters.probeer"))}</button></div>
-      </>}
+      </div>}
+      </div>
     </Kader>
   );
 }

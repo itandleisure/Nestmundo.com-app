@@ -116,7 +116,9 @@ export default function Games() {
   // Een ouder die zelf speelt kiest na het openen van een spel eerst met één tik het niveau.
   const zelf = isSelfPlay();
   const [niveauGekozen, setNiveauGekozen] = useState(false);
-  const setGame = (g: SpelId | null) => { setNiveauGekozen(false); kiesSpel(g); };
+  // Bij openen of sluiten van een spel bovenaan beginnen: anders blijft de pagina staan waar de tegel stond
+  // (onderaan de lijst) en valt op de tablet de kop met de uitleg buiten beeld.
+  const setGame = (g: SpelId | null) => { setNiveauGekozen(false); kiesSpel(g); window.scrollTo(0, 0); };
   const kiezen = zelf && game !== null && !niveauGekozen;
   const [samenStart, setSamenStart] = useState<SamenSpelId | undefined>();
   const online = useOnline();
@@ -135,8 +137,10 @@ export default function Games() {
   const remaining = usePlaytimeMeter(member?.id, "games", game !== null && !kiezen);
   return (
     <div className="wrap">
-      <div className="row" style={{ justifyContent: "space-between", margin: ".5rem 0 1rem" }}>
+      <div className="row spel-balk" style={{ justifyContent: "space-between", margin: ".5rem 0 1rem" }}>
         {game ? <button className="nest-terug" style={{ border: 0 }} onClick={() => setGame(null)}>{ui("ui.kind.games.andere_spelletjes")}</button> : <Link className="nest-terug" to="/kind">{ui("ui.kind.games.terug")}</Link>}
+        {/* Op het overzicht staat de speeltijdklok ook, zodat het kind ziet hoeveel tijd er nog is (zonder af te tellen). */}
+        {!game && remaining != null && !zelf && <span className="clock">⏰ {fmtMin(remaining)}</span>}
         {game && !kiezen && <div className="row" style={{ gap: ".5rem", alignItems: "center" }}>
           {/* Laat zien voor welke leeftijd dit spel staat. Een ouder die zelf speelt kan hier opnieuw kiezen. */}
           {zelf

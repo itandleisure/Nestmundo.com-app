@@ -1,0 +1,5 @@
+-- Updates op de kindertablet. Teksten die al in de database staan blijven staan.
+update public.taalpakketten set teksten = '{"ui.comp.versie.update_gevonden": "Update gevonden. Nestmundo start even opnieuw.", "ui.comp.versie.nieuwe_app_nodig": "Voor deze update is een nieuwe versie van de app uit de Play Store nodig."}'::jsonb || teksten where taal = 'nl';
+update public.taalpakketten set teksten = '{"ui.comp.versie.update_gevonden": "Update found. Nestmundo is restarting.", "ui.comp.versie.nieuwe_app_nodig": "This update needs a new version of the app from the Play Store."}'::jsonb || teksten where taal = 'en';
+update public.taalpakketten set teksten = '{"ui.comp.versie.update_gevonden": "Actualización encontrada. Nestmundo se reinicia.", "ui.comp.versie.nieuwe_app_nodig": "Esta actualización necesita una nueva versión de la app de Play Store."}'::jsonb || teksten where taal = 'es';
+update public.taalpakketten set teksten = '{"ui.comp.versie.update_gevonden": "Update gefunden. Nestmundo startet kurz neu.", "ui.comp.versie.nieuwe_app_nodig": "Für dieses Update brauchst du eine neue Version der App aus dem Play Store."}'::jsonb || teksten where taal = 'de';

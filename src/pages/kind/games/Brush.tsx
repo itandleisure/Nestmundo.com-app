@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { speak } from "../../../lib/words";
 import type { AgeLevel } from "../../../lib/ageLevel";
 import { MAX_LEVEL } from "../../../lib/ageBands";
-import { SpelKlaar, SpelKop } from "../../../huisstijl/Spel";
+import { SpelKlaar, SpelKop, SpelUitleg } from "../../../huisstijl/Spel";
 import "./brush.css";
 
 const TITEL = vertaald("spel.brush.tanden-poetsen");
@@ -17,7 +17,7 @@ const HAIR = ["#3b2a1e", "#6b4423", "#d9a441", "#1d1d1d", "#a0522d"];
 const DIRT = ["#c9b458", "#b5a642", "#a3ae4c", "#d4bf6a"];
 
 // Teksten in de taalpakketten: spel.poetsen.*
-const TEXT = tekstenPerTaal("spel.poetsen", ["start", "done", "hint", "again", "doneTitle", "harder"] as const);
+const TEXT = tekstenPerTaal("spel.poetsen", ["start", "done", "hint", "uitleg", "schoon", "again", "doneTitle", "harder"] as const);
 
 interface Tooth { id: number; x: number; y: number; w: number; h: number; upper: boolean; clean: boolean }
 interface Spot { tooth: number; x: number; y: number; r: number; dirt: number; max: number; color: string; bug: boolean }
@@ -331,15 +331,18 @@ export default function Brush({ lang = "nl", band = "6-7", startLevel = 1, onRou
   const happy = done || progress > 0.7;
 
   return (
-    <div className="brush-game">
+    <div className={`brush-game ${done ? "klaar" : ""}`}>
       <SpelKop id="poetsen" titel={TITEL[lang as "nl"] ?? TITEL.nl} niveau={lvl}
         rechts={cfg.timer != null && <span className="clock">⏱️ {seconds}s</span>} />
-      <div className="brush-bar" aria-label={`${Math.round(progress * 100)}% schoon`}>
+      {/* Nesto legt uit hoe het werkt; tik op de ballon om het voor te laten lezen. */}
+      {!done && <SpelUitleg voorlezen={() => speak(t.uitleg, lang)}>{t.uitleg}</SpelUitleg>}
+      <div className="brush-bar" role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}
+        aria-label={t.schoon.replace("{pct}", String(Math.round(progress * 100)))}>
         <span style={{ width: `${progress * 100}%` }} />
         <b>🦷</b>
       </div>
       <div className="brush-stage" ref={stage}>
-        <svg ref={svg} viewBox="0 0 400 440" className={done ? "" : "brushing"}
+        <svg ref={svg} viewBox="-14 14 428 398" className={done ? "" : "brushing"}
           onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onPointerLeave={onLeave}
           role="img" aria-label={done ? t.doneTitle : t.hint}>
           <defs>
@@ -432,14 +435,12 @@ export default function Brush({ lang = "nl", band = "6-7", startLevel = 1, onRou
           ))}
         </div>}
       </div>
-      {done ? (
+      {done && (
         <SpelKlaar titel={t.doneTitle} compact sterren={{ aantal: stars, van: 3 }}
           knoppen={<button className="opnieuw" onClick={() => again()}>🪥 {t.again}</button>}>
           {cfg.timer != null && <span>⏱️ {seconds}s</span>}
           {result === "up" && lvl < MAX_LEVEL && <span>{t.harder}</span>}
         </SpelKlaar>
-      ) : (
-        <p className="muted" style={{ textAlign: "center" }}>{t.hint}</p>
       )}
     </div>
   );

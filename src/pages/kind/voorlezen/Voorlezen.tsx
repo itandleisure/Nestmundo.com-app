@@ -9,6 +9,7 @@ import { laadOpnames, stemmenVoor, type Opname, type Stem } from "../../../lib/v
 import { boekjesVoor, type Boekje } from "./boekjes";
 import Plaatje from "./Plaatje";
 import Lezer from "./Lezer";
+import Boekenkast, { Omslag, type Bladwijzer } from "./Boekenkast";
 import Welkom from "../../../huisstijl/Welkom";
 import { leerMaatje } from "../../../huisstijl/Maatje";
 import { VakIcoon } from "../../../huisstijl/Iconen";
@@ -26,6 +27,7 @@ export async function laadLeden(uid: string, familyId: string): Promise<Lid[]> {
 }
 
 const gelezenSleutel = (id?: string) => `nm.gelezen.${id ?? "?"}`;
+const bladwijzerSleutel = (id?: string) => `nm.bladwijzer.${id ?? "?"}`;
 
 // Voorleesboekjes (onder Leren, telt niet van de speeltijd af): kies een boekje, kies wie er voorleest,
 // en luister. De bladzijden slaan vanzelf om als de stem klaar is.
@@ -43,6 +45,21 @@ export default function Voorlezen() {
   });
 
   const [laden, setLaden] = useState(false);
+  // Bladwijzers (6-12 jaar): waar het kind in elk boek was, zodat het morgen verder kan lezen. Alleen op dit toestel.
+  const [bladwijzers, setBladwijzers] = useState<Record<string, Bladwijzer>>(() => {
+    try { return JSON.parse(localStorage.getItem(bladwijzerSleutel(member?.id)) || "{}"); } catch { return {}; }
+  });
+  const [start, setStart] = useState(0);
+  const kast = band !== "3-5";
+
+  function zetBladwijzer(id: string, p: number | null) {
+    setBladwijzers((oud) => {
+      const nieuw = { ...oud };
+      if (p === null || p <= 0) delete nieuw[id]; else nieuw[id] = { p, t: Date.now() };
+      try { localStorage.setItem(bladwijzerSleutel(member?.id), JSON.stringify(nieuw)); } catch { /* vol */ }
+      return nieuw;
+    });
+  }
 
   // Opnames en gezinsleden ophalen; ook als de tablet terugkomt uit de slaapstand, zodat een opname die
   // opa of oma net op de telefoon maakte meteen te horen is.
@@ -69,6 +86,8 @@ export default function Voorlezen() {
     setLaden(true);
     const { o, l } = await ververs().catch(() => ({ o: opnames, l: leden }));
     setLaden(false);
+    const bw = kast ? bladwijzers[b.id]?.p ?? 0 : 0;
+    setStart(bw > 0 && bw < b.bladzijden.length ? bw : 0);
     setBoek(b); setEinde(false); setStem(null);
     setKiesStem(stemmenVoor(o, b.id, l).length > 0);
   }
@@ -76,10 +95,24 @@ export default function Voorlezen() {
   function klaar() {
     setEinde(true);
     if (!boek) return;
+    zetBladwijzer(boek.id, null);
     const nieuw = [...new Set([...gelezen, boek.id])];
     setGelezen(nieuw);
     try { localStorage.setItem(gelezenSleutel(member?.id), JSON.stringify(nieuw)); } catch { /* vol */ }
   }
+
+  // Boek uit (6-12 jaar): rustig, zonder confetti.
+  if (boek && einde && kast) return (
+    <div className="wrap kast-einde">
+      <div className="kast-einde-omslag"><Omslag boek={boek} gelezen bladwijzer={undefined} stemmen={[]} onClick={() => setBoek(null)} /></div>
+      <h1>{ui("ui.kind.voorlezen.boekenkast.uit")}</h1>
+      <p className="muted">{ui("ui.kind.voorlezen.boekenkast.uit_sub")}</p>
+      <div className="row" style={{ justifyContent: "center", marginTop: "1rem" }}>
+        <button className="opnieuw" onClick={() => setBoek(null)}>{ui("ui.kind.voorlezen.boekenkast.naar_de_kast")}</button>
+        <button className="secondary" onClick={() => { setStart(0); setEinde(false); }}>{ui("ui.kind.voorlezen.boekenkast.opnieuw_lezen")}</button>
+      </div>
+    </div>
+  );
 
   if (boek && einde) return (
     <div className="wrap nest-feest">
@@ -112,7 +145,8 @@ export default function Voorlezen() {
 
   if (boek) return (
     <div className="wrap lezer-pagina">
-      <Lezer boek={boek} stem={stem} band={band} onStop={() => setBoek(null)} onEinde={klaar} />
+      <Lezer boek={boek} stem={stem} band={band} start={start} onStop={() => setBoek(null)} onEinde={klaar}
+        onPagina={kast ? (p) => zetBladwijzer(boek.id, p) : undefined} />
     </div>
   );
 
@@ -129,6 +163,11 @@ export default function Voorlezen() {
       </button>
     );
   };
+
+  if (kast) return (
+    <Boekenkast band={band} eigen={eigen} meer={meer} gelezen={gelezen} bladwijzers={bladwijzers} laden={laden}
+      stemmenVan={(b) => stemmenVoor(opnames, b.id, leden)} onOpen={open} />
+  );
 
   return (
     <div className="wrap">

@@ -83,6 +83,7 @@ export default function Legpuzzel({ lang = "nl", band = "6-7", startLevel = 1, o
     <Kader lang={lang} id="legpuzzel" titel={tx(lang, vertaald("spel.legpuzzel.titel"))} lvl={ronde.lvl}
       uitleg={tx(lang, vertaald(c.draai ? "spel.legpuzzel.uitleg-draai" : "spel.legpuzzel.uitleg"))} voorlezen={leest(band)}
       klaar={af} result={ronde.result} onNieuw={ronde.nieuw} klaarTitel={tx(lang, vertaald("spel.legpuzzel.klaar"))}>
+      <div className="lg-spel">
       <div className="lg-rij">
         <div className="lg-bord" style={{ gridTemplateColumns: `repeat(${c.kol}, 1fr)`, gridTemplateRows: `repeat(${c.rij}, 1fr)` }}>
           {c.hulp > 0 && <svg className="lg-hulp" viewBox="0 0 300 300" preserveAspectRatio="none" style={{ opacity: c.hulp }}><Plaatje soort={c.plaatje} /></svg>}
@@ -105,6 +106,7 @@ export default function Legpuzzel({ lang = "nl", band = "6-7", startLevel = 1, o
             {c.draai && <button className="lg-draai" onClick={() => { draai(s.id); setGekozen(s.id); }} aria-label="↻">↻</button>}
           </div>
         ))}
+      </div>
       </div>
     </Kader>
   );
