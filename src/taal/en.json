@@ -3562,6 +3562,8 @@
     "spel.poetsen.start": "Brush all the teeth clean!",
     "spel.poetsen.done": "Wow! Such clean teeth!",
     "spel.poetsen.hint": "Rub the teeth with your finger",
+    "spel.poetsen.uitleg": "Rub your finger back and forth over the teeth. Brush away all the dirty spots and little bugs until every tooth shines!",
+    "spel.poetsen.schoon": "{pct}% clean",
     "spel.poetsen.again": "Play again",
     "spel.poetsen.doneTitle": "Clean teeth!",
     "spel.poetsen.harder": "Next time a bit harder!",

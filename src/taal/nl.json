@@ -3766,6 +3766,8 @@
     "spel.poetsen.start": "Poets alle tanden schoon!",
     "spel.poetsen.done": "Wauw! Wat een schone tanden!",
     "spel.poetsen.hint": "Veeg met je vinger over de tanden",
+    "spel.poetsen.uitleg": "Veeg met je vinger heen en weer over de tanden. Poets alle vieze vlekjes en beestjes weg, tot elke tand glimt!",
+    "spel.poetsen.schoon": "{pct}% schoon",
     "spel.poetsen.again": "Nog een keer",
     "spel.poetsen.doneTitle": "Schone tanden!",
     "spel.poetsen.harder": "Volgende keer iets moeilijker!",

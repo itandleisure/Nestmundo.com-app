@@ -3562,6 +3562,8 @@
     "spel.poetsen.start": "¡Cepilla todos los dientes!",
     "spel.poetsen.done": "¡Guau! ¡Qué dientes tan limpios!",
     "spel.poetsen.hint": "Frota los dientes con el dedo",
+    "spel.poetsen.uitleg": "Pasa el dedo de un lado a otro por los dientes. ¡Quita todas las manchas y los bichitos hasta que cada diente brille!",
+    "spel.poetsen.schoon": "{pct}% limpio",
     "spel.poetsen.again": "Otra vez",
     "spel.poetsen.doneTitle": "¡Dientes limpios!",
     "spel.poetsen.harder": "¡La próxima vez, un poco más difícil!",

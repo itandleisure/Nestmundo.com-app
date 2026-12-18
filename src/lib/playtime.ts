@@ -229,6 +229,15 @@ export function usePlaytimeMeter(memberId: string | undefined, section: "games" 
     if (st) setRemaining(leftFor(st, memberId, section));
   }, [memberId, section]);
 
+  // Niet actief (bijvoorbeeld het overzicht van de spelletjes): wel laten zien hoeveel tijd er nog is, maar niet aftellen.
+  useEffect(() => {
+    if (!memberId || active || isSelfPlay()) return;
+    const opnieuw = () => haalStatus(memberId).then((st) => setRemaining(leftFor(st, memberId, section)));
+    opnieuw();
+    window.addEventListener(SPEELTIJD_GEWIJZIGD, opnieuw);
+    return () => window.removeEventListener(SPEELTIJD_GEWIJZIGD, opnieuw);
+  }, [memberId, section, active]);
+
   useEffect(() => {
     if (!memberId || !active || isSelfPlay()) return;
     last.current = Date.now();

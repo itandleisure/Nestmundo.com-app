@@ -3562,6 +3562,8 @@
     "spel.poetsen.start": "Putz alle Zähne sauber!",
     "spel.poetsen.done": "Wow! Was für saubere Zähne!",
     "spel.poetsen.hint": "Wisch mit dem Finger über die Zähne",
+    "spel.poetsen.uitleg": "Wisch mit dem Finger hin und her über die Zähne. Putz alle schmutzigen Flecken und kleinen Käfer weg, bis jeder Zahn glänzt!",
+    "spel.poetsen.schoon": "{pct}% sauber",
     "spel.poetsen.again": "Noch einmal",
     "spel.poetsen.doneTitle": "Saubere Zähne!",
     "spel.poetsen.harder": "Nächstes Mal etwas schwerer!",
