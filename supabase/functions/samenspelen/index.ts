@@ -5,7 +5,7 @@
 // Gebruikt alleen fetch (geen extra pakketten), zodat de functie snel opstart.
 import { corsHeaders, json } from "../_shared/cors.ts";
 import { gebruikerId } from "../_shared/db.ts";
-import { isGroep, isSamenSpel, REGELS, SpelFout, type Speler } from "../_shared/samen/index.ts";
+import { isGroep, isOnlineSpel, REGELS, SpelFout, type Speler } from "../_shared/samen/index.ts";
 
 const GRATIS_PER_DAG = 3; // potjes per dag tussen twee kinderen die allebei een gratis speelvriend-account hebben
 
@@ -89,7 +89,7 @@ Deno.serve(async (req) => {
     if (body.actie === "nieuw") {
       const spel = body.spel, tegen = body.tegen;
       const groep = isGroep(body.groep) ? body.groep : isGroep(ik.age_band) ? ik.age_band : "6-7";
-      if (!isSamenSpel(spel) || !uuid(tegen)) return json(req, { error: "bad_request" }, 400);
+      if (!isOnlineSpel(spel) || !uuid(tegen)) return json(req, { error: "bad_request" }, 400);
       const mag = await rpc("samen_mag", { p_a: ik.id, p_b: tegen });
       if (mag.data !== true) return json(req, { error: "Je kunt (nog) niet met dit kind spelen.", code: "mag_niet" }, 403);
       // Twee kinderen met een gratis account: max 3 potjes per dag samen (met een abonnement onbeperkt).

@@ -4,7 +4,7 @@
 // - OnlineSpel: één online partij, live bijgewerkt. De server controleert elke zet.
 import Figuurtje from "../../../../huisstijl/Figuurtje";
 import { useEffect, useMemo, useState } from "react";
-import { REGELS, type Groep, type Niveau, type SamenSpelId, type Speler } from "../../../../../supabase/functions/_shared/samen/index.ts";
+import { ONLINE_SPELLEN, REGELS, type Groep, type Niveau, type SamenSpelId, type Speler } from "../../../../../supabase/functions/_shared/samen/index.ts";
 import { SpelKlaar, SpelKop, SpelUitleg } from "../../../../huisstijl/Spel";
 import VakTegel from "../../../../huisstijl/VakTegel";
 import { vakStijl } from "../../../../huisstijl/kleuren";
@@ -18,10 +18,13 @@ import {
 } from "../../../../lib/samen";
 import { DrieBord, Eitje, HokjesBord, VierBord, Vogeltje, ZeeBord } from "./Borden";
 import BijnaamKiezer from "./BijnaamKiezer";
+import { DamBord, PaarBord, SchaakBord, TekenBord } from "../../../../components/BelBorden";
 import "./samen.css";
 import { ui, uiv, huidigeLeesTaal } from "../../../../lib/taalpakket";
 
-const ALLE: SamenSpelId[] = ["vier", "zee", "hokjes", "drie"];
+// Online spellen. Drie op een Tak alleen voor 3-7 jaar, Koningsjacht vanaf 6 jaar.
+const ALLE: SamenSpelId[] = ONLINE_SPELLEN;
+export const onlineVoor = (band: string) => ALLE.filter((s) => (s !== "drie" || band === "3-5" || band === "6-7") && (s !== "schaak" || band !== "3-5"));
 type Zet = Record<string, unknown>;
 
 // Het juiste bord voor het spel.
@@ -31,6 +34,10 @@ export function Bord({ spel, staat, ik, magZetten, onZet }: { spel: SamenSpelId;
   if (spel === "vier") return <VierBord s={s} magZetten={magZetten} onZet={onZet} />;
   if (spel === "drie") return <DrieBord s={s} magZetten={magZetten} onZet={onZet} />;
   if (spel === "hokjes") return <HokjesBord s={s} magZetten={magZetten} onZet={(z) => onZet(z as unknown as Zet)} />;
+  if (spel === "paar") return <PaarBord s={s} magZetten={magZetten} onZet={onZet} />;
+  if (spel === "dam") return <DamBord s={s} ik={ik} magZetten={magZetten} onZet={onZet} />;
+  if (spel === "schaak") return <SchaakBord s={s} ik={ik} magZetten={magZetten} onZet={onZet} />;
+  if (spel === "teken") return <TekenBord s={s} ik={ik} naamAnder="" kleuter={false} bezig={!magZetten} onZet={onZet} />;
   return <ZeeBord s={s} ik={ik} magZetten={magZetten} onZet={(z) => onZet(z as Zet)} />;
 }
 
@@ -257,7 +264,7 @@ export function SamenSpelen({ memberId, band, taal, preview, startSpel, onSluit 
       </> : <>
         <p>{ui("ui.kind.games.samen.samen.welk_spel_speel_je_met")}{" "}<b>{tegenNaam(kiesTegen, taal)}</b>? <button className="secondary" onClick={() => setKiesTegen(null)}>{ui("ui.kind.games.samen.samen.iemand_anders")}</button></p>
         <div className="vaktegels">
-          {ALLE.filter((s) => s !== "drie" || band === "3-5" || band === "6-7").map((s, n) => (
+          {onlineVoor(band).map((s, n) => (
             <VakTegel key={s} nr={n} {...vakStijl(s)} titel={SAMEN_INFO[s].naam} onClick={() => !bezig && nieuw(kiesTegen, s)}
               nieuw={s === startSpel} />
           ))}
