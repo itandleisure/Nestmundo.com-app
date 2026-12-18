@@ -8568,6 +8568,27 @@
     "ui.kind.bellen.bellen.is_aan_het_bellen": "está en una llamada",
     "ui.kind.bellen.bellen.is_er_nu_niet": "no está ahora",
     "ui.ouder.opaomaouder.online_zien": "{naam} y {naam2} ven si el otro está conectado",
-    "ui.ouder.opaomaouder.online_zien_uitleg": "Si las llamadas están activadas, la familia y los niños ven un punto verde cuando el otro está en la app, así solo llaman cuando se puede. Solo guardamos el último momento, no lo que hace tu hijo. Puedes desactivarlo por niño y por persona."
+    "ui.ouder.opaomaouder.online_zien_uitleg": "Si las llamadas están activadas, la familia y los niños ven un punto verde cuando el otro está en la app, así solo llaman cuando se puede. Solo guardamos el último momento, no lo que hace tu hijo. Puedes desactivarlo por niño y por persona.",
+    "ui.ouder.parenthome.groepen": "Secciones",
+    "ui.ouder.parenthome.groep_vandaag": "Hoy",
+    "ui.ouder.parenthome.wacht_op_jou": "Te espera",
+    "ui.ouder.parenthome.groep_kinderen": "Niños",
+    "ui.ouder.parenthome.groep_kinderen_uitleg": "Lo que organizas para los niños",
+    "ui.ouder.parenthome.groep_leren": "Aprender y jugar",
+    "ui.ouder.parenthome.groep_leren_uitleg": "Mira lo que hacen los niños o pruébalo tú",
+    "ui.ouder.parenthome.groep_familie": "Familia y amigos",
+    "ui.ouder.parenthome.groep_familie_uitleg": "Quién puede llamar, mirar y jugar",
+    "ui.ouder.parenthome.groep_verhuizen": "Mudanza",
+    "ui.ouder.parenthome.groep_verhuizen_uitleg": "Todo para vuestro nuevo país, paso a paso",
+    "ui.ouder.parenthome.groep_eropuit": "Salir",
+    "ui.ouder.parenthome.groep_eropuit_uitleg": "Excursiones y sitios divertidos cerca",
+    "ui.ouder.parenthome.groep_voorjou": "Para ti",
+    "ui.ouder.parenthome.groep_voorjou_uitleg": "Aprende tú el idioma de tu nuevo país",
+    "ui.ouder.parenthome.groep_instellingen_uitleg": "Ajustes, tableta y ayuda",
+    "ui.ouder.parenthome.speeltijd_regels": "Tiempo de juego y reglas",
+    "ui.ouder.parenthome.opa_en_oma": "Abuelos",
+    "ui.ouder.parenthome.groep_zichtbaar": "Visible",
+    "ui.ouder.parenthome.groep_verborgen": "Oculto",
+    "ui.ouder.parenthome.indelen_groepen_uitleg": "Oculta los grupos que no usas y ordena el resto con ▲ y ▼."
   }
 }

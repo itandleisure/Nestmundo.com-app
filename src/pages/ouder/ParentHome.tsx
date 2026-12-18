@@ -23,8 +23,9 @@ import { FamilieGroet } from "../../huisstijl/Maatje";
 import { PushUitnodiging } from "../../components/OuderPush";
 import { zetAppGetal } from "../../lib/ouderPush";
 
-// Startscherm voor ouders: eerst de kinderen van vandaag (speeltijd, verdiend met leren, extra minuten geven), dan de
-// tegels in eigen volgorde (plus vastgezette snelkoppelingen): leren, spelletjes, filmpjes, en daarna de verhuishulp.
+// Startscherm voor ouders, in groepen met sprongknoppen bovenaan (zie OuderGroepen). Eerst "Vandaag": wat op de ouder
+// wacht en de kinderen van vandaag (speeltijd, verdiend met leren, extra minuten geven). Daarna de groepen: Kinderen
+// (regelen), Leren en spelen, Familie en vrienden, Verhuizen, Erop uit, Voor jou en Gezin en instellingen.
 export default function ParentHome() {
   const { family, member } = useSession();
   const nav = useNavigate();
@@ -114,31 +115,34 @@ export default function ParentHome() {
     <>
       <TopBar />
       <div className="wrap">
-        <GemeldeFotosMelding />
-        <KlusjesMelding />
-        <NieuweTekeningenMelding />
-        <SamenVerzoekMelding />
-        <VerhaalMelding />
-        <PushUitnodiging />
-        {nieuweAntwoorden.length > 0 && <Link to={`/community?onderwerp=${nieuweAntwoorden[0].onderwerp}${nieuweAntwoorden[0].land ? `&land=${nieuweAntwoorden[0].land}` : ""}`} className="card cm-melding">
-          <strong>{uiv("ui.ouder.parenthome.a_op_b", { a: aantalNieuw === 1 ? ui("ui.ouder.parenthome.er_is_een_antwoord") : uiv("ui.ouder.parenthome.er_zijn_aantalnieuw_antwoorden", { aantalNieuw }), b: nieuweAntwoorden.length === 1 ? ui("ui.ouder.parenthome.een_vraag_die_je_volgt") : uiv("ui.ouder.parenthome.n_vragen_die_je_volgt", { n: nieuweAntwoorden.length }) })}</strong>
-          <p style={{ margin: ".25rem 0 0" }}>{uiv("ui.ouder.parenthome.a_bekijk_het_in_de", { a: nieuweAntwoorden[0].vraag.length > 90 ? nieuweAntwoorden[0].vraag.slice(0, 90) + "…" : nieuweAntwoorden[0].vraag })}</p>
-        </Link>}
-        {hulpNieuw.length > 0 && (() => {
-          const h = hulpNieuw[0], l = landVan(h.land);
-          return l ? <Link to={`/community?land=${h.land}&onderwerp=alle&open=1`} className="card cm-melding">
-            <strong>{uiv("ui.ouder.parenthome.a_over_vlag_naam", { a: h.nieuw === 1 ? ui("ui.ouder.parenthome.een_nieuwe_vraag") : uiv("ui.ouder.parenthome.n_nieuwe_vragen", { n: h.nieuw }), vlag: l.vlag, naam: l.naam })}</strong>
-            <p style={{ margin: ".25rem 0 0" }}>{uiv("ui.ouder.parenthome.jij_kent_naam_kun_jij", { naam: l.naam })}</p>
-          </Link> : null;
-        })()}
-        {prikbordNieuw > 0 && <Link to="/prikbord" className="card cm-melding">
-          <strong>{uiv("ui.ouder.parenthome.a_op_het_prikbord", { a: prikbordNieuw === 1 ? ui("ui.ouder.parenthome.er_is_een_nieuwe_reactie") : uiv("ui.ouder.parenthome.er_zijn_prikbordnieuw_nieuwe_reacties", { prikbordNieuw }) })}</strong>
-          <p style={{ margin: ".25rem 0 0" }}>{ui("ui.ouder.parenthome.bekijk_het_op_het_prikbord")}</p>
-        </Link>}
         <h1>{ui("ui.ouder.parenthome.hoi")}{" "}{member?.display_name}!</h1>
         <FamilieGroet tekst={ui(`ui.ouder.parenthome.familie_groet_${(Math.floor(Date.now() / 86_400_000) % 3) + 1}`)} />
-        <OuderGroepen groepen={groepen} vandaag={kids.length > 0 && <>
-          <h2><span aria-hidden="true">☀️</span> {ui("ui.ouder.parenthome.kinderen_vandaag")}</h2>
+        <OuderGroepen groepen={groepen} vandaag={<>
+          {/* Alles wat op een ouder wacht in één blok. Het kopje staat er alleen als er iets in staat (zie .wacht-op-jou). */}
+          <div className="wacht-op-jou" data-kop={ui("ui.ouder.parenthome.wacht_op_jou")}>
+            <GemeldeFotosMelding />
+            <KlusjesMelding />
+            <NieuweTekeningenMelding />
+            <SamenVerzoekMelding />
+            <VerhaalMelding />
+            <PushUitnodiging />
+            {nieuweAntwoorden.length > 0 && <Link to={`/community?onderwerp=${nieuweAntwoorden[0].onderwerp}${nieuweAntwoorden[0].land ? `&land=${nieuweAntwoorden[0].land}` : ""}`} className="card cm-melding">
+              <strong>{uiv("ui.ouder.parenthome.a_op_b", { a: aantalNieuw === 1 ? ui("ui.ouder.parenthome.er_is_een_antwoord") : uiv("ui.ouder.parenthome.er_zijn_aantalnieuw_antwoorden", { aantalNieuw }), b: nieuweAntwoorden.length === 1 ? ui("ui.ouder.parenthome.een_vraag_die_je_volgt") : uiv("ui.ouder.parenthome.n_vragen_die_je_volgt", { n: nieuweAntwoorden.length }) })}</strong>
+              <p style={{ margin: ".25rem 0 0" }}>{uiv("ui.ouder.parenthome.a_bekijk_het_in_de", { a: nieuweAntwoorden[0].vraag.length > 90 ? nieuweAntwoorden[0].vraag.slice(0, 90) + "…" : nieuweAntwoorden[0].vraag })}</p>
+            </Link>}
+            {hulpNieuw.length > 0 && (() => {
+              const h = hulpNieuw[0], l = landVan(h.land);
+              return l ? <Link to={`/community?land=${h.land}&onderwerp=alle&open=1`} className="card cm-melding">
+                <strong>{uiv("ui.ouder.parenthome.a_over_vlag_naam", { a: h.nieuw === 1 ? ui("ui.ouder.parenthome.een_nieuwe_vraag") : uiv("ui.ouder.parenthome.n_nieuwe_vragen", { n: h.nieuw }), vlag: l.vlag, naam: l.naam })}</strong>
+                <p style={{ margin: ".25rem 0 0" }}>{uiv("ui.ouder.parenthome.jij_kent_naam_kun_jij", { naam: l.naam })}</p>
+              </Link> : null;
+            })()}
+            {prikbordNieuw > 0 && <Link to="/prikbord" className="card cm-melding">
+              <strong>{uiv("ui.ouder.parenthome.a_op_het_prikbord", { a: prikbordNieuw === 1 ? ui("ui.ouder.parenthome.er_is_een_nieuwe_reactie") : uiv("ui.ouder.parenthome.er_zijn_prikbordnieuw_nieuwe_reacties", { prikbordNieuw }) })}</strong>
+              <p style={{ margin: ".25rem 0 0" }}>{ui("ui.ouder.parenthome.bekijk_het_op_het_prikbord")}</p>
+            </Link>}
+          </div>
+          {kids.length > 0 && <h2><span aria-hidden="true">☀️</span> {ui("ui.ouder.parenthome.kinderen_vandaag")}</h2>}
           <div className="kind-vandaag-lijst">
             {kids.map((k) => {
               const st = status[k.id];

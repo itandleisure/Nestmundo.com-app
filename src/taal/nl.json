@@ -8769,6 +8769,7 @@
     "ui.ouder.opaomaouder.online_zien_uitleg": "Staat bellen aan, dan zien familie en kinderen met een groen bolletje of de ander nu in de app is. Zo bellen ze alleen als het kan. We bewaren alleen het laatste moment, niet wat het kind doet. Je zet het per kind en per persoon uit.",
     "ui.ouder.parenthome.groepen": "Onderdelen",
     "ui.ouder.parenthome.groep_vandaag": "Vandaag",
+    "ui.ouder.parenthome.wacht_op_jou": "Wacht op jou",
     "ui.ouder.parenthome.groep_kinderen": "Kinderen",
     "ui.ouder.parenthome.groep_kinderen_uitleg": "Wat je voor de kinderen regelt",
     "ui.ouder.parenthome.groep_leren": "Leren en spelen",
@@ -8783,6 +8784,9 @@
     "ui.ouder.parenthome.groep_voorjou_uitleg": "Leer zelf de taal van je nieuwe land",
     "ui.ouder.parenthome.groep_instellingen_uitleg": "Beheer, tablet en hulp",
     "ui.ouder.parenthome.speeltijd_regels": "Speeltijd en regels",
-    "ui.ouder.parenthome.opa_en_oma": "Opa en oma"
+    "ui.ouder.parenthome.opa_en_oma": "Opa en oma",
+    "ui.ouder.parenthome.groep_zichtbaar": "Zichtbaar",
+    "ui.ouder.parenthome.groep_verborgen": "Verborgen",
+    "ui.ouder.parenthome.indelen_groepen_uitleg": "Zet groepen die je niet gebruikt op verborgen en zet de rest met ▲ en ▼ in je eigen volgorde."
   }
 }

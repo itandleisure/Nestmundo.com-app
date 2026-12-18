@@ -8768,6 +8768,27 @@
     "ui.kind.bellen.bellen.is_aan_het_bellen": "telefoniert gerade",
     "ui.kind.bellen.bellen.is_er_nu_niet": "ist gerade nicht da",
     "ui.ouder.opaomaouder.online_zien": "{naam} und {naam2} sehen, ob der andere online ist",
-    "ui.ouder.opaomaouder.online_zien_uitleg": "Sind Anrufe eingeschaltet, sehen Familie und Kinder an einem grünen Punkt, ob der andere gerade in der App ist. So rufen sie nur an, wenn es passt. Wir speichern nur den letzten Moment, nicht was dein Kind macht. Du kannst es pro Kind und pro Person ausschalten."
+    "ui.ouder.opaomaouder.online_zien_uitleg": "Sind Anrufe eingeschaltet, sehen Familie und Kinder an einem grünen Punkt, ob der andere gerade in der App ist. So rufen sie nur an, wenn es passt. Wir speichern nur den letzten Moment, nicht was dein Kind macht. Du kannst es pro Kind und pro Person ausschalten.",
+    "ui.ouder.parenthome.groepen": "Bereiche",
+    "ui.ouder.parenthome.groep_vandaag": "Heute",
+    "ui.ouder.parenthome.wacht_op_jou": "Wartet auf dich",
+    "ui.ouder.parenthome.groep_kinderen": "Kinder",
+    "ui.ouder.parenthome.groep_kinderen_uitleg": "Was du für die Kinder regelst",
+    "ui.ouder.parenthome.groep_leren": "Lernen und spielen",
+    "ui.ouder.parenthome.groep_leren_uitleg": "Schau, was die Kinder machen, oder probier es selbst",
+    "ui.ouder.parenthome.groep_familie": "Familie und Freunde",
+    "ui.ouder.parenthome.groep_familie_uitleg": "Wer anrufen, zuschauen und mitspielen darf",
+    "ui.ouder.parenthome.groep_verhuizen": "Umzug",
+    "ui.ouder.parenthome.groep_verhuizen_uitleg": "Alles für euer neues Land, Schritt für Schritt",
+    "ui.ouder.parenthome.groep_eropuit": "Ausflüge",
+    "ui.ouder.parenthome.groep_eropuit_uitleg": "Ausflüge und schöne Orte in der Nähe",
+    "ui.ouder.parenthome.groep_voorjou": "Für dich",
+    "ui.ouder.parenthome.groep_voorjou_uitleg": "Lerne selbst die Sprache deines neuen Landes",
+    "ui.ouder.parenthome.groep_instellingen_uitleg": "Verwaltung, Tablet und Hilfe",
+    "ui.ouder.parenthome.speeltijd_regels": "Spielzeit und Regeln",
+    "ui.ouder.parenthome.opa_en_oma": "Oma und Opa",
+    "ui.ouder.parenthome.groep_zichtbaar": "Sichtbar",
+    "ui.ouder.parenthome.groep_verborgen": "Ausgeblendet",
+    "ui.ouder.parenthome.indelen_groepen_uitleg": "Blende Gruppen aus, die du nicht nutzt, und ordne den Rest mit ▲ und ▼."
   }
 }

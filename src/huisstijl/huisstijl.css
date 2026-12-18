@@ -297,3 +297,12 @@
 .kind-vandaag-balk > span { display: block; height: 100%; background: var(--nm-terra, #d8714a); border-radius: 3px; }
 .kind-vandaag-knoppen { display: flex; gap: .45rem; margin-top: .55rem; }
 .kind-vandaag-knoppen button { flex: 1; padding: .4rem .5rem; font-size: .85rem; margin: 0; }
+.wacht-op-jou:empty { display: none; }
+.wacht-op-jou { margin-bottom: 1.2rem; }
+.wacht-op-jou::before { content: attr(data-kop); display: block; font-weight: 800; font-size: 1.2rem; color: var(--nm-diep, #1f4e79); margin-bottom: .5rem; }
+.wacht-op-jou > * { margin-bottom: .6rem; }
+.groep-indelen { list-style: none; padding: 0; margin: .5rem 0 1rem; display: grid; gap: .45rem; }
+.groep-indelen li { display: flex; align-items: center; gap: .4rem; }
+.groep-indelen li.uit .groep-indelen-naam { opacity: .5; }
+.groep-indelen-naam { flex: 1; font-weight: 700; }
+.groep-indelen button { margin: 0; padding: .35rem .6rem; }
