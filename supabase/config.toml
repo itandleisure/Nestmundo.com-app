@@ -48,6 +48,10 @@ verify_jwt = true
 # Alle andere aanroepen controleert de functie zelf met is_platform_admin().
 verify_jwt = false
 
+[functions.viertal]
+# Online spellen voor 2 tot 4 kinderen (Viertal); de functie controleert zelf wie met wie mag spelen.
+verify_jwt = true
+
 [functions.samenspelen]
 # Alleen ingelogde kinderen; de functie controleert zelf of het kind tegen de ander mag spelen.
 verify_jwt = true

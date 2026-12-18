@@ -749,6 +749,14 @@ const iconen: Record<string, () => React.ReactNode> = {
     <path d="M56 26l2-9 6 7M84 26l-2-9-6 7" fill="#7a5a3a" />
     <circle cx="49" cy="70" r="10" fill={K.wit} /><circle cx="49" cy="70" r="4" fill={K.diep} />
   </>,
+  // Kleurenstapel: vier kaarten in een waaier (rood, blauw, geel, groen).
+  kleurenstapel: () => <>
+    <rect x="14" y="26" width="34" height="50" rx="7" fill={K.terra} stroke={K.wit} strokeWidth="3" transform="rotate(-22 31 70)" />
+    <rect x="26" y="20" width="34" height="50" rx="7" fill={K.lucht} stroke={K.wit} strokeWidth="3" transform="rotate(-8 43 66)" />
+    <rect x="38" y="20" width="34" height="50" rx="7" fill={K.honing} stroke={K.wit} strokeWidth="3" transform="rotate(8 55 66)" />
+    <rect x="50" y="26" width="34" height="50" rx="7" fill={K.blad} stroke={K.wit} strokeWidth="3" transform="rotate(22 67 70)" />
+    <circle cx="70" cy="50" r="9" fill={K.wit} opacity=".5" transform="rotate(22 67 70)" />
+  </>,
   wolkenwereld: () => <>
     <path d="M20 46a12 12 0 0 1 4-23 16 16 0 0 1 30-4 12 12 0 0 1 20 9 10 10 0 0 1-2 18z" fill={K.wit} />
     <path d="M14 62h30l-4 8H18z" fill={K.blad} /><path d="M18 70h22l-11 16z" fill={K.terraDonker} />

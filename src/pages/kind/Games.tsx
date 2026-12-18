@@ -17,6 +17,9 @@ import HupPakkie from "./games/actie/HupPakkie";
 import Oogstmeester from "./games/actie/Oogstmeester";
 import Landjepik from "./games/actie/Landjepik";
 import Feestspel from "./games/feest/Feestspel";
+import Kleurenstapel from "./games/viertal/Kleurenstapel";
+import ViertalOnline from "./games/viertal/Viertal";
+import { gastheerNaam, useViertalKamers } from "../../lib/viertal";
 import Wolkenwereld from "./games/wolkenwereld/Wolkenwereld";
 import { memberAgeLevel } from "../../lib/ageLevel";
 import { telSpelStart, useGameLevel } from "../../lib/gameLevel";
@@ -127,8 +130,12 @@ export default function Games() {
   const online = useOnline();
   // Uitnodigingen en "jouw beurt" van online spellen (bolletje op de tegel en een melding bovenaan).
   const { partijen } = useSamenPartijen(member?.role === "child" && !preview ? member.id : undefined, online && game === null);
-  const wacht = wachtOpMij(partijen);
   const uitnodiging = (partijen ?? []).find((p) => p.status === "uitnodiging" && p.ik === 1);
+  // Spellen voor 2 tot 4 spelers (Viertal): uitnodigingen voor de wachtruimte.
+  const { kamers } = useViertalKamers(member?.role === "child" && !preview ? member.id : undefined, online && game === null);
+  const viertalUitnodiging = (kamers ?? []).find((k) => k.mijn_status === "uitgenodigd" && k.status === "wachten");
+  const [viertalOnline, setViertalOnline] = useState(false);
+  const wacht = wachtOpMij(partijen) + (kamers ?? []).filter((k) => k.mijn_status === "uitgenodigd" && k.status === "wachten").length;
   // Alleen de spellen die bij de leeftijdsgroep passen (of die een ouder voor dit kind heeft aangezet).
   // Gratis speelvriend-gezin: alleen Samen spelen en de spellen voor twee; de andere spellen zijn te zien maar op slot.
   const gratis = family?.soort === "speelvriend";
@@ -163,6 +170,9 @@ export default function Games() {
         {uitnodiging && zichtbaar.includes("samen") && <button className="card sm-melding" onClick={() => setGame("samen")}>
           🎉 <Uitnodiging naam={tegenNaam(uitnodiging, homeLang(member, family))} spel={SAMEN_INFO[uitnodiging.spel].naam} />
         </button>}
+        {viertalUitnodiging && zichtbaar.includes("samen") && <button className="card sm-melding" onClick={() => { setViertalOnline(true); setGame("kleurenstapel"); }}>
+          🎉 <Uitnodiging naam={gastheerNaam(viertalUitnodiging, homeLang(member, family))} spel={ui("ui.lib.games.kleurenstapel")} />
+        </button>}
         {/* Eerst kiezen: online (met een vriendje of broertje/zusje, elk op een eigen tablet) of offline (alles wat zonder
             internet werkt, ook de spellen voor twee tegen Nesto of samen op één tablet). Zonder internet is online grijs,
             zodat een kind in de auto meteen ziet dat het naar offline moet. Nesto en Lina helpen bij de spelletjes. */}
@@ -186,10 +196,13 @@ export default function Games() {
             <VakTegel key={s} nr={n + 1} {...vakStijl(s)} titel={SAMEN_INFO[s].naam}
               onClick={() => { setSamenStart(s); setGame("samen"); telSpelStart(member?.id, "samen"); }} />
           ))}
+          {/* Met z'n drieën of vieren: één wachtruimte, wie er niet is wordt aangevuld door Nesto, Lina en Kiko. */}
+          <VakTegel nr={ONLINE.length + 1} {...vakStijl("kleurenstapel")} titel={ui("ui.lib.games.kleurenstapel")}
+            onClick={() => { setViertalOnline(true); setGame("kleurenstapel"); telSpelStart(member?.id, "kleurenstapel"); }} />
         </div> : <div className="vaktegels">
           {SPELLEN.filter((sp) => zichtbaar.includes(sp.id) && sp.id !== "samen")
             .sort((a, b) => (gratis ? Number(!magGratis.includes(a.id)) - Number(!magGratis.includes(b.id)) : 0)).map((sp, n) => (
-            <VakTegel key={sp.id} nr={n} {...vakStijl(sp.id)} titel={sp.naam} onClick={() => { setGame(sp.id); telSpelStart(member?.id, sp.id); }}
+            <VakTegel key={sp.id} nr={n} {...vakStijl(sp.id)} titel={sp.naam} onClick={() => { setViertalOnline(false); setGame(sp.id); telSpelStart(member?.id, sp.id); }}
               slot={gratis && !magGratis.includes(sp.id) ? () => setSlotWat(sp.naam) : undefined} />
           ))}
         </div>}
@@ -210,6 +223,10 @@ export default function Games() {
       {game === "landjepik" && <Landjepik memberId={member?.id} band={memberAgeLevel(member)} lang={homeLang(member, family)} onSluit={() => setGame(null)} />}
       {game === "wolkenwereld" && <Wolkenwereld memberId={member?.id} familyId={family?.id} band={memberAgeLevel(member)} lang={homeLang(member, family)} onSluit={() => setGame(null)} />}
       {game === "feest" && <Feestspel memberId={member?.id} band={memberAgeLevel(member)} />}
+      {game === "kleurenstapel" && (viertalOnline && member?.role === "child" && !preview
+        ? <ViertalOnline memberId={member?.id} band={memberAgeLevel(member)} taal={homeLang(member, family)} spel="kaart" onSluit={() => setGame(null)} />
+        : <Kleurenstapel memberId={member?.id} band={memberAgeLevel(member)} naam={member?.display_name ?? undefined}
+          onOnline={online && member?.role === "child" && !preview && zichtbaar.includes("samen") ? () => setViertalOnline(true) : undefined} />)}
       {game === "samen" && <SamenSpelen memberId={member?.id} band={memberAgeLevel(member)} taal={homeLang(member, family)}
         preview={preview || member?.role !== "child"} startSpel={samenStart} onSluit={() => { setGame(null); setSamenStart(undefined); }} />}
       {game && (TWEE as string[]).includes(game) && <LokaalSpel key={game} spel={game as SamenSpelId} band={memberAgeLevel(member)} memberId={member?.id}
