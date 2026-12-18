@@ -35,11 +35,19 @@ export interface Tafereel {
 
 export interface Bladzijde { tekst: string; plaatje: Tafereel }
 
+// Soort verhaal, voor de boekenkast van 6 tot 12 jaar (kleuters zien dit niet).
+export type Genre = "spanning" | "avontuur" | "grappig" | "rustig";
+
+export interface Hoofdstuk { titel: string; vanaf: number } // vanaf: index van de eerste bladzijde
+
 export interface Boekje {
   id: string;
   titel: string;
   groep: AgeBand;
   bladzijden: Bladzijde[];
+  genre?: Genre;
+  kleur?: string;            // kleur van de omslag in de boekenkast
+  hoofdstukken?: Hoofdstuk[]; // boeken met hoofdstukken (8-12 jaar); zonder: één kort verhaal
 }
 
 const PIP = "#f4a261", MAMA = "#e76f51", PAPA = "#2a9d8f", BRAM = "#c68b59";
@@ -349,13 +357,99 @@ export const BOEKJES: Boekje[] = [
   },
 ];
 
+// Boeken met hoofdstukken (8 tot 12 jaar). De teksten staan in de taalpakketten onder
+// ui.kind.voorlezen.boekjes.<sleutel>.titel, .h<n>.titel en .h<n>.p<m>. Elk hoofdstuk heeft één plaatje
+// (een rustig tafereel bovenaan), dat bij alle bladzijden van dat hoofdstuk hoort.
+function hoofdstukkenBoek(b: { id: string; sleutel: string; groep: AgeBand; genre: Genre; kleur: string;
+  hoofdstukken: { paginas: number; plaatje: Tafereel }[] }): Boekje {
+  const k = `ui.kind.voorlezen.boekjes.${b.sleutel}`;
+  const bladzijden: Bladzijde[] = [];
+  const hoofdstukken: Hoofdstuk[] = [];
+  b.hoofdstukken.forEach((h, i) => {
+    hoofdstukken.push({ titel: ui(`${k}.h${i + 1}.titel`), vanaf: bladzijden.length });
+    for (let m = 1; m <= h.paginas; m++) bladzijden.push({ tekst: ui(`${k}.h${i + 1}.p${m}`), plaatje: h.plaatje });
+  });
+  return { id: b.id, titel: ui(`${k}.titel`), groep: b.groep, genre: b.genre, kleur: b.kleur, bladzijden, hoofdstukken };
+}
+
+BOEKJES.push(
+  hoofdstukkenBoek({ id: "het-briefje-in-de-muur", sleutel: "blauwe_deur", groep: "8-9", genre: "spanning", kleur: "#2f5d8a", hoofdstukken: [
+    { paginas: 3, plaatje: { lucht: "dag", grond: "dorp", dingen: [
+      { t: "huis", x: 80, y: 205, k: "#fff", k2: "#3d6fa3" }, { t: "huis", x: 320, y: 205, k: "#f4ead8", k2: "#3d6fa3" },
+      { t: "kat", x: 330, y: 150, s: .8 }, { t: "figuur", x: 200, y: 244, v: "mila" }, { t: "brief", x: 150, y: 190, s: .6, anim: "wiebel" }] } },
+    { paginas: 3, plaatje: { lucht: "dag", grond: "dorp", dingen: [
+      { t: "wolk", x: 320, y: 50, anim: "drijf" }, { t: "huis", x: 70, y: 205, k: "#fff", k2: "#3d6fa3" },
+      { t: "figuur", x: 170, y: 244, v: "mila" }, { t: "figuur", x: 240, y: 244, v: "lina" }, { t: "kaart", x: 205, y: 150, s: .8, anim: "zweef" }] } },
+    { paginas: 3, plaatje: { lucht: "avond", grond: "dorp", dingen: [
+      { t: "huis", x: 290, y: 205, k: "#f4ead8", k2: "#3d6fa3" }, { t: "boom", x: 70, y: 240, s: .9, v: "olijf" },
+      { t: "figuur", x: 150, y: 244, v: "lina" }, { t: "figuur", x: 205, y: 244, v: "mila" }] } },
+    { paginas: 3, plaatje: { lucht: "avond", grond: "gras", dingen: [
+      { t: "zon", x: 340, y: 140, s: 1.1 }, { t: "huis", x: 80, y: 205, k: "#f4ead8", k2: "#3d6fa3", v: "licht" },
+      { t: "mens", x: 300, y: 238, k: "#7a5c8e", k2: "#eeeeee", v: "lang" }, { t: "figuur", x: 190, y: 244, v: "mila" }, { t: "figuur", x: 245, y: 244, v: "lina" }] } },
+  ] }),
+  hoofdstukkenBoek({ id: "signaal-in-de-nacht", sleutel: "signaal", groep: "10-12", genre: "spanning", kleur: "#1d3b4f", hoofdstukken: [
+    { paginas: 3, plaatje: { lucht: "dag", grond: "binnen", dingen: [
+      { t: "figuur", x: 110, y: 244, s: 1.1, v: "opa" }, { t: "figuur", x: 210, y: 244, v: "lina" }, { t: "figuur", x: 290, y: 244, v: "mila" }] } },
+    { paginas: 3, plaatje: { lucht: "nacht", grond: "binnen", dingen: [
+      { t: "maan", x: 340, y: 50, s: .6 }, { t: "figuur", x: 140, y: 244, s: 1.1, v: "opa" }, { t: "figuur", x: 240, y: 244, v: "lina" },
+      { t: "tekst", x: 230, y: 90, v: "· — · · — —", k: "#c8643b" }] } },
+    { paginas: 3, plaatje: { lucht: "nacht", grond: "zee", dingen: [
+      { t: "ster", x: 60, y: 40 }, { t: "ster", x: 200, y: 30 }, { t: "vuurtoren", x: 320, y: 200, v: "aan" }, { t: "lichtbundel", x: 320, y: 90 },
+      { t: "rots", x: 110, y: 200 }, { t: "boot", x: 180, y: 210, s: .8, k: "#c8643b" }] } },
+    { paginas: 3, plaatje: { lucht: "dag", grond: "zee", dingen: [
+      { t: "zon", x: 70, y: 55 }, { t: "vuurtoren", x: 330, y: 200 }, { t: "boot", x: 170, y: 205, s: 1.2, k: "#f4ead8" }, { t: "golf", x: 240, y: 225 }] } },
+  ] }),
+  hoofdstukkenBoek({ id: "het-dagboek-van-lina", sleutel: "dagboek", groep: "10-12", genre: "grappig", kleur: "#b5523b", hoofdstukken: [
+    { paginas: 3, plaatje: { lucht: "dag", grond: "gras", dingen: [
+      { t: "huis", x: 80, y: 205 }, { t: "figuur", x: 190, y: 244, v: "lina" }, { t: "figuur", x: 250, y: 244, s: .85, v: "teo" },
+      { t: "figuur", x: 320, y: 246, s: .8, v: "kiko", anim: "wiebel" }] } },
+    { paginas: 3, plaatje: { lucht: "dag", grond: "gras", dingen: [
+      { t: "zon", x: 340, y: 50 }, { t: "figuur", x: 120, y: 244, v: "lina" }, { t: "figuur", x: 200, y: 244, s: .85, v: "teo" },
+      { t: "figuur", x: 300, y: 200, s: .7, v: "nesto", anim: "wiebel" }] } },
+    { paginas: 3, plaatje: { lucht: "dag", grond: "dorp", dingen: [
+      { t: "mens", x: 320, y: 238, k: "#c8643b", v: "pet" }, { t: "figuur", x: 240, y: 246, s: .8, v: "kiko", anim: "spring" },
+      { t: "figuur", x: 150, y: 244, s: .85, v: "teo" }, { t: "figuur", x: 80, y: 244, v: "lina" }] } },
+    { paginas: 3, plaatje: { lucht: "avond", grond: "dorp", dingen: [
+      { t: "huis", x: 320, y: 205, v: "licht" }, { t: "figuur", x: 90, y: 244, v: "lina" }, { t: "figuur", x: 150, y: 244, s: .85, v: "teo" },
+      { t: "figuur", x: 210, y: 244, v: "mila" }, { t: "figuur", x: 260, y: 246, s: .8, v: "kiko" }, { t: "hartje", x: 150, y: 120 }] } },
+  ] }),
+);
+
+// Soort en omslagkleur van de korte verhalen voor 6 tot 12 jaar (de kleuterboekjes hebben dit niet nodig).
+const KAST: Record<string, { genre: Genre; kleur: string }> = {
+  "het-nest-aan-zee": { genre: "avontuur", kleur: "#2a7f8f" },
+  "sam-neemt-de-tijd": { genre: "grappig", kleur: "#6a8d3a" },
+  "de-fles-in-de-zee": { genre: "avontuur", kleur: "#2f6fa3" },
+  "de-hut-in-het-bos": { genre: "avontuur", kleur: "#4f7a3a" },
+  "het-lichtje-van-noor": { genre: "spanning", kleur: "#33405e" },
+  "mist-op-het-meer": { genre: "spanning", kleur: "#56657a" },
+  "de-kaart-van-opa": { genre: "avontuur", kleur: "#a0603a" },
+  "de-nacht-van-de-vallende-sterren": { genre: "rustig", kleur: "#2b2f5c" },
+};
+BOEKJES.forEach((b) => { if (KAST[b.id]) Object.assign(b, { ...KAST[b.id], ...b }); });
+
+/** Het hoofdstuk (0, 1, 2 ...) waar bladzijde p in staat; -1 als het boek geen hoofdstukken heeft. */
+export function hoofdstukVan(b: Boekje, p: number): number {
+  if (!b.hoofdstukken?.length) return -1;
+  let h = 0;
+  b.hoofdstukken.forEach((x, i) => { if (x.vanaf <= p) h = i; });
+  return h;
+}
+
+/** Geschatte leestijd in minuten (rustig voorlezen: ongeveer 130 woorden per minuut). */
+export const leesMinuten = (b: Boekje) =>
+  Math.max(1, Math.round(b.bladzijden.reduce((n, x) => n + x.tekst.split(/\s+/).length, 0) / 130));
+
 const VOLGORDE: AgeBand[] = ["3-5", "6-7", "8-9", "10-12"];
 
 // Eerst de boekjes voor de eigen leeftijd, dan de rest (jongere en oudere groepen).
+// Vanaf 8 jaar staan de kleuterboekjes er niet meer tussen: die voelen voor een lezer te kinderachtig.
 export function boekjesVoor(band: AgeBand): { eigen: Boekje[]; meer: Boekje[] } {
+  const zonderKleuter = band === "8-9" || band === "10-12";
   return {
     eigen: BOEKJES.filter((b) => b.groep === band),
-    meer: BOEKJES.filter((b) => b.groep !== band).sort((a, b) => VOLGORDE.indexOf(a.groep) - VOLGORDE.indexOf(b.groep)),
+    meer: BOEKJES.filter((b) => b.groep !== band && !(zonderKleuter && b.groep === "3-5"))
+      .sort((a, b) => VOLGORDE.indexOf(a.groep) - VOLGORDE.indexOf(b.groep)),
   };
 }
 
