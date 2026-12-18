@@ -3,7 +3,7 @@
 // Wie er niet is, wordt aangevuld door Nesto, Lina en Kiko. Geen chat: alleen uitnodigen, meedoen en zetten.
 import { useEffect, useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
-import type { KaartZicht } from "../../../../../supabase/functions/_shared/viertal/index.ts";
+import type { KaartZicht, PadZicht } from "../../../../../supabase/functions/_shared/viertal/index.ts";
 import { KARAKTERS } from "../../../../huisstijl/karakters";
 import Figuurtje from "../../../../huisstijl/Figuurtje";
 import { SpelKop, SpelUitleg } from "../../../../huisstijl/Spel";
@@ -17,14 +17,15 @@ import { webOrigin } from "../../../../lib/webadres";
 import QrCode from "../../../../components/QrCode";
 import { Vogel } from "../feest/tekeningen";
 import KaartBord, { SPELER_KLEUREN } from "./KaartBord";
+import PadBord from "./PadBord";
 import { Uitslag } from "./Kleurenstapel";
 import "../feest/feest.css";
 import "./viertal.css";
 
 const lees = (t: string) => speak(t, huidigeLeesTaal());
 const WACHT_MS = 40_000;
-export const VIERTAL_NAAM: Record<ViertalSpelId, () => string> = { kaart: () => ui("ui.lib.games.kleurenstapel") };
-export const VIERTAL_TEGEL: Record<ViertalSpelId, string> = { kaart: "kleurenstapel" };
+export const VIERTAL_NAAM: Record<ViertalSpelId, () => string> = { kaart: () => ui("ui.lib.games.kleurenstapel"), pad: () => ui("ui.lib.games.eierpad") };
+export const VIERTAL_TEGEL: Record<ViertalSpelId, string> = { kaart: "kleurenstapel", pad: "eierpad" };
 
 export default function ViertalOnline({ memberId, band, taal, spel, open: startOpen, onSluit }: {
   memberId?: string; band: AgeLevel; taal: string; spel: ViertalSpelId; open?: string | null; onSluit: () => void;
@@ -191,12 +192,15 @@ export function Kamer({ kamerId, memberId, taal, band, onTerug, onNogEens }: {
   return <div className="vt-scherm">
     <div className="vt-kop">
       <button className="nest-terug sm-terug" onClick={onTerug} aria-label={ui("ui.kind.games.terug")}>←</button>
-      <span>{ui("ui.lib.games.kleurenstapel")}</span>
+      <span>{VIERTAL_NAAM[kamer.spel]?.()}</span>
       <OpTv doe={doe} />
       <button className="link" onClick={() => { doe({ actie: "weg" }); onTerug(); }}>{ui("ui.kind.games.viertal.stoppen")}</button>
     </div>
     {fout && <p className="error">{fout}</p>}
-    <KaartBord zicht={data.zicht as KaartZicht} ik={data.stoel} namen={namen} bots={bots} kleuter={kleuter}
-      magZetten onZet={(z) => doe({ actie: "zet", zet: z, versie: kamer.versie })} extra={extra} />
+    {kamer.spel === "pad"
+      ? <PadBord zicht={data.zicht as PadZicht} ik={data.stoel} namen={namen} bots={bots} kleuter={kleuter}
+        magZetten onZet={(z) => doe({ actie: "zet", zet: z, versie: "gooi" in z ? kamer.versie : undefined })} extra={extra} />
+      : <KaartBord zicht={data.zicht as KaartZicht} ik={data.stoel} namen={namen} bots={bots} kleuter={kleuter}
+        magZetten onZet={(z) => doe({ actie: "zet", zet: z, versie: kamer.versie })} extra={extra} />}
   </div>;
 }

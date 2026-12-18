@@ -3,7 +3,7 @@
 // "Op tv zetten" en vul je die code in. Daarna laat de tv de wachtruimte zien (met een QR-code om mee te doen) en
 // tijdens het spel alleen wat iedereen mag zien. Iedereen speelt met de eigen telefoon of tablet.
 import { useEffect, useState } from "react";
-import type { KaartZicht } from "../../../../../supabase/functions/_shared/viertal/index.ts";
+import type { KaartZicht, PadZicht } from "../../../../../supabase/functions/_shared/viertal/index.ts";
 import { KARAKTERS } from "../../../../huisstijl/karakters";
 import Figuurtje from "../../../../huisstijl/Figuurtje";
 import Nesto from "../../../../huisstijl/Nesto";
@@ -13,6 +13,7 @@ import { webOrigin } from "../../../../lib/webadres";
 import QrCode from "../../../../components/QrCode";
 import { Vogel } from "../feest/tekeningen";
 import { SPELER_KLEUREN, TvKaart } from "./KaartBord";
+import { TvPad } from "./PadBord";
 import { VIERTAL_NAAM } from "./Viertal";
 import "../feest/feest.css";
 import "./viertal.css";
@@ -94,6 +95,7 @@ export default function TvScherm() {
     </div>}
 
     {k?.status === "bezig" && beeld?.zicht != null && k.spel === "kaart" && <TvKaart zicht={beeld.zicht as KaartZicht} namen={namen} bots={bots} />}
+    {k?.status === "bezig" && beeld?.zicht != null && k.spel === "pad" && <TvPad zicht={beeld.zicht as PadZicht} namen={namen} bots={bots} />}
 
     {k?.status === "klaar" && beeld?.uitslag && <div className="vt-tv-wacht">
       <h1>{beeld.uitslag[0].length > 1

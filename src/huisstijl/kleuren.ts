@@ -36,6 +36,7 @@ export const VAK_STIJL: Record<string, { icoon: string; kleur: TegelKleur }> = {
   feest: { icoon: "feest", kleur: "honing" },
   samen: { icoon: "samen", kleur: "terra" },
   kleurenstapel: { icoon: "kleurenstapel", kleur: "lucht" }, // kaartspel voor 2 tot 4 spelers (Viertal)
+  eierpad: { icoon: "eierpad", kleur: "honing" }, // bordspel met gouden eitjes voor 2 tot 4 spelers (Viertal)
   vier: { icoon: "vierinhetnest", kleur: "lucht" }, // zelfde icoon als in de Spellenkast
   zee: { icoon: "zee", kleur: "lucht" },
   hokjes: { icoon: "hokjes", kleur: "honing" },

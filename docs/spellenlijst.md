@@ -149,6 +149,12 @@ app: `src/pages/kind/games/viertal/`.
 - **Kleurenstapel** (kaartspel): leg een kaart met dezelfde kleur of hetzelfde getal, anders pak je er een. Wie het eerst
   geen kaarten meer heeft wint. 3-5: kleuren en getallen 1-5 met stippen; 6-7: ook Overslaan en Omdraaien; vanaf 8: ook +2
   en de Regenboogveer (kies een kleur). Kiko blaft als hij een kaart legt.
+- **Eierpad** (bordspel): gooi de dobbelsteen en loop een rondje van 20 vakjes. Blauw +3 besjes, rood -3 (3-5: -1),
+  de wind blaast je 3 vakjes verder, bij Lina krijg je 5 besjes. Kom je langs het gouden eitje met genoeg besjes (3-5: 5,
+  6-7: 8, vanaf 8: 10), dan koop je het en verschijnt het ergens anders. Na elke ronde een minispel dat iedereen tegelijk
+  speelt, elk op een eigen scherm: de vraag van Nesto (3-5 tellen, 6-7 plussen en minnen tot 20, 8-9 tafels, 10-12 tafels,
+  delen en grotere sommen) of Nestjes kiezen van Lina (kies stiekem een nestje; zelfde nestje = besjes delen). 5 tot 8
+  rondes; wie de meeste gouden eitjes heeft wint (gelijk: de meeste besjes). Op de tv staat het hele bord groot.
 
 ## Feestspel (1 tot 4 spelers op één tablet)
 Korte minigames van 30 tot 60 seconden, zoals bij een feestspel voor de hele familie. Iedereen heeft een eigen vak onderaan
@@ -170,7 +176,7 @@ Na elke minigame punten, na de laatste wint wie de meeste punten heeft de kroon.
 | Samen sjouwen | samenwerken, om de beurt | knop (2 of 4 spelers) | K-G | 🆕 |
 
 Nog bedacht, niet gebouwd: Eitje vangen, Snavel-duel, Wolkenstop, Ritmevogels, Takkenwip, Windvlaag, Zing het na,
-Verstoppertje in het bos, Muntjesmarkt, Sommenrace. Later mogelijk: een spelbord met dobbelsteen waarop elk vakje een minigame start.
+Verstoppertje in het bos, Muntjesmarkt, Sommenrace. Het spelbord met dobbelsteen is Eierpad geworden (zie Viertal).
 
 ## Volgorde
 1. Pakket 1 (gebouwd): Spellenkast met Drie op een tak, Vier in het nest, Raad het woord, Schelpenstrand, Nestjes stapelen, Kronkelworm, Schuifplaatje, Lantaarntjes, Vogelzang, Kiekeboe-mollen.
