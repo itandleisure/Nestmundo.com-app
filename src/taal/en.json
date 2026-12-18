@@ -8226,6 +8226,14 @@
     "spel.heuvelcrosser.knop-rem": "Brake · lean back",
     "spel.heuvelcrosser.knop-gas": "Pedal · lean forward",
     "spel.heuvelcrosser.knop-rem-klein": "Brake",
-    "spel.heuvelcrosser.knop-gas-klein": "Ride"
+    "spel.heuvelcrosser.knop-gas-klein": "Ride",
+    "ui.comp.kindermodus.een_knop_uitleg": "Tap the button. Android asks you to switch on a few things yourself; Nestmundo opens the right screen each time and comes back by itself. When everything is ready, child mode is on.",
+    "ui.comp.kindermodus.alles_instellen": "Set everything up",
+    "ui.comp.ouderoptablet.kop": "Log in as a parent",
+    "ui.comp.ouderoptablet.wie_ben_jij": "Tap your name, then enter the parent PIN.",
+    "ui.comp.ouderoptablet.inloggen_lukt_niet": "Logging in doesn't work right now. Check that the tablet has internet and try again.",
+    "ui.comp.ouderoptablet.vanzelf_uitloggen": "On this children's tablet you are logged out automatically after {n} minutes of no activity.",
+    "ui.comp.ouderoptablet.andere_ouder": "Other parent",
+    "ui.comp.ouderoptablet.met_wachtwoord": "Log in with email and password"
   }
 }

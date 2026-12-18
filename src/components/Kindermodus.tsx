@@ -2,12 +2,12 @@
 // - OuderpincodeKaart: ouder stelt de pincode van het gezin in of wijzigt hem (Beheer → Tablet).
 // - KindermodusVraag: de vraag na het klaarzetten van de tablet ("Wil je dat Nestmundo het startscherm wordt?").
 // - OudersKnop: op het kinderscherm van de tablet; met de ouderpincode de kindermodus aan- of uitzetten.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getDevice } from "../lib/device";
 import { useSession } from "../lib/session";
 import {
-  Kindermodus, KindermodusStatus, allesKlaar, controleerOuderpincode, heeftOuderpincode, kindermodusMogelijk,
-  pinGeldig, zetOuderpincode,
+  Kindermodus, KindermodusStap, KindermodusStatus, STAPPEN, allesKlaar, controleerOuderpincode, heeftOuderpincode,
+  instellenBezig, kindermodusMogelijk, pinGeldig, vraagStap, volgendeStap, zetInstellenBezig, zetOuderpincode,
 } from "../lib/kindermodus";
 import { ui, uiv } from "../lib/taalpakket";
 
@@ -69,50 +69,79 @@ export function OuderpincodeKaart({ onGekozen }: { onGekozen?: () => void } = {}
   );
 }
 
-/** De drie stappen om de kindermodus aan te zetten, met een vinkje per stap. */
-export function KindermodusInstellen({ onKlaar, onLater }: { onKlaar: () => void; onLater: () => void }) {
+/**
+ * Kindermodus instellen met één knop. Android laat de ouder elke toestemming zelf aanzetten; Nestmundo opent
+ * steeds het juiste scherm, komt vanzelf terug zodra het aan staat, gaat door naar de volgende stap en zet de
+ * kindermodus aan als alles klaar is. Zegt de ouder ergens nee, dan blijft de knop staan om verder te gaan.
+ */
+export function KindermodusInstellen({ onKlaar, onLater, meteen = false }: { onKlaar: () => void; onLater: () => void; meteen?: boolean }) {
   const [s, setS] = useState<KindermodusStatus | null>(null);
   const [err, setErr] = useState("");
-  useEffect(() => {
-    let weg = false;
-    const lees = () => Kindermodus.status().then((x) => { if (!weg) setS(x); }).catch(() => undefined);
-    lees();
-    // Na elke stap komt de ouder terug uit de instellingen van Android: vaak opnieuw kijken.
-    const t = window.setInterval(lees, 1200);
-    return () => { weg = true; window.clearInterval(t); };
-  }, []);
+  const gevraagd = useRef<KindermodusStap | null>(null);
+  const bezig = useRef(false);
+  const klaar = useRef(false);
 
-  async function aanzetten() {
-    setErr("");
-    try { await Kindermodus.zetAan(); onKlaar(); } catch { setErr(ui("ui.comp.kindermodus.aanzetten_lukte_niet")); }
+  async function verder(x: KindermodusStatus) {
+    if (klaar.current) return;
+    const stap = volgendeStap(x);
+    if (!stap) {
+      klaar.current = true;
+      try { await Kindermodus.zetAan(); zetInstellenBezig(false); onKlaar(); }
+      catch { klaar.current = false; bezig.current = false; setErr(ui("ui.comp.kindermodus.aanzetten_lukte_niet")); }
+      return;
+    }
+    bezig.current = true;
+    zetInstellenBezig(true);
+    gevraagd.current = stap;
+    try { await vraagStap(stap); } catch { bezig.current = false; }
   }
 
-  const stap = (klaar: boolean | undefined, titel: string, uitleg: string, actie: () => Promise<void>) => (
-    <li style={{ marginBottom: ".9rem" }}>
-      <b>{titel}</b>{" "}
-      {klaar
-        ? <span className="ok" style={{ display: "inline-block", padding: ".1rem .5rem", margin: 0 }}>{ui("ui.comp.kindermodus.stap_klaar")}</span>
-        : <><br /><span className="muted">{uitleg}</span><br /><button style={{ marginTop: ".4rem" }} onClick={() => actie()}>{ui("ui.comp.kindermodus.toestaan")}</button></>}
-    </li>
-  );
+  useEffect(() => {
+    let weg = false;
+    const lees = () => Kindermodus.status().then((x) => {
+      if (weg) return;
+      setS(x);
+      if (meteen && gevraagd.current === null && !bezig.current) { bezig.current = true; window.setTimeout(() => verder(x), 400); return; }
+      // De gevraagde stap staat nu aan: even het vinkje laten zien en dan door naar de volgende.
+      if (bezig.current && gevraagd.current && x[gevraagd.current]) {
+        gevraagd.current = null;
+        window.setTimeout(() => { if (!weg) verder(x); }, 700);
+      }
+    }).catch(() => undefined);
+    lees();
+    const t = window.setInterval(lees, 1000);
+    return () => { weg = true; window.clearInterval(t); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function start() { setErr(""); klaar.current = false; if (s) verder(s); }
+  function later() { zetInstellenBezig(false); onLater(); }
+
+  const uitleg: Record<KindermodusStap, [string, string]> = {
+    overAndereApps: [ui("ui.comp.kindermodus.stap_over_andere_apps"), ui("ui.comp.kindermodus.stap_over_andere_apps_uitleg")],
+    gebruikstoegang: [ui("ui.comp.kindermodus.stap_gebruikstoegang"), ui("ui.comp.kindermodus.stap_gebruikstoegang_uitleg")],
+    startscherm: [ui("ui.comp.kindermodus.stap_startscherm"), ui("ui.comp.kindermodus.stap_startscherm_uitleg")],
+  };
+  const nu = volgendeStap(s);
 
   return (
     <div>
+      <p>{ui("ui.comp.kindermodus.een_knop_uitleg")}</p>
       <ol style={{ paddingLeft: "1.3rem", lineHeight: 1.45 }}>
-        {stap(s?.startscherm, ui("ui.comp.kindermodus.stap_startscherm"),
-          ui("ui.comp.kindermodus.stap_startscherm_uitleg"),
-          () => Kindermodus.kiesStartscherm())}
-        {stap(s?.gebruikstoegang, ui("ui.comp.kindermodus.stap_gebruikstoegang"),
-          ui("ui.comp.kindermodus.stap_gebruikstoegang_uitleg"),
-          () => Kindermodus.vraagGebruikstoegang())}
-        {stap(s?.overAndereApps, ui("ui.comp.kindermodus.stap_over_andere_apps"),
-          ui("ui.comp.kindermodus.stap_over_andere_apps_uitleg"),
-          () => Kindermodus.vraagOverAndereApps())}
+        {STAPPEN.map((k) => (
+          <li key={k} style={{ marginBottom: ".7rem" }}>
+            <b>{uitleg[k][0]}</b>{" "}
+            {s?.[k]
+              ? <span className="ok" style={{ display: "inline-block", padding: ".1rem .5rem", margin: 0 }}>{ui("ui.comp.kindermodus.stap_klaar")}</span>
+              : k === nu && <><br /><span className="muted">{uitleg[k][1]}</span></>}
+          </li>
+        ))}
       </ol>
       {err && <div className="error">{err}</div>}
       <div className="row" style={{ gap: ".6rem", flexWrap: "wrap" }}>
-        <button disabled={!allesKlaar(s)} onClick={aanzetten}>{ui("ui.comp.kindermodus.kindermodus_aanzetten")}</button>
-        <button className="link" onClick={onLater}>{ui("ui.comp.kindermodus.later")}</button>
+        <button disabled={!s} onClick={start}>
+          {allesKlaar(s) ? ui("ui.comp.kindermodus.kindermodus_aanzetten") : ui("ui.comp.kindermodus.alles_instellen")}
+        </button>
+        <button className="link" onClick={later}>{ui("ui.comp.kindermodus.later")}</button>
       </div>
     </div>
   );
@@ -120,7 +149,9 @@ export function KindermodusInstellen({ onKlaar, onLater }: { onKlaar: () => void
 
 /** De vraag direct na het klaarzetten van de tablet. */
 export function KindermodusVraag({ onKlaar }: { onKlaar: () => void }) {
-  const [instellen, setInstellen] = useState(false);
+  // Was het instellen al bezig (Android heeft Nestmundo herstart)? Dan meteen verder.
+  const [instellen, setInstellen] = useState(instellenBezig());
+  function klaar() { zetInstellenBezig(false); onKlaar(); }
   return (
     <div className="card" style={{ marginTop: "1rem" }}>
       <h2>{ui("ui.comp.kindermodus.vraag_kop")}</h2>
@@ -128,10 +159,10 @@ export function KindermodusVraag({ onKlaar }: { onKlaar: () => void }) {
         <p>{ui("ui.comp.kindermodus.vraag_uitleg")}</p>
         <p>{uiv("ui.comp.kindermodus.vraag_alleen_jij", { knop: ui("ui.comp.kindermodus.voor_ouders") })}</p>
         <div className="row" style={{ gap: ".6rem", flexWrap: "wrap" }}>
-          <button onClick={() => setInstellen(true)}>{ui("ui.comp.kindermodus.ja_instellen")}</button>
-          <button className="link" onClick={onKlaar}>{ui("ui.comp.kindermodus.nu_niet")}</button>
+          <button onClick={() => { zetInstellenBezig(true); setInstellen(true); }}>{ui("ui.comp.kindermodus.ja_instellen")}</button>
+          <button className="link" onClick={klaar}>{ui("ui.comp.kindermodus.nu_niet")}</button>
         </div>
-      </> : <KindermodusInstellen onKlaar={onKlaar} onLater={onKlaar} />}
+      </> : <KindermodusInstellen meteen onKlaar={klaar} onLater={klaar} />}
     </div>
   );
 }
@@ -184,7 +215,7 @@ export function OudersKnop() {
         </div>
         <p className="muted" style={{ marginTop: ".8rem" }}>{ui("ui.comp.kindermodus.pincode_vergeten")}</p>
       </> : instellen ? (
-        <KindermodusInstellen onKlaar={() => { setInstellen(false); setMelding(ui("ui.comp.kindermodus.staat_aan_melding")); lees(); }}
+        <KindermodusInstellen meteen onKlaar={() => { setInstellen(false); setMelding(ui("ui.comp.kindermodus.staat_aan_melding")); lees(); }}
           onLater={() => setInstellen(false)} />
       ) : <>
         {melding && <p className="ok">{melding}</p>}

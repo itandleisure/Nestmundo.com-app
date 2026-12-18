@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { VastzetStappen } from "../../components/Vastzetten";
 import { KindermodusVraag, OudersKnop } from "../../components/Kindermodus";
+import { OuderPincodeInloggen } from "../../components/OuderOpTablet";
+import { instellenBezig, kindermodusMogelijk } from "../../lib/kindermodus";
 import PictureCodeInput from "../../components/PictureCodeInput";
 import { functionsUrl, publishableKey, supabase } from "../../lib/supabase";
 import { getDevice } from "../../lib/device";
@@ -26,7 +28,10 @@ export default function KidPicker() {
   const [params, setParams] = useSearchParams();
   const vastzetten = params.get("vastzetten") === "1";
   // Net klaargezet in de Android-app: eerst de vraag of Nestmundo het startscherm (kindermodus) wordt.
-  const kindermodus = params.get("kindermodus") === "1";
+  // Ook als Android Nestmundo tijdens het instellen herstartte: dan gaat het instellen gewoon verder.
+  const kindermodus = params.get("kindermodus") === "1" || (instellenBezig() && kindermodusMogelijk());
+  // Ouder op deze tablet: inloggen met de ouderpincode.
+  const [ouder, setOuder] = useState(false);
 
   useEffect(() => {
     if (session && member?.role === "child") nav("/kind", { replace: true });
@@ -77,7 +82,7 @@ export default function KidPicker() {
 
   if (kindermodus) return (
     <div className="wrap" style={{ maxWidth: 620 }}>
-      <KindermodusVraag onKlaar={() => setParams({}, { replace: true })} />
+      <KindermodusVraag onKlaar={() => { setParams({}, { replace: true }); nav("/kinderen", { replace: true }); }} />
     </div>
   );
 
@@ -92,6 +97,12 @@ export default function KidPicker() {
     </div>
   );
 
+  if (ouder) return (
+    <div className="wrap" style={{ textAlign: "center" }}>
+      <OuderPincodeInloggen onTerug={() => setOuder(false)} />
+    </div>
+  );
+
   return (
     <div className="wrap" style={{ textAlign: "center" }}>
       {!kid ? <>
@@ -103,7 +114,7 @@ export default function KidPicker() {
             </button>
           ))}
         </div>
-        <p style={{ marginTop: "2rem" }}><Link to="/inloggen">{ui("ui.kind.kidpicker.ouder_hier_inloggen")}</Link></p>
+        <p style={{ marginTop: "2rem" }}><button className="link" onClick={() => setOuder(true)}>{ui("ui.kind.kidpicker.ouder_hier_inloggen")}</button></p>
         <OudersKnop />
       </> : <>
         <div style={{ marginTop: "1rem" }}><Nesto size={110} /><span className="big-emoji" style={{ fontSize: "4rem" }}>{kid.avatar}</span></div>

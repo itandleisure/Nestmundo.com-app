@@ -8430,6 +8430,14 @@
     "spel.heuvelcrosser.knop-rem": "Remmen · achterover",
     "spel.heuvelcrosser.knop-gas": "Trappen · voorover",
     "spel.heuvelcrosser.knop-rem-klein": "Rem",
-    "spel.heuvelcrosser.knop-gas-klein": "Fietsen"
+    "spel.heuvelcrosser.knop-gas-klein": "Fietsen",
+    "ui.comp.kindermodus.een_knop_uitleg": "Tik op de knop. Android vraagt je om een paar dingen zelf aan te zetten; Nestmundo opent steeds het juiste scherm en komt daarna vanzelf terug. Als alles klaar is, staat de kindermodus aan.",
+    "ui.comp.kindermodus.alles_instellen": "Alles instellen",
+    "ui.comp.ouderoptablet.kop": "Inloggen als ouder",
+    "ui.comp.ouderoptablet.wie_ben_jij": "Tik op je naam en vul daarna de ouderpincode in.",
+    "ui.comp.ouderoptablet.inloggen_lukt_niet": "Inloggen lukt nu niet. Controleer of de tablet internet heeft en probeer het opnieuw.",
+    "ui.comp.ouderoptablet.vanzelf_uitloggen": "Op deze kindertablet word je na {n} minuten niets doen vanzelf uitgelogd.",
+    "ui.comp.ouderoptablet.andere_ouder": "Andere ouder",
+    "ui.comp.ouderoptablet.met_wachtwoord": "Inloggen met e-mail en wachtwoord"
   }
 }

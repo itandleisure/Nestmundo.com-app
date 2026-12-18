@@ -160,3 +160,23 @@ export async function geefExtraMetPincode(
   if (r.reason === "device") return { ok: false, fout: ui("ui.lib.kindermodus.tablet_niet_meer_klaargezet") };
   return { ok: false, fout: ui("ui.lib.kindermodus.pincode_klopt_niet") + (r.attempts_left != null ? uiv("ui.lib.kindermodus.nog_n_keer", { n: r.attempts_left }) : "") };
 }
+
+// --- Instellen in één keer ------------------------------------------------------------------------------------
+// Tijdens het instellen kan Android Nestmundo opnieuw starten (vooral bij "startscherm"). Met deze vlag gaat het
+// instellen daarna gewoon verder, in plaats van dat de ouder opnieuw moet inloggen of beginnen.
+const BEZIG = "nestmundo.kindermodus.instellen";
+export const instellenBezig = (): boolean => { try { return localStorage.getItem(BEZIG) === "1"; } catch { return false; } };
+export function zetInstellenBezig(bezig: boolean) {
+  try { if (bezig) localStorage.setItem(BEZIG, "1"); else localStorage.removeItem(BEZIG); } catch { /* vol */ }
+}
+
+export type KindermodusStap = "overAndereApps" | "gebruikstoegang" | "startscherm";
+/** Volgorde: eerst "weergeven over andere apps" (dan komt Nestmundo vanzelf terug), het startscherm als laatste. */
+export const STAPPEN: KindermodusStap[] = ["overAndereApps", "gebruikstoegang", "startscherm"];
+export const volgendeStap = (s: KindermodusStatus | null): KindermodusStap | null =>
+  s ? STAPPEN.find((k) => !s[k]) ?? null : null;
+export function vraagStap(k: KindermodusStap): Promise<void> {
+  if (k === "overAndereApps") return Kindermodus.vraagOverAndereApps();
+  if (k === "gebruikstoegang") return Kindermodus.vraagGebruikstoegang();
+  return Kindermodus.kiesStartscherm();
+}
