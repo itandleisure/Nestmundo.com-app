@@ -19,9 +19,11 @@ const STAR_CHOICES = [3, 5, 8, 10, 15, 20, 25, 30];
 const BOOK_CHOICES = [2, 4, 6, 8, 9, 10, 12, 14, 16];
 const BONUS_CHOICES = [0, 5, 10, 15, 20, 25, 30, 45, 60];
 interface Section { section: "games" | "videos" | "learn"; enabled: boolean; daily_limit_minutes: number | null }
-const SECTION_LABEL = { learn: "📚 Leren", games: "🎮 Spelletjes", videos: "📺 Filmpjes" };
+const SECTION_LABEL = { learn: ui("ui.lib.sections.leren"), games: ui("ui.lib.sections.spelletjes"), videos: ui("ui.lib.sections.filmpjes") };
 
-export default function ChildSettings({ memberId, embedded = false, onChanged }: { memberId?: string; embedded?: boolean; onChanged?: () => void }) {
+// Zonder `deel` staat alles op één pagina. In Beheer > Profielen toont `deel` alleen de speeltijd of alleen het profiel.
+export default function ChildSettings({ memberId, embedded = false, deel, onChanged }: { memberId?: string; embedded?: boolean; deel?: "speeltijd" | "profiel"; onChanged?: () => void }) {
+  const toon = (d: "speeltijd" | "profiel") => !deel || deel === d;
   const params = useParams();
   const id = memberId ?? params.id ?? "";
   const nav = useNavigate();
@@ -33,6 +35,7 @@ export default function ChildSettings({ memberId, embedded = false, onChanged }:
   const [code, setCode] = useState<string[]>([]);
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
+  const [bij, setBij] = useState<"band" | "code">("band"); // waar de melding hoort in het profiel
 
   async function load() {
     const [{ data: m }, { data: cs }, { data: ss }, { data: st }, { data: stk }] = await Promise.all([
@@ -75,6 +78,7 @@ export default function ChildSettings({ memberId, embedded = false, onChanged }:
   }
 
   async function saveCode() {
+    setBij("code"); setErr(""); setMsg("");
     if (code.length < 3) return setErr(ui("ui.ouder.childsettings.kies_minstens_3_plaatjes"));
     const { error } = await supabase.rpc("set_child_picture_code", { p_member_id: id, p_picture_code: code.join("-") });
     if (error) return setErr(errText(error));
@@ -82,11 +86,12 @@ export default function ChildSettings({ memberId, embedded = false, onChanged }:
   }
 
   async function setBand(b: AgeBand) {
-    setErr(""); setMsg("");
+    setBij("band"); setErr(""); setMsg("");
     const { error } = await supabase.from("family_members").update({ age_band: b }).eq("id", id);
     if (error) return setErr(errText(error));
     setMsg(uiv("ui.ouder.childsettings.leeftijdsgroep_is_nu_label", { label: bandInfo(b).label }));
     load();
+    onChanged?.();
   }
 
   async function remove() {
@@ -103,11 +108,12 @@ export default function ChildSettings({ memberId, embedded = false, onChanged }:
     <>
       {!embedded && <TopBar />}
       <div className={embedded ? "" : "wrap"}>
-        <div className="row" style={{ justifyContent: "space-between" }}>
+        {!deel && <div className="row" style={{ justifyContent: "space-between" }}>
           <h1>{kid.avatar} {kid.display_name}</h1>
           <button className="secondary" onClick={() => { startPreview(kid.id); nav("/kind"); }}>{ui("ui.ouder.childsettings.bekijk_als_kind")}</button>
-        </div>
-        {status && <div className="card">
+        </div>}
+        {deel === "profiel" && <p><button className="secondary" onClick={() => { startPreview(kid.id); nav("/kind"); }}>{ui("ui.ouder.childsettings.bekijk_als_kind")}</button></p>}
+        {toon("speeltijd") && status && <div className="card">
           <h2>{ui("ui.ouder.childsettings.speeltijd_vandaag")}</h2>
           <p>{uiv("ui.ouder.childsettings.a_van_total_minutes_minuten", { a: Math.round(status.used_seconds / 60), total_minutes: status.total_minutes, base_minutes: status.base_minutes, earned_minutes: status.earned_minutes, e: status.bonus_minutes ? ` + extra ${status.bonus_minutes} min` : "" })}</p>
           <div className="row">
@@ -116,7 +122,7 @@ export default function ChildSettings({ memberId, embedded = false, onChanged }:
           </div>
         </div>}
 
-        <div className="card">
+        {toon("speeltijd") && <div className="card">
           <h2>{ui("ui.ouder.childsettings.speeltijd_en_stickerboek_instellen")}</h2>
           <label htmlFor="base">{ui("ui.ouder.childsettings.speeltijd_per_dag_zonder_leren")}</label>
           <input id="base" type="number" value={s.daily_base_minutes} onChange={(e) => setS({ ...s, daily_base_minutes: num(e.target.value) })} />
@@ -159,27 +165,32 @@ export default function ChildSettings({ memberId, embedded = false, onChanged }:
           {err && <div className="error">{err}</div>}
           {msg && <div className="ok">{msg}</div>}
           <button style={{ marginTop: "1rem" }} onClick={save}>{ui("ui.ouder.childsettings.opslaan")}</button>
-        </div>
+        </div>}
 
-        {!embedded && <div className="card">
+        {toon("profiel") && (!embedded || deel) && <div className="card">
           <h2>{ui("ui.ouder.childsettings.leeftijdsgroep")}</h2>
           <p className="muted">{uiv("ui.ouder.childsettings.bepaalt_welke_oefeningen_en_spelletjes", { display_name: kid.display_name })}</p>
           <AgeBandPicker value={(kid.age_band ?? "6-7") as AgeBand} onChange={setBand} />
+          {deel === "profiel" && bij === "band" && err && <div className="error">{err}</div>}
+          {deel === "profiel" && bij === "band" && msg && <div className="ok">{msg}</div>}
         </div>}
 
-        <div className="card">
+        {toon("speeltijd") && <div className="card">
           <h2>{ui("ui.ouder.childsettings.stickerboek_2")}</h2>
           <p>{uiv("ui.ouder.childsettings.nu_a_van_b_stickers", { a: s.stickers_in_book, b: s.stickers_per_book, stars: s.stars, d: s.stars_per_sticker, e: s.books_full ? uiv("ui.ouder.childsettings.al_books_full_b_vol", { books_full: s.books_full, b: s.books_full === 1 ? "boek" : "boeken" }) : "" })}</p>
           {stickers.length === 0 ? <p className="muted">{ui("ui.ouder.childsettings.nog_geen_stickers_verdiend")}</p> :
             <div className="stickers">{stickers.map((x, i) => <div key={i} className="sticker got">{STICKERS[x.sticker_key] ?? "⭐"}</div>)}</div>}
-        </div>
+        </div>}
 
+        {toon("profiel") && <>
         <ProfielEdit key={kid.id} member={kid} title={ui("ui.ouder.childsettings.naam_en_plaatje")} onSaved={() => { load(); onChanged?.(); }} />
 
         <div className="card">
           <h2>{ui("ui.ouder.childsettings.plaatjescode_wijzigen")}</h2>
           <PictureCodeInput value={code} onChange={setCode} />
           <button style={{ marginTop: ".75rem" }} onClick={saveCode} disabled={code.length < 3}>{ui("ui.ouder.childsettings.nieuwe_code_opslaan")}</button>
+          {deel === "profiel" && bij === "code" && err && <div className="error">{err}</div>}
+          {deel === "profiel" && bij === "code" && msg && <div className="ok">{msg}</div>}
         </div>
 
         <div className="card">
@@ -187,6 +198,7 @@ export default function ChildSettings({ memberId, embedded = false, onChanged }:
           <p className="muted">{ui("ui.ouder.childsettings.verwijdert_dit_kind_met_alle")}</p>
           <button className="terra" onClick={remove}>{uiv("ui.ouder.childsettings.display_name_verwijderen", { display_name: kid.display_name })}</button>
         </div>
+        </>}
       </div>
     </>
   );

@@ -20,10 +20,10 @@ import VriendenUitnodigen from "./VriendenUitnodigen";
 import GezinOpheffen from "../../components/GezinOpheffen";
 import { ui } from "../../lib/taalpakket";
 import { FamilieGroet } from "../../huisstijl/Maatje";
+import { bandInfo, type AgeBand } from "../../lib/ageBands";
 
 const TABS = [
-  { id: "speeltijd", icoon: "🎮", label: ui("ui.ouder.beheer.speeltijd"), kleur: "#dde6f2" },
-  { id: "leerstof", icoon: "📚", label: ui("ui.ouder.beheer.leerstof"), kleur: "#f7ebc8" },
+  { id: "profielen", icoon: "👤", label: ui("ui.ouder.beheer.profielen"), kleur: "#f7ebc8" },
   { id: "filmpjes", icoon: "📺", label: ui("ui.ouder.beheer.filmpjes"), kleur: "#e8e0f0" },
   { id: "gezin", icoon: "👨‍👩‍👧", label: ui("ui.ouder.beheer.gezin"), kleur: "#e3ebdc" },
   { id: "tablet", icoon: "📱", label: ui("ui.ouder.beheer.tablet"), kleur: "#dcefe6" },
@@ -33,21 +33,35 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 const TAB_KEY = "nestmundo.beheer.tab";
-const ROLE = { owner: "hoofdouder", parent: "ouder", grandparent: "familie", child: "kind" } as Record<string, string>;
+// Vroegere knoppen Speeltijd en Leerstof zitten nu in het profiel van elk kind.
+const OUD: Record<string, Deel> = { speeltijd: "speeltijd", leerstof: "leren" };
+const rol = (r: string) => ui(`ui.ouder.beheer.rol_${r}`);
+
+// Onderdelen binnen een profiel. Kinderen: speeltijd, leren, spelletjes en profiel. Jijzelf: profiel, startscherm en leren.
+type Deel = "speeltijd" | "leren" | "spellen" | "profiel" | "startscherm";
+const KIND_DELEN: { id: Deel; icoon: string; label: string }[] = [
+  { id: "speeltijd", icoon: "⏱️", label: ui("ui.ouder.beheer.speeltijd") },
+  { id: "leren", icoon: "📚", label: ui("ui.ouder.beheer.deel_leren") },
+  { id: "spellen", icoon: "🎮", label: ui("ui.ouder.beheer.deel_spellen") },
+  { id: "profiel", icoon: "🙂", label: ui("ui.ouder.beheer.deel_profiel") },
+];
+const MIJN_DELEN: { id: Deel; icoon: string; label: string }[] = [
+  { id: "profiel", icoon: "🙂", label: ui("ui.ouder.beheer.deel_profiel") },
+  { id: "startscherm", icoon: "🏠", label: ui("ui.ouder.beheer.deel_startscherm") },
+  { id: "leren", icoon: "📚", label: ui("ui.ouder.beheer.deel_leren") },
+];
 
 // Beheer voor ouders: knoppen bovenaan, één onderdeel tegelijk. De laatst gekozen knop wordt onthouden.
-// ?tab=... en ?kind=... openen meteen een onderdeel (gebruikt door snelkoppelingen op het startscherm).
+// Onder Profielen staat elk gezinslid; tik je erop, dan staan alle instellingen voor die persoon bij elkaar.
+// ?tab=...&kind=...&deel=... opent meteen een onderdeel (gebruikt door snelkoppelingen op het startscherm).
 export default function Beheer() {
   const { family, member: me, reload } = useSession();
   const [params, setParams] = useSearchParams();
   const [members, setMembers] = useState<Member[]>([]);
-  const [tab, setTab] = useState<Tab>(() => {
-    const gevraagd = params.get("tab");
-    if (TABS.some((x) => x.id === gevraagd)) return gevraagd as Tab;
-    if (params.get("kind")) return "speeltijd";
-    const t = localStorage.getItem(TAB_KEY);
-    return (TABS.some((x) => x.id === t) ? t : "speeltijd") as Tab;
-  });
+  const gevraagd = params.get("tab") ?? "";
+  const tab: Tab = TABS.some((x) => x.id === gevraagd) ? gevraagd as Tab
+    : OUD[gevraagd] || params.get("kind") ? "profielen"
+    : (() => { const t = localStorage.getItem(TAB_KEY) ?? ""; return TABS.some((x) => x.id === t) ? t as Tab : "profielen"; })();
 
   const load = useCallback(async () => {
     if (!family) return;
@@ -60,32 +74,68 @@ export default function Beheer() {
 
   const kids = members.filter((m) => m.role === "child");
   const meRow = members.find((m) => m.id === me?.id);
-  // Personen in de keuzelijst: jijzelf en de kinderen.
+  // Profielen die je hier kunt instellen: jijzelf en de kinderen.
   const people = [...(meRow ? [meRow] : []), ...kids];
-  const kidId = params.get("kind") && people.some((k) => k.id === params.get("kind")) ? params.get("kind")! : (kids[0]?.id ?? meRow?.id);
-  const kid = kids.find((k) => k.id === kidId);
-  const isMe = !!meRow && kidId === meRow.id;
+  const gekozen = people.find((p) => p.id === params.get("kind"));
+  const isMe = !!gekozen && gekozen.id === meRow?.id;
+  const delen = isMe ? MIJN_DELEN : KIND_DELEN;
+  const deelGevraagd = (params.get("deel") ?? OUD[gevraagd] ?? "") as Deel;
+  const deel: Deel = delen.some((d) => d.id === deelGevraagd) ? deelGevraagd : delen[0].id;
   const saved = () => { load(); reload(); };
-  const choose = (t: Tab) => { setTab(t); localStorage.setItem(TAB_KEY, t); };
-  const pickKid = (id: string) => setParams({ kind: id }, { replace: true });
+  const choose = (t: Tab) => { localStorage.setItem(TAB_KEY, t); setParams({ tab: t }, { replace: true }); };
+  const openProfiel = (id: string) => setParams({ tab: "profielen", kind: id });
+  const kiesDeel = (d: Deel) => gekozen && setParams({ tab: "profielen", kind: gekozen.id, deel: d }, { replace: true });
+  const naarProfielen = () => setParams({ tab: "profielen" });
 
-  const kidPicker = (
-    <div className="people">
-      {people.map((k) => (
-        <button key={k.id} className={`chip ${k.id === kidId ? "on" : ""}`} onClick={() => pickKid(k.id)}>
-          {k.avatar} {k.display_name}{k.id === meRow?.id ? " (ik)" : ""}</button>
-      ))}
-    </div>
+  const profielLijst = (
+    <>
+      <p className="muted">{ui("ui.ouder.beheer.kies_een_profiel")}</p>
+      <div className="profiel-tegels">
+        {people.map((p) => (
+          <button key={p.id} onClick={() => openProfiel(p.id)}>
+            <span className="avatar">{p.avatar}</span>
+            <strong>{p.display_name}</strong>
+            <span className="muted">{p.id === meRow?.id ? ui("ui.ouder.beheer.jij") : p.age_band ? bandInfo(p.age_band as AgeBand).label : rol(p.role)}</span>
+          </button>
+        ))}
+        <Link to="/kind-toevoegen" className="nieuw">
+          <span className="avatar">➕</span>
+          <strong>{ui("ui.ouder.beheer.kind_toevoegen").replace(/^➕\s*/, "")}</strong>
+        </Link>
+      </div>
+      {kids.length === 0 && <p className="muted">{ui("ui.ouder.beheer.je_hebt_nog_geen_kinderen")}</p>}
+    </>
   );
-  const mijnProfiel = meRow && <>
-    <ProfielEdit key={`p-${meRow.id}`} member={meRow} title={ui("ui.ouder.beheer.mijn_profiel")} onSaved={saved} />
-    <Vinkjes key={`h-${meRow.id}`} member={meRow} column="home_sections" items={HOME_SECTIONS} onSaved={saved}
-      title={ui("ui.ouder.beheer.mijn_startscherm")} uitleg={ui("ui.ouder.beheer.welke_tegels_wil_je_zelf")} />
-    <Vinkjes key={`l-${meRow.id}`} member={meRow} column="learn_subjects" items={LEARN_SUBJECTS} onSaved={saved}
-      title={ui("ui.ouder.beheer.mijn_vakken_in_leren")} uitleg={ui("ui.ouder.beheer.welke_vakken_wil_je_zelf")} />
-    <PersoonTalen key={`t-${meRow.id}`} member={meRow} family={family} title={ui("ui.ouder.beheer.mijn_talen")} onSaved={saved} />
-  </>;
-  const noKids = <div className="card"><p>{ui("ui.ouder.beheer.je_hebt_nog_geen_kinderen")}</p><Link className="btn" to="/kind-toevoegen">{ui("ui.ouder.beheer.kind_toevoegen")}</Link></div>;
+
+  const profiel = gekozen && (
+    <>
+      <p><button className="link" onClick={naarProfielen}>{ui("ui.ouder.beheer.alle_profielen")}</button></p>
+      <div className="profiel-kop">
+        <span className="avatar">{gekozen.avatar}</span>
+        <div><h2>{gekozen.display_name}</h2>
+          <span className="muted">{isMe ? ui("ui.ouder.beheer.jij") : gekozen.age_band ? bandInfo(gekozen.age_band as AgeBand).label : rol(gekozen.role)}</span></div>
+      </div>
+      <nav className="profiel-delen" role="tablist">
+        {delen.map((d) => (
+          <button key={d.id} role="tab" aria-selected={deel === d.id} className={deel === d.id ? "on" : ""} onClick={() => kiesDeel(d.id)}>
+            <span className="icon" aria-hidden>{d.icoon}</span>{d.label}</button>
+        ))}
+      </nav>
+      {isMe ? <>
+        {deel === "profiel" && <>
+          <ProfielEdit key={`p-${gekozen.id}`} member={gekozen} title={ui("ui.ouder.beheer.mijn_profiel")} onSaved={saved} />
+          <PersoonTalen key={`t-${gekozen.id}`} member={gekozen} family={family} title={ui("ui.ouder.beheer.mijn_talen")} onSaved={saved} />
+        </>}
+        {deel === "startscherm" && <Vinkjes key={`h-${gekozen.id}`} member={gekozen} column="home_sections" items={HOME_SECTIONS} onSaved={saved}
+          title={ui("ui.ouder.beheer.mijn_startscherm")} uitleg={ui("ui.ouder.beheer.welke_tegels_wil_je_zelf")} />}
+        {deel === "leren" && <Vinkjes key={`l-${gekozen.id}`} member={gekozen} column="learn_subjects" items={LEARN_SUBJECTS} onSaved={saved}
+          title={ui("ui.ouder.beheer.mijn_vakken_in_leren")} uitleg={ui("ui.ouder.beheer.welke_vakken_wil_je_zelf")} />}
+      </> : <>
+        {(deel === "speeltijd" || deel === "profiel") && <ChildSettings key={`${gekozen.id}-${deel}`} memberId={gekozen.id} embedded deel={deel} onChanged={saved} />}
+        {(deel === "leren" || deel === "spellen") && <Leerstof key={`${gekozen.id}-${deel}`} kid={gekozen} deel={deel} onChanged={saved} />}
+      </>}
+    </>
+  );
 
   return (
     <>
@@ -93,29 +143,26 @@ export default function Beheer() {
       <div className="wrap">
         <p><Link to="/">{ui("ui.ouder.beheer.terug")}</Link></p>
         <h1>{ui("ui.ouder.beheer.beheer")}</h1>
-        <FamilieGroet naam="opa" tekst={ui("ui.ouder.beheer.familie_groet")} />
-        <nav className="beheer-tegels" role="tablist">
+        {/* In een geopend profiel staat alleen dat profiel in beeld; terug via Alle profielen. */}
+        {!(tab === "profielen" && gekozen) && <FamilieGroet naam="opa" tekst={ui("ui.ouder.beheer.familie_groet")} />}
+        {!(tab === "profielen" && gekozen) && <nav className="beheer-tegels" role="tablist">
           {TABS.map((t) => (
             <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => choose(t.id)} style={{ background: t.kleur }}>
               <span className="icon">{t.icoon}</span>{t.label}
             </button>
           ))}
-        </nav>
+        </nav>}
 
-        {(tab === "speeltijd" || tab === "leerstof") && kidPicker}
-        {(tab === "speeltijd" || tab === "leerstof") && isMe && mijnProfiel}
-        {tab === "speeltijd" && !isMe && (kid ? <ChildSettings key={kid.id} memberId={kid.id} embedded onChanged={load} /> : noKids)}
-        {tab === "leerstof" && !isMe && (kid ? <Leerstof key={kid.id} kid={kid} onChanged={load} /> : noKids)}
+        {tab === "profielen" && (gekozen ? profiel : profielLijst)}
         {tab === "filmpjes" && <Channels embedded />}
         {tab === "gezin" && <>
           {family && <GezinLand key={`land-${family.id}`} family={family} onSaved={saved} />}
           {family && <GezinTalen key={family.id} family={family} onSaved={saved} />}
-          {mijnProfiel}
           <div className="card">
             <h2>{ui("ui.ouder.beheer.gezinsleden")}</h2>
-            {members.map((m) => (
-              <p key={m.id}>{m.avatar} {m.display_name} <span className="muted">({ROLE[m.role] ?? m.role})</span></p>
-            ))}
+            {members.map((m) => people.some((p) => p.id === m.id)
+              ? <p key={m.id}><button className="link" onClick={() => openProfiel(m.id)}>{m.avatar} {m.display_name}</button> <span className="muted">({rol(m.role)})</span></p>
+              : <p key={m.id}>{m.avatar} {m.display_name} <span className="muted">({rol(m.role)})</span></p>)}
             <Link className="btn secondary" to="/kind-toevoegen">{ui("ui.ouder.beheer.kind_toevoegen")}</Link>
           </div>
           <Invite embedded />

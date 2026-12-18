@@ -616,3 +616,21 @@ img { -webkit-touch-callout: none; }
 .spel-niveau { display: inline-flex; align-items: center; gap: .3rem; background: rgba(255,255,255,.85); color: var(--navy);
   border: 0; border-radius: 999px; padding: .35rem .8rem; font-size: .95rem; font-weight: 600; white-space: nowrap; }
 button.spel-niveau { cursor: pointer; }
+/* Beheer > Profielen: elk gezinslid als grote tegel; binnen een profiel knoppen per onderdeel. */
+.profiel-tegels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin: .5rem 0 1rem; }
+@media (min-width: 600px) { .profiel-tegels { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.profiel-tegels > button, .profiel-tegels > a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem;
+  min-height: 120px; border-radius: 22px; border: 3px solid transparent; background: #fff; color: var(--ink); text-decoration: none;
+  padding: .75rem .4rem; min-width: 0; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.08); font-size: 1rem; }
+.profiel-tegels > a.nieuw { background: transparent; border: 3px dashed var(--line, #d8d2c4); box-shadow: none; }
+.profiel-tegels .avatar { font-size: 2.6rem; line-height: 1; }
+.profiel-tegels strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.profiel-kop { display: flex; align-items: center; gap: .75rem; margin: .25rem 0 .75rem; }
+.profiel-kop .avatar { font-size: 3rem; line-height: 1; }
+.profiel-kop h2 { margin: 0; }
+.profiel-delen { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: .4rem; margin: 0 0 1rem; }
+.profiel-delen button { display: flex; flex-direction: column; align-items: center; gap: .15rem; min-height: 64px; min-width: 0;
+  padding: .4rem .2rem; border-radius: 16px; border: 2px solid var(--line, #e4ddd0); background: #fff; color: var(--ink);
+  font-weight: 600; font-size: .9rem; overflow-wrap: anywhere; }
+.profiel-delen button.on { background: var(--terrabg); border-color: var(--terra); }
+.profiel-delen .icon { font-size: 1.4rem; line-height: 1; }
