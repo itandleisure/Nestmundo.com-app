@@ -3044,6 +3044,7 @@
     "ui.ouder.samenspelenouder.er_staan_al_veel_verzoeken": "There are already a lot of open requests. Wait until the other parents have responded.",
     "ui.ouder.samenspelenouder.dit_kan_alleen_met_een": "This is only possible with a Nestmundo subscription.",
     "ui.ouder.samenspelenouder.je_hebt_vandaag_al_veel": "You've already created a lot of invitations today. Please try again tomorrow.",
+    "ui.ouder.samenspelenouder.terug": "← Back",
     "ui.ouder.samenspelenouder.samen_spelen": "🌍 Play together",
     "ui.ouder.samenspelenouder.je_kinderen_kunnen_online_spelletjes": "Your children can play online games against each other and against friends, even if they live in another country. Games: {a}.",
     "ui.ouder.samenspelenouder.zo_houden_we_het_veilig": "🔒 How we keep it safe",
