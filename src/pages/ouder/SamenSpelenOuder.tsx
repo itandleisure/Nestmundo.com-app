@@ -45,6 +45,7 @@ export default function SamenSpelenOuder() {
   return <>
     <TopBar />
     <div className="wrap samen-ouder">
+      <p><Link to="/">{ui("ui.ouder.samenspelenouder.terug")}</Link></p>
       <h1>{ui("ui.ouder.samenspelenouder.samen_spelen")}</h1>
       <p>{uiv("ui.ouder.samenspelenouder.je_kinderen_kunnen_online_spelletjes", { a: Object.values(SAMEN_INFO).map((s) => s.naam).join(", ") })}</p>
       <details className="card">
