@@ -117,3 +117,77 @@
 .insp-paginas button { width: 40px; height: 40px; padding: 0; border-radius: 10px; background: #fff; color: var(--ink); border: 2px solid var(--lijn); font-weight: 700; }
 .insp-paginas button.klaar { background: var(--groenbg); border-color: var(--groen); }
 .insp-paginas button.nu { border-color: var(--terra); box-shadow: 0 0 0 2px var(--terrabg); }
+
+/* Boekenkast (6 tot 12 jaar): echte omslagen in plaats van plaatjestegels. */
+.kast-kop { display: flex; align-items: center; gap: .9rem; margin: .4rem 0 1.2rem; }
+.kast-kop h1 { margin: 0; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 2rem; }
+.kast-kop p { margin: .15rem 0 0; color: var(--zacht); font-size: 1.05rem; }
+.kast-kop .figuurtje { flex: none; }
+.kast-plank-kop { font-size: .95rem; text-transform: uppercase; letter-spacing: .08em; color: var(--zacht); margin: 1.6rem 0 .7rem; }
+.kast-plank { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 1.4rem 1.1rem; }
+.kast.groep-6-7 .kast-plank { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+
+.omslag { all: unset; box-sizing: border-box; display: flex; flex-direction: column; gap: .45rem; cursor: pointer; min-width: 0; }
+.omslag:disabled { cursor: progress; opacity: .7; }
+.omslag-boek { position: relative; display: flex; flex-direction: column; aspect-ratio: 3 / 4.2; overflow: hidden;
+  background: var(--omslag); color: #fff; border-radius: 4px 12px 12px 4px; padding: .55rem .55rem .8rem .9rem;
+  box-shadow: inset 7px 0 0 #00000030, inset 9px 0 0 #ffffff1f, 0 8px 18px #1d243033, 0 2px 4px #1d243026;
+  transition: transform .15s, box-shadow .15s; }
+.omslag:hover .omslag-boek, .omslag:focus-visible .omslag-boek { transform: translateY(-4px); box-shadow: inset 7px 0 0 #00000030, inset 9px 0 0 #ffffff1f, 0 14px 26px #1d243040; }
+.omslag:focus-visible .omslag-boek { outline: 3px solid var(--terra); outline-offset: 3px; }
+.omslag-beeld { display: block; height: 54%; border-radius: 3px 8px 8px 3px; overflow: hidden; }
+.omslag-beeld .plaatje { height: 100%; border-radius: 0; filter: saturate(.75) contrast(1.05); }
+.omslag-genre { margin-top: .7rem; font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
+.omslag-titel { margin-top: .2rem; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-weight: 700;
+  font-size: 1.22rem; line-height: 1.2; overflow-wrap: anywhere; }
+.omslag-uit { position: absolute; top: .9rem; right: -2.1rem; transform: rotate(35deg); background: #f2c14e; color: #3a2a00;
+  font-size: .7rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: .2rem 2.4rem; }
+.omslag-info { font-size: .92rem; color: var(--zacht); display: flex; flex-wrap: wrap; gap: .2rem .4rem; align-items: center; }
+.omslag-stemmen { display: inline-flex; gap: .3rem; }
+.omslag-balk { display: block; height: 6px; border-radius: 99px; background: #e4ded6; overflow: hidden; }
+.omslag-balk span { display: block; height: 100%; background: var(--terra); border-radius: 99px; }
+
+.kast-verder { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 1rem; width: 100%;
+  background: #fff; border: 1px solid var(--lijn); border-left: 8px solid var(--omslag); border-radius: 16px; padding: .7rem 1rem .7rem .7rem;
+  box-shadow: 0 6px 18px #1d24301a; }
+.kast-verder:focus-visible { outline: 3px solid var(--terra); outline-offset: 3px; }
+.kast-verder-beeld { flex: none; width: 120px; height: 84px; border-radius: 10px; overflow: hidden; }
+.kast-verder-beeld .plaatje { height: 100%; border-radius: 0; }
+.kast-verder-tekst { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .2rem; }
+.kast-verder-tekst strong { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-size: 1.3rem; }
+.kast-verder-tekst > span:not(.kast-label):not(.omslag-balk) { color: var(--zacht); }
+.kast-label { font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--terra); }
+.kast-verder-knop { flex: none; background: var(--terra); color: #fff; font-weight: 700; border-radius: 99px; padding: .7rem 1.3rem; }
+@media (max-width: 520px) { .kast-verder-beeld { width: 80px; height: 64px; } .kast-verder-knop { padding: .6rem .9rem; } }
+
+.kast-einde { text-align: center; padding-top: 2rem; }
+.kast-einde-omslag { width: 190px; margin: 0 auto 1rem; }
+.kast-einde h1 { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+
+/* Voorleesscherm in boekstijl (8 tot 12 jaar): een rustig, breed plaatje bovenaan, de tekst als in een boek. */
+.luister-hfst { color: #efc56b !important; font-size: .95rem !important; font-weight: 600; }
+.luister-hfst-kop { margin: .2rem .4rem .8rem; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: 1.6rem; line-height: 1.25; color: #fff; }
+.luister-hfst-kop span { display: block; font-family: Inter, system-ui, sans-serif; font-size: .78rem; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase; color: #efc56b; margin-bottom: .25rem; }
+.luister-chips { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .5rem; margin: .7rem 0 0; }
+.luister-letters { display: inline-flex; gap: .3rem; }
+.luister-letters .luister-chip { width: 48px; padding: .45rem 0; font-weight: 700; font-family: "Iowan Old Style", Georgia, serif; font-size: 1.15rem; }
+.luister-letters .luister-chip small { font-size: .8rem; }
+.luister-letters .luister-chip:disabled { opacity: .35; }
+
+.luister.boek .luister-plaat { height: clamp(150px, 30vh, 300px); }
+.luister.boek .luister-plaat .plaatje { height: 100%; max-height: none; filter: saturate(.8); }
+.luister.boek .luister-tekst { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+.luister.boek .luister-tekst.groep-8-9 { font-size: calc(1.35rem * var(--lg, 1)); line-height: 1.7; }
+.luister.boek .luister-tekst.groep-10-12 { font-size: calc(1.25rem * var(--lg, 1)); line-height: 1.75; }
+.luister.boek .luister-kaart { background: #f6f0e4; color: #2a2620; border-left-color: #c8643b; border-radius: 6px 16px 16px 6px; padding: 1.1rem 1.4rem; }
+.luister.boek .luister-kaart .lw.nu { background: #efc56b; color: #10192a; }
+.luister.boek .luister-kaart .lw.zin-nu { color: #8a3a17; }
+.luister.boek .luister-ander { font-size: .9em; }
+.luister-tekst.groep-6-7 { font-size: calc(1.75rem * var(--lg, 1)); }
+@media (min-width: 820px) and (min-aspect-ratio: 5/4) {
+  .luister.boek .luister-midden { grid-template-columns: 2fr 3fr; }
+  .luister.boek .luister-plaat { height: clamp(180px, 34vh, 340px); }
+}
+.luister-chips { font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 1rem; }

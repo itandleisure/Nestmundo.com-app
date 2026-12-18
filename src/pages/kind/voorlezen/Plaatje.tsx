@@ -218,10 +218,13 @@ function Achtergrond({ p, id }: { p: Tafereel; id: string }) {
 
 const ANIM: Record<string, string> = { zweef: "pl-zweef", wiebel: "pl-wiebel", spring: "pl-spring", drijf: "pl-drijf", val: "pl-val" };
 
-export default function Plaatje({ p, klein }: { p: Tafereel; klein?: boolean }) {
+// bijsnijden: het plaatje vult een vak met een vaste hoogte (de omslag, of het rustige plaatje boven een hoofdstuk);
+// de onderkant (waar de figuren staan) blijft altijd in beeld.
+export default function Plaatje({ p, klein, bijsnijden }: { p: Tafereel; klein?: boolean; bijsnijden?: boolean }) {
   const id = useId().replace(/:/g, "");
   return (
-    <svg className={`plaatje ${klein ? "klein" : ""}`} viewBox="0 0 400 260" role="img" aria-hidden="true">
+    <svg className={`plaatje ${klein ? "klein" : ""}`} viewBox="0 0 400 260" role="img" aria-hidden="true"
+      preserveAspectRatio={bijsnijden ? "xMidYMax slice" : undefined}>
       <Achtergrond p={p} id={id} />
       <g className={klein ? "" : "pl-zoom"}>
         {p.dingen.map((d, i) => (

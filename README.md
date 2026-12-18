@@ -47,6 +47,12 @@ voor spelletjes en filmpjes.
   De inspreeklink blijft werken zolang hij gebruikt wordt (elke keer openen: weer 90 dagen). **Stemmen bewaren** (ouders):
   een ingesproken boekje als één WAV-bestand op de telefoon zetten, gemaakt op het toestel zelf.
   Geen bestaande boeken: die mogen niet zonder licentie van de uitgever aan andere gezinnen worden aangeboden.
+  **Boekenkast (6 tot 12 jaar)**: vanaf 6 jaar geen plaatjestegels maar een boekenkast (`Boekenkast.tsx`) met echte omslagen
+  (kleur, soort verhaal, titel, aantal hoofdstukken en leestijd), een rij "Verder lezen" en een bladwijzer per boek (op het toestel).
+  Oma Rosa staat klein bovenaan. Vanaf 8 jaar staan de kleuterboekjes er niet meer tussen. Boeken met hoofdstukken (8-12) staan
+  in `boekjes.ts` (`hoofdstukkenBoek`), de teksten in de taalpakketten (`ui.kind.voorlezen.boekjes.<boek>.h<n>.p<m>`).
+  Het leesscherm voor 8-12 is in boekstijl: rustig plaatje bovenaan, tekst in een boekletter, lettergrootte instelbaar,
+  hoofdstuktitels en "Stoppen na dit hoofdstuk" (voor het slapengaan; morgen verder bij de bladwijzer).
 - **Verhaal van vandaag** (startscherm kind, `/kind/verhaal`, standaard voor elk gezin, telt niet van de speeltijd af):
   elke dag één luisterverhaal van 3 tot 5 minuten, voor alle kinderen hetzelfde, met de vaste figuren (Nesto, Mila, Teo,
   Kiko, Oma Rosa, Opa Max, Lina). Getekende plaatjes per stuk, vooraf ingesproken door Daantje (ElevenLabs), het woord
