@@ -31,8 +31,11 @@ import { speak } from "../../lib/words";
 import { LokaalSpel, SamenSpelen } from "./games/samen/Samen";
 import { SAMEN_INFO, tegenNaam, useSamenPartijen, wachtOpMij, type SamenSpelId } from "../../lib/samen";
 import { useOnline } from "../../lib/online";
+import Figuurtje from "../../huisstijl/Figuurtje";
 import { huidigeLeesTaal, ui, uiv } from "../../lib/taalpakket";
 
+// Spellen die je online samen kunt spelen (bovenaan in "Speel online"). Drie op een Tak alleen voor 3-7 jaar.
+const ONLINE: SamenSpelId[] = ["zee", "vier", "hokjes", "drie"];
 const TWEE: SamenSpelId[] = ["zee", "hokjes"]; // Vier in het Nest en Drie op een Tak tegen de computer: eigen tegel (uit de kast)
 
 const EMOJI = ["🐶", "🐱", "🦊", "🐸", "🐵", "🦄", "🐙", "🐢", "🐳", "🦋", "🍓", "🚀",
@@ -154,11 +157,28 @@ export default function Games() {
         {uitnodiging && zichtbaar.includes("samen") && <button className="card sm-melding" onClick={() => setGame("samen")}>
           🎉 <Uitnodiging naam={tegenNaam(uitnodiging, homeLang(member, family))} spel={SAMEN_INFO[uitnodiging.spel].naam} />
         </button>}
+        {/* Speel online: de spellen die je met een vriendje of broertje/zusje kunt spelen, apart bovenaan. Nesto en Lina helpen. */}
+        {zichtbaar.includes("samen") && <section className="spel-online">
+          <h2 className="spel-sectie-kop">
+            <Figuurtje naam="nesto" size={44} taal={huidigeLeesTaal()} />
+            <span>{ui("ui.kind.games.speel_online")}<small>{ui("ui.kind.games.speel_online_uitleg")}</small></span>
+            <Figuurtje naam="lina" size={44} taal={huidigeLeesTaal()} />
+          </h2>
+          <div className="vaktegels">
+            <VakTegel nr={0} {...vakStijl("samen")} titel={ui("ui.kind.games.mijn_online_spellen")} bolletje={wacht}
+              onClick={() => { setSamenStart(undefined); setGame("samen"); telSpelStart(member?.id, "samen"); }} />
+            {ONLINE.filter((s) => s !== "drie" || ["3-5", "6-7"].includes(memberAgeLevel(member))).map((s, n) => (
+              <VakTegel key={s} nr={n + 1} {...vakStijl(s)} titel={SAMEN_INFO[s].naam}
+                onClick={() => { setSamenStart(s); setGame("samen"); telSpelStart(member?.id, "samen"); }} />
+            ))}
+          </div>
+          <h2 className="spel-sectie-kop spel-sectie-alle"><span>{ui("ui.kind.games.alle_spelletjes")}</span></h2>
+        </section>}
         <div className="vaktegels">
-          {SPELLEN.filter((sp) => zichtbaar.includes(sp.id))
+          {SPELLEN.filter((sp) => zichtbaar.includes(sp.id) && sp.id !== "samen")
             .sort((a, b) => (gratis ? Number(!magGratis.includes(a.id)) - Number(!magGratis.includes(b.id)) : 0)).map((sp, n) => (
             <VakTegel key={sp.id} nr={n} {...vakStijl(sp.id)} titel={sp.naam} onClick={() => { setGame(sp.id); telSpelStart(member?.id, sp.id); }}
-              bolletje={sp.id === "samen" ? wacht : undefined} slot={gratis && !magGratis.includes(sp.id) ? () => setSlotWat(sp.naam) : undefined} />
+              slot={gratis && !magGratis.includes(sp.id) ? () => setSlotWat(sp.naam) : undefined} />
           ))}
         </div>
         {slotWat && <SlotMelding wat={slotWat} onSluit={() => setSlotWat(null)} />}

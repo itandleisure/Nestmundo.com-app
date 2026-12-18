@@ -26,8 +26,8 @@
 .vk-lees-op { font-size: 1rem; }
 .nest-avond .vk-lees-op { color: #fff; }
 
-.vk-opties { display: grid; gap: .8rem; grid-template-columns: repeat(2, 1fr); max-width: 640px; margin: .6rem auto 1rem; }
-.vk-opties.n3.plaatjes { grid-template-columns: repeat(3, 1fr); }
+.vk-opties { display: grid; gap: .8rem; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 640px; margin: .6rem auto 1rem; }
+.vk-opties.n3.plaatjes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .vk-opties.n3:not(.plaatjes) { grid-template-columns: 1fr; max-width: 560px; }
 .vk-optie { font-size: 1.2rem; font-weight: 700; padding: 1rem .7rem; border-radius: 22px; background: #fff; color: var(--nm-diep);
   border: 3px solid transparent; box-shadow: 0 5px 0 #1f4e7926; display: flex; flex-direction: column; align-items: center;
@@ -39,8 +39,27 @@
 .vk-optie.nm-goed { animation: nm-pop .45s var(--nm-veer); }
 .vk-optie.nm-fout { animation: nm-schud .4s ease; }
 .vk-emoji { font-size: 3rem; line-height: 1; }
-@media (max-width: 520px) { .vk-opties.n3.plaatjes { grid-template-columns: repeat(3, 1fr); }
-.vk-opties.n3:not(.plaatjes) { grid-template-columns: 1fr; max-width: 560px; } .vk-emoji { font-size: 2.4rem; } }
+.vk-optie > span:not(.vk-emoji) { overflow-wrap: anywhere; }
+/* Telefoon: drie plaatjes naast elkaar, met wat kleinere letters zodat lange woorden (dinosaurussen) passen. */
+@media (max-width: 520px) { .vk-emoji { font-size: 2.4rem; } .vk-opties.n3.plaatjes .vk-optie { font-size: 1rem; padding: .8rem .3rem; } }
+/* Tablet: alles groter, er is ruimte genoeg. */
+@media (min-width: 700px) and (min-height: 600px) {
+  .vk-vraag { font-size: 1.8rem; }
+  .vk-vraag-klein { font-size: 1.3rem; }
+  .vk-plaatje { font-size: 6.5rem; }
+  .vk-opties { max-width: 820px; gap: 1rem; }
+  .vk-optie { font-size: 1.5rem; min-height: 5.5rem; padding: 1.2rem .8rem; }
+  .vk-emoji { font-size: 4.6rem; }
+}
+/* Laag scherm (telefoon liggend): compacter, plaatjes op één rij. */
+@media (max-height: 520px) {
+  .vk-vraag { margin: .2rem 0 .3rem; font-size: 1.15rem; }
+  .vk-plaatje { font-size: 2.8rem; margin: 0 0 .3rem; }
+  .vk-opties { margin: .3rem auto .5rem; }
+  .vk-opties.plaatjes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .vk-optie { min-height: 3rem; padding: .5rem .4rem; font-size: 1.05rem; }
+  .vk-emoji { font-size: 2rem; }
+}
 
 .vk-uitleg { text-align: center; margin-top: .4rem; }
 .vk-uitleg .game-feedback { color: var(--ink, #1d2430); }
@@ -70,8 +89,10 @@
 @keyframes vk-golf { from { transform: scale(.5); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .vk-punt-golf, .vk-optie { animation: none !important; } }
 
-/* Tablet liggend: kaart links, antwoorden rechts, zodat alles zonder scrollen past. */
-@media (min-width: 900px) and (orientation: landscape) {
+/* Telefoon staand: kaart iets lager, zodat de vier antwoorden eronder nog in beeld passen. */
+@media (max-width: 520px) { .vk-kaart { width: min(100%, calc(48vh * var(--verhouding))); } }
+/* Tablet liggend (en telefoon liggend): kaart links, antwoorden rechts, zodat alles zonder scrollen past. */
+@media (min-width: 900px) and (orientation: landscape), (orientation: landscape) and (max-height: 520px) {
   .vk-veld.met-kaart { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); gap: 1.2rem; align-items: center; }
   .vk-veld.met-kaart .vk-kaart { width: min(100%, calc(74vh * var(--verhouding))); }
   .vk-veld.met-kaart .vk-opties { grid-template-columns: 1fr; margin-top: 0; }
