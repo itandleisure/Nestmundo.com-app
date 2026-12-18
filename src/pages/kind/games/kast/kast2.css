@@ -200,3 +200,4 @@
 .kd-knoppen .ac-knop { min-width: 84px; min-height: 76px; touch-action: none; user-select: none; -webkit-user-select: none; }
 /* Liggende speelvelden (Hapvis, Heuvelcrosser, Koppenduel) mogen breder zijn dan de gewone 600px, anders steken ze rechts uit beeld */
 .pz-game:has(.hv-doek) { max-width: 980px; }
+.bk-voordoen { text-align: center; margin: -.4rem 0 1rem; }

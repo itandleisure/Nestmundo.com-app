@@ -8185,6 +8185,9 @@
     "spel.koppenduel.schieten": "Shoot",
     "spel.koppenduel.gewonnen": "You won! {a} to {b}.",
     "spel.koppenduel.gelijk": "A draw: {a} to {b}.",
-    "spel.koppenduel.verloren": "The Owl won {b} to {a}. Again?"
+    "spel.koppenduel.verloren": "The Owl won {b} to {a}. Again?",
+    "spel.bessenketting.demo-ketting": "Drag over the same colour",
+    "spel.bessenketting.demo-rondje": "Loop = all berries of that colour!",
+    "spel.bessenketting.voordoen": "Show me how"
   }
 }

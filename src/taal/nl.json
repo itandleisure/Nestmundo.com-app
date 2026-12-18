@@ -8389,6 +8389,9 @@
     "spel.koppenduel.schieten": "Schieten",
     "spel.koppenduel.gewonnen": "Gewonnen! {a} tegen {b}.",
     "spel.koppenduel.gelijk": "Gelijkspel: {a} tegen {b}.",
-    "spel.koppenduel.verloren": "De Uil won met {b} tegen {a}. Nog een keer?"
+    "spel.koppenduel.verloren": "De Uil won met {b} tegen {a}. Nog een keer?",
+    "spel.bessenketting.demo-ketting": "Sleep over dezelfde kleur",
+    "spel.bessenketting.demo-rondje": "Rondje = alle bessen van die kleur!",
+    "spel.bessenketting.voordoen": "Laat zien hoe het moet"
   }
 }

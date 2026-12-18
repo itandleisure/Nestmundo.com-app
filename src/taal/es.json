@@ -8191,6 +8191,9 @@
     "spel.koppenduel.schieten": "Tirar",
     "spel.koppenduel.gewonnen": "¡Has ganado! {a} a {b}.",
     "spel.koppenduel.gelijk": "Empate: {a} a {b}.",
-    "spel.koppenduel.verloren": "El Búho ganó {b} a {a}. ¿Otra vez?"
+    "spel.koppenduel.verloren": "El Búho ganó {b} a {a}. ¿Otra vez?",
+    "spel.bessenketting.demo-ketting": "Arrastra por el mismo color",
+    "spel.bessenketting.demo-rondje": "¡Círculo = todas las bayas de ese color!",
+    "spel.bessenketting.voordoen": "Enséñame cómo se juega"
   }
 }

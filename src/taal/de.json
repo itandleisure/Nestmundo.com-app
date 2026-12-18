@@ -8391,6 +8391,9 @@
     "spel.koppenduel.schieten": "Schießen",
     "spel.koppenduel.gewonnen": "Gewonnen! {a} zu {b}.",
     "spel.koppenduel.gelijk": "Unentschieden: {a} zu {b}.",
-    "spel.koppenduel.verloren": "Die Eule hat {b} zu {a} gewonnen. Noch mal?"
+    "spel.koppenduel.verloren": "Die Eule hat {b} zu {a} gewonnen. Noch mal?",
+    "spel.bessenketting.demo-ketting": "Zieh über die gleiche Farbe",
+    "spel.bessenketting.demo-rondje": "Kreis = alle Beeren dieser Farbe!",
+    "spel.bessenketting.voordoen": "Zeig mir, wie es geht"
   }
 }
