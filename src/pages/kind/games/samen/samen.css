@@ -118,9 +118,13 @@
 .sm-emo-knop.on { border-color: var(--nm-honing, #efc56b); background: #fdf1d3; transform: scale(1.1); }
 .sm-emo-klein { font-size: 1.6rem; }
 
-/* Spelletjes-overzicht: "Speel online" apart bovenaan, daaronder alle andere spelletjes. */
-.spel-online { margin: .4rem 0 1rem; }
-.spel-sectie-kop { display: flex; align-items: center; gap: .7rem; margin: .6rem 0 .8rem; padding: .5rem 1rem; border-radius: 18px; background: #fff; color: var(--nm-diep, #163a5b); font-size: 1.35rem; }
-.spel-sectie-kop > span { flex: 1; }
-.spel-sectie-kop small { display: block; font-size: .95rem; font-weight: 400; color: #5b6b7b; }
-.spel-sectie-alle { margin-top: 1.6rem; background: transparent; padding-left: .2rem; }
+/* Spelletjes-overzicht: eerst kiezen tussen online en offline. Zonder internet is online grijs. */
+.spel-keuze { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin: .4rem 0 1.1rem; }
+.spel-keuze-knop { position: relative; display: flex; align-items: center; gap: .6rem; text-align: left; padding: .6rem .9rem; border-radius: 20px;
+  border: 3px solid transparent; background: #fff; color: var(--nm-diep, #163a5b); font-size: 1.35rem; font-weight: 700; }
+.spel-keuze-knop > span:not(.tile-bolletje) { flex: 1; }
+.spel-keuze-knop small { display: block; font-size: .9rem; font-weight: 400; color: #5b6b7b; }
+.spel-keuze-knop.on { border-color: var(--nm-honing, #e3ae3f); box-shadow: 0 4px 14px rgba(22, 58, 91, .15); }
+.spel-keuze-knop:disabled { opacity: .45; filter: grayscale(1); cursor: not-allowed; }
+.spel-keuze-knop .tile-bolletje { position: absolute; top: -.4rem; right: -.4rem; }
+@media (max-width: 520px) { .spel-keuze { grid-template-columns: 1fr; } }
