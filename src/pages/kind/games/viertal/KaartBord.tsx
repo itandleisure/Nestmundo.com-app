@@ -147,3 +147,31 @@ export default function KaartBord({ zicht: z, ik, namen, bots, kleuter, magZette
     </div>}
   </div>;
 }
+
+// Het speelveld op de tv: iedereen met het aantal kaarten, de stapel groot in het midden, wat er net gebeurde.
+// Nooit iemands kaarten (die ziet de tv ook niet: de server stuurt ze niet mee).
+export function TvKaart({ zicht: z, namen, bots }: { zicht: KaartZicht; namen: string[]; bots: (Bot | null)[] }) {
+  const laatste = z.log[z.log.length - 1];
+  return <div className="vt-tv-kaart">
+    <div className="vt-tv-spelers">
+      {z.aantallen.map((n, i) => <div key={i} className={`vt-ander ${z.beurt === i && z.winnaar === null ? "beurt" : ""}`} style={{ borderColor: SPELER_KLEUREN[i] }}>
+        {bots[i] ? <Figuurtje naam={bots[i]!} size={64} taal={huidigeLeesTaal()} /> : <Vogel kleur={SPELER_KLEUREN[i]} size={60} />}
+        <span className="vt-naam">{namen[i]}</span>
+        <Rug n={n} />
+      </div>)}
+    </div>
+    <div className="vt-tafel">
+      <span className="vt-rug groot" />
+      <div className="vt-stapel" style={{ boxShadow: `0 0 0 12px ${KAART_KLEUREN[z.kleur] ?? K.navy}55` }}>
+        <KaartVlak k={z.boven} kleur={z.kleur} stippen={z.groep === "3-5"} />
+      </div>
+      <div className={`vt-richting ${z.richting === 1 ? "" : "om"}`} aria-hidden="true">
+        <svg viewBox="0 0 60 60"><path d="M12 30a18 18 0 1 1 6 13" stroke={K.navy} strokeWidth="6" fill="none" strokeLinecap="round" /><path d="M8 36l10 8 4-12" fill={K.navy} /></svg>
+      </div>
+    </div>
+    <div className="vt-log">
+      {z.winnaar === null && <b>{uiv("ui.kind.games.kaart.naam_is_aan_de_beurt", { naam: namen[z.beurt] ?? "" })}</b>}
+      {laatste && <span>{logZin(laatste, namen, bots)}</span>}
+    </div>
+  </div>;
+}

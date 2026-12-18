@@ -49,8 +49,9 @@ verify_jwt = true
 verify_jwt = false
 
 [functions.viertal]
-# Online spellen voor 2 tot 4 kinderen (Viertal); de functie controleert zelf wie met wie mag spelen.
-verify_jwt = true
+# Online spellen voor 2 tot 4 spelers (Viertal). Uit, omdat de tv (pagina /tv) niet is ingelogd; de functie
+# controleert zelf wie er is ingelogd (gebruikerId) en wie met wie mag spelen.
+verify_jwt = false
 
 [functions.samenspelen]
 # Alleen ingelogde kinderen; de functie controleert zelf of het kind tegen de ander mag spelen.

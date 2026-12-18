@@ -12,7 +12,7 @@ export type { ViertalSpelId } from "../../supabase/functions/_shared/viertal/ind
 
 export interface ViertalKamer {
   id: string; spel: ViertalSpelId; groep: string; gastheer: string; status: "wachten" | "bezig" | "klaar" | "gestopt" | "verlopen";
-  aanvullen: boolean; versie: number; updated_at: string;
+  aanvullen: boolean; versie: number; updated_at: string; deel_token?: string | null;
 }
 export interface ViertalSpeler extends Bijnaam {
   member_id: string; plek: number; stoel: number | null; status: "uitgenodigd" | "binnen" | "geweigerd" | "weg";
@@ -112,3 +112,22 @@ export function useViertalKamer(kamerId: string | null, ik: string | undefined) 
   }, [kamerId, ik, laad]);
   return { data, fout, doe, laad };
 }
+
+// ---------------------------------------------------------------
+// Op tv: de tv is niet ingelogd. Hij krijgt een code van 6 cijfers (die vul je in bij "Op tv zetten") en een geheime
+// sleutel waarmee hij om de anderhalve seconde kijkt wat er op het speelveld ligt. Nooit iemands kaarten.
+// ---------------------------------------------------------------
+export async function tvActie(body: Record<string, unknown>): Promise<ViertalAntwoord & { code?: string; deel_token?: string | null }> {
+  const r = await fetch(`${functionsUrl}/viertal`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: publishableKey },
+    body: JSON.stringify(body),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(viertalFout(j)), { status: r.status });
+  return j;
+}
+
+// Link voor de QR-code: wie hem scant (en is ingelogd) doet mee.
+export const meedoenLink = (kamer: { id: string; deel_token?: string | null }, origin: string) =>
+  kamer.deel_token ? `${origin}/doe-mee/${kamer.id}/${kamer.deel_token}` : null;

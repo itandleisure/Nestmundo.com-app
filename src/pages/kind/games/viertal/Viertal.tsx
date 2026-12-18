@@ -12,7 +12,9 @@ import { useOnline } from "../../../../lib/online";
 import { huidigeLeesTaal, ui, uiv } from "../../../../lib/taalpakket";
 import { speak } from "../../../../lib/words";
 import { tegenIcoon, tegenNaam, type Tegenstander } from "../../../../lib/samen";
-import { gastheerNaam, spelerNaam, useViertalKamer, useViertalKamers, viertalActie, type KamerRij, type ViertalSpelId } from "../../../../lib/viertal";
+import { gastheerNaam, meedoenLink, spelerNaam, useViertalKamer, useViertalKamers, viertalActie, type KamerRij, type ViertalSpelId } from "../../../../lib/viertal";
+import { webOrigin } from "../../../../lib/webadres";
+import QrCode from "../../../../components/QrCode";
 import { Vogel } from "../feest/tekeningen";
 import KaartBord, { SPELER_KLEUREN } from "./KaartBord";
 import { Uitslag } from "./Kleurenstapel";
@@ -41,10 +43,10 @@ export default function ViertalOnline({ memberId, band, taal, spel, open: startO
     supabase.rpc("samen_tegenstanders", { p_member: memberId }).then(({ data }) => setTegen((data as Tegenstander[]) ?? []));
   }, [memberId, online]);
 
-  async function nieuw(gasten: string[], metBots = aanvullen) {
+  async function nieuw(gasten: string[], metBots = aanvullen, vorige?: string) {
     setBezig(true); setFout("");
     try {
-      const a = await viertalActie({ actie: "nieuw", ik: memberId, spel, gasten, groep: band, aanvullen: metBots });
+      const a = await viertalActie({ actie: "nieuw", ik: memberId, spel, gasten, groep: band, aanvullen: metBots, vorige });
       setOpen(a.kamer.id); setGekozen([]);
     } catch (e) { setFout((e as Error).message); }
     setBezig(false);
@@ -53,7 +55,7 @@ export default function ViertalOnline({ memberId, band, taal, spel, open: startO
   if (!online) return <div className="fe-menu"><SpelUitleg>{ui("ui.kind.games.samen.samen.online_spelen_kan_alleen_met")}</SpelUitleg>
     <button className="secondary" onClick={onSluit}>{ui("ui.kind.games.sluiten")}</button></div>;
   if (open && memberId) return <Kamer kamerId={open} memberId={memberId} taal={taal} band={band}
-    onTerug={() => { setOpen(null); laad(); }} onNogEens={(gasten, metBots) => nieuw(gasten, metBots)} />;
+    onTerug={() => { setOpen(null); laad(); }} onNogEens={(gasten, metBots) => nieuw(gasten, metBots, open)} />;
 
   const uitnodigingen = (kamers ?? []).filter((k) => k.mijn_status === "uitgenodigd" && k.status === "wachten");
   const lopend = (kamers ?? []).filter((k) => k.mijn_status === "binnen");
@@ -98,8 +100,23 @@ export default function ViertalOnline({ memberId, band, taal, spel, open: startO
   </div>;
 }
 
-function Kamer({ kamerId, memberId, taal, band, onTerug, onNogEens }: {
-  kamerId: string; memberId: string; taal: string; band: AgeLevel; onTerug: () => void; onNogEens: (gasten: string[], metBots: boolean) => void;
+// "Op tv zetten": de code van 6 cijfers invullen die op de tv staat (nestmundo.com/tv).
+function OpTv({ doe }: { doe: (b: Record<string, unknown>) => Promise<void> }) {
+  const [open, setOpen] = useState(false);
+  const [code, setCode] = useState("");
+  const [klaar, setKlaar] = useState(false);
+  if (klaar) return <p className="vt-tv-ok">📺 {ui("ui.kind.games.viertal.tv.staat_op_tv")}</p>;
+  if (!open) return <button className="secondary" onClick={() => setOpen(true)}>📺 {ui("ui.kind.games.viertal.tv.op_tv_zetten")}</button>;
+  return <form className="vt-tv-form" onSubmit={async (e) => { e.preventDefault(); await doe({ actie: "tv_koppel", code }); setKlaar(true); }}>
+    <label>{ui("ui.kind.games.viertal.tv.vul_code_in")}
+      <input inputMode="numeric" autoComplete="off" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} placeholder="123456" /></label>
+    <small>{ui("ui.kind.games.viertal.tv.hoe")}</small>
+    <button disabled={code.length !== 6}>{ui("ui.kind.games.viertal.tv.koppel")}</button>
+  </form>;
+}
+
+export function Kamer({ kamerId, memberId, taal, band, onTerug, onNogEens }: {
+  kamerId: string; memberId: string; taal: string; band?: AgeLevel; onTerug: () => void; onNogEens: (gasten: string[], metBots: boolean) => void | Promise<void>;
 }) {
   const { data, fout, doe } = useViertalKamer(kamerId, memberId);
   const [nu, setNu] = useState(Date.now());
@@ -108,6 +125,8 @@ function Kamer({ kamerId, memberId, taal, band, onTerug, onNogEens }: {
   const { kamer, spelers } = data;
   const ikGastheer = kamer.gastheer === memberId;
   const gastheer = spelers.find((s) => s.member_id === kamer.gastheer);
+  const kleuter = (band ?? kamer.groep) === "3-5";
+  const link = meedoenLink(kamer, webOrigin);
 
   if (kamer.status === "wachten") {
     const binnen = spelers.filter((s) => s.status === "binnen");
@@ -127,6 +146,11 @@ function Kamer({ kamerId, memberId, taal, band, onTerug, onNogEens }: {
           <Figuurtje naam={b} size={36} taal={huidigeLeesTaal()} /><span className="fe-n">{KARAKTERS[b].naam}</span><b>{ui("ui.kind.games.viertal.speelt_mee")}</b>
         </div>; })}
       </div>
+      {link && binnen.length < 4 && <div className="vt-qr">
+        <QrCode tekst={link} size={150} label={ui("ui.kind.games.viertal.tv.scan_om_mee_te_doen")} />
+        <p>{ui("ui.kind.games.viertal.tv.scan_om_mee_te_doen")}<small>{ui("ui.kind.games.viertal.tv.scan_uitleg")}</small></p>
+      </div>}
+      <OpTv doe={doe} />
       {fout && <p className="error">{fout}</p>}
       {ikGastheer && <button className="fe-go" onClick={() => doe({ actie: "start" })}>{ui("ui.kind.games.feest.start")}</button>}
       <p><button className="secondary" onClick={() => { doe({ actie: "weg" }); onTerug(); }}>
@@ -168,10 +192,11 @@ function Kamer({ kamerId, memberId, taal, band, onTerug, onNogEens }: {
     <div className="vt-kop">
       <button className="nest-terug sm-terug" onClick={onTerug} aria-label={ui("ui.kind.games.terug")}>←</button>
       <span>{ui("ui.lib.games.kleurenstapel")}</span>
+      <OpTv doe={doe} />
       <button className="link" onClick={() => { doe({ actie: "weg" }); onTerug(); }}>{ui("ui.kind.games.viertal.stoppen")}</button>
     </div>
     {fout && <p className="error">{fout}</p>}
-    <KaartBord zicht={data.zicht as KaartZicht} ik={data.stoel} namen={namen} bots={bots} kleuter={band === "3-5"}
+    <KaartBord zicht={data.zicht as KaartZicht} ik={data.stoel} namen={namen} bots={bots} kleuter={kleuter}
       magZetten onZet={(z) => doe({ actie: "zet", zet: z, versie: kamer.versie })} extra={extra} />
   </div>;
 }

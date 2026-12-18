@@ -88,6 +88,7 @@ export default function ParentHome() {
     { id: "familie", icoon: "👵", titel: ui("ui.ouder.parenthome.groep_familie"), uitleg: ui("ui.ouder.parenthome.groep_familie_uitleg"), tegels: [
       { id: "opaoma", icoon: "👵", label: ui("ui.ouder.parenthome.opa_en_oma"), to: "/opa-oma" },
       { id: "samen", icoon: "🌍", label: ui("ui.ouder.parenthome.samen_spelen"), to: "/samenspelen" },
+      { id: "optv", icoon: "📺", label: ui("ui.ouder.parenthome.samen_op_tv"), to: "/samen-op-tv" },
       { id: "gezin", icoon: "👨‍👩‍👧", label: ui("ui.ouder.parenthome.gezin_en_uitnodigen"), to: "/beheer?tab=gezin" },
     ] },
     { id: "verhuizen", icoon: "🧳", titel: ui("ui.ouder.parenthome.groep_verhuizen"), uitleg: ui("ui.ouder.parenthome.groep_verhuizen_uitleg"), tegels: [

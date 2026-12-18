@@ -61,6 +61,8 @@ import OpaOmaOuder from "./pages/ouder/OpaOmaOuder";
 import KindBellen, { BelOveral } from "./pages/kind/bellen/Bellen";
 
 import TerugNaarApp from "./pages/TerugNaarApp";
+import TvScherm from "./pages/kind/games/viertal/TvScherm";
+import { Meedoen, SamenOpTv } from "./pages/kind/games/viertal/Meedoen";
 import { TabletOuderWacht } from "./components/OuderOpTablet";
 import { getDevice } from "./lib/device";
 
@@ -145,6 +147,10 @@ export default function App() {
       <Route path="/" element={<Home />} />
       <Route path="/inloggen" element={<Login />} />
       <Route path="/terug-naar-app" element={<TerugNaarApp />} />
+      {/* Spellen voor 2 tot 4 spelers: de tv (niet ingelogd), meedoen met de QR-code, en een ouder die een spel begint. */}
+      <Route path="/tv" element={<TvScherm />} />
+      <Route path="/doe-mee/:kamer/:token" element={<Meedoen />} />
+      <Route path="/samen-op-tv" element={<AdultOnly><SamenOpTv /></AdultOnly>} />
       <Route path="/wachtwoord" element={<ResetPassword />} />
       <Route path="/uitnodiging/:token" element={<AcceptInvite />} />
       <Route path="/speelvriend/:token" element={<Speelvriend />} />
