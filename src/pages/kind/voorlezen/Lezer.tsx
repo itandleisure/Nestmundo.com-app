@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { speak } from "../../../lib/words";
 import { opnameUrl, type Opname, type Stem } from "../../../lib/voorlezen";
 import type { AgeBand } from "../../../lib/ageBands";
-import type { Boekje } from "./boekjes";
+import { hoofdstukVan, type Boekje } from "./boekjes";
 import Plaatje from "./Plaatje";
 import { huidigeLeesTaal, pakket, ui, uiv } from "../../../lib/taalpakket";
 import { haalVooraf, opnamesVoor } from "../../../lib/stem";
@@ -13,8 +13,12 @@ import { haalVooraf, opnamesVoor } from "../../../lib/stem";
 // De stem is een opname van papa, mama, opa of oma (per bladzijde) of, als die er niet is, de voorleesstem
 // (de menselijke stem van ElevenLabs, zie src/lib/stem.ts; zonder internet of bij een fout de stem van het toestel). Is de stem klaar, dan licht 'volgende' op en slaat de bladzijde vanzelf om.
 // "Zelf lezen" (vanaf 6 jaar): niets gaat vanzelf, tik op een woord om het te horen.
+// Boekstijl (8 tot 12 jaar): een rustig, kleiner plaatje bovenaan, de tekst in een boekletter, lettergrootte instelbaar,
+// hoofdstukken in beeld en "Stoppen na dit hoofdstuk" (handig voor het slapengaan). De bladwijzer bewaart Voorlezen.tsx.
 
 const PAUZE_MS = 2500;
+const LETTER = "nm.voorlezen.lettergrootte";
+const LETTERS = [0.85, 1, 1.15, 1.3, 1.5];
 
 interface Stukje { d: string; start: number; i: number; zin: number }
 
@@ -42,11 +46,21 @@ const Icoon = {
   sluit: <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 14l20 20M34 14L14 34" stroke="currentColor" strokeWidth="4" strokeLinecap="round" /></svg>,
 };
 
-export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor }: {
+export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor, start = 0, onPagina }: {
   boek: Boekje; stem: Stem | null; band: AgeBand; onStop: () => void; onEinde: () => void;
   urlVoor?: (bestand: string, o: Opname) => Promise<string | null>;
+  start?: number; onPagina?: (p: number) => void;
 }) {
-  const [pagina, setPagina] = useState(0);
+  const [pagina, setPagina] = useState(start);
+  const boekStijl = band === "8-9" || band === "10-12";
+  const [letter, setLetter] = useState(() => {
+    const n = Number(localStorage.getItem(LETTER));
+    return LETTERS.includes(n) ? n : 1;
+  });
+  const [stopNa, setStopNa] = useState(false);
+  const wacht = useRef(false);
+  const stopNaRef = useRef(false); // de klok die vanzelf omslaat, ziet zo ook een keuze van halverwege de bladzijde
+  stopNaRef.current = stopNa;  // einde van een hoofdstuk bereikt met "Stoppen na dit hoofdstuk": niet vanzelf verder
   const [speelt, setSpeelt] = useState(true);
   const [zelf, setZelf] = useState(false);
   const [woord, setWoord] = useState(-1);
@@ -84,16 +98,30 @@ export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor }: {
     setUit(false);
   }, []);
 
+  const hoofdstuk = hoofdstukVan(boek, pagina);
+  const nieuwHoofdstuk = (p: number) => !!boek.hoofdstukken?.some((h) => h.vanaf === p && p > 0);
+
   const volgende = useCallback(() => {
-    if (pagina + 1 < totaal) setPagina(pagina + 1);
+    if (pagina + 1 < totaal) {
+      // Klaar met een hoofdstuk en het kind wil stoppen: naar het begin van het volgende hoofdstuk, maar niet voorlezen.
+      if (stopNaRef.current && nieuwHoofdstuk(pagina + 1)) {
+        wacht.current = true;
+        setSpeelt(false);
+        setMelding(uiv("ui.kind.voorlezen.boekenkast.einde_hoofdstuk", { n: hoofdstuk + 1 }));
+        setStopNa(false);
+      }
+      setPagina(pagina + 1);
+    }
     else { stil(); onEinde(); }
-  }, [pagina, totaal, onEinde, stil]);
+  }, [pagina, totaal, onEinde, stil, hoofdstuk]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => { onPagina?.(pagina); }, [pagina]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Bladzijde voorlezen (opnieuw) zodra de bladzijde wisselt of er opnieuw wordt begonnen.
   useEffect(() => {
     stil();
     setDeel(0);
-    if (zelf) return;
+    if (zelf || wacht.current) return;
     setSpeelt(true);
     const mijn = beurt.current;
     const klaar = () => {
@@ -201,6 +229,7 @@ export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor }: {
   useEffect(() => { kaart.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" }); }, [pagina]);
 
   const naar = (p: number) => {
+    if (wacht.current) { wacht.current = false; setMelding(""); }
     if (p >= totaal) { stil(); onEinde(); return; }
     if (p < 0) p = 0;
     if (p === pagina) setRonde((r) => r + 1); else setPagina(p);
@@ -214,6 +243,7 @@ export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor }: {
   }
 
   function hervat() {
+    if (wacht.current) { wacht.current = false; setMelding(""); setSpeelt(true); setRonde((r) => r + 1); return; }
     setSpeelt(true);
     if (uit) { volgende(); return; }
     const a = audio.current;
@@ -244,13 +274,20 @@ export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor }: {
     ? (stukjes.filter((s) => s.start <= deel * tekst.length).pop()?.zin ?? -1) : -1;
   const lezer = band !== "3-5";
   const vorigeTekst = tekstVan(pagina - 1), volgendeTekst = tekstVan(pagina + 1);
+  const hfst = hoofdstuk >= 0 ? boek.hoofdstukken![hoofdstuk] : null;
+  const zetLetter = (stap: number) => {
+    const n = LETTERS[Math.max(0, Math.min(LETTERS.length - 1, LETTERS.indexOf(letter) + stap))];
+    setLetter(n);
+    try { localStorage.setItem(LETTER, String(n)); } catch { /* vol */ }
+  };
 
   return (
-    <div className="luister">
+    <div className={`luister ${boekStijl ? "boek" : ""} ${hfst ? "met-hoofdstukken" : ""}`} style={boekStijl ? { "--lg": letter } as React.CSSProperties : undefined}>
       <div className="luister-kop">
         <button className="luister-sluit" onClick={() => { stil(); onStop(); }} aria-label={ui("ui.kind.voorlezen.lezer.stoppen")} title={ui("ui.kind.voorlezen.lezer.stoppen")}>{Icoon.sluit}</button>
         <div className="luister-titel">
           <strong>{boek.titel}</strong>
+          {hfst && <span className="luister-hfst">{uiv("ui.kind.voorlezen.boekenkast.hoofdstuk_n_titel", { n: hoofdstuk + 1, titel: hfst.titel })}</span>}
           <span>{stem ? <>{uiv("ui.kind.voorlezen.lezer.voorgelezen_door_naam_avatar", { naam: stem.naam, avatar: stem.avatar })}</> : ui("ui.kind.voorlezen.lezer.voorgelezen_door_de_voorleesstem")}</span>
         </div>
       </div>
@@ -258,7 +295,7 @@ export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor }: {
       <div className="luister-midden">
         <div className="luister-links">
           <div className="luister-plaat blad-om" key={pagina} onClick={() => !zelf && (speelt ? pauzeer() : hervat())}>
-            <Plaatje p={blad.plaatje} />
+            <Plaatje p={blad.plaatje} bijsnijden={boekStijl} />
           </div>
 
           <div className="luister-balk">
@@ -282,6 +319,8 @@ export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor }: {
 
         <div className={`luister-tekst groep-${band}`}>
           {vorigeTekst && <p className="luister-ander" onClick={() => naar(pagina - 1)}>{vorigeTekst}</p>}
+          {hfst && hfst.vanaf === pagina && <h2 className="luister-hfst-kop">
+            <span>{uiv("ui.kind.voorlezen.boekenkast.hoofdstuk_n", { n: hoofdstuk + 1 })}</span>{hfst.titel}</h2>}
           {tekst
             ? <div className="luister-kaart" ref={kaart}>
               {stukjes.map((s, j) => s.i < 0 ? s.d : (
@@ -291,9 +330,18 @@ export default function Lezer({ boek, stem, band, onStop, onEinde, urlVoor }: {
             </div>
             : <div className="luister-kaart luister-vrij" ref={kaart}>{stem ? uiv("ui.kind.voorlezen.lezer.naam_vertelt_eigen_manier", { naam: stem.naam }) : ""}</div>}
           {volgendeTekst && <p className="luister-ander" onClick={() => naar(pagina + 1)}>{volgendeTekst}</p>}
-          {lezer && <p style={{ textAlign: "center", margin: ".6rem 0 0" }}>
+          {lezer && <p className="luister-chips">
             <button className={`luister-chip ${zelf ? "on" : ""}`} onClick={() => setZelf((z) => !z)}>
               {zelf ? ui("ui.kind.voorlezen.lezer.zelf_lezen_aan_tik_op") : ui("ui.kind.voorlezen.lezer.zelf_lezen")}</button>
+            {boek.hoofdstukken && !zelf && hoofdstuk + 1 < boek.hoofdstukken.length &&
+              <button className={`luister-chip ${stopNa ? "on" : ""}`} onClick={() => setStopNa((x) => !x)} aria-pressed={stopNa}>
+                {ui("ui.kind.voorlezen.boekenkast.stop_na_hoofdstuk")}</button>}
+            {boekStijl && <span className="luister-letters" role="group" aria-label={ui("ui.kind.voorlezen.boekenkast.lettergrootte")}>
+              <button className="luister-chip" onClick={() => zetLetter(-1)} disabled={letter === LETTERS[0]}
+                aria-label={ui("ui.kind.voorlezen.boekenkast.kleinere_letters")}><small>A</small></button>
+              <button className="luister-chip" onClick={() => zetLetter(1)} disabled={letter === LETTERS[LETTERS.length - 1]}
+                aria-label={ui("ui.kind.voorlezen.boekenkast.grotere_letters")}>A</button>
+            </span>}
           </p>}
         </div>
       </div>
