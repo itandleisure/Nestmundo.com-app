@@ -47,7 +47,7 @@ export type Stap = (ctx: CanvasRenderingContext2D, w: number, h: number, dt: num
 export type Wijzer = (x: number, y: number, w: number, h: number) => void;
 
 // Een canvas dat zich aanpast aan de breedte, scherp tekent op tablets en elke frame stap() aanroept.
-export function SpelDoek(props: { stap: Stap; onDown?: Wijzer; onMove?: Wijzer; onUp?: Wijzer; label: string; className?: string }) {
+export function SpelDoek(props: { stap: Stap; onDown?: Wijzer; onMove?: Wijzer; onUp?: Wijzer; label: string; className?: string; stijl?: React.CSSProperties }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const cb = useRef(props);
   cb.current = props;
@@ -85,6 +85,7 @@ export function SpelDoek(props: { stap: Stap; onDown?: Wijzer; onMove?: Wijzer; 
     <canvas
       ref={ref}
       className={`ac-doek ${props.className ?? ""}`}
+      style={props.stijl}
       role="img"
       aria-label={props.label}
       onPointerDown={(e) => { ref.current!.setPointerCapture(e.pointerId); e.preventDefault(); pos(e, props.onDown); }}
