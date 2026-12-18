@@ -71,3 +71,7 @@ verify_jwt = true
 [functions.aanbreng]
 # Alleen beheerders; de functie controleert zelf is_platform_admin().
 verify_jwt = true
+
+[functions.ouder-pincode]
+# Op de kindertablet is geen ouder ingelogd; de functie controleert zelf apparaat en ouderpincode.
+verify_jwt = false
