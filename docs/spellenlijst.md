@@ -136,7 +136,7 @@ Leeftijd: K = 3-5, B = 6-7, M = 8-9, G = 10-12
 | 104 | Stippen verbinden (ketting van dezelfde kleur, rondje = alle van die kleur) | Bessenketting | K-G | 🆕 |
 | 105 | Crossmotor-stuntspel (heuvels, salto's, scheef landen = vallen) | Heuvelcrosser (Lina op haar crossfiets) | K-G | 🆕 |
 | 106 | Een tegen een met grote hoofden (voetbal en basketbal) | Koppenduel (Lina tegen de Uil) | K-G | 🆕 |
-| 107 | 3D-avonturenwereld met eigen poppetje en hindernisbanen (obby) | Wolkenwereld: poppetje aankleden, Hindernisbaan, Muntjesjacht en Wiebeltegels (Nesto helpt, Lina speelt mee) | K-G | 🆕 |
+| 107 | 3D-avonturenwereld met eigen poppetje en hindernisbanen (obby) | Wolkenwereld: poppetje aankleden, Hindernisbaan, Muntjesjacht, Wiebeltegels en Zelf bouwen (eigen wereld bouwen en delen met het gezin; Nesto helpt, Lina speelt mee) | K-G | 🆕 |
 
 ## Feestspel (1 tot 4 spelers op één tablet)
 Korte minigames van 30 tot 60 seconden, zoals bij een feestspel voor de hele familie. Iedereen heeft een eigen vak onderaan

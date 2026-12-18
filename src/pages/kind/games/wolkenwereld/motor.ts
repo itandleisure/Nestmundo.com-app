@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { Blok, Modus, Punt, Wereld } from "./banen";
+import { blokMesh, maakLucht, metSchaduw, muntMesh, versierGras, zacht, zetRenderer } from "./tekenen";
 import { beweeg, klapper, maakLina, maakNesto, maakPop, maakSchaduw, ruimOp, type Figuur, type Pop, type Vogel } from "./figuren3d";
 
 // De 3D-motor van Wolkenwereld: tekent de wereld met three.js en doet het lopen, springen en botsen zelf
@@ -32,6 +33,7 @@ export class Motor {
   private linaSchaduw = maakSchaduw();
   private muntMeshes: (THREE.Object3D | null)[] = [];
   private wolken: THREE.Object3D[] = [];
+  private zon!: THREE.DirectionalLight;
   private vlagDoeken: Map<number, THREE.Mesh> = new Map();
   private beker: THREE.Object3D | null = null;
   // speler
@@ -58,24 +60,30 @@ export class Motor {
   ) {
     this.renderer = new THREE.WebGLRenderer({ canvas: doek, antialias: true, powerPreference: "high-performance" });
     this.renderer.setPixelRatio(Math.min(1.75, window.devicePixelRatio || 1));
+    zetRenderer(this.renderer);
     this.stand = { munten: 0, vlag: 0, tijd: wereld.tijd, levens: wereld.levens, vallen: 0 };
     this.bouwLucht();
     this.bouwBlokken();
     this.bouwMunten();
+    this.scene.add(versierGras(this.wereld.blokken));
+    // echte schaduwen van de zon; het oude schaduwvlekje is niet meer nodig
     this.pop = maakPop(popStijl);
-    this.scene.add(this.pop.groep, this.popSchaduw);
+    metSchaduw(this.pop.groep);
+    this.scene.add(this.pop.groep);
     this.nesto = maakNesto();
+    metSchaduw(this.nesto.groep);
     this.nesto.groep.scale.setScalar(0.8);
     this.scene.add(this.nesto.groep);
     if (wereld.lina) {
       this.lina = maakLina();
       this.lPos.set(wereld.lina.x, wereld.lina.y, wereld.lina.z);
       this.lDoel.copy(this.lPos);
-      this.scene.add(this.lina.groep, this.linaSchaduw);
+      metSchaduw(this.lina.groep);
+      this.scene.add(this.lina.groep);
     }
     this.pos.set(wereld.start.x, wereld.start.y, wereld.start.z);
     this.terugPunt.copy(this.pos); this.laatsteVeilig.copy(this.pos);
-    if (modus !== "baan") this.yaw = Math.PI * 1.25;
+    if (modus !== "baan" && modus !== "eigen") this.yaw = Math.PI * 1.25;
     this.ro = new ResizeObserver(() => this.pas());
     this.ro.observe(doek);
     this.pas();
@@ -104,114 +112,23 @@ export class Motor {
 
   // ---------- bouwen ----------
   private bouwLucht() {
-    const c = document.createElement("canvas"); c.width = 4; c.height = 256;
-    const ctx = c.getContext("2d")!;
-    const gr = ctx.createLinearGradient(0, 0, 0, 256);
-    gr.addColorStop(0, "#3d8fd1"); gr.addColorStop(0.55, "#a9d0f0"); gr.addColorStop(1, "#f8d6c2");
-    ctx.fillStyle = gr; ctx.fillRect(0, 0, 4, 256);
-    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-    this.scene.background = tex;
-    this.scene.fog = new THREE.Fog(0xcfe4f5, 40, 140);
-    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x8fb6d8, 1.6));
-    const zon = new THREE.DirectionalLight(0xfff1d6, 1.6); zon.position.set(20, 40, 10); this.scene.add(zon);
-    // wolken onder en rond de wereld
-    const wit = new THREE.MeshLambertMaterial({ color: 0xffffff });
-    const bolG = new THREE.SphereGeometry(1, 12, 9);
-    const zMax = Math.max(30, ...this.wereld.blokken.map((b) => b.z)) + 20;
-    for (let i = 0; i < 26; i++) {
-      const w = new THREE.Group();
-      for (let j = 0; j < 4; j++) {
-        const m = new THREE.Mesh(bolG, wit);
-        m.scale.setScalar(1.5 + Math.random() * 2); m.position.set(j * 2.2 - 3, Math.random(), Math.random() * 1.5);
-        w.add(m);
-      }
-      const onder = Math.random() < 0.6;
-      w.position.set((Math.random() - 0.5) * 80, onder ? this.wereld.bodem - 4 - Math.random() * 10 : 8 + Math.random() * 16, -30 + Math.random() * (zMax + 30));
-      this.scene.add(w); this.wolken.push(w);
-    }
+    const l = maakLucht(this.scene, this.wereld.bodem, Math.max(30, ...this.wereld.blokken.map((b) => b.z)) + 20);
+    this.wolken = l.wolken; this.zon = l.zon;
   }
 
   private bouwBlokken() {
     for (const b of this.wereld.blokken) {
-      const g = new THREE.Group();
-      const kleur = b.soort === "gras" || b.soort === "check" || b.soort === "finish" ? 0x7cc96a : b.soort === "lava" ? 0xff6a2a
-        : b.soort === "wolk" ? 0xffffff : b.soort === "veer" ? 0xe0383e : b.kleur ?? 0x3d8fd1;
-      if (b.soort === "boom") {
-        const stam = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.26, b.sy * 2, 8), new THREE.MeshLambertMaterial({ color: 0x8a5a3a }));
-        g.add(stam);
-        const groen = new THREE.MeshLambertMaterial({ color: Math.random() < 0.5 ? 0x3aa66a : 0x2b8253 });
-        for (const [x, y, z, rr] of [[0, 1.1, 0, 0.9], [0.45, 0.8, 0.2, 0.6], [-0.4, 0.85, -0.2, 0.62], [0, 1.65, 0, 0.55]]) {
-          const k = new THREE.Mesh(new THREE.SphereGeometry(rr, 12, 9), groen); k.position.set(x, y, z); g.add(k);
-        }
-      } else if (b.soort === "veer") {
-        const voet = new THREE.Mesh(new THREE.CylinderGeometry(b.sx, b.sx * 1.1, b.sy * 2, 20), new THREE.MeshLambertMaterial({ color: 0xffffff }));
-        const kussen = new THREE.Mesh(new THREE.CylinderGeometry(b.sx * 0.85, b.sx * 0.95, b.sy * 1.2, 20), new THREE.MeshLambertMaterial({ color: kleur, emissive: 0x401010 }));
-        kussen.position.y = b.sy * 0.8; kussen.name = "kussen";
-        g.add(voet, kussen);
-      } else if (b.soort === "lava") {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(b.sx * 2, b.sy * 2, b.sz * 2), new THREE.MeshLambertMaterial({ color: kleur, emissive: 0xc8401a }));
-        m.name = "lava"; g.add(m);
-      } else if (b.soort === "wolk") {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(b.sx * 2, b.sy * 2, b.sz * 2), new THREE.MeshLambertMaterial({ color: 0xffffff }));
-        g.add(m);
-        for (let i = 0; i < 5; i++) {
-          const p = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 8), new THREE.MeshLambertMaterial({ color: 0xffffff }));
-          p.position.set((i % 2 ? 1 : -1) * b.sx * (0.4 + Math.random() * 0.6), -b.sy * 0.4, (i - 2) * b.sz * 0.45); g.add(p);
-        }
-      } else {
-        // bovenkant in een vrolijke kleur, de zijkant iets donkerder
-        const dik = Math.min(0.12, b.sy);
-        const top = new THREE.Mesh(new THREE.BoxGeometry(b.sx * 2 + 0.06, dik * 2, b.sz * 2 + 0.06), new THREE.MeshLambertMaterial({ color: kleur }));
-        top.position.y = b.sy - dik;
-        const zij = new THREE.Mesh(new THREE.BoxGeometry(b.sx * 2, b.sy * 2 - dik, b.sz * 2), new THREE.MeshLambertMaterial({ color: new THREE.Color(kleur).multiplyScalar(b.soort === "gras" || b.soort === "check" || b.soort === "finish" ? 0.55 : 0.75) }));
-        zij.position.y = -dik / 2;
-        g.add(top, zij);
-        if (b.soort === "gras" || b.soort === "check" || b.soort === "finish") (zij.material as THREE.MeshLambertMaterial).color.setHex(0xa0714a);
-        if (b.soort === "tegel") { top.name = "top"; }
-      }
-      if (b.eiland) {
-        const rots = new THREE.Mesh(new THREE.ConeGeometry(Math.max(b.sx, b.sz) * 0.95, Math.max(b.sx, b.sz) * 1.3, 7), new THREE.MeshLambertMaterial({ color: 0x8a6a4e }));
-        rots.rotation.x = Math.PI; rots.position.y = -b.sy - Math.max(b.sx, b.sz) * 0.65; g.add(rots);
-      }
-      if (b.soort === "check") this.bouwVlag(g, b);
-      if (b.soort === "finish") this.bouwBeker(g, b);
-      g.position.set(b.x, b.y, b.z);
+      const g = blokMesh(b);
+      if (b.soort === "check") this.vlagDoeken.set(b.nr ?? 0, g.getObjectByName("vlagdoek") as THREE.Mesh);
+      if (b.soort === "finish") this.beker = g.getObjectByName("beker") ?? null;
       this.scene.add(g);
       this.blokken.push({ blok: b, mesh: g, basis: new THREE.Vector3(b.x, b.y, b.z), weg: 0, stap: -1, valt: 0, terug: 0, dx: 0, dy: 0, dz: 0 });
     }
   }
 
-  private bouwVlag(g: THREE.Group, b: Blok) {
-    const paal = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.4, 8), new THREE.MeshLambertMaterial({ color: 0xffffff }));
-    paal.position.set(b.sx - 0.5, b.sy + 1.2, 0); g.add(paal);
-    const vorm = new THREE.Shape(); vorm.moveTo(0, 0); vorm.lineTo(-1, -0.35); vorm.lineTo(0, -0.7); vorm.lineTo(0, 0);
-    const doek = new THREE.Mesh(new THREE.ShapeGeometry(vorm), new THREE.MeshLambertMaterial({ color: 0xb8c0c8, side: THREE.DoubleSide }));
-    doek.position.set(b.sx - 0.5, b.sy + 2.35, 0); doek.rotation.y = Math.PI / 2; g.add(doek);
-    this.vlagDoeken.set(b.nr ?? 0, doek);
-  }
-
-  private bouwBeker(g: THREE.Group, b: Blok) {
-    // een gouden ster boven een nestje: het doel van de hindernisbaan
-    const nest = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.35, 10, 20), new THREE.MeshLambertMaterial({ color: 0xa0714a }));
-    nest.rotation.x = Math.PI / 2; nest.position.y = b.sy + 0.25; g.add(nest);
-    const ster = new THREE.Shape();
-    for (let i = 0; i < 10; i++) {
-      const a = (i / 10) * Math.PI * 2 - Math.PI / 2, rr = i % 2 ? 0.4 : 0.95;
-      if (i === 0) ster.moveTo(Math.cos(a) * rr, -Math.sin(a) * rr); else ster.lineTo(Math.cos(a) * rr, -Math.sin(a) * rr);
-    }
-    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(ster, { depth: 0.25, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 2 }),
-      new THREE.MeshLambertMaterial({ color: 0xefc56b, emissive: 0x6a4a00 }));
-    m.position.y = b.sy + 2; g.add(m);
-    this.beker = m;
-  }
-
   private bouwMunten() {
-    const geo = new THREE.CylinderGeometry(0.38, 0.38, 0.1, 20);
-    const goud = new THREE.MeshLambertMaterial({ color: 0xefc56b, emissive: 0x7a5200 });
     for (const p of this.wereld.munten) {
-      const m = new THREE.Mesh(geo, goud);
-      m.rotation.x = Math.PI / 2; m.position.set(p.x, p.y, p.z);
-      const g = new THREE.Group(); g.add(m); g.position.set(p.x, p.y, p.z); m.position.set(0, 0, 0);
+      const g = muntMesh(); g.position.set(p.x, p.y, p.z);
       this.scene.add(g); this.muntMeshes.push(g);
     }
   }
@@ -379,7 +296,7 @@ export class Motor {
       this.cb.melding("vlag", this.stand.vlag); this.nestoZegt = 2;
       this.cb.stand({ ...this.stand });
     }
-    if (b.soort === "finish" && this.modus === "baan") this.einde(true);
+    if (b.soort === "finish" && (this.modus === "baan" || this.modus === "eigen")) this.einde(true);
   }
 
   private gevallen() {
@@ -414,11 +331,11 @@ export class Motor {
         this.scene.remove(m); ruimOp(m); this.muntMeshes[i] = null;
         this.stand.munten++;
         this.cb.stand({ ...this.stand });
-        if (this.stand.munten >= this.wereld.munten.length) { this.cb.melding("alle-munten"); this.einde(true); }
+        if (this.stand.munten >= this.wereld.munten.length && !(this.modus === "eigen" && this.wereld.finish)) { this.cb.melding("alle-munten"); this.einde(true); }
         else this.cb.melding("munt", this.stand.munten);
       }
     });
-    if (this.modus === "baan") { this.stand.tijd += dt; return; }
+    if (this.modus === "baan" || this.modus === "eigen") { this.stand.tijd += dt; return; }
     if (this.wereld.tijd > 0) {
       const voor = Math.ceil(this.stand.tijd);
       this.stand.tijd = Math.max(0, this.stand.tijd - dt);
@@ -430,7 +347,7 @@ export class Motor {
   private einde(gewonnen: boolean) {
     if (this.klaar) return;
     this.klaar = true;
-    if (gewonnen && this.modus !== "munten") this.cb.melding("finish");
+    if (gewonnen && this.modus !== "munten" && !(this.modus === "eigen" && !this.wereld.finish)) this.cb.melding("finish");
     this.cb.einde({ gewonnen, vallen: this.stand.vallen, munten: this.stand.munten, tijd: this.stand.tijd, levens: this.stand.levens });
   }
 
@@ -465,7 +382,7 @@ export class Motor {
     if (this.lDenk <= 0 || this.lPos.distanceTo(this.lDoel) < 0.5) {
       this.lDenk = 1.5 + Math.random() * 2;
       // kies een plek: bij de tegels een tegel die nog stevig is
-      const opties = this.blokken.filter((l) => l.weg === 0 && (this.modus !== "tegels" || l.stap < 0) && l.blok.soort !== "veer" && l.blok.soort !== "boom" && !l.blok.beweeg && l.blok.y + l.blok.sy < 1);
+      const opties = this.blokken.filter((l) => l.weg === 0 && (this.modus !== "tegels" || l.stap < 0) && l.blok.soort !== "veer" && l.blok.soort !== "boom" && l.blok.soort !== "lava" && !l.blok.beweeg && l.blok.y + l.blok.sy < 1);
       const l = opties[Math.floor(Math.random() * opties.length)];
       if (l) {
         const b = l.blok;
@@ -528,6 +445,9 @@ export class Motor {
     if (this.camera.position.lengthSq() === 0) this.camera.position.copy(cam);
     this.camera.position.lerp(cam, Math.min(1, dt * 6));
     this.camera.lookAt(doel);
+    // de zon (en zijn schaduwen) reist mee met het kind
+    this.zon.position.set(this.pos.x + 8, this.pos.y + 22, this.pos.z + 5);
+    this.zon.target.position.set(this.pos.x, this.pos.y, this.pos.z);
   }
 
   /** Waar het doel is (voor een pijltje op het scherm): niet nodig voor het spel zelf. */
@@ -553,10 +473,14 @@ export class Voorbeeld {
   constructor(private doek: HTMLCanvasElement, pop: Pop) {
     this.renderer = new THREE.WebGLRenderer({ canvas: doek, antialias: true, alpha: true });
     this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x8fb6d8, 1.8));
-    const zon = new THREE.DirectionalLight(0xffffff, 1.4); zon.position.set(3, 5, 6); this.scene.add(zon);
-    const voet = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.2, 0.2, 32), new THREE.MeshLambertMaterial({ color: 0x7cc96a }));
-    voet.position.y = -0.1; this.scene.add(voet);
+    zetRenderer(this.renderer);
+    this.scene.add(new THREE.HemisphereLight(0xe4f2ff, 0x7aa36a, 1.6));
+    const zon = new THREE.DirectionalLight(0xfff0d8, 2.2); zon.position.set(2, 6, 4); zon.castShadow = true;
+    zon.shadow.mapSize.set(512, 512); zon.shadow.normalBias = 0.03; this.scene.add(zon);
+    // een rond grasveldje met een randje aarde, net een klein eiland
+    const voet = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.16, 40), zacht({ color: 0x86d16f, roughness: 0.95 }));
+    const aarde = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 0.85, 0.35, 40), zacht({ color: 0x9c6b45 }));
+    voet.position.y = -0.08; aarde.position.y = -0.32; voet.receiveShadow = true; this.scene.add(voet, aarde);
     this.camera.position.set(0, 1.4, 5.2); this.camera.lookAt(0, 0.95, 0);
     this.zet(pop);
     this.ro = new ResizeObserver(() => this.pas()); this.ro.observe(doek); this.pas();
@@ -572,7 +496,7 @@ export class Voorbeeld {
   zet(p: Pop) {
     const hoek = this.pop?.groep.rotation.y ?? 0;
     if (this.pop) { this.scene.remove(this.pop.groep); ruimOp(this.pop.groep); }
-    this.pop = maakPop(p); this.pop.groep.rotation.y = hoek; this.scene.add(this.pop.groep);
+    this.pop = maakPop(p); metSchaduw(this.pop.groep); this.pop.groep.rotation.y = hoek; this.scene.add(this.pop.groep);
   }
   private pas() {
     const r = this.doek.getBoundingClientRect();

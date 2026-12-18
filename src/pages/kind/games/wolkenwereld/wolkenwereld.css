@@ -4,6 +4,18 @@
 
 /* Menu: links je poppetje, rechts de avonturen */
 .ww-menu, .ww-kast { display: grid; grid-template-columns: minmax(220px, 1fr) 1.4fr; gap: 1rem; align-items: start; }
+/* het menu staat in de lucht: zacht verloop met wolkjes */
+.ww-lucht { display: flex; flex-direction: column; gap: .7rem; border-radius: 28px; padding: 1.1rem;
+  background: linear-gradient(#5fa8e6 0%, #a8d4f5 40%, #e6f2fb 80%, #fff3e8 100%); }
+.ww-lucht .ww-kopje { color: #163a5b; }
+.ww-nieuw .ww-icoon { color: #fff; font-weight: 900; font-size: 3rem; }
+.ww-lucht .ww-leeg { color: #163a5b; background: rgba(255,255,255,.7); border-radius: 14px; padding: .5rem .8rem; }
+.ww-menu { position: relative; overflow: hidden; border-radius: 28px; padding: 1.1rem;
+  background: radial-gradient(ellipse 40% 18% at 12% 92%, rgba(255,255,255,.9), transparent 70%),
+              radial-gradient(ellipse 30% 14% at 88% 8%, rgba(255,255,255,.75), transparent 70%),
+              linear-gradient(#5fa8e6 0%, #a8d4f5 45%, #e6f2fb 75%, #ffe6d2 100%); }
+.ww-menu .ww-pop { background: transparent; }
+.ww-menu .ww-voorbeeld { height: 320px; }
 @media (max-width: 720px) { .ww-menu, .ww-kast { grid-template-columns: 1fr; } }
 .ww-pop { display: flex; flex-direction: column; align-items: center; gap: .6rem; background: linear-gradient(#a9d0f0, #f7f3ee); border-radius: 24px; padding: .8rem; }
 .ww-voorbeeld { width: 100%; height: 260px; display: block; touch-action: none; }
@@ -14,16 +26,20 @@
 .ww-avonturen { display: flex; flex-direction: column; gap: .7rem; }
 .ww-nesto { display: flex; align-items: center; gap: .5rem; cursor: pointer; }
 .ww-ballon { background: #fff; border-radius: 18px; padding: .5rem .9rem; font-weight: 700; color: #163a5b; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
-.ww-avontuur { display: flex; align-items: center; gap: .9rem; text-align: left; border: 0; border-radius: 22px; padding: .8rem 1rem; min-height: 92px;
-  color: #fff; box-shadow: 0 5px 0 rgba(0,0,0,.2); }
-.ww-avontuur:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.2); }
-.ww-baan { background: linear-gradient(135deg, #3d8fd1, #1f4e79); }
-.ww-munten { background: linear-gradient(135deg, #efc56b, #d9a441); color: #163a5b; }
-.ww-tegels { background: linear-gradient(135deg, #3aa66a, #2b8253); }
-.ww-icoon { font-size: 2.6rem; line-height: 1; }
-.ww-naam { display: flex; flex-direction: column; flex: 1; }
+/* avonturen: witte kaarten met een gekleurd rond icoon */
+.ww-avontuur { --a: #3d8fd1; --b: #1f4e79; display: flex; align-items: center; gap: 1rem; text-align: left; border: 0; border-radius: 24px;
+  padding: .75rem 1rem .75rem .75rem; min-height: 96px; color: #163a5b; background: rgba(255,255,255,.94);
+  box-shadow: 0 10px 24px rgba(22,58,91,.14), inset 0 -4px 0 rgba(22,58,91,.06); transition: transform .12s ease; }
+.ww-avontuur:active { transform: scale(.98); }
+.ww-baan { --a: #4a9be0; --b: #1f5f99; }
+.ww-munten { --a: #f6cf6a; --b: #d99a2b; }
+.ww-tegels { --a: #4cc080; --b: #2b8253; }
+.ww-bouwen { --a: #ee8a5a; --b: #9a5ad6; }
+.ww-icoon { flex: 0 0 auto; width: 72px; height: 72px; border-radius: 22px; display: grid; place-items: center; font-size: 2.3rem; line-height: 1;
+  background: linear-gradient(145deg, var(--a), var(--b)); box-shadow: inset 0 -5px 0 rgba(0,0,0,.15), 0 4px 10px rgba(0,0,0,.12); }
+.ww-naam { display: flex; flex-direction: column; flex: 1; gap: .1rem; }
 .ww-naam b { font-size: 1.3rem; }
-.ww-naam small { font-size: .95rem; opacity: .9; }
+.ww-naam small { font-size: .95rem; opacity: .75; }
 
 /* Aankleden */
 .ww-keuzes { display: flex; flex-direction: column; gap: .55rem; }
@@ -64,3 +80,40 @@
 .ww-spring:active { transform: translateY(4px); box-shadow: 0 2px 0 #2b8253; }
 .ww-veld .overlay { position: absolute; }
 @media (max-width: 600px) { .ww-spring { width: 92px; height: 92px; } .ww-hud span { font-size: 1rem; } }
+
+/* Zelf bouwen */
+.ww-nieuw { min-height: 80px; }
+.ww-kopje { margin: .4rem 0 0; color: #163a5b; font-size: 1.2rem; }
+.ww-leeg { margin: 0; color: #163a5b; opacity: .8; }
+.ww-werelden { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .8rem; }
+.ww-wereld { background: #fff; border-radius: 24px; padding: .7rem; display: flex; flex-direction: column; align-items: center; gap: .35rem;
+  box-shadow: 0 3px 10px rgba(0,0,0,.08); color: #163a5b; }
+.ww-plaatje { width: 136px; height: 136px; border-radius: 18px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.05); }
+.ww-wnaam { font-size: 1.1rem; text-align: center; word-break: break-word; }
+.ww-wknoppen { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; }
+.ww-wknoppen .ww-knop { min-height: 48px; font-size: 1rem; padding: .3rem .8rem; }
+.ww-deel.aan { background: #3aa66a; color: #fff; }
+.ww-zeker { display: flex; align-items: center; gap: .35rem; font-weight: 700; }
+.ww-naamveld { font: inherit; font-weight: 800; font-size: 1.05rem; border: 0; border-radius: 12px; padding: .45rem .7rem; width: min(46vw, 260px);
+  background: rgba(255,255,255,.9); color: #163a5b; }
+.ww-bouwveld { height: min(62vh, 720px); }
+.ww-bouwdoek { touch-action: none; }
+.ww-bouwzij { position: absolute; right: .7rem; top: .7rem; display: flex; flex-direction: column; gap: .5rem; }
+.ww-rond { width: 56px; height: 56px; border-radius: 50%; border: 0; background: #fff; color: #163a5b; font-size: 1.5rem; font-weight: 800;
+  box-shadow: 0 3px 0 rgba(0,0,0,.18); }
+.ww-rond:disabled { opacity: .4; }
+.ww-rond.terra { background: #c8643b; color: #fff; }
+.ww-speel { background: #c8643b; box-shadow: 0 6px 0 #8f4326; }
+.ww-speel:active { box-shadow: 0 2px 0 #8f4326; }
+.ww-gereedschap { display: flex; gap: .45rem; overflow-x: auto; padding: .2rem .1rem .5rem; -webkit-overflow-scrolling: touch; }
+.ww-ding { flex: 0 0 auto; min-width: 72px; height: 76px; border-radius: 18px; border: 3px solid transparent; background: #fff; color: #163a5b;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 1.9rem; line-height: 1;
+  box-shadow: 0 3px 0 rgba(0,0,0,.15); padding: 0 .3rem; }
+.ww-ding small { font-size: .78rem; font-weight: 700; }
+.ww-ding.aan { border-color: #163a5b; box-shadow: 0 0 0 3px #efc56b; }
+.ww-blokje { width: 40px; height: 40px; border-radius: 9px; box-shadow: inset 0 -8px 0 rgba(0,0,0,.18); }
+.ww-gereedschap.klein .ww-ding { min-width: 92px; height: 92px; font-size: 2.6rem; }
+.ww-gereedschap.klein .ww-blokje { width: 54px; height: 54px; }
+@media (max-width: 600px) { .ww-bouwveld { height: 56vh; } .ww-rond { width: 48px; height: 48px; } }
+.ww-muziek { width: 48px; height: 48px; border-radius: 50%; border: 0; background: #fff; font-size: 1.4rem; box-shadow: 0 3px 0 rgba(0,0,0,.15); margin-left: .4rem; }
+.ww-muziek.uit { opacity: .65; }
