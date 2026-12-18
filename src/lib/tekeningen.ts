@@ -1,4 +1,5 @@
 import { laadFoto } from "./plekFoto";
+import { meldOuders } from "./ouderPush";
 import { supabase } from "./supabase";
 import { ui } from "./taalpakket";
 
@@ -40,6 +41,7 @@ export async function stuurTekening(familyId: string, memberId: string, les: str
   if (error) throw new Error(ui("ui.lib.tekeningen.de_foto_kon_niet_worden"));
   const { error: e2 } = await supabase.rpc("stuur_tekening", { p_member_id: memberId, p_les: les, p_leeftijd: leeftijd, p_bestand: naam });
   if (e2) throw new Error(e2.message.includes("genoeg") ? ui("ui.lib.tekeningen.je_hebt_vandaag_al_heel") : ui("ui.lib.tekeningen.versturen_lukte_niet_probeer_het"));
+  meldOuders();
 }
 
 // Tijdelijke links (een uur) naar de foto's.

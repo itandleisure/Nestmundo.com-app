@@ -184,6 +184,13 @@ th, td { text-align: left; padding: .5rem; border-bottom: 1px solid var(--lijn);
 .tile-bolletje { position: absolute; top: 12px; right: 14px; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 13px;
   background: var(--terra); color: #fff; font-size: .9rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
 .cm-melding { display: block; text-decoration: none; color: inherit; border-color: var(--terra); background: var(--terrabg); }
+/* Iets wacht op een ouder (tekening, klusje): met een figuur uit de familie, dikkere rand en een klein duwtje, zodat het opvalt. */
+.melding-wacht { display: flex; align-items: center; gap: .75rem; border-width: 2px; box-shadow: 0 4px 14px rgba(196, 98, 45, .18); animation: melding-duw 1.6s ease-in-out 2; }
+.melding-wacht .figuurtje { flex: none; }
+.melding-wacht strong { font-size: 1.05rem; }
+@keyframes melding-duw { 0%, 100% { transform: none; } 20% { transform: rotate(-1deg) scale(1.01); } 40% { transform: rotate(1deg) scale(1.01); } 60% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .melding-wacht { animation: none; } }
+.push-uitnodiging .familie-groet { margin: 0 0 .6rem; }
 .gv-volg { margin: .4rem .6rem 0 0; padding: .35rem .75rem; font-size: .88rem; background: #fff; color: var(--navy); border: 1px solid var(--lijn); }
 .gv-volg.aan { background: #fff3d6; border-color: #e7c66b; color: #6b4a00; }
 .gv-oplos { background: #e8f7ee; border-color: #9fd8b4; color: #1d6b3c; }
