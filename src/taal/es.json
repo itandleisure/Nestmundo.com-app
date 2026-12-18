@@ -8403,6 +8403,8 @@
     "ui.push.klusje_tekst": "Comprueba que está bien y da la recompensa.",
     "ui.push.test_titel": "Nestmundo",
     "ui.push.test_tekst": "Los avisos funcionan en este móvil 🎉",
-    "ui.ouder.samenspelenouder.n_gezinnen_willen": "{n} familias quieren"
+    "ui.ouder.samenspelenouder.n_gezinnen_willen": "{n} familias quieren",
+    "ui.comp.versie.update_gevonden": "Actualización encontrada. Nestmundo se reinicia.",
+    "ui.comp.versie.nieuwe_app_nodig": "Esta actualización necesita una nueva versión de la app de Play Store."
   }
 }

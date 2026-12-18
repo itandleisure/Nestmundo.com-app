@@ -8603,6 +8603,8 @@
     "ui.push.klusje_tekst": "Schau, ob es passt, und gib die Belohnung.",
     "ui.push.test_titel": "Nestmundo",
     "ui.push.test_tekst": "Benachrichtigungen funktionieren auf diesem Handy 🎉",
-    "ui.ouder.samenspelenouder.n_gezinnen_willen": "{n} Familien möchten"
+    "ui.ouder.samenspelenouder.n_gezinnen_willen": "{n} Familien möchten",
+    "ui.comp.versie.update_gevonden": "Update gefunden. Nestmundo startet kurz neu.",
+    "ui.comp.versie.nieuwe_app_nodig": "Für dieses Update brauchst du eine neue Version der App aus dem Play Store."
   }
 }

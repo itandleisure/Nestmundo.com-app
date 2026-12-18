@@ -8601,6 +8601,8 @@
     "ui.push.klusje_tekst": "Kijk of het goed is en geef de beloning.",
     "ui.push.test_titel": "Nestmundo",
     "ui.push.test_tekst": "Pushberichten werken op deze telefoon 🎉",
-    "ui.ouder.samenspelenouder.n_gezinnen_willen": "{n} gezinnen willen"
+    "ui.ouder.samenspelenouder.n_gezinnen_willen": "{n} gezinnen willen",
+    "ui.comp.versie.update_gevonden": "Update gevonden. Nestmundo start even opnieuw.",
+    "ui.comp.versie.nieuwe_app_nodig": "Voor deze update is een nieuwe versie van de app uit de Play Store nodig."
   }
 }

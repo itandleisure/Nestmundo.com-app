@@ -4,6 +4,7 @@ import { VastzetStappen } from "../../components/Vastzetten";
 import { KindermodusVraag, OudersKnop } from "../../components/Kindermodus";
 import { OuderPincodeInloggen } from "../../components/OuderOpTablet";
 import { instellenBezig, kindermodusMogelijk } from "../../lib/kindermodus";
+import { updateKlaar, zetUpdateErop } from "../../lib/appUpdate";
 import PictureCodeInput from "../../components/PictureCodeInput";
 import { functionsUrl, publishableKey, supabase } from "../../lib/supabase";
 import { getDevice } from "../../lib/device";
@@ -36,6 +37,16 @@ export default function KidPicker() {
   useEffect(() => {
     if (session && member?.role === "child") nav("/kind", { replace: true });
   }, [session, member, nav]);
+
+  // Rustig moment op de kindertablet ("Wie ben jij?", niemand bezig): een opgehaalde update nu aanzetten.
+  const rustig = !kid && !ouder && !kindermodus && !vastzetten;
+  useEffect(() => {
+    if (!rustig) return;
+    const kijk = () => { if (updateKlaar()) void zetUpdateErop(); };
+    kijk();
+    const t = window.setInterval(kijk, 30_000);
+    return () => window.clearInterval(t);
+  }, [rustig]);
 
   useEffect(() => {
     if (!device) return;

@@ -8397,6 +8397,8 @@
     "ui.push.klusje_tekst": "Check it's done and give the reward.",
     "ui.push.test_titel": "Nestmundo",
     "ui.push.test_tekst": "Notifications work on this phone 🎉",
-    "ui.ouder.samenspelenouder.n_gezinnen_willen": "{n} families want"
+    "ui.ouder.samenspelenouder.n_gezinnen_willen": "{n} families want",
+    "ui.comp.versie.update_gevonden": "Update found. Nestmundo is restarting.",
+    "ui.comp.versie.nieuwe_app_nodig": "This update needs a new version of the app from the Play Store."
   }
 }
