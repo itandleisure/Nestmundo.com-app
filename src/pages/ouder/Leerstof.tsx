@@ -8,6 +8,7 @@ import { memberAgeLevel } from "../../lib/ageLevel";
 import { LANG_NAME } from "../../lib/words";
 import Vinkjes from "../../components/Vinkjes";
 import SpelVinkjes from "../../components/SpelVinkjes";
+import { SPELLEN } from "../../lib/games";
 import { PersoonTalen } from "../../components/Talen";
 import { LEARN_SUBJECTS } from "../../lib/sections";
 import { VAKKEN, vakSubject } from "../kind/vakken/vakken";
@@ -19,9 +20,13 @@ const GAMES: Record<string, string> = {
   "spel-bruggen": "🌉 Eilandbruggen", "spel-doolhof": "🌀 Doolhof",
 };
 
+// Naam van een spel in de taal van de ouder; oudere spellen staan nog in GAMES.
+const spelNaam = (s: string) => { const x = SPELLEN.find((p) => p.id === s.slice(5)); return x ? `${x.emoji} ${x.naam}` : GAMES[s] ?? s; };
+
 // Leerstof per kind: leeftijdsgroep, en per vak of spel het niveau (1-5). Het niveau gaat vanzelf
 // omhoog of omlaag, maar een ouder kan het hier ook zelf zetten.
-export default function Leerstof({ kid, onChanged }: { kid: Member; onChanged: () => void }) {
+// In Beheer > Profielen toont `deel` alleen het leren (vakken, talen, niveau per vak) of alleen de spelletjes.
+export default function Leerstof({ kid, deel, onChanged }: { kid: Member; deel?: "leren" | "spellen"; onChanged: () => void }) {
   const { family } = useSession();
   const [levels, setLevels] = useState<Record<string, number>>({});
   const [msg, setMsg] = useState("");
@@ -34,14 +39,15 @@ export default function Leerstof({ kid, onChanged }: { kid: Member; onChanged: (
       setLevels(Object.fromEntries(((data ?? []) as { subject: string; level: number }[]).map((r) => [r.subject, r.level]))));
   }, [kid.id, kid.age_band]);
 
-  const subjects: [string, string][] = [
+  const alle: [string, string][] = [
     ["sommen", band === "3-5" ? "🧮 Tellen" : "🧮 Sommen"],
     [`woordjes-${lang}`, `🗣️ ${LANG_NAME[lang] ?? lang} woordjes`],
     [`klok-${band}`, "🕐 Klokkijken"],
     [`kassa-${band}`, ui("ui.ouder.leerstof.winkeltje_spelen")],
     ...VAKKEN.map((v) => [vakSubject(v.id, band), `${LEARN_SUBJECTS.find((x) => x.id === v.id)?.label ?? v.naam} (${v.leerlijn[band].groep})`] as [string, string]),
-    ...Object.keys(levels).filter((s) => s.startsWith("spel-")).map((s) => [s, GAMES[s] ?? s] as [string, string]),
+    ...Object.keys(levels).filter((s) => s.startsWith("spel-")).map((s) => [s, spelNaam(s)] as [string, string]),
   ];
+  const subjects = alle.filter(([s]) => !deel || (deel === "spellen") === s.startsWith("spel-"));
 
   async function setLevel(subject: string, level: number) {
     setErr(""); setMsg("");
@@ -60,12 +66,14 @@ export default function Leerstof({ kid, onChanged }: { kid: Member; onChanged: (
 
   return (
     <>
+      {deel !== "spellen" && <>
       <Vinkjes key={`l-${kid.id}`} member={kid} column="learn_subjects" items={LEARN_SUBJECTS} onSaved={onChanged}
         title={ui("ui.ouder.leerstof.vakken_aan_of_uit")} uitleg={uiv("ui.ouder.leerstof.welke_vakken_ziet_display_name", { display_name: kid.display_name, display_name2: kid.display_name })} />
-      <SpelVinkjes key={`s-${kid.id}-${kid.age_band}`} kid={kid} onSaved={onChanged} />
       <PersoonTalen key={`t-${kid.id}`} member={kid} family={family} title={uiv("ui.ouder.leerstof.talen_van_display_name", { display_name: kid.display_name })} onSaved={onChanged} />
-      <div className="card">
-        <h2>{ui("ui.ouder.leerstof.niveau_per_vak")}</h2>
+      </>}
+      {deel !== "leren" && <SpelVinkjes key={`s-${kid.id}-${kid.age_band}`} kid={kid} onSaved={onChanged} />}
+      {subjects.length > 0 && <div className="card">
+        <h2>{ui(deel === "spellen" ? "ui.ouder.leerstof.niveau_per_spel" : "ui.ouder.leerstof.niveau_per_vak")}</h2>
         <p className="muted">{uiv("ui.ouder.leerstof.het_niveau_gaat_vanzelf_omhoog", { display_name: kid.display_name })}</p>
         <table><tbody>
           {subjects.map(([s, label]) => {
@@ -85,8 +93,8 @@ export default function Leerstof({ kid, onChanged }: { kid: Member; onChanged: (
         </tbody></table>
         {err && <div className="error">{err}</div>}
         {msg && <div className="ok">{msg}</div>}
-      </div>
-      <details className="card">
+      </div>}
+      {deel !== "spellen" && <details className="card">
         <summary><h2 style={{ display: "inline" }}>{uiv("ui.ouder.leerstof.wat_leert_display_name_bij", { display_name: kid.display_name })}</h2></summary>
         <p className="muted">{uiv("ui.ouder.leerstof.elk_vak_volgt_een_leerlijn", { display_name: kid.display_name, groep: VAKKEN[0].leerlijn[band].groep })}</p>
         {VAKKEN.map((v) => (
@@ -97,12 +105,12 @@ export default function Leerstof({ kid, onChanged }: { kid: Member; onChanged: (
             </ul>
           </div>
         ))}
-      </details>
-      <div className="card">
+      </details>}
+      {!deel && <div className="card">
         <h2>{ui("ui.ouder.leerstof.leeftijdsgroep")}</h2>
         <p className="muted">{uiv("ui.ouder.leerstof.bepaalt_welke_oefeningen_en_spelletjes", { display_name: kid.display_name })}</p>
         <AgeBandPicker value={band as AgeBand} onChange={setBand} />
-      </div>
+      </div>}
     </>
   );
 }
