@@ -138,6 +138,18 @@ Leeftijd: K = 3-5, B = 6-7, M = 8-9, G = 10-12
 | 106 | Een tegen een met grote hoofden (voetbal en basketbal) | Koppenduel (Lina tegen de Uil) | K-G | 🆕 |
 | 107 | 3D-avonturenwereld met eigen poppetje en hindernisbanen (obby) | Wolkenwereld: poppetje aankleden, Hindernisbaan, Muntjesjacht, Wiebeltegels en Zelf bouwen (eigen wereld bouwen en delen met het gezin; Nesto helpt, Lina speelt mee) | K-G | 🆕 |
 
+## Viertal: spellen voor 2 tot 4 spelers (één wachtruimte)
+Eén gezamenlijke wachtruimte voor alle spellen met 2 tot 4 spelers. Online nodigt een kind maximaal drie broertjes, zusjes
+of goedgekeurde vriendjes uit (elk paar moet samen mogen spelen); wie er niet is wordt aangevuld door Nesto, Lina en Kiko.
+De server (`supabase/functions/viertal`) is scheidsrechter en houdt de kaarten van de anderen geheim. Blijft iemand weg,
+dan mag een ander na 40 seconden "verder": de computer zet dan voor die speler. Offline: tegen Nesto, Lina en Kiko, of
+samen op één tablet (de tablet gaat rond met een "Geef de tablet aan ..."-scherm). Spelregels: `supabase/functions/_shared/viertal/`,
+app: `src/pages/kind/games/viertal/`.
+
+- **Kleurenstapel** (kaartspel): leg een kaart met dezelfde kleur of hetzelfde getal, anders pak je er een. Wie het eerst
+  geen kaarten meer heeft wint. 3-5: kleuren en getallen 1-5 met stippen; 6-7: ook Overslaan en Omdraaien; vanaf 8: ook +2
+  en de Regenboogveer (kies een kleur). Kiko blaft als hij een kaart legt.
+
 ## Feestspel (1 tot 4 spelers op één tablet)
 Korte minigames van 30 tot 60 seconden, zoals bij een feestspel voor de hele familie. Iedereen heeft een eigen vak onderaan
 het scherm. Alleen spelen kan ook: dan spelen Mila, Teo en Lina mee (de computer, sterker naarmate het niveau stijgt).
