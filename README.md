@@ -78,6 +78,14 @@ voor spelletjes en filmpjes.
   (grote knop, keuzeknoppen of links/rechts). Alleen spelen? Dan spelen Mila, Teo en Lina mee als computer; hun niveau
   groeit mee (`spel-feest`, 1-5). Elf minigames, voor alle leeftijdsgroepen (kleuters met plaatjes en voorlezen). Na elke
   minigame punten, na de laatste wint wie de meeste punten heeft de kroon. Offline, geen reclame. Lijst: `docs/spellenlijst.md`.
+- **Wolkenwereld** (Spelletjes → Wolkenwereld, `src/pages/kind/games/wolkenwereld/`): eigen 3D-avonturenwereld (soort spel:
+  avonturenwerelden met hindernisbanen, maar eigen naam, figuren en ontwerp). Het kind kleedt een eigen poppetje aan (huid, haar,
+  kleding, iets op het hoofd; alleen op het toestel bewaard) en kiest een avontuur: **Hindernisbaan** (van eiland naar eiland naar
+  de gouden ster, met vlaggetjes als checkpoint, trapjes, springkussens, lava, schuivende wolken en vallende planken),
+  **Muntjesjacht** (munten zoeken op een zwevend eiland, kleuters zonder tijd) en **Wiebeltegels** (tegels vallen weg, blijf staan).
+  Nesto vliegt mee en vangt je op als je valt, Lina wacht bij de finish of speelt mee. Lopen met een joystick onder de duim, een
+  grote springknop, rechts slepen om rond te kijken. 3D met three.js (in de app meegebouwd, dus offline), geen chat, geen andere
+  spelers, geen reclame. Per avontuur een eigen niveau (`spel-wolkenwereld-baan`, `-munten`, `-tegels`, 1-5 binnen de leeftijdsgroep).
 - **Spellen uit de kast** (elk een eigen tegel onder Spelletjes; vroeger samen achter de tegel Spellenkast): bekende soorten spellen met een eigen naam en eigen ontwerp, elk in 4 leeftijdsgroepen
   met niveau 1-5 (`src/pages/kind/games/kast/`): Drie op een tak, Vier in het nest (tegen de vogels van Nesto), Vogelzang (kleurenreeks
   nazingen), Kiekeboe-mollen, Schuifplaatje, Lantaarntjes, Kronkelworm, Nestjes stapelen, Schelpenstrand en Raad het woord (NL/ES/EN).

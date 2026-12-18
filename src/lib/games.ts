@@ -6,7 +6,7 @@ import type { AgeLevel } from "./ageLevel";
 import { ui } from "./taalpakket";
 
 export type SpelId = "paartjes" | "ballonnen" | "poetsen" | "vlieguit" | "kiezels" | "puzzels" | "pixels" | "salto" | "oogst" | "landjepik" | "feest"
-  | "samen" | "zee" | "hokjes" | KastId;
+  | "samen" | "zee" | "hokjes" | "wolkenwereld" | KastId;
 
 // De spellen die vroeger samen achter één tegel "Spellenkast" zaten. Nu heeft elk spel een eigen tegel
 // (de spellen zelf staan nog in src/pages/kind/games/kast/). "6+" = niet voor kleuters.
@@ -45,6 +45,8 @@ export const SPELLEN: { id: SpelId; emoji: string; naam: string; groepen: AgeLev
   { id: "pixels", emoji: "🎨", naam: ui("ui.lib.games.pixelnest"), groepen: ALLE_GROEPEN },
   { id: "salto", emoji: "🧃", naam: ui("ui.lib.games.hup_pakkie"), groepen: ALLE_GROEPEN },
   { id: "oogst", emoji: "🚜", naam: ui("ui.lib.games.oogstmeester"), groepen: ALLE_GROEPEN },
+  // Wolkenwereld: eigen 3D-avonturenwereld met een poppetje om aan te kleden, een hindernisbaan en minigames (src/pages/kind/games/wolkenwereld/).
+  { id: "wolkenwereld", emoji: "☁️", naam: ui("ui.lib.games.wolkenwereld"), groepen: ALLE_GROEPEN },
   { id: "landjepik", emoji: "🟩", naam: ui("ui.lib.games.landjepik"), groepen: ALLE_GROEPEN },
   // Feestspel: korte minigames voor 1 tot 4 spelers op één tablet (src/pages/kind/games/feest/).
   { id: "feest", emoji: "🎉", naam: ui("ui.lib.games.feestspel"), groepen: ALLE_GROEPEN },

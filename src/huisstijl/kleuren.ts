@@ -31,6 +31,7 @@ export const VAK_STIJL: Record<string, { icoon: string; kleur: TegelKleur }> = {
   pixels: { icoon: "pixels", kleur: "navy" },
   salto: { icoon: "salto", kleur: "terra" },
   oogst: { icoon: "oogst", kleur: "honing" },
+  wolkenwereld: { icoon: "wolkenwereld", kleur: "lucht" },
   landjepik: { icoon: "landjepik", kleur: "blad" },
   feest: { icoon: "feest", kleur: "honing" },
   samen: { icoon: "samen", kleur: "terra" },
