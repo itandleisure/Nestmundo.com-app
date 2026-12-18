@@ -10,6 +10,7 @@ import {
   instellenBezig, kindermodusMogelijk, pinGeldig, vraagStap, volgendeStap, zetInstellenBezig, zetOuderpincode,
 } from "../lib/kindermodus";
 import { ui, uiv } from "../lib/taalpakket";
+import Versie from "./Versie";
 
 export function PinVeld({ id, label, waarde, zet }: { id: string; label: string; waarde: string; zet: (v: string) => void }) {
   return (
@@ -224,6 +225,8 @@ export function OudersKnop() {
           ? <button onClick={uitzetten}>{ui("ui.comp.kindermodus.kindermodus_uitzetten")}</button>
           : <button onClick={() => setInstellen(true)}>{ui("ui.comp.kindermodus.kindermodus_aanzetten")}</button>}
         <p style={{ marginTop: ".8rem" }}><button className="link" onClick={sluit}>{ui("ui.comp.kindermodus.klaar")}</button></p>
+        {/* Updates: komen vanzelf op een rustig moment; hier kan een ouder ze meteen ophalen. */}
+        <Versie />
       </>}
     </div>
   );

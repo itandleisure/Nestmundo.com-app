@@ -8573,6 +8573,8 @@
     "ui.kind.vakken.aardrijkskunde.k.vulkaan.a2": "sneeuwberg",
     "ui.kind.vakken.aardrijkskunde.k.vulkaan.a3": "eiland",
     "ui.kind.vakken.aardrijkskunde.k.vulkaan.uitleg": "Uit een vulkaan komt soms gloeiend hete lava.",
-    "ui.comp.stoppenknop.houd_vast": "Houd de knop vast om te stoppen."
+    "ui.comp.stoppenknop.houd_vast": "Houd de knop vast om te stoppen.",
+    "ui.comp.versie.update_gevonden": "Update gevonden. Nestmundo start even opnieuw.",
+    "ui.comp.versie.nieuwe_app_nodig": "Voor deze update is een nieuwe versie van de app uit de Play Store nodig."
   }
 }

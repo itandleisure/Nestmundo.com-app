@@ -8575,6 +8575,8 @@
     "ui.kind.vakken.aardrijkskunde.k.vulkaan.a2": "Schneeberg",
     "ui.kind.vakken.aardrijkskunde.k.vulkaan.a3": "Insel",
     "ui.kind.vakken.aardrijkskunde.k.vulkaan.uitleg": "Aus einem Vulkan kommt manchmal glühend heiße Lava.",
-    "ui.comp.stoppenknop.houd_vast": "Halte den Knopf gedrückt, um aufzuhören."
+    "ui.comp.stoppenknop.houd_vast": "Halte den Knopf gedrückt, um aufzuhören.",
+    "ui.comp.versie.update_gevonden": "Update gefunden. Nestmundo startet kurz neu.",
+    "ui.comp.versie.nieuwe_app_nodig": "Für dieses Update brauchst du eine neue Version der App aus dem Play Store."
   }
 }
