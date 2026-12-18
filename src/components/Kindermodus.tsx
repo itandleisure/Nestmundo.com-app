@@ -49,7 +49,7 @@ export function OuderpincodeKiezen({ familyId, onKlaar, knop = ui("ui.comp.kinde
 }
 
 /** Kaart in Beheer → Tablet. */
-export function OuderpincodeKaart() {
+export function OuderpincodeKaart({ onGekozen }: { onGekozen?: () => void } = {}) {
   const { family, member } = useSession();
   const [heeft, setHeeft] = useState<boolean | null>(null);
   const [wijzigen, setWijzigen] = useState(false);
@@ -63,7 +63,7 @@ export function OuderpincodeKaart() {
       <p>{ui("ui.comp.kindermodus.ouderpincode_uitleg")}</p>
       {klaar && <p className="ok">{ui("ui.comp.kindermodus.opgeslagen_nieuwe_pincode")}</p>}
       {heeft === false || wijzigen
-        ? <OuderpincodeKiezen familyId={family.id} onKlaar={() => { setHeeft(true); setWijzigen(false); setKlaar(true); }} />
+        ? <OuderpincodeKiezen familyId={family.id} onKlaar={() => { setHeeft(true); setWijzigen(false); setKlaar(true); onGekozen?.(); }} />
         : heeft && <button className="link" onClick={() => { setWijzigen(true); setKlaar(false); }}>{ui("ui.comp.kindermodus.ouderpincode_wijzigen")}</button>}
     </div>
   );

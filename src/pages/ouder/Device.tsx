@@ -5,7 +5,7 @@ import { useSession } from "../../lib/session";
 import { errText, supabase } from "../../lib/supabase";
 import { clearDevice, getDevice, setDevice } from "../../lib/device";
 import TabletVastzetten from "../../components/Vastzetten";
-import { OuderpincodeKaart, OuderpincodeKiezen } from "../../components/Kindermodus";
+import { OuderpincodeKaart } from "../../components/Kindermodus";
 import { heeftOuderpincode, kindermodusMogelijk, verversOuderpincodeKopie } from "../../lib/kindermodus";
 import { ui, uiv, datumTaal } from "../../lib/taalpakket";
 
@@ -18,8 +18,9 @@ export default function Device({ embedded = false }: { embedded?: boolean }) {
   const [list, setList] = useState<Dev[]>([]);
   const [err, setErr] = useState("");
   const current = getDevice();
-  // Eerst een ouderpincode (één keer per gezin): daarmee geeft een ouder op de tablet extra minuten, ook zonder internet,
-  // en in de Android-app zet je er de kindermodus mee aan of uit (een keuze, geen moet).
+  // Eén rij stappen: 1. ouderpincode (één keer per gezin, staat alleen hier), 2. deze tablet klaarzetten,
+  // 3. je tablets, 4. eventueel vastzetten. Met de ouderpincode geeft een ouder op de tablet extra minuten,
+  // ook zonder internet, en in de Android-app zet je er de kindermodus mee aan of uit (een keuze, geen moet).
   const app = kindermodusMogelijk();
   const [pinNodig, setPinNodig] = useState(false);
   useEffect(() => { if (family) heeftOuderpincode(family.id).then((h) => setPinNodig(!h)); }, [family?.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -53,22 +54,19 @@ export default function Device({ embedded = false }: { embedded?: boolean }) {
     <>
       {!embedded && <TopBar />}
       <div className={embedded ? "" : "wrap"} style={{ maxWidth: 620 }}>
+        <OuderpincodeKaart onGekozen={() => setPinNodig(false)} />
         <div className="card">
-          <h1>{ui("ui.ouder.device.tablet_voor_de_kinderen")}</h1>
+          <h2>{ui("ui.ouder.device.tablet_voor_de_kinderen")}</h2>
           <p>{ui("ui.ouder.device.zet_dit_apparaat_klaar_zodat")}</p>
-          {current ? <p className="ok">{uiv("ui.ouder.device.dit_apparaat_is_al_ingesteld", { name: current.name })}</p> : <>
+          {current ? <p className="ok">{uiv("ui.ouder.device.dit_apparaat_is_al_ingesteld", { name: current.name })}</p>
+            : pinNodig ? <p className="muted">{ui("ui.ouder.device.kies_eerst_hierboven_ouderpincode")}</p> : <>
             <label htmlFor="dn">{ui("ui.ouder.device.naam_van_dit_apparaat")}</label>
             <input id="dn" type="text" value={name} onChange={(e) => setName(e.target.value)} />
             {err && <div className="error">{err}</div>}
-            {pinNodig ? <>
-              <p style={{ marginTop: "1rem" }}>{ui("ui.ouder.device.kies_eerst_een")} <b>{ui("ui.ouder.device.ouderpincode")}</b>{ui("ui.ouder.device.daarmee_zet_je_de_kindermodus")}</p>
-              <OuderpincodeKiezen familyId={family!.id} knop={ui("ui.ouder.device.pincode_opslaan_en_verder")} onKlaar={() => setPinNodig(false)} />
-            </> : <button style={{ marginTop: "1rem" }} onClick={register}>{ui("ui.ouder.device.dit_apparaat_instellen_voor_de")}</button>}
+            <button style={{ marginTop: "1rem" }} onClick={register}>{ui("ui.ouder.device.dit_apparaat_instellen_voor_de")}</button>
           </>}
           {current && <p><button className="link" onClick={() => { clearDevice(); nav(0); }}>{ui("ui.ouder.device.instelling_op_dit_apparaat_weghalen")}</button></p>}
         </div>
-        <OuderpincodeKaart />
-        {!app && <TabletVastzetten />}
         {list.length > 0 && <div className="card">
           <h2>{ui("ui.ouder.device.toegestane_apparaten")}</h2>
           {list.map((d) => (
@@ -78,6 +76,7 @@ export default function Device({ embedded = false }: { embedded?: boolean }) {
             </div>
           ))}
         </div>}
+        {!app && <TabletVastzetten />}
       </div>
     </>
   );

@@ -2665,6 +2665,7 @@
     "ui.ouder.device.laatst_gebruikt_a": "last used {a}",
     "ui.ouder.device.nog_niet_gebruikt": "not used yet",
     "ui.ouder.device.intrekken": "Revoke",
+    "ui.ouder.device.kies_eerst_hierboven_ouderpincode": "First choose the parent PIN above. Then you can set up this tablet for the children.",
     "ui.ouder.inspreekstudio.de_microfoon_kon_niet_aan": "The microphone couldn't be switched on. Tap the padlock or your browser settings, allow the microphone and try again.",
     "ui.ouder.inspreekstudio.afspelen_lukte_niet": "Playback didn't work.",
     "ui.ouder.inspreekstudio.bewaren": "Saving…",

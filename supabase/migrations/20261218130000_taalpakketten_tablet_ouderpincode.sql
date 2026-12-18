@@ -1,0 +1,5 @@
+-- Tabletscherm: ouderpincode op één plek. Teksten die al in de database staan blijven staan.
+update public.taalpakketten set teksten = '{"ui.ouder.device.kies_eerst_hierboven_ouderpincode": "Kies eerst hierboven de ouderpincode. Daarna kun je deze tablet klaarzetten voor de kinderen."}'::jsonb || teksten where taal = 'nl';
+update public.taalpakketten set teksten = '{"ui.ouder.device.kies_eerst_hierboven_ouderpincode": "First choose the parent PIN above. Then you can set up this tablet for the children."}'::jsonb || teksten where taal = 'en';
+update public.taalpakketten set teksten = '{"ui.ouder.device.kies_eerst_hierboven_ouderpincode": "Primero elige arriba el PIN de padres. Después podrás preparar esta tableta para los niños."}'::jsonb || teksten where taal = 'es';
+update public.taalpakketten set teksten = '{"ui.ouder.device.kies_eerst_hierboven_ouderpincode": "Wähle zuerst oben die Eltern-PIN. Danach kannst du dieses Tablet für die Kinder einrichten."}'::jsonb || teksten where taal = 'de';

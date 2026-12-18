@@ -2665,6 +2665,7 @@
     "ui.ouder.device.laatst_gebruikt_a": "usado por última vez {a}",
     "ui.ouder.device.nog_niet_gebruikt": "aún sin usar",
     "ui.ouder.device.intrekken": "Revocar",
+    "ui.ouder.device.kies_eerst_hierboven_ouderpincode": "Primero elige arriba el PIN de padres. Después podrás preparar esta tableta para los niños.",
     "ui.ouder.inspreekstudio.de_microfoon_kon_niet_aan": "No se pudo activar el micrófono. Toca el candado o los ajustes de tu navegador, permite el micrófono e inténtalo de nuevo.",
     "ui.ouder.inspreekstudio.afspelen_lukte_niet": "No se pudo reproducir.",
     "ui.ouder.inspreekstudio.bewaren": "Guardando…",
