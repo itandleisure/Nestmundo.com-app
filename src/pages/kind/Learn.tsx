@@ -21,6 +21,7 @@ import { Confetti, SterrenRij } from "../../huisstijl/Feest";
 import { nestThema, vakStijl } from "../../huisstijl/kleuren";
 import { VAKKEN, vakSubject } from "./vakken/vakken";
 import Leerpad, { PadAfloop, RondeTitel, Tijdbalk } from "../../huisstijl/Leerpad";
+import { usePassendRooster } from "../../lib/passendRooster";
 import { niveauVan, padSleutel, SNEL_SECONDEN, SOORT_UITLEG, useLeerpad, type Afloop, type Stop } from "../../lib/leerpad";
 
 type Subject = "woordjes" | "sommen";
@@ -145,6 +146,10 @@ export default function Learn() {
     });
   }
 
+  // Plaatjes als antwoord: alle keuzes tegelijk in beeld, op telefoon en tablet, staand en liggend.
+  const plaatjesVraag = subject === "woordjes" && stop !== null && i < questions.length && !!questions[i]?.say;
+  const rooster = usePassendRooster(plaatjesVraag ? questions[i].answers.length : 0);
+
   const on = (id: string) => isOn(member?.learn_subjects, id);
 
   const ster = (k: string) => levels[k] ?? 1;
@@ -230,18 +235,23 @@ export default function Learn() {
       {stop.soort === "snel" && <Tijdbalk key={`${round}-${i}`} seconden={SNEL_SECONDEN[band] ?? 12} stil={picked !== null} onOp={() => choose("⏱")} />}
       <div style={{ textAlign: "center" }}>
         {subject === "woordjes" && q.say ? <>
-          <p>{ui("ui.kind.learn.welk_plaatje")}</p>
-          <button className="secondary leren-luister" onClick={() => speak(q.say!, lang)}>
-            🔊 {bandInfo(band).canRead || band === "6-7" ? q.prompt : ""}</button>
+          <p className="leren-welk">{ui("ui.kind.learn.welk_plaatje")}</p>
+          {/* Maatje naast de luisterknop: zo blijft er onder de vraag genoeg ruimte voor alle plaatjes. */}
+          <div className="leren-vraagrij">
+            <Meeleer naam={leerMaatje(subject, band)} goed={picked ? picked === q.correct : null} nr={i} />
+            <button className="secondary leren-luister" onClick={() => speak(q.say!, lang)}>
+              🔊 {bandInfo(band).canRead || band === "6-7" ? q.prompt : ""}</button>
+          </div>
         </> : reverse ? <>
           <p>{uiv("ui.kind.learn.hoe_zeg_je_dit_in_taal", { taal: taalVan(lang) })}</p>
-          <div style={{ fontSize: "5rem" }}>{q.prompt}</div>
+          <div className="leren-omgekeerd">{q.prompt}</div>
         </> : <>
           {q.say && <button className="link" onClick={() => speak(q.say!, huidigeLeesTaal())}>🔊 {q.say}</button>}
-          <h1 style={{ fontSize: q.big ? "3.2rem" : "3rem", letterSpacing: q.big ? ".1em" : undefined }}>{q.prompt}</h1>
+          <h1 className={`leren-som${q.big ? " groot" : ""}`}>{q.prompt}</h1>
         </>}
-        <Meeleer naam={leerMaatje(subject, band)} goed={picked ? picked === q.correct : null} nr={i} />
-        <div className={`answer-grid${subject === "woordjes" && q.say ? " plaatjes" : ""}`} style={{ margin: ".8rem auto 1.5rem" }}>
+        {!plaatjesVraag && <Meeleer naam={leerMaatje(subject, band)} goed={picked ? picked === q.correct : null} nr={i} />}
+        <div ref={plaatjesVraag ? rooster.ref : undefined} className={`answer-grid${plaatjesVraag ? " plaatjes" : ""}`}
+          style={{ margin: plaatjesVraag ? ".6rem auto 0" : ".8rem auto 1.5rem", ...(plaatjesVraag ? rooster.stijl : undefined) }}>
           {q.answers.map((a) => (
             <button key={a} onClick={() => { if (!picked) choose(a, reverse ? spreek(a, lang, { karakter: "woord" }) : undefined); }}
               className={picked && a === q.correct ? "nm-goed" : picked && a === picked ? "nm-fout" : undefined}

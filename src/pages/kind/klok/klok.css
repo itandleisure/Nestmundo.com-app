@@ -25,6 +25,24 @@
 .klok-optie.uit { opacity: .5; }
 .klok-emoji { font-size: 3rem; line-height: 1; }
 @media (max-width: 520px) { .klok-opties.plaatjes { grid-template-columns: repeat(2, 1fr); } }
+/* Tablet: grotere klok, plaatjes en knoppen. */
+@media (min-width: 700px) and (min-height: 600px) {
+  .klok-vraag { font-size: 1.7rem; }
+  .klok-midden .wijzerklok { width: min(40vh, 380px); }
+  .klok-opties { max-width: 780px; gap: 1rem; }
+  .klok-optie { font-size: 1.6rem; padding: 1.2rem .8rem; }
+  .klok-emoji { font-size: 4.6rem; }
+}
+/* Laag scherm (telefoon liggend): klok en plaatjes kleiner, zodat de antwoorden in beeld blijven. */
+@media (max-height: 520px) {
+  .klok-vraag { margin: .2rem 0 .3rem; font-size: 1.15rem; }
+  .klok-midden { margin: .2rem 0 .3rem; }
+  .klok-midden .wijzerklok { width: min(260px, 42vh); }
+  .klok-opties { margin: .3rem auto .5rem; }
+  .klok-opties.plaatjes { grid-template-columns: repeat(4, 1fr); }
+  .klok-optie { padding: .5rem .4rem; font-size: 1.1rem; }
+  .klok-emoji { font-size: 2rem; }
+}
 
 /* De wijzerklok */
 .wijzerklok { max-width: 100%; height: auto; touch-action: none; user-select: none; }

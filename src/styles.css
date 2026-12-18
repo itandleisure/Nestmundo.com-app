@@ -469,12 +469,44 @@ img { -webkit-touch-callout: none; }
 .hometile.alleen-online .online-label { margin: 0; }
 .vaktegel .vt-online { position: absolute; top: .5rem; left: 50%; transform: translateX(-50%); margin: 0; z-index: 2; }
 
-/* Leren, woordjes: de antwoorden zijn plaatjes. Groot en vierkant, zodat een kind ze op de telefoon goed ziet
-   en makkelijk raakt; op een tablet groeien ze mee. */
-.answer-grid.plaatjes { max-width: min(92vw, 760px); gap: clamp(.7rem, 3vw, 1.4rem); }
-.answer-grid.plaatjes button { aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
-  font-size: clamp(4rem, 20vw, 9rem); line-height: 1; padding: .4rem; }
-.leren-luister { font-size: clamp(2rem, 7vw, 3rem); padding: clamp(.9rem, 3vw, 1.3rem) clamp(1.6rem, 6vw, 2.6rem); border-radius: 22px; }
+/* Leren, woordjes: de antwoorden zijn plaatjes. Groot en vierkant, en altijd allemaal tegelijk in beeld:
+   usePassendRooster (src/lib/passendRooster.ts) rekent de maat uit voor telefoon en tablet, staand en liggend. */
+.answer-grid.plaatjes { max-width: none; display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(.7rem, 3vw, 1.4rem); }
+.answer-grid.plaatjes button { width: var(--tegel, 10rem); height: var(--tegel, 10rem); flex: none; aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+  font-size: calc(var(--tegel, 10rem) * .58); line-height: 1; padding: .2rem; }
+.leren-luister { font-size: clamp(2rem, 7vw, 3rem); padding: clamp(.6rem, 2.4vw, 1.1rem) clamp(1.4rem, 5vw, 2.4rem); border-radius: 22px; }
+.leren-welk { margin: 0 0 .4rem; }
+/* Maatje links van de luisterknop. Het ballonnetje zweeft boven het maatje, zodat er niets verspringt. */
+.leren-vraagrij { display: flex; align-items: center; justify-content: center; gap: .6rem; }
+.leren-vraagrij .meeleer { position: relative; min-height: 0; margin: 0; flex: none; }
+.leren-vraagrij .meeleer .figuurtje { width: clamp(56px, 11vh, 84px); height: clamp(56px, 11vh, 84px); }
+.leren-vraagrij .ml-ballon { position: absolute; bottom: 92%; left: 30%; white-space: nowrap; z-index: 3; }
+.leren-vraagrij .ml-ballon::before { left: 14px; top: auto; bottom: -12px; margin-top: 0; border: 8px solid transparent; border-top: 11px solid #fff; border-bottom: 0; }
+.wrap:has(.answer-grid.plaatjes) { padding-bottom: .5rem; }
+/* Sommen, tellen en "hoe zeg je dit": groeit mee met het scherm, zodat het op een tablet niet verloren staat. */
+.leren-som { font-size: clamp(2.6rem, 7vmin, 4.6rem); margin: .3rem 0; }
+.leren-som.groot { letter-spacing: .1em; }
+.leren-omgekeerd { font-size: clamp(3.5rem, 13vmin, 8rem); line-height: 1.1; }
+.nest-avond .game-kop-rechts { color: #ffffffcc; }
+@media (min-width: 700px) and (min-height: 600px) {
+  .answer-grid:not(.plaatjes) { max-width: 680px; gap: 1rem; }
+  .answer-grid:not(.plaatjes) button { font-size: 2.6rem; padding: 1.4rem 1rem; }
+}
+@media (max-height: 520px) {
+  .leren-som { font-size: 2.2rem; }
+  .leren-omgekeerd { font-size: 3rem; }
+  .meeleer { min-height: 0; }
+  .meeleer .figuurtje { width: 56px; height: 56px; }
+  .answer-grid:not(.plaatjes) { grid-template-columns: repeat(4, 1fr); max-width: 100%; }
+  .answer-grid:not(.plaatjes) button { font-size: 1.5rem; padding: .6rem .4rem; }
+}
+/* Lage schermen (telefoon liggend): kop en vraag compacter. */
+@media (max-height: 520px) {
+  .wrap:has(.answer-grid.plaatjes) { padding-top: .3rem; }
+  .wrap:has(.answer-grid.plaatjes) .game-kop { margin-bottom: .3rem; }
+  .leren-welk { display: none; }
+  .leren-luister { font-size: 1.6rem; padding: .35rem 1.2rem; }
+}
 
 /* Samen spelen (ouders, mobile first) */
 .samen-ouder details summary { cursor: pointer; padding: .2rem 0; }
