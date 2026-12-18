@@ -39,6 +39,9 @@ android {
         release {
             if (System.getenv("ANDROID_KEYSTORE_PATH")) {
                 signingConfig signingConfigs.release
+            } else if (System.getenv("STARTTEST")) {
+                // Alleen voor de starttest op de emulator: ondertekenen met de debug-sleutel.
+                signingConfig signingConfigs.debug
             }
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
