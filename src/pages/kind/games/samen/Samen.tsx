@@ -17,6 +17,7 @@ import {
   usePartij, useSamenPartijen, type Bijnaam, type Klassement, type PartijRij, type Tegenstander,
 } from "../../../../lib/samen";
 import { DrieBord, Eitje, HokjesBord, VierBord, Vogeltje, ZeeBord } from "./Borden";
+import BijnaamKiezer from "./BijnaamKiezer";
 import "./samen.css";
 import { ui, uiv, huidigeLeesTaal } from "../../../../lib/taalpakket";
 
@@ -133,7 +134,7 @@ export function SamenSpelen({ memberId, band, taal, preview, startSpel, onSluit 
   const online = useOnline();
   const { partijen, laad } = useSamenPartijen(memberId, online && !preview);
   const [tab, setTab] = useState<"spelen" | "klassement">("spelen");
-  const [ik, setIk] = useState<(Bijnaam & { openbaar: boolean; land: string | null }) | null>(null);
+  const [ik, setIk] = useState<(Bijnaam & { openbaar: boolean; land: string | null; gekozen?: boolean }) | null>(null);
   const [tegen, setTegen] = useState<Tegenstander[] | null>(null);
   const [kiesTegen, setKiesTegen] = useState<Tegenstander | null>(null);
   const [open, setOpen] = useState<PartijRij | null>(null);
@@ -193,12 +194,17 @@ export function SamenSpelen({ memberId, band, taal, preview, startSpel, onSluit 
     {ik && <div className="sm-ik">
       <span className="sm-ik-icoon">{bijnaamIcoon(ik)}</span>
       <span>{ui("ui.kind.games.samen.samen.je_speelnaam")}{" "}<b>{bijnaamTekst(ik, taal)}</b><small>{ui("ui.kind.games.samen.samen.andere_kinderen_zien_alleen_deze")}</small></span>
-      <button className="secondary" onClick={() => setBijnaamKiezen(!bijnaamKiezen)}>{ui("ui.kind.games.samen.samen.andere_naam")}</button>
+      {/* Het kind kiest de speelnaam één keer; daarna blijft hij vast (alleen een ouder kan hem nog veranderen). */}
+      {ik.gekozen
+        ? <small className="sm-ik-vast">{ui("ui.kind.games.samen.samen.andere_naam_vraag_ouder")}</small>
+        : <button className="secondary" onClick={() => setBijnaamKiezen(!bijnaamKiezen)}>{ui("ui.kind.games.samen.samen.kies_je_speelnaam")}</button>}
     </div>}
-    {bijnaamKiezen && ik && memberId && <BijnaamKiezer huidig={ik} taal={taal} onKies={async (a, b) => {
-      await supabase.rpc("samen_bijnaam", { p_member: memberId, p_a: a, p_b: b });
-      setIk({ ...ik, bijnaam_a: a, bijnaam_b: b }); setBijnaamKiezen(false);
-    }} />}
+    {bijnaamKiezen && ik && !ik.gekozen && memberId && <BijnaamKiezer huidig={ik} taal={taal}
+      uitleg={ui("ui.kind.games.samen.samen.je_kiest_maar_een_keer")} onKies={async (a, b) => {
+        const { error } = await supabase.rpc("samen_bijnaam", { p_member: memberId, p_a: a, p_b: b });
+        if (error) { setFout(ui("ui.lib.samen.dat_lukte_niet_probeer_het")); setBijnaamKiezen(false); return; }
+        setIk({ ...ik, bijnaam_a: a, bijnaam_b: b, gekozen: true }); setBijnaamKiezen(false);
+      }} />}
 
     <div className="row sm-tabs" role="tablist">
       <button className={`chip nm-groot ${tab === "spelen" ? "on" : ""}`} onClick={() => setTab("spelen")}>{ui("ui.kind.games.samen.samen.spelen")}</button>
@@ -289,22 +295,6 @@ function Kader({ children, onSluit }: { children: React.ReactNode; onSluit: () =
   return <div className="sm-hub">
     <SpelKop id="samen" titel={ui("ui.kind.games.samen.samen.samen_spelen")} links={<button className="nest-terug sm-terug" onClick={onSluit}>←</button>} />
     {children}
-  </div>;
-}
-
-function BijnaamKiezer({ huidig, taal, onKies }: { huidig: Bijnaam; taal: string; onKies: (a: string, b: string) => void }) {
-  const [a, setA] = useState(huidig.bijnaam_a ?? "snel");
-  const [b, setB] = useState(huidig.bijnaam_b ?? "uil");
-  const t = (["nl", "es", "en", "de"].includes(taal) ? taal : "nl") as "nl";
-  return <div className="card sm-bijnaam">
-    <div className="sm-bijnaam-voorbeeld">{DIEREN[b]?.icoon} <b>{bijnaamTekst({ bijnaam_a: a, bijnaam_b: b, nummer: huidig.nummer }, taal)}</b></div>
-    <div className="sm-chips">{Object.entries(DIEREN).map(([k, d]) => (
-      <button key={k} className={`chip ${k === b ? "on" : ""}`} onClick={() => setB(k)}>{d.icoon} {d[t]}</button>
-    ))}</div>
-    <div className="sm-chips">{Object.entries(BIJVOEGLIJK).map(([k, w]) => (
-      <button key={k} className={`chip ${k === a ? "on" : ""}`} onClick={() => setA(k)}>{w[t]}</button>
-    ))}</div>
-    <button className="terra" onClick={() => onKies(a, b)}>{ui("ui.kind.games.samen.samen.deze_wil_ik")}</button>
   </div>;
 }
 

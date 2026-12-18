@@ -5,6 +5,7 @@ import { webOrigin } from "../../lib/webadres";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import TopBar from "../../components/TopBar";
+import BijnaamKiezer from "../kind/games/samen/BijnaamKiezer";
 import { useSession } from "../../lib/session";
 import { errText, supabase } from "../../lib/supabase";
 import { bijnaamIcoon, bijnaamTekst, LANDEN, SAMEN_INFO, type Bijnaam, type SamenSpelId } from "../../lib/samen";
@@ -14,7 +15,7 @@ import { ui, uiv, datumTaal } from "../../lib/taalpakket";
 interface Vriend extends Bijnaam { id: string; label: string | null; gezin: string; status: "vriendjes" | "wacht_op_ander" | "wacht_op_jou" }
 interface Kind extends Bijnaam {
   member_id: string; display_name: string; avatar: string; age_band: string | null;
-  vriendcode: string; online: boolean; openbaar: boolean; land: string | null; vriendjes: Vriend[];
+  vriendcode: string; online: boolean; openbaar: boolean; land: string | null; gekozen?: boolean; vriendjes: Vriend[];
 }
 interface Gespeeld { spel: SamenSpelId; status: string; updated_at: string; uitslag: string | null; tegen_naam: string; tegen_a: string; tegen_b: string; tegen_nummer: number }
 
@@ -71,6 +72,7 @@ export default function SamenSpelenOuder() {
 }
 
 function KindKaart({ k, taal, gratis, onVeranderd }: { k: Kind; taal: string; gratis: boolean; onVeranderd: () => void }) {
+  const [naamKiezen, setNaamKiezen] = useState(false);
   const [code, setCode] = useState("");
   const [label, setLabel] = useState("");
   const [labelOk, setLabelOk] = useState("");
@@ -127,7 +129,11 @@ function KindKaart({ k, taal, gratis, onVeranderd }: { k: Kind; taal: string; gr
 
   return <div className="card samen-kind">
     <h2>{k.avatar} {k.display_name}</h2>
-    <p className="muted">{ui("ui.ouder.samenspelenouder.speelnaam_2")}{" "}<b>{bijnaamIcoon(k)} {bijnaamTekst(k, taal)}</b>{uiv("ui.ouder.samenspelenouder.display_name_kan_die_zelf", { display_name: k.display_name })}</p>
+    <p className="muted">{ui("ui.ouder.samenspelenouder.speelnaam_2")}{" "}<b>{bijnaamIcoon(k)} {bijnaamTekst(k, taal)}</b>{uiv("ui.ouder.samenspelenouder.display_name_kan_die_zelf", { display_name: k.display_name })}{" "}
+      <button className="link" onClick={() => setNaamKiezen(!naamKiezen)}>{ui("ui.ouder.samenspelenouder.speelnaam_veranderen")}</button></p>
+    {naamKiezen && <BijnaamKiezer huidig={k} taal={taal} knop={ui("ui.comp.profieledit.opslaan")} onKies={async (a, b) => {
+      if (await rpc("samen_bijnaam", { p_member: k.member_id, p_a: a, p_b: b }, ui("ui.ouder.samenspelenouder.speelnaam_opgeslagen"))) setNaamKiezen(false);
+    }} />}
 
     <label className="samen-schakel">
       <input type="checkbox" checked={k.online} onChange={(e) => rpc("samen_instellen", { p_member: k.member_id, p_online: e.target.checked, p_openbaar: null, p_land: null },

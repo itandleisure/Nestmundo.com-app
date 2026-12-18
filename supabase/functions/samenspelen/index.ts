@@ -76,14 +76,14 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json(req, { error: "method" }, 405);
 
   const uid = await gebruikerId(req);
-  if (!uid) return json(req, { error: "Log opnieuw in." }, 401);
+  if (!uid) return json(req, { error: "Log opnieuw in.", code: "inloggen" }, 401);
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   if (!body || !uuid(body.ik)) return json(req, { error: "bad_request" }, 400);
 
   // Het kind moet zelf zijn ingelogd (niet een ouder die meekijkt).
   const ikR = await api(`/rest/v1/family_members?id=eq.${body.ik}&user_id=eq.${uid}&role=eq.child&select=id,family_id,age_band`);
   const ik = (ikR.data as { id: string; family_id: string; age_band: string | null }[] | null)?.[0];
-  if (!ik) return json(req, { error: "Samen spelen kan alleen als het kind zelf is ingelogd." }, 403);
+  if (!ik) return json(req, { error: "Samen spelen kan alleen als het kind zelf is ingelogd.", code: "kind_zelf" }, 403);
 
   try {
     if (body.actie === "nieuw") {
@@ -91,14 +91,14 @@ Deno.serve(async (req) => {
       const groep = isGroep(body.groep) ? body.groep : isGroep(ik.age_band) ? ik.age_band : "6-7";
       if (!isSamenSpel(spel) || !uuid(tegen)) return json(req, { error: "bad_request" }, 400);
       const mag = await rpc("samen_mag", { p_a: ik.id, p_b: tegen });
-      if (mag.data !== true) return json(req, { error: "Je kunt (nog) niet met dit kind spelen." }, 403);
+      if (mag.data !== true) return json(req, { error: "Je kunt (nog) niet met dit kind spelen.", code: "mag_niet" }, 403);
       // Twee kinderen met een gratis account: max 3 potjes per dag samen (met een abonnement onbeperkt).
       const vandaag = await rpc("samen_gratis_vandaag", { p_a: ik.id, p_b: tegen });
       if (typeof vandaag.data === "number" && vandaag.data >= GRATIS_PER_DAG) {
-        return json(req, { error: `Jullie hebben vandaag al ${GRATIS_PER_DAG} potjes samen gespeeld. Morgen kan het weer! Tegen de Uil spelen kan altijd.`, code: "gratis_op" }, 429);
+        return json(req, { error: `Jullie hebben vandaag al ${GRATIS_PER_DAG} potjes samen gespeeld. Morgen kan het weer! Tegen de Uil spelen kan altijd.`, code: "gratis_op", n: GRATIS_PER_DAG }, 429);
       }
       const open = await api(`/rest/v1/samen_partijen?select=id&speler_a=eq.${ik.id}&status=in.(uitnodiging,bezig)`);
-      if (((open.data as unknown[]) ?? []).length >= 12) return json(req, { error: "Je hebt al veel spellen open. Speel die eerst uit." }, 429);
+      if (((open.data as unknown[]) ?? []).length >= 12) return json(req, { error: "Je hebt al veel spellen open. Speel die eerst uit.", code: "te_veel_open" }, 429);
       const staat = REGELS[spel].nieuw(groep);
       const r = await api("/rest/v1/samen_partijen", "POST",
         { spel, groep, speler_a: ik.id, speler_b: tegen, beurt: REGELS[spel].beurt(staat) }, { Prefer: "return=representation" });
@@ -110,12 +110,12 @@ Deno.serve(async (req) => {
 
     if (!uuid(body.partij)) return json(req, { error: "bad_request" }, 400);
     const geladen = await laad(body.partij);
-    if (!geladen) return json(req, { error: "Dit spel bestaat niet meer." }, 404);
+    if (!geladen) return json(req, { error: "Dit spel bestaat niet meer.", code: "bestaat_niet" }, 404);
     const { partij: p } = geladen;
     // deno-lint-ignore no-explicit-any
     let staat: any = geladen.staat;
     const wie: Speler | null = p.speler_a === ik.id ? 0 : p.speler_b === ik.id ? 1 : null;
-    if (wie === null) return json(req, { error: "Dit is niet jouw spel." }, 403);
+    if (wie === null) return json(req, { error: "Dit is niet jouw spel.", code: "niet_jouw_spel" }, 403);
     // deno-lint-ignore no-explicit-any
     const regels = REGELS[p.spel as keyof typeof REGELS] as any;
 
@@ -133,7 +133,7 @@ Deno.serve(async (req) => {
           }
         }
         const n = await bewaar(p, { status: body.ja ? "bezig" : "geweigerd" });
-        if (!n) return json(req, { error: "opnieuw" }, 409);
+        if (!n) return json(req, { error: "opnieuw", code: "opnieuw" }, 409);
         return antwoord(req, n, staat, wie);
       }
 
@@ -141,9 +141,9 @@ Deno.serve(async (req) => {
         // Bij Zeezoeker mag je je bootjes al schudden voordat de ander de uitnodiging heeft aangenomen.
         const schudden = p.spel === "zee" && typeof body.zet === "object" && body.zet !== null && "schud" in body.zet;
         if (!(p.status === "bezig" || (schudden && p.status === "uitnodiging"))) {
-          return json(req, { error: p.status === "uitnodiging" ? "Wacht tot je vriendje meedoet." : "Dit spel is afgelopen." }, 409);
+          return json(req, { error: p.status === "uitnodiging" ? "Wacht tot je vriendje meedoet." : "Dit spel is afgelopen.", code: p.status === "uitnodiging" ? "wacht_op_vriendje" : "afgelopen" }, 409);
         }
-        if (typeof body.versie === "number" && body.versie !== p.versie) return json(req, { error: "opnieuw" }, 409);
+        if (typeof body.versie === "number" && body.versie !== p.versie) return json(req, { error: "opnieuw", code: "opnieuw" }, 409);
         const mag = await rpc("samen_mag", { p_a: p.speler_a, p_b: p.speler_b });
         if (mag.data !== true) {
           const n = await bewaar(p, { status: "gestopt" });
@@ -157,17 +157,17 @@ Deno.serve(async (req) => {
           Object.assign(wijziging, { status: "klaar", winnaar: u.winnaar, punten_a: pa, punten_b: pb, klaar_op: new Date().toISOString() });
         }
         const n = await bewaar(p, wijziging, staat);
-        if (!n) return json(req, { error: "opnieuw" }, 409);
+        if (!n) return json(req, { error: "opnieuw", code: "opnieuw" }, 409);
         return antwoord(req, n, staat, wie);
       }
 
       // Na afloop één vaste emoticon naar de tegenstander. Geen tekst, geen chat.
       case "reactie": {
         const EMO = ["duim", "feest", "klap", "lach", "hand", "wauw"];
-        if (!["klaar", "opgegeven"].includes(p.status)) return json(req, { error: "Dat kan pas als het spel klaar is." }, 409);
+        if (!["klaar", "opgegeven"].includes(p.status)) return json(req, { error: "Dat kan pas als het spel klaar is.", code: "nog_niet_klaar" }, 409);
         if (typeof body.emoticon !== "string" || !EMO.includes(body.emoticon)) return json(req, { error: "bad_request" }, 400);
         const n = await bewaar(p, wie === 0 ? { reactie_a: body.emoticon } : { reactie_b: body.emoticon });
-        if (!n) return json(req, { error: "opnieuw" }, 409);
+        if (!n) return json(req, { error: "opnieuw", code: "opnieuw" }, 409);
         return antwoord(req, n, staat, wie);
       }
 
@@ -180,7 +180,7 @@ Deno.serve(async (req) => {
         const winnaar = (wie === 0 ? 1 : 0) as Speler;
         const [pa, pb] = await punten(p, winnaar, wie);
         const n = await bewaar(p, { status: "opgegeven", winnaar, punten_a: pa, punten_b: pb, klaar_op: new Date().toISOString() } as Partial<Partij>);
-        if (!n) return json(req, { error: "opnieuw" }, 409);
+        if (!n) return json(req, { error: "opnieuw", code: "opnieuw" }, 409);
         return antwoord(req, n, staat, wie);
       }
     }

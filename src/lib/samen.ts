@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { functionsUrl, publishableKey, supabase } from "./supabase";
 import type { SamenSpelId, Speler } from "../../supabase/functions/_shared/samen/index.ts";
 import { verversInBeeld } from "./verversen";
-import { meertalig, pakket, tekst, vertaald, type Vertaald, ui } from "./taalpakket";
+import { meertalig, pakket, tekst, vertaald, type Vertaald, ui, uiv, heeftTekst } from "./taalpakket";
 
 export type { SamenSpelId } from "../../supabase/functions/_shared/samen/index.ts";
 
@@ -122,6 +122,14 @@ export interface Partij {
 }
 export interface PartijAntwoord { partij: Partij; ik: Speler; staat: unknown }
 
+// Foutmelding van de server in de taal van het kind. De server stuurt een code mee; zonder bekende code (bijv. een
+// onverwachte serverfout) een gewone "Dat lukte niet". Spelregel-meldingen (422) komen zonder code en blijven zoals ze zijn.
+function samenFout(j: { error?: string; code?: string; n?: number }): string {
+  if (j.code && heeftTekst("nl", `ui.lib.samen.fout.${j.code}`)) return uiv(`ui.lib.samen.fout.${j.code}`, { n: j.n ?? "" });
+  if (!j.error || ["server", "bad_request", "method"].includes(j.error)) return ui("ui.lib.samen.dat_lukte_niet_probeer_het");
+  return j.error;
+}
+
 export async function samenActie(body: Record<string, unknown>): Promise<PartijAntwoord> {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
@@ -131,7 +139,7 @@ export async function samenActie(body: Record<string, unknown>): Promise<PartijA
     body: JSON.stringify(body),
   });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(j.error ?? ui("ui.lib.samen.dat_lukte_niet_probeer_het")), { status: r.status });
+  if (!r.ok) throw Object.assign(new Error(samenFout(j)), { status: r.status });
   return j as PartijAntwoord;
 }
 
