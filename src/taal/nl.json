@@ -8766,6 +8766,23 @@
     "ui.kind.bellen.bellen.is_aan_het_bellen": "is aan het bellen",
     "ui.kind.bellen.bellen.is_er_nu_niet": "is er nu niet",
     "ui.ouder.opaomaouder.online_zien": "{naam} en {naam2} zien of de ander online is",
-    "ui.ouder.opaomaouder.online_zien_uitleg": "Staat bellen aan, dan zien familie en kinderen met een groen bolletje of de ander nu in de app is. Zo bellen ze alleen als het kan. We bewaren alleen het laatste moment, niet wat het kind doet. Je zet het per kind en per persoon uit."
+    "ui.ouder.opaomaouder.online_zien_uitleg": "Staat bellen aan, dan zien familie en kinderen met een groen bolletje of de ander nu in de app is. Zo bellen ze alleen als het kan. We bewaren alleen het laatste moment, niet wat het kind doet. Je zet het per kind en per persoon uit.",
+    "ui.ouder.parenthome.groepen": "Onderdelen",
+    "ui.ouder.parenthome.groep_vandaag": "Vandaag",
+    "ui.ouder.parenthome.groep_kinderen": "Kinderen",
+    "ui.ouder.parenthome.groep_kinderen_uitleg": "Wat je voor de kinderen regelt",
+    "ui.ouder.parenthome.groep_leren": "Leren en spelen",
+    "ui.ouder.parenthome.groep_leren_uitleg": "Kijk mee wat de kinderen doen, of probeer het zelf",
+    "ui.ouder.parenthome.groep_familie": "Familie en vrienden",
+    "ui.ouder.parenthome.groep_familie_uitleg": "Wie mag bellen, meekijken en meespelen",
+    "ui.ouder.parenthome.groep_verhuizen": "Verhuizen",
+    "ui.ouder.parenthome.groep_verhuizen_uitleg": "Alles voor jullie nieuwe land, stap voor stap",
+    "ui.ouder.parenthome.groep_eropuit": "Erop uit",
+    "ui.ouder.parenthome.groep_eropuit_uitleg": "Uitjes en leuke plekken in de buurt",
+    "ui.ouder.parenthome.groep_voorjou": "Voor jou",
+    "ui.ouder.parenthome.groep_voorjou_uitleg": "Leer zelf de taal van je nieuwe land",
+    "ui.ouder.parenthome.groep_instellingen_uitleg": "Beheer, tablet en hulp",
+    "ui.ouder.parenthome.speeltijd_regels": "Speeltijd en regels",
+    "ui.ouder.parenthome.opa_en_oma": "Opa en oma"
   }
 }
