@@ -1,5 +1,5 @@
 import { supabase } from "./supabase";
-import { pakket, ui } from "./taalpakket";
+import { huidigeLeesTaal, pakket, ui } from "./taalpakket";
 import type { Karakter } from "../huisstijl/karakters";
 
 // Voorlezen met een menselijke stem (ElevenLabs, Eleven v4: Daantje in het Nederlands, Engels en Duits, Lydia in het Spaans),
@@ -232,7 +232,8 @@ const JUICH = [ui("ui.lib.stem.woehoe_alles_goed"), ui("ui.lib.stem.joepie_alles
 export function juich() {
   const mijn = beurt;
   rij = rij.then(() => (mijn === beurt ? speel(FEEST, mijn).then(() => undefined) : undefined));
-  return spreek(JUICH[Math.floor(Math.random() * JUICH.length)], "nl", { wacht: true });
+  // De juichzin staat in de taal van de schermen: zeg hem dan ook in die taal (niet altijd Nederlands).
+  return spreek(JUICH[Math.floor(Math.random() * JUICH.length)], huidigeLeesTaal(), { wacht: true });
 }
 
 // Nieuwe sticker verdiend: een toverglitter-geluidje, daarna zegt Nesto wat er gebeurd is (voor kinderen die nog niet lezen).

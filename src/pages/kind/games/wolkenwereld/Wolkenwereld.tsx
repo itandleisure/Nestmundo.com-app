@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import { useGameLevel, type RoundResult } from "../../../../lib/gameLevel";
 import { MAX_LEVEL } from "../../../../lib/ageBands";
-import { tekst } from "../../../../lib/taalpakket";
+import { huidigeLeesTaal, tekst } from "../../../../lib/taalpakket";
 import { spreek } from "../../../../lib/stem";
 import { NiveauSterren, SpelKlaar, SpelKop, SpelUitleg } from "../../../../huisstijl/Spel";
 import Nesto from "../../../../huisstijl/Nesto";
@@ -21,7 +21,10 @@ import "./wolkenwereld.css";
 const GROEP: Record<AgeLevel, number> = { "3-5": 0, "6-7": 1, "8-9": 2, "10-12": 3 };
 const MODI: { id: Modus; icoon: string }[] = [{ id: "baan", icoon: "🚩" }, { id: "munten", icoon: "🪙" }, { id: "tegels", icoon: "🟦" }];
 
-export default function Wolkenwereld({ memberId, band, lang = "nl", onSluit }: { memberId?: string; band: AgeLevel; lang?: string; onSluit: () => void }) {
+export default function Wolkenwereld({ memberId, band, onSluit }: { memberId?: string; band: AgeLevel; lang?: string; onSluit: () => void }) {
+  // Alles in de taal van de schermen (dezelfde als de knoppen en het feestje eromheen), zodat er nooit twee talen
+  // door elkaar staan, bijvoorbeeld als de app in het Spaans staat en het kind als taal Nederlands heeft.
+  const lang = huidigeLeesTaal();
   const t = (k: string, w?: Record<string, string | number>) =>
     tekst(lang, `spel.wolkenwereld.${k}`).replace(/\{(\w+)\}/g, (m, x: string) => (w && x in w ? String(w[x]) : m));
   const g = GROEP[band];
