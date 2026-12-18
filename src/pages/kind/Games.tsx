@@ -17,6 +17,7 @@ import HupPakkie from "./games/actie/HupPakkie";
 import Oogstmeester from "./games/actie/Oogstmeester";
 import Landjepik from "./games/actie/Landjepik";
 import Feestspel from "./games/feest/Feestspel";
+import Wolkenwereld from "./games/wolkenwereld/Wolkenwereld";
 import { memberAgeLevel } from "../../lib/ageLevel";
 import { telSpelStart, useGameLevel } from "../../lib/gameLevel";
 import SlotMelding from "../../huisstijl/SlotMelding";
@@ -171,6 +172,7 @@ export default function Games() {
       {game === "salto" && <HupPakkie memberId={member?.id} band={memberAgeLevel(member)} lang={homeLang(member, family)} onSluit={() => setGame(null)} />}
       {game === "oogst" && <Oogstmeester memberId={member?.id} band={memberAgeLevel(member)} lang={homeLang(member, family)} onSluit={() => setGame(null)} />}
       {game === "landjepik" && <Landjepik memberId={member?.id} band={memberAgeLevel(member)} lang={homeLang(member, family)} onSluit={() => setGame(null)} />}
+      {game === "wolkenwereld" && <Wolkenwereld memberId={member?.id} band={memberAgeLevel(member)} lang={homeLang(member, family)} onSluit={() => setGame(null)} />}
       {game === "feest" && <Feestspel memberId={member?.id} band={memberAgeLevel(member)} />}
       {game === "samen" && <SamenSpelen memberId={member?.id} band={memberAgeLevel(member)} taal={homeLang(member, family)}
         preview={preview || member?.role !== "child"} startSpel={samenStart} onSluit={() => { setGame(null); setSamenStart(undefined); }} />}

@@ -1,0 +1,66 @@
+/* Wolkenwereld: 3D-avonturenwereld. Gemaakt voor de tablet (liggend), werkt ook staand en op de telefoon. */
+.ww { display: flex; flex-direction: column; gap: .6rem; }
+.ww-terug { border: 0; background: rgba(255,255,255,.35); color: inherit; border-radius: 12px; min-width: 44px; min-height: 44px; font-size: 1.2rem; font-weight: 800; }
+
+/* Menu: links je poppetje, rechts de avonturen */
+.ww-menu, .ww-kast { display: grid; grid-template-columns: minmax(220px, 1fr) 1.4fr; gap: 1rem; align-items: start; }
+@media (max-width: 720px) { .ww-menu, .ww-kast { grid-template-columns: 1fr; } }
+.ww-pop { display: flex; flex-direction: column; align-items: center; gap: .6rem; background: linear-gradient(#a9d0f0, #f7f3ee); border-radius: 24px; padding: .8rem; }
+.ww-voorbeeld { width: 100%; height: 260px; display: block; touch-action: none; }
+.ww-voorbeeld.groot { height: min(52vh, 420px); }
+.ww-knop { min-height: 56px; border-radius: 18px; font-weight: 800; font-size: 1.15rem; padding: .4rem 1.2rem; border: 0;
+  background: #fff; color: #163a5b; box-shadow: 0 4px 0 rgba(0,0,0,.18); }
+.ww-knop.terra { background: #c8643b; color: #fff; }
+.ww-avonturen { display: flex; flex-direction: column; gap: .7rem; }
+.ww-nesto { display: flex; align-items: center; gap: .5rem; cursor: pointer; }
+.ww-ballon { background: #fff; border-radius: 18px; padding: .5rem .9rem; font-weight: 700; color: #163a5b; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.ww-avontuur { display: flex; align-items: center; gap: .9rem; text-align: left; border: 0; border-radius: 22px; padding: .8rem 1rem; min-height: 92px;
+  color: #fff; box-shadow: 0 5px 0 rgba(0,0,0,.2); }
+.ww-avontuur:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.2); }
+.ww-baan { background: linear-gradient(135deg, #3d8fd1, #1f4e79); }
+.ww-munten { background: linear-gradient(135deg, #efc56b, #d9a441); color: #163a5b; }
+.ww-tegels { background: linear-gradient(135deg, #3aa66a, #2b8253); }
+.ww-icoon { font-size: 2.6rem; line-height: 1; }
+.ww-naam { display: flex; flex-direction: column; flex: 1; }
+.ww-naam b { font-size: 1.3rem; }
+.ww-naam small { font-size: .95rem; opacity: .9; }
+
+/* Aankleden */
+.ww-keuzes { display: flex; flex-direction: column; gap: .55rem; }
+.ww-rij { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; background: #fff; border-radius: 18px; padding: .5rem .7rem; }
+.ww-label { font-weight: 800; min-width: 7.5rem; color: #163a5b; }
+.ww-kleuren { display: flex; flex-wrap: wrap; gap: .35rem; }
+.ww-kleur { width: 40px; height: 40px; border-radius: 50%; border: 3px solid rgba(0,0,0,.12); padding: 0; }
+.ww-kleur.aan { border: 4px solid #163a5b; box-shadow: 0 0 0 3px #efc56b; }
+.ww-blader { display: flex; align-items: center; gap: .4rem; font-weight: 700; color: #163a5b; }
+.ww-blader span { min-width: 7rem; text-align: center; }
+.ww-pijl { width: 48px; height: 48px; border-radius: 14px; border: 0; background: #3d8fd1; color: #fff; font-size: 1.2rem; }
+.ww-onder { display: flex; gap: .6rem; justify-content: flex-end; flex-wrap: wrap; }
+
+/* Het speelveld */
+.ww-veld { position: relative; width: 100%; height: min(74vh, 820px); min-height: 360px; border-radius: 22px; overflow: hidden; background: #a9d0f0;
+  user-select: none; -webkit-user-select: none; }
+.ww-doek { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ww-aanraak { position: absolute; inset: 0; touch-action: none; }
+.ww-geen3d { position: absolute; inset: 0; display: grid; place-items: center; padding: 2rem; text-align: center; font-weight: 700; color: #163a5b; }
+.ww-hud { position: absolute; top: .6rem; left: .6rem; display: flex; gap: .5rem; pointer-events: none; }
+.ww-hud span { background: rgba(22,58,91,.75); color: #fff; font-weight: 800; font-size: 1.2rem; border-radius: 14px; padding: .3rem .7rem; }
+.ww-zegt { position: absolute; top: .6rem; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: .4rem;
+  background: #fff; border-radius: 20px; padding: .3rem .9rem .3rem .3rem; font-weight: 800; color: #163a5b; max-width: 80%;
+  box-shadow: 0 4px 14px rgba(0,0,0,.15); pointer-events: none; animation: ww-pop .25s ease-out; }
+@keyframes ww-pop { from { transform: translateX(-50%) scale(.7); opacity: 0; } }
+.ww-joy { position: absolute; width: 124px; height: 124px; margin: -62px 0 0 -62px; border-radius: 50%; background: rgba(255,255,255,.28);
+  border: 3px solid rgba(255,255,255,.7); pointer-events: none; }
+.ww-joyknop { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0,0,0,.25);
+  transform: translate(-50%,-50%); }
+.ww-hulp { position: absolute; left: 14%; bottom: 18%; width: 110px; height: 110px; pointer-events: none; }
+.ww-hulp-ring { position: absolute; inset: 0; border-radius: 50%; border: 3px dashed rgba(255,255,255,.9); background: rgba(255,255,255,.18); }
+.ww-hulp-hand { position: absolute; left: 50%; top: 50%; font-size: 2.6rem; animation: ww-wijs 1.6s ease-in-out infinite; }
+@keyframes ww-wijs { 0%,100% { transform: translate(-50%,-30%); } 50% { transform: translate(-50%,-80%); } }
+.ww-spring { position: absolute; right: 1.2rem; bottom: 1.2rem; width: 112px; height: 112px; border-radius: 50%; border: 0;
+  background: #3aa66a; color: #fff; box-shadow: 0 6px 0 #2b8253; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-weight: 800; touch-action: none; }
+.ww-spring svg { width: 46px; height: 46px; }
+.ww-spring:active { transform: translateY(4px); box-shadow: 0 2px 0 #2b8253; }
+.ww-veld .overlay { position: absolute; }
+@media (max-width: 600px) { .ww-spring { width: 92px; height: 92px; } .ww-hud span { font-size: 1rem; } }

@@ -749,6 +749,15 @@ const iconen: Record<string, () => React.ReactNode> = {
     <path d="M56 26l2-9 6 7M84 26l-2-9-6 7" fill="#7a5a3a" />
     <circle cx="49" cy="70" r="10" fill={K.wit} /><circle cx="49" cy="70" r="4" fill={K.diep} />
   </>,
+  wolkenwereld: () => <>
+    <path d="M20 46a12 12 0 0 1 4-23 16 16 0 0 1 30-4 12 12 0 0 1 20 9 10 10 0 0 1-2 18z" fill={K.wit} />
+    <path d="M14 62h30l-4 8H18z" fill={K.blad} /><path d="M18 70h22l-11 16z" fill={K.terraDonker} />
+    <path d="M52 76h30l-4 8H56z" fill={K.honing} />
+    <circle cx="66" cy="52" r="7" fill="#c98f62" /><path d="M60 60h12v10H60z" fill={K.terra} />
+    <path d="M62 70v6M70 70v6" stroke={K.diep} strokeWidth="4" {...S} />
+    <path d="M30 62V44" stroke={K.wit} strokeWidth="3" {...S} /><path d="M30 44l10 4-10 4z" fill={K.terra} />
+    <path d="M44 66q6-14 16-8" stroke={K.diep} strokeWidth="3" strokeDasharray="2 5" fill="none" {...S} />
+  </>,
   ster:() => <path d="M48 10l11 23 25 3-18 17 5 25-23-12-23 12 5-25-18-17 25-3z" fill={K.honing} />,
 };
 
