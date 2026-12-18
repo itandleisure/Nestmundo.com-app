@@ -12,18 +12,19 @@ import { linaHoofd } from "./figuren";
 // Een salto in de lucht geeft een bonus. Kleuters: zachte heuvels en Lina valt nooit om. 6-7: lage bulten.
 // 8-9 en 10-12: schansen, en wie scheef landt valt om en begint weer bij het laatste vlaggetje.
 
-const B = 960, H = 600, G = 1500, STAP = 16;
+const B = 960, H = 600, G = 820, STAP = 16; // lage zwaartekracht: lang in de lucht, tijd voor een salto
 function cfg(g: number, l: number) {
   const i = l - 1;
   return {
     lengte: [6000, 8000, 10000, 12000][g] + i * 1000,
-    heuvel: [40, 70, 95, 120][g] + i * 10,
-    golf: [520, 420, 360, 320][g] - i * 15,
-    schansen: g < 2 ? 0 : 2 + i + (g - 2) * 2,
-    max: [300, 360, 430, 480][g] + i * 12,
+    heuvel: [60, 115, 150, 185][g] + i * 15,       // hoge bergen om overheen te fietsen
+    golf: [560, 500, 450, 410][g] - i * 15,
+    schansen: g === 0 ? 0 : 2 + i + (g - 1) * 2,  // vanaf 6 jaar schansen om van af te springen
+    schansHoog: [0, 150, 190, 230][g] + i * 12,
+    max: [300, 500, 580, 640][g] + i * 12,
     kanVallen: g > 0,
-    marge: [9, 1.15, 0.95, 0.8][g],   // hoe scheef je mag landen (radialen)
-    salto: g >= 2,
+    marge: [9, 1.2, 1.05, 0.95][g],   // hoe scheef je mag landen (radialen)
+    salto: g >= 1,                    // vanaf 6 jaar kun je in de lucht helemaal rond draaien
   };
 }
 
@@ -35,7 +36,7 @@ export default function Heuvelcrosser({ lang = "nl", band = "8-9", startLevel = 
   const w = useRef({
     grond: [] as number[], x: 120, y: 0, vx: 0, vy: 0, hoek: 0, draai: 0, opGrond: true, rot: 0, saltos: 0, val: 0,
     gas: false, rem: false, rijdt: false, uit: false, neer: 0, vlag: 120, tijd: 0, tekst: null as null | { t: number; s: string },
-    wolken: [] as { x: number; y: number; s: number }[], sc: 1, ox: 0, oy: 0, wiel: 0,
+    wolken: [] as { x: number; y: number; s: number }[], sc: 1, ox: 0, oy: 0, wiel: 0, bonus: 0, camY: 0,
   });
 
   // Het parcours: zachte golven, en vanaf 8 jaar schansen met een sprong erachter.
@@ -47,11 +48,12 @@ export default function Heuvelcrosser({ lang = "nl", band = "8-9", startLevel = 
       gr.push(H - 150 - rust * (c.heuvel * Math.sin(x / c.golf + f1) * 0.7 + c.heuvel * 0.45 * Math.sin(x / (c.golf * 0.47) + f2)));
     }
     for (let k = 0; k < c.schansen; k++) {
-      const mid = 800 + ((c.lengte - 1300) * (k + 0.5)) / c.schansen, hoog = 50 + g * 12 + Math.random() * 30;
+      const mid = 900 + ((c.lengte - 1500) * (k + 0.5)) / c.schansen, hoog = c.schansHoog * (0.8 + Math.random() * 0.4);
       for (let i = 0; i < n; i++) {
         const d = i * STAP - mid;
-        if (d > -260 && d < 0) gr[i] -= hoog * Math.pow((d + 260) / 260, 1.6);        // de schans omhoog
-        else if (d >= 0 && d < 320) gr[i] -= hoog * Math.max(0, 1 - d / 40) * 0.3;     // daarna steil naar beneden
+        const L = hoog * 1.9; // schans van ongeveer 28 graden, met een zacht begin
+        if (d > -L && d < 0) { const u = (d + L) / L; gr[i] -= hoog * (u < 0.2 ? (u * u) / 0.4 : u - 0.1) / 0.9; }
+        else if (d >= 0 && d < 700) gr[i] -= hoog * 0.25 * Math.pow(1 - d / 700, 2);  // daarna diep naar beneden, met een zachte landing
       }
     }
     return gr;
@@ -60,15 +62,16 @@ export default function Heuvelcrosser({ lang = "nl", band = "8-9", startLevel = 
     const gr = w.current.grond, i = Math.max(0, Math.min(gr.length - 2, Math.floor(x / STAP))), f = x / STAP - i;
     return gr[i] * (1 - Math.min(1, Math.max(0, f))) + gr[i + 1] * Math.min(1, Math.max(0, f));
   };
-  const helling = (x: number) => Math.atan2(grondOp(x + 12) - grondOp(x - 12), 24);
+  // Helling achter je wiel (niet ervoor): bij de rand van een schans kijkt de fiets nog omhoog en vliegt hij eraf.
+  const helling = (x: number) => Math.atan2(grondOp(x + 2) - grondOp(x - 16), 18);
 
   useEffect(() => {
     const s = w.current;
     s.grond = maakGrond();
     Object.assign(s, { x: 120, vx: 0, vy: 0, hoek: helling(120), draai: 0, opGrond: true, rot: 0, saltos: 0, val: 0, gas: false, rem: false,
-      rijdt: false, uit: false, neer: 0, vlag: 120, tijd: 0, tekst: null,
+      rijdt: false, uit: false, neer: 0, vlag: 120, tijd: 0, tekst: null, bonus: 0,
       wolken: Array.from({ length: 6 }, (_, i) => ({ x: i * 320 + Math.random() * 200, y: 50 + Math.random() * 120, s: 0.6 + Math.random() * 0.6 })) });
-    s.y = grondOp(120);
+    s.y = grondOp(120); s.camY = s.y - H * 0.6;
     setStand({ klaar: false, saltos: 0, val: 0, tijd: 0 });
   }, [ronde.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -82,8 +85,9 @@ export default function Heuvelcrosser({ lang = "nl", band = "8-9", startLevel = 
 
   function eind() {
     const s = w.current; if (s.uit) return; s.uit = true; geluid.feest();
-    setStand({ klaar: true, saltos: s.saltos, val: s.val, tijd: Math.round(s.tijd) });
-    ronde.klaar(s.val === 0 ? "up" : s.val <= 2 ? "same" : "down");
+    setStand({ klaar: true, saltos: s.saltos, val: s.val, tijd: Math.max(1, Math.round(s.tijd - s.bonus)) }); // elke salto: 3 seconden eraf
+    // Omhoog: niet gevallen, en (vanaf 6 jaar) minstens één salto gemaakt. Dat maakt het spannend.
+    ronde.klaar(s.val === 0 && (!c.salto || s.saltos > 0) ? "up" : s.val <= 2 ? "same" : "down");
   }
 
   function stap(ctx: CanvasRenderingContext2D, cw: number, ch: number, dt: number) {
@@ -97,7 +101,8 @@ export default function Heuvelcrosser({ lang = "nl", band = "8-9", startLevel = 
         if (s.neer <= 0) { s.x = s.vlag; s.y = grondOp(s.x); s.vx = s.vy = 0; s.hoek = helling(s.x); s.draai = 0; s.opGrond = true; }
       } else {
         const was = s.opGrond;
-        s.vy += G * dt; s.x += s.vx * dt; s.y += s.vy * dt;
+        // Op de grond trekt een helling minder hard aan je (anders kom je de schans niet op); in de lucht de volle zwaartekracht.
+        s.vy += (was ? 430 : G) * dt; s.x += s.vx * dt; s.y += s.vy * dt;
         const gy = grondOp(s.x), a = helling(s.x);
         if (s.y >= gy - (was ? 3 : 0)) {
           if (!was) {
@@ -109,24 +114,31 @@ export default function Heuvelcrosser({ lang = "nl", band = "8-9", startLevel = 
             } else geluid.plof();
             const hele = Math.round(Math.abs(s.rot) / (Math.PI * 2));
             if (s.neer <= 0 && c.salto && hele > 0) {
-              s.saltos += hele; geluid.kassa(); zeg(tx(lang, vertaaldMet("spel.heuvelcrosser.salto", { n: hele })));
+              s.saltos += hele; s.bonus += hele * 3; geluid.kassa(); zeg(tx(lang, vertaaldMet("spel.heuvelcrosser.salto", { n: hele })));
               setStand((x) => ({ ...x, saltos: s.saltos }));
             }
           }
           s.opGrond = true; s.y = gy; s.rot = 0; s.draai = 0;
           const tx0 = Math.cos(a), ty0 = Math.sin(a);
           let v = s.vx * tx0 + s.vy * ty0;
-          if (s.gas) v += 560 * dt;
+          if (s.gas) v += (g === 0 ? 560 : 950) * dt;
           if (s.rem) v -= (v > 0 ? 900 : 260) * dt;
           v *= 1 - 0.25 * dt;
           v = Math.max(-120, Math.min(c.max, v));
           s.vx = v * tx0; s.vy = v * ty0;
           s.hoek += (a - s.hoek) * Math.min(1, dt * 18);
         } else {
+          if (was && s.vy < -60 && c.salto) {
+            // Van een schans af: de schans geeft een zetje, zodat je lang genoeg in de lucht bent voor een salto.
+            const v = Math.hypot(s.vx, s.vy), min = c.max * 0.95;
+            if (v < min) { s.vx *= min / v; s.vy *= min / v; }
+          }
           s.opGrond = false;
           if (c.kanVallen) {
-            s.draai += ((s.gas ? 1 : 0) - (s.rem ? 1 : 0)) * 7 * dt;
-            s.draai *= 1 - 1.2 * dt;
+            s.draai += ((s.gas ? 1 : 0) - (s.rem ? 1 : 0)) * 13 * dt;   // rechts = voorover, links = achterover
+            s.draai = Math.max(-9, Math.min(9, s.draai * (1 - 0.5 * dt)));
+            // Niets ingedrukt: de fiets draait rustig mee met de grond eronder, zodat gewoon springen goed afloopt.
+            if (!s.gas && !s.rem) { let d = helling(s.x + s.vx * 0.25) - s.hoek; d = Math.atan2(Math.sin(d), Math.cos(d)); s.draai += d * 6 * dt; s.draai *= 1 - 2.5 * dt; }
           } else s.draai = (0 - s.hoek) * 3; // kleuters: Lina komt vanzelf recht
           s.hoek += s.draai * dt; s.rot += s.draai * dt;
         }
@@ -142,7 +154,9 @@ export default function Heuvelcrosser({ lang = "nl", band = "8-9", startLevel = 
     s.sc = Math.min(cw / B, ch / H); s.ox = (cw - B * s.sc) / 2; s.oy = (ch - H * s.sc) / 2;
     ctx.clearRect(0, 0, cw, ch); ctx.save(); ctx.translate(s.ox, s.oy); ctx.scale(s.sc, s.sc);
     ctx.beginPath(); ctx.roundRect(0, 0, B, H, 24); ctx.clip();
-    const cam = Math.max(0, s.x - B * 0.32), camY = Math.min(0, s.y - H * 0.45) * 0.8;
+    // De camera volgt Lina, ook omhoog en omlaag over de hoge bergen.
+    s.camY += (s.y - H * 0.6 - s.camY) * Math.min(1, dt * 4);
+    const cam = Math.max(0, s.x - B * 0.32), camY = s.camY;
     const lucht = ctx.createLinearGradient(0, 0, 0, H);
     if (g >= 2) { lucht.addColorStop(0, "#f08a5d"); lucht.addColorStop(1, "#f7d59a"); } else { lucht.addColorStop(0, "#8fc7f0"); lucht.addColorStop(1, "#e4f3fb"); }
     ctx.fillStyle = lucht; ctx.fillRect(0, 0, B, H);
@@ -160,9 +174,9 @@ export default function Heuvelcrosser({ lang = "nl", band = "8-9", startLevel = 
     // de grond
     const i0 = Math.max(0, Math.floor(cam / STAP) - 1), i1 = Math.min(s.grond.length - 1, Math.ceil((cam + B) / STAP) + 1);
     ctx.fillStyle = g >= 2 ? "#8a5a3a" : "#b98b5e";
-    ctx.beginPath(); ctx.moveTo(i0 * STAP, H - camY + 10);
+    ctx.beginPath(); ctx.moveTo(i0 * STAP, H + camY + 10);
     for (let i = i0; i <= i1; i++) ctx.lineTo(i * STAP, s.grond[i]);
-    ctx.lineTo(i1 * STAP, H - camY + 10); ctx.fill();
+    ctx.lineTo(i1 * STAP, H + camY + 10); ctx.fill();
     ctx.strokeStyle = g >= 2 ? "#5a9e4a" : "#3aa66a"; ctx.lineWidth = 14; ctx.lineJoin = "round";
     ctx.beginPath(); for (let i = i0; i <= i1; i++) { if (i === i0) ctx.moveTo(i * STAP, s.grond[i] + 5); else ctx.lineTo(i * STAP, s.grond[i] + 5); } ctx.stroke();
     // vlaggetjes en finish
@@ -175,12 +189,7 @@ export default function Heuvelcrosser({ lang = "nl", band = "8-9", startLevel = 
     const f = Math.min(1, s.x / c.lengte);
     ctx.fillStyle = "#00000025"; ctx.beginPath(); ctx.roundRect(B / 2 - 200, 18, 400, 16, 8); ctx.fill();
     ctx.fillStyle = "#c8643b"; ctx.beginPath(); ctx.roundRect(B / 2 - 200, 18, Math.max(16, 400 * f), 16, 8); ctx.fill();
-    // knoppen-hulp: links remmen, rechts trappen
-    ctx.globalAlpha = s.rijdt ? 0.35 : 0.8; ctx.font = "700 40px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillStyle = s.rem ? "#c8643b" : "#163a5b55"; ctx.beginPath(); ctx.arc(70, H - 70, 46, 0, 7); ctx.fill();
-    ctx.fillStyle = s.gas ? "#3aa66a" : "#163a5b55"; ctx.beginPath(); ctx.arc(B - 70, H - 70, 46, 0, 7); ctx.fill();
-    ctx.fillStyle = "#fff"; ctx.fillText("◀", 68, H - 68); ctx.fillText("▶", B - 66, H - 68);
-    ctx.globalAlpha = 1;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
     if (s.tekst) {
       ctx.globalAlpha = Math.min(1, 1.6 - s.tekst.t); ctx.font = "800 44px system-ui"; ctx.lineWidth = 8; ctx.strokeStyle = "#163a5b"; ctx.fillStyle = "#efc56b";
       ctx.strokeText(s.tekst.s, B / 2, 110 - s.tekst.t * 20); ctx.fillText(s.tekst.s, B / 2, 110 - s.tekst.t * 20); ctx.globalAlpha = 1;
@@ -195,8 +204,23 @@ export default function Heuvelcrosser({ lang = "nl", band = "8-9", startLevel = 
   }
 
   // Waar tikt het kind: linkerhelft remmen, rechterhelft trappen.
+  // Onder het speelveld staan twee grote knoppen; elke vinger telt apart, dus beide tegelijk kan ook.
   const vingers = useRef(new Map<number, "gas" | "rem">());
-  function zet() { const s = w.current, v = [...vingers.current.values()]; s.gas = v.includes("gas"); s.rem = v.includes("rem"); }
+  const [druk, setDruk] = useState({ gas: false, rem: false });
+  function zet() {
+    const s = w.current, v = [...vingers.current.values()];
+    s.gas = v.includes("gas"); s.rem = v.includes("rem"); setDruk({ gas: s.gas, rem: s.rem });
+  }
+  const knop = (soort: "gas" | "rem") => ({
+    onPointerDown: (e: React.PointerEvent<HTMLButtonElement>) => {
+      e.preventDefault(); e.stopPropagation(); e.currentTarget.setPointerCapture(e.pointerId);
+      vingers.current.set(e.pointerId, soort); zet(); start();
+    },
+    onPointerUp: (e: React.PointerEvent) => { vingers.current.delete(e.pointerId); zet(); },
+    onPointerCancel: (e: React.PointerEvent) => { vingers.current.delete(e.pointerId); zet(); },
+    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+  });
+  useToetsen(() => setDruk({ gas: w.current.gas, rem: w.current.rem }), () => setDruk({ gas: w.current.gas, rem: w.current.rem }));
 
   const uitleg = g === 0 ? "spel.heuvelcrosser.uitleg-klein" : c.salto ? "spel.heuvelcrosser.uitleg-salto" : "spel.heuvelcrosser.uitleg";
   return (
@@ -213,10 +237,27 @@ export default function Heuvelcrosser({ lang = "nl", band = "8-9", startLevel = 
       }} onPointerUp={(e) => { vingers.current.delete(e.pointerId); zet(); }}
         onPointerCancel={(e) => { vingers.current.delete(e.pointerId); zet(); }}
         onPointerLeave={(e) => { vingers.current.delete(e.pointerId); zet(); }}>
-        <SpelDoek className="hv-doek" label={tx(lang, vertaald("spel.heuvelcrosser.titel"))} stap={stap} />
+        <SpelDoek className="hv-doek hc-doek" label={tx(lang, vertaald("spel.heuvelcrosser.titel"))} stap={stap} />
+      </div>}
+      {!stand.klaar && <div className="hc-knoppen">
+        <button className={`hc-knop hc-rem ${druk.rem ? "aan" : ""}`} {...knop("rem")} aria-label={tx(lang, vertaald("spel.heuvelcrosser.knop-rem"))}>
+          <PijlRond terug /><span>{tx(lang, vertaald(g === 0 ? "spel.heuvelcrosser.knop-rem-klein" : "spel.heuvelcrosser.knop-rem"))}</span>
+        </button>
+        <button className={`hc-knop hc-gas ${druk.gas ? "aan" : ""}`} {...knop("gas")} aria-label={tx(lang, vertaald("spel.heuvelcrosser.knop-gas"))}>
+          <span>{tx(lang, vertaald(g === 0 ? "spel.heuvelcrosser.knop-gas-klein" : "spel.heuvelcrosser.knop-gas"))}</span><PijlRond />
+        </button>
       </div>}
     </Kader>
   );
+}
+
+// Icoon op de knoppen: een pijl die rond draait (voorover of achterover kantelen), met een wieltje erin.
+function PijlRond({ terug }: { terug?: boolean }) {
+  return <svg viewBox="0 0 48 48" aria-hidden="true" style={terug ? { transform: "scaleX(-1)" } : undefined}>
+    <circle cx="24" cy="26" r="9" fill="none" stroke="currentColor" strokeWidth="4" />
+    <path d="M10 22a15 15 0 0 1 26-8" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+    <path d="M38 6l0 11-11-1z" fill="currentColor" />
+  </svg>;
 }
 
 function vlag(ctx: CanvasRenderingContext2D, x: number, y: number, kl: string) {

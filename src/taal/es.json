@@ -8170,10 +8170,10 @@
     "spel.bessenketting.zetten": "Quedan {n} jugadas",
     "spel.bessenketting.gewonnen": "¡La cesta está llena! Has recogido todas las bayas.",
     "spel.bessenketting.op": "Se acabaron las jugadas. ¡Casi! ¿Otra vez?",
-    "spel.heuvelcrosser.uitleg-klein": "¡Ayuda a Lina a cruzar las colinas hasta la bandera! Mantén pulsado a la derecha para pedalear. A la izquierda se frena.",
+    "spel.heuvelcrosser.uitleg-klein": "¡Ayuda a Lina a cruzar las montañas hasta la bandera! Mantén pulsado el botón verde para pedalear. El botón naranja es el freno.",
     "spel.heuvelcrosser.uitleg": "Llega con Lina a la bandera de meta. Mantén pulsado a la derecha para pedalear y a la izquierda para frenar. En el aire, la derecha te inclina hacia delante y la izquierda hacia atrás. Aterriza sobre las ruedas, o te caes y vuelves a empezar en la última bandera.",
-    "spel.heuvelcrosser.uitleg-salto": "Llega con Lina a la bandera de meta. Mantén pulsado a la derecha para pedalear y a la izquierda para frenar. En el aire, la derecha te inclina hacia delante y la izquierda hacia atrás. ¡Salta desde las rampas y haz una voltereta para ganar un extra! Aterriza sobre las ruedas, o te caes y vuelves a empezar en la última bandera.",
-    "spel.heuvelcrosser.start": "Mantén pulsado a la derecha para pedalear",
+    "spel.heuvelcrosser.uitleg-salto": "Pedalea con Lina por las montañas hasta la bandera de meta. Mantén pulsado el botón verde para pedalear y el naranja para frenar. En el aire, el verde te gira hacia delante y el naranja hacia atrás: ¡da la vuelta entera y haces una voltereta! Cada voltereta te quita 3 segundos del tiempo. Pero aterriza sobre las ruedas, o te caes y vuelves a empezar en la última bandera.",
+    "spel.heuvelcrosser.start": "Mantén pulsado el botón verde para pedalear",
     "spel.heuvelcrosser.au": "¡Ay! Otra vez desde la bandera",
     "spel.heuvelcrosser.salto": "¡Voltereta! ×{n}",
     "spel.heuvelcrosser.saltos": "Volteretas: {n}",
@@ -8195,6 +8195,10 @@
     "spel.koppenduel.verloren": "El Búho ganó {b} a {a}. ¿Otra vez?",
     "spel.bessenketting.demo-ketting": "Arrastra por el mismo color",
     "spel.bessenketting.demo-rondje": "¡Círculo = todas las bayas de ese color!",
-    "spel.bessenketting.voordoen": "Enséñame cómo se juega"
+    "spel.bessenketting.voordoen": "Enséñame cómo se juega",
+    "spel.heuvelcrosser.knop-rem": "Frenar · hacia atrás",
+    "spel.heuvelcrosser.knop-gas": "Pedalear · hacia delante",
+    "spel.heuvelcrosser.knop-rem-klein": "Frenar",
+    "spel.heuvelcrosser.knop-gas-klein": "Pedalear"
   }
 }
