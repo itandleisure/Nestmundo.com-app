@@ -20,12 +20,14 @@ import VriendenUitnodigen from "./VriendenUitnodigen";
 import GezinOpheffen from "../../components/GezinOpheffen";
 import { ui } from "../../lib/taalpakket";
 import { FamilieGroet } from "../../huisstijl/Maatje";
+import { PushInstelling } from "../../components/OuderPush";
 import { bandInfo, type AgeBand } from "../../lib/ageBands";
 
 const TABS = [
   { id: "profielen", icoon: "👤", label: ui("ui.ouder.beheer.profielen"), kleur: "#f7ebc8" },
   { id: "gezin", icoon: "👨‍👩‍👧", label: ui("ui.ouder.beheer.gezin"), kleur: "#e3ebdc" },
   { id: "tablet", icoon: "📱", label: ui("ui.ouder.beheer.tablet"), kleur: "#dcefe6" },
+  { id: "meldingen", icoon: "🔔", label: ui("ui.ouder.beheer.meldingen"), kleur: "#e4e2f5" },
   { id: "abonnement", icoon: "⭐", label: ui("ui.ouder.beheer.abonnement"), kleur: "#fbe7a8" },
   { id: "vrienden", icoon: "🎁", label: ui("ui.ouder.beheer.vrienden"), kleur: "#f6dbe6" },
   { id: "hulp", icoon: "💬", label: ui("ui.ouder.beheer.hulp"), kleur: "#fde2cf" },
@@ -172,6 +174,7 @@ export default function Beheer() {
           {me?.role === "owner" && family && <GezinOpheffen gezinsnaam={family.name} />}
         </>}
         {tab === "tablet" && <Device embedded />}
+        {tab === "meldingen" && <PushInstelling />}
         {tab === "abonnement" && <Abonnement embedded />}
         {tab === "vrienden" && <VriendenUitnodigen />}
         {tab === "hulp" && <Support embedded />}

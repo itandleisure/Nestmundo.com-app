@@ -217,7 +217,7 @@ export function SamenVerzoekMelding() {
   }, [family]);
   if (!aantal) return null;
   return <Link to="/samenspelen" className="card" style={{ display: "block", textDecoration: "none", color: "inherit", borderColor: "var(--terra)", background: "var(--terrabg)" }}>
-    <strong>{uiv("ui.ouder.samenspelenouder.a_samen_spelen_met_jullie", { a: aantal === 1 ? ui("ui.ouder.samenspelenouder.een_ander_gezin_wil") : `${aantal} gezinnen willen` })}</strong>
+    <strong>{uiv("ui.ouder.samenspelenouder.a_samen_spelen_met_jullie", { a: aantal === 1 ? ui("ui.ouder.samenspelenouder.een_ander_gezin_wil") : uiv("ui.ouder.samenspelenouder.n_gezinnen_willen", { n: aantal }) })}</strong>
     <p style={{ margin: ".25rem 0 0" }}>{ui("ui.ouder.samenspelenouder.bekijk_het_verzoek_en_keur")}</p>
   </Link>;
 }

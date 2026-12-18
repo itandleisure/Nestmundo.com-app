@@ -101,3 +101,33 @@ self.addEventListener("fetch", (e) => {
     })());
   }
 });
+
+// Pushberichten voor ouders (bijv. een nieuwe tekening of een klusje dat klaar is). De tekst komt van de server,
+// al in de taal van de ouder. Het getal op het app-icoon telt mee tot de ouder de app weer opent.
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data && e.data.text() }; }
+  e.waitUntil((async () => {
+    await self.registration.showNotification(d.title || "Nestmundo", {
+      body: d.body || "",
+      tag: d.tag,
+      renotify: !!d.tag,
+      icon: "/icon-192.png",
+      badge: "/icon-192.png",
+      data: { url: d.url || "/" },
+    });
+    if (self.navigator && "setAppBadge" in self.navigator) {
+      const open = await self.registration.getNotifications();
+      await self.navigator.setAppBadge(open.length || 1).catch(() => {});
+    }
+  })());
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || "/", self.location.origin).href;
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((lijst) => {
+    for (const c of lijst) if ("focus" in c && "navigate" in c) { return c.navigate(url).then((w) => (w || c).focus()); }
+    return self.clients.openWindow(url);
+  }));
+});

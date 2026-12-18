@@ -13,6 +13,7 @@ import {
   geldVoorKind, haalKlusjesVandaag, weergave, haalSpaarpot, nieuwGoedgekeurd, type Band, type KlusVandaag, type Spaarpot,
 } from "../../../lib/klusjes";
 import { verversInBeeld } from "../../../lib/verversen";
+import { meldOuders } from "../../../lib/ouderPush";
 import { ui, uiv, huidigeLeesTaal } from "../../../lib/taalpakket";
 
 // Wat je krijgt, in woorden om voor te lezen.
@@ -94,6 +95,7 @@ export default function Klusjes() {
     setFout("");
     const { error } = await supabase.rpc("klus_klaar", { p_klus_id: k.id, p_member_id: member.id });
     if (error) { setFout(errText(error)); return; }
+    meldOuders();
     void spreek(ui("ui.kind.klusjes.klusjes.goed_zo_papa_of_mama"), huidigeLeesTaal());
     setLijst((l) => l?.map((x) => (x.id === k.id ? { ...x, status: "wacht", bericht: null } : x)) ?? l);
   }

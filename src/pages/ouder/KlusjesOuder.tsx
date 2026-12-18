@@ -8,7 +8,8 @@ import { DOEL_PICTOS, KLUS_PICTOS, KlusPicto } from "../../huisstijl/KlusPicto";
 import {
   DAG_LANG, DAGEN, euro, haalSpaarpot, POT_NAAM, VORMEN, type Band, type Vorm, type Klus, type Pot, type Spaarpot,
 } from "../../lib/klusjes";
-import { ui, uiv, datumTaal } from "../../lib/taalpakket";
+import { ui, uiv, datumTaal, huidigeLeesTaal } from "../../lib/taalpakket";
+import Figuurtje from "../../huisstijl/Figuurtje";
 
 interface Kind { id: string; display_name: string; avatar: string; age_band: Band | null }
 interface Melding {
@@ -433,9 +434,12 @@ export function KlusjesMelding() {
     });
   }, [family]);
   if (!aantal) return null;
-  return <Link to="/klusjes?tab=bekijken" className="card cm-melding">
-    <strong>🧹 {aantal === 1 ? ui("ui.ouder.klusjesouder.er_is_een_klusje_klaar") : uiv("ui.ouder.klusjesouder.er_zijn_aantal_klusjes_klaar", { aantal })}</strong>
-    <p style={{ margin: ".25rem 0 0" }}>{uiv("ui.ouder.klusjesouder.van_a_keur_het_goed", { a: namen.join(" en ") })}</p>
+  return <Link to="/klusjes?tab=bekijken" className="card cm-melding melding-wacht">
+    <Figuurtje naam="mila" size={56} taal={huidigeLeesTaal()} />
+    <span>
+      <strong>🧹 {aantal === 1 ? ui("ui.ouder.klusjesouder.er_is_een_klusje_klaar") : uiv("ui.ouder.klusjesouder.er_zijn_aantal_klusjes_klaar", { aantal })}</strong>
+      <p style={{ margin: ".25rem 0 0" }}>{uiv("ui.ouder.klusjesouder.van_a_keur_het_goed", { a: namen.join(ui("ui.push.en")) })}</p>
+    </span>
   </Link>;
 }
 

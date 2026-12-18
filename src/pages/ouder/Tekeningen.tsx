@@ -9,7 +9,8 @@ import { lesById } from "../kind/tekenen/lessen";
 import LesTekening from "../kind/tekenen/LesTekening";
 import Scene from "../kind/tekenen/Scene";
 import { knipUit, laadCanvas } from "../kind/tekenen/uitknippen";
-import { ui, uiv, datumTaal } from "../../lib/taalpakket";
+import { ui, uiv, datumTaal, huidigeLeesTaal } from "../../lib/taalpakket";
+import Figuurtje from "../../huisstijl/Figuurtje";
 
 interface Kind { id: string; display_name: string; avatar: string }
 
@@ -172,9 +173,12 @@ export function NieuweTekeningenMelding() {
   }, [family, member]);
   if (!namen.length) return null;
   return (
-    <Link to="/tekeningen" className="card" style={{ display: "block", textDecoration: "none", color: "inherit", borderColor: "var(--terra)", background: "var(--terrabg)" }}>
-      <strong>{ui("ui.ouder.tekeningen.er_staat_een_nieuwe_tekening")}</strong>
-      <p style={{ margin: ".25rem 0 0" }}>{uiv("ui.ouder.tekeningen.van_a_bekijk_hem_en", { a: namen.join(" en ") })}</p>
+    <Link to="/tekeningen" className="card cm-melding melding-wacht">
+      <Figuurtje naam="teo" size={56} taal={huidigeLeesTaal()} />
+      <span>
+        <strong>{ui("ui.ouder.tekeningen.er_staat_een_nieuwe_tekening")}</strong>
+        <p style={{ margin: ".25rem 0 0" }}>{uiv("ui.ouder.tekeningen.van_a_bekijk_hem_en", { a: namen.join(ui("ui.push.en")) })}</p>
+      </span>
     </Link>
   );
 }
