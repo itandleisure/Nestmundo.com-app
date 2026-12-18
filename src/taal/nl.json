@@ -8770,6 +8770,27 @@
     "ui.kind.games.online": "Online",
     "ui.kind.games.offline": "Offline",
     "ui.kind.games.offline_uitleg": "Alle spelletjes, ook zonder internet. Speel alleen, tegen Nesto of samen op één tablet.",
-    "ui.kind.games.geen_internet_kies_offline": "Geen internet. Kies Offline om verder te spelen."
+    "ui.kind.games.geen_internet_kies_offline": "Geen internet. Kies Offline om verder te spelen.",
+    "ui.ouder.parenthome.groepen": "Onderdelen",
+    "ui.ouder.parenthome.groep_vandaag": "Vandaag",
+    "ui.ouder.parenthome.wacht_op_jou": "Wacht op jou",
+    "ui.ouder.parenthome.groep_kinderen": "Kinderen",
+    "ui.ouder.parenthome.groep_kinderen_uitleg": "Wat je voor de kinderen regelt",
+    "ui.ouder.parenthome.groep_leren": "Leren en spelen",
+    "ui.ouder.parenthome.groep_leren_uitleg": "Kijk mee wat de kinderen doen, of probeer het zelf",
+    "ui.ouder.parenthome.groep_familie": "Familie en vrienden",
+    "ui.ouder.parenthome.groep_familie_uitleg": "Wie mag bellen, meekijken en meespelen",
+    "ui.ouder.parenthome.groep_verhuizen": "Verhuizen",
+    "ui.ouder.parenthome.groep_verhuizen_uitleg": "Alles voor jullie nieuwe land, stap voor stap",
+    "ui.ouder.parenthome.groep_eropuit": "Erop uit",
+    "ui.ouder.parenthome.groep_eropuit_uitleg": "Uitjes en leuke plekken in de buurt",
+    "ui.ouder.parenthome.groep_voorjou": "Voor jou",
+    "ui.ouder.parenthome.groep_voorjou_uitleg": "Leer zelf de taal van je nieuwe land",
+    "ui.ouder.parenthome.groep_instellingen_uitleg": "Beheer, tablet en hulp",
+    "ui.ouder.parenthome.speeltijd_regels": "Speeltijd en regels",
+    "ui.ouder.parenthome.opa_en_oma": "Opa en oma",
+    "ui.ouder.parenthome.groep_zichtbaar": "Zichtbaar",
+    "ui.ouder.parenthome.groep_verborgen": "Verborgen",
+    "ui.ouder.parenthome.indelen_groepen_uitleg": "Zet groepen die je niet gebruikt op verborgen en zet de rest met ▲ en ▼ in je eigen volgorde."
   }
 }

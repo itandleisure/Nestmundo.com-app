@@ -8566,6 +8566,27 @@
     "ui.kind.games.online": "Online",
     "ui.kind.games.offline": "Offline",
     "ui.kind.games.offline_uitleg": "All games, even without internet. Play alone, against Nesto or together on one tablet.",
-    "ui.kind.games.geen_internet_kies_offline": "No internet. Choose Offline to keep playing."
+    "ui.kind.games.geen_internet_kies_offline": "No internet. Choose Offline to keep playing.",
+    "ui.ouder.parenthome.groepen": "Sections",
+    "ui.ouder.parenthome.groep_vandaag": "Today",
+    "ui.ouder.parenthome.wacht_op_jou": "Waiting for you",
+    "ui.ouder.parenthome.groep_kinderen": "Children",
+    "ui.ouder.parenthome.groep_kinderen_uitleg": "What you arrange for the children",
+    "ui.ouder.parenthome.groep_leren": "Learning and games",
+    "ui.ouder.parenthome.groep_leren_uitleg": "See what the children do, or try it yourself",
+    "ui.ouder.parenthome.groep_familie": "Family and friends",
+    "ui.ouder.parenthome.groep_familie_uitleg": "Who may call, watch along and play along",
+    "ui.ouder.parenthome.groep_verhuizen": "Moving abroad",
+    "ui.ouder.parenthome.groep_verhuizen_uitleg": "Everything for your new country, step by step",
+    "ui.ouder.parenthome.groep_eropuit": "Days out",
+    "ui.ouder.parenthome.groep_eropuit_uitleg": "Days out and fun places nearby",
+    "ui.ouder.parenthome.groep_voorjou": "For you",
+    "ui.ouder.parenthome.groep_voorjou_uitleg": "Learn the language of your new country yourself",
+    "ui.ouder.parenthome.groep_instellingen_uitleg": "Settings, tablet and help",
+    "ui.ouder.parenthome.speeltijd_regels": "Playtime and rules",
+    "ui.ouder.parenthome.opa_en_oma": "Grandparents",
+    "ui.ouder.parenthome.groep_zichtbaar": "Shown",
+    "ui.ouder.parenthome.groep_verborgen": "Hidden",
+    "ui.ouder.parenthome.indelen_groepen_uitleg": "Hide the groups you don't use and put the rest in your own order with ▲ and ▼."
   }
 }

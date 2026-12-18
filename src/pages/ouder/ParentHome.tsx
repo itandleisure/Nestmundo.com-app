@@ -12,19 +12,20 @@ import { NieuweTekeningenMelding } from "./Tekeningen";
 import { SamenVerzoekMelding } from "./SamenSpelenOuder";
 import { TaalcoachesTegelTekst } from "./TaalcoachesBinnenkort";
 import { VerhuisgidsTegelTekst } from "./Verhuisgids";
-import { VerhaalMelding, VerhaalTegelTekst } from "./Verhuisverhaal";
+import { VerhaalMelding } from "./Verhuisverhaal";
 import { useHulpGevraagd, useNieuweAntwoorden } from "../../components/CommunityVragen";
 import { landVan } from "../../lib/community";
 import { KlusjesMelding, useWachtendeKlusjes } from "./KlusjesOuder";
 import { usePrikbordNieuw } from "./Prikbord";
-import Startscherm, { type Snelkoppeling, type Tegel } from "./Startscherm";
+import OuderGroepen, { type Groep } from "./OuderGroepen";
 import { ui, uiv } from "../../lib/taalpakket";
 import { FamilieGroet } from "../../huisstijl/Maatje";
 import { PushUitnodiging } from "../../components/OuderPush";
 import { zetAppGetal } from "../../lib/ouderPush";
 
-// Startscherm voor ouders: eerst de kinderen van vandaag (speeltijd, verdiend met leren, extra minuten geven), dan de
-// tegels in eigen volgorde (plus vastgezette snelkoppelingen): leren, spelletjes, filmpjes, en daarna de verhuishulp.
+// Startscherm voor ouders, in groepen met sprongknoppen bovenaan (zie OuderGroepen). Eerst "Vandaag": wat op de ouder
+// wacht en de kinderen van vandaag (speeltijd, verdiend met leren, extra minuten geven). Daarna de groepen: Kinderen
+// (regelen), Leren en spelen, Familie en vrienden, Verhuizen, Erop uit, Voor jou en Gezin en instellingen.
 export default function ParentHome() {
   const { family, member } = useSession();
   const nav = useNavigate();
@@ -68,103 +69,105 @@ export default function ParentHome() {
   const self = (path: string) => () => { stopPreview(); startSelfPlay(); nav(path); };
   const aan = (id: string) => isOn(member?.home_sections, id);
 
-  // De vaste tegels, in de standaardvolgorde: eerst leren met beloning en wat de kinderen doen, daarna de hulp
-  // bij de verhuizing (verhuisgids, prikbord, bedrijvengids). De ouder kan de volgorde zelf aanpassen.
-  const tegels: Tegel[] = [
-    ...(aan("learn") ? [{ id: "leren", icoon: "📚", label: ui("ui.ouder.parenthome.leren"), onClick: self("/kind/leren"), offline: true }] : []),
-    ...(aan("stickers") ? [{ id: "sticker", icoon: "⭐", label: ui("ui.ouder.parenthome.stickerboek"), onClick: self("/kind/stickers") }] : []),
-    ...(aan("games") ? [{ id: "spel", icoon: "🎮", label: ui("ui.ouder.parenthome.spelletjes"), onClick: self("/kind/spelletjes"), offline: true }] : []),
-    ...(aan("videos") ? [{ id: "film", icoon: "📺", label: ui("ui.ouder.parenthome.filmpjes"), onClick: self("/kind/filmpjes") }] : []),
-    { id: "klusjes", icoon: "🧹", label: ui("ui.ouder.parenthome.klusjes_en_zakgeld"), to: "/klusjes",
-      extra: klusjesWacht > 0 ? <span className="tile-bolletje" aria-label={`${klusjesWacht} te bekijken`}>{klusjesWacht}</span> : null },
-    { id: "voorlezen", icoon: "🎙️", label: ui("ui.ouder.parenthome.voorlezen"), to: "/voorlezen" },
-    { id: "teken", icoon: "📒", label: ui("ui.ouder.parenthome.tekenboek"), to: "/tekenboek" },
-    { id: "samen", icoon: "🌍", label: ui("ui.ouder.parenthome.samen_spelen"), to: "/samenspelen" },
-    { id: "opaoma", icoon: "👵", label: ui("ui.ouder.parenthome.familie_en_vrienden"), to: "/opa-oma" },
-    { id: "zinnen", icoon: "🔊", label: ui("ui.ouder.parenthome.zinnen_voor_jou"), to: "/zinnen", offline: true },
-    { id: "coach", icoon: "🗣️", label: ui("ui.ouder.parenthome.taalcoaches"), to: "/taalcoaches", extra: <TaalcoachesTegelTekst /> },
-    { id: "gids", icoon: "🧳", label: ui("ui.ouder.parenthome.verhuisgids"), to: "/verhuisgids", offline: true, extra: <VerhuisgidsTegelTekst /> },
-    { id: "verhaal", icoon: "📖", label: ui("ui.ouder.parenthome.verhuisverhaal"), to: "/verhuisverhaal", offline: true, extra: <VerhaalTegelTekst /> },
-    { id: "prikbord", icoon: "📌", label: ui("ui.ouder.parenthome.prikbord"), to: "/prikbord",
-      extra: prikbordNieuw > 0 ? <span className="tile-bolletje" aria-label={`${prikbordNieuw} nieuw`}>{prikbordNieuw}</span> : null },
-    { id: "community", icoon: "💬", label: ui("ui.ouder.parenthome.community"), to: "/community",
-      extra: aantalNieuw > 0 ? <span className="tile-bolletje" aria-label={`${aantalNieuw} nieuw`}>{aantalNieuw}</span> : null },
-    { id: "bedrijven", icoon: "🤝", label: ui("ui.partners.tegel"), to: "/bedrijven" },
-    ...(aan("kaart") ? [{ id: "kaart", icoon: "🎡", label: ui("ui.ouder.parenthome.uitjes"), to: "/uitjes" }] : []),
-    { id: "kinderen", icoon: "➕", label: ui("ui.ouder.parenthome.kind_toevoegen"), to: "/kind-toevoegen" },
-    { id: "beheer", icoon: "⚙️", label: ui("ui.ouder.parenthome.beheer"), to: "/beheer" },
-  ];
-
-  // Instellingen die je anders diep in Beheer moet zoeken. Een ouder kan ze als tegel op het startscherm zetten.
-  const snelkoppelingen: Snelkoppeling[] = [
-    ...kids.flatMap((k): Snelkoppeling[] => [
-      { id: `snel:speeltijd:${k.id}`, groep: `${k.avatar} ${k.display_name}`, icoon: k.avatar, label: uiv("ui.ouder.parenthome.speeltijd_display_name", { display_name: k.display_name }),
-        keuze: ui("ui.ouder.parenthome.speeltijd_en_regels"), to: `/beheer?kind=${k.id}&tab=speeltijd` },
-      { id: `snel:leerstof:${k.id}`, groep: `${k.avatar} ${k.display_name}`, icoon: k.avatar, label: uiv("ui.ouder.parenthome.leerstof_display_name", { display_name: k.display_name }),
-        keuze: ui("ui.ouder.parenthome.leerstof_en_vakken"), to: `/beheer?kind=${k.id}&tab=leerstof` },
-      { id: `snel:kijk:${k.id}`, groep: `${k.avatar} ${k.display_name}`, icoon: k.avatar, label: uiv("ui.ouder.parenthome.bekijk_als_display_name", { display_name: k.display_name }),
-        keuze: ui("ui.ouder.parenthome.bekijk_als_kind"), onClick: () => { startPreview(k.id); nav("/kind"); } },
-    ]),
-    { id: "snel:filmpjes", groep: ui("ui.ouder.parenthome.gezin_en_instellingen"), icoon: "📺", label: ui("ui.ouder.parenthome.kanalen_goedkeuren"), to: "/beheer?tab=filmpjes" },
-    { id: "snel:tekeningen", groep: ui("ui.ouder.parenthome.gezin_en_instellingen"), icoon: "🖼️", label: ui("ui.ouder.parenthome.tekeningen_van_de_kinderen"), to: "/tekeningen" },
-    { id: "snel:gezin", groep: ui("ui.ouder.parenthome.gezin_en_instellingen"), icoon: "👨‍👩‍👧", label: ui("ui.ouder.parenthome.gezin_en_uitnodigen"), to: "/beheer?tab=gezin" },
-    { id: "snel:tablet", groep: ui("ui.ouder.parenthome.gezin_en_instellingen"), icoon: "📱", label: ui("ui.ouder.parenthome.tablet_instellen"), to: "/beheer?tab=tablet" },
-    { id: "snel:coachlessen", groep: ui("ui.ouder.parenthome.gezin_en_instellingen"), icoon: "📅", label: ui("ui.ouder.parenthome.lessen_taalcoach"), to: "/taalcoaches/lessen" },
-    { id: "snel:plekfotos", groep: ui("ui.ouder.parenthome.gezin_en_instellingen"), icoon: "📷", label: ui("ui.ouder.parenthome.mijn_plekfoto_s"), to: "/plekfotos" },
-    { id: "snel:hulp", groep: ui("ui.ouder.parenthome.gezin_en_instellingen"), icoon: "💬", label: ui("ui.ouder.parenthome.hulp_en_contact"), to: "/beheer?tab=hulp" },
+  const bolletje = (n: number) => n > 0 ? <span className="tile-bolletje" aria-label={`${n}`}>{n}</span> : null;
+  const groepen: Groep[] = [
+    { id: "kinderen", icoon: "🧒", titel: ui("ui.ouder.parenthome.groep_kinderen"), uitleg: ui("ui.ouder.parenthome.groep_kinderen_uitleg"), tegels: [
+      { id: "klusjes", icoon: "🧹", label: ui("ui.ouder.parenthome.klusjes_en_zakgeld"), to: "/klusjes", extra: bolletje(klusjesWacht) },
+      { id: "speeltijd", icoon: "⏱️", label: ui("ui.ouder.parenthome.speeltijd_regels"), to: "/beheer?tab=speeltijd" },
+      { id: "kanalen", icoon: "📺", label: ui("ui.ouder.parenthome.kanalen_goedkeuren"), to: "/beheer?tab=filmpjes" },
+      { id: "teken", icoon: "📒", label: ui("ui.ouder.parenthome.tekenboek"), to: "/tekenboek" },
+      { id: "kinderen", icoon: "➕", label: ui("ui.ouder.parenthome.kind_toevoegen"), to: "/kind-toevoegen" },
+    ] },
+    { id: "leren", icoon: "🎒", titel: ui("ui.ouder.parenthome.groep_leren"), uitleg: ui("ui.ouder.parenthome.groep_leren_uitleg"), tegels: [
+      ...(aan("learn") ? [{ id: "leren", icoon: "📚", label: ui("ui.ouder.parenthome.leren"), onClick: self("/kind/leren"), offline: true }] : []),
+      ...(aan("games") ? [{ id: "spel", icoon: "🎮", label: ui("ui.ouder.parenthome.spelletjes"), onClick: self("/kind/spelletjes"), offline: true }] : []),
+      ...(aan("videos") ? [{ id: "film", icoon: "📺", label: ui("ui.ouder.parenthome.filmpjes"), onClick: self("/kind/filmpjes") }] : []),
+      ...(aan("stickers") ? [{ id: "sticker", icoon: "⭐", label: ui("ui.ouder.parenthome.stickerboek"), onClick: self("/kind/stickers") }] : []),
+      { id: "voorlezen", icoon: "🎙️", label: ui("ui.ouder.parenthome.voorlezen"), to: "/voorlezen" },
+    ] },
+    { id: "familie", icoon: "👵", titel: ui("ui.ouder.parenthome.groep_familie"), uitleg: ui("ui.ouder.parenthome.groep_familie_uitleg"), tegels: [
+      { id: "opaoma", icoon: "👵", label: ui("ui.ouder.parenthome.opa_en_oma"), to: "/opa-oma" },
+      { id: "samen", icoon: "🌍", label: ui("ui.ouder.parenthome.samen_spelen"), to: "/samenspelen" },
+      { id: "gezin", icoon: "👨‍👩‍👧", label: ui("ui.ouder.parenthome.gezin_en_uitnodigen"), to: "/beheer?tab=gezin" },
+    ] },
+    { id: "verhuizen", icoon: "🧳", titel: ui("ui.ouder.parenthome.groep_verhuizen"), uitleg: ui("ui.ouder.parenthome.groep_verhuizen_uitleg"), tegels: [
+      { id: "gids", icoon: "🧳", label: ui("ui.ouder.parenthome.verhuisgids"), to: "/verhuisgids", offline: true, extra: <VerhuisgidsTegelTekst /> },
+      { id: "verhaal", icoon: "📖", label: ui("ui.ouder.parenthome.verhuisverhaal"), to: "/verhuisverhaal", offline: true },
+      { id: "community", icoon: "💬", label: ui("ui.ouder.parenthome.community"), to: "/community", extra: bolletje(aantalNieuw) },
+      { id: "bedrijven", icoon: "🤝", label: ui("ui.partners.tegel"), to: "/bedrijven" },
+    ] },
+    { id: "eropuit", icoon: "🎡", titel: ui("ui.ouder.parenthome.groep_eropuit"), uitleg: ui("ui.ouder.parenthome.groep_eropuit_uitleg"), tegels: [
+      ...(aan("kaart") ? [{ id: "kaart", icoon: "🎡", label: ui("ui.ouder.parenthome.uitjes"), to: "/uitjes" }] : []),
+      { id: "prikbord", icoon: "📌", label: ui("ui.ouder.parenthome.prikbord"), to: "/prikbord", extra: bolletje(prikbordNieuw) },
+    ] },
+    { id: "voorjou", icoon: "🙋", titel: ui("ui.ouder.parenthome.groep_voorjou"), uitleg: ui("ui.ouder.parenthome.groep_voorjou_uitleg"), tegels: [
+      { id: "zinnen", icoon: "🔊", label: ui("ui.ouder.parenthome.zinnen_voor_jou"), to: "/zinnen", offline: true },
+      { id: "coach", icoon: "🗣️", label: ui("ui.ouder.parenthome.taalcoaches"), to: "/taalcoaches", extra: <TaalcoachesTegelTekst /> },
+    ] },
+    { id: "instellingen", icoon: "⚙️", titel: ui("ui.ouder.parenthome.gezin_en_instellingen"), uitleg: ui("ui.ouder.parenthome.groep_instellingen_uitleg"), tegels: [
+      { id: "beheer", icoon: "⚙️", label: ui("ui.ouder.parenthome.beheer"), to: "/beheer" },
+      { id: "tablet", icoon: "📱", label: ui("ui.ouder.parenthome.tablet_instellen"), to: "/beheer?tab=tablet" },
+      { id: "hulp", icoon: "💬", label: ui("ui.ouder.parenthome.hulp_en_contact"), to: "/beheer?tab=hulp" },
+    ] },
   ];
 
   return (
     <>
       <TopBar />
       <div className="wrap">
-        <GemeldeFotosMelding />
-        <KlusjesMelding />
-        <NieuweTekeningenMelding />
-        <SamenVerzoekMelding />
-        <VerhaalMelding />
-        <PushUitnodiging />
-        {nieuweAntwoorden.length > 0 && <Link to={`/community?onderwerp=${nieuweAntwoorden[0].onderwerp}${nieuweAntwoorden[0].land ? `&land=${nieuweAntwoorden[0].land}` : ""}`} className="card cm-melding">
-          <strong>{uiv("ui.ouder.parenthome.a_op_b", { a: aantalNieuw === 1 ? ui("ui.ouder.parenthome.er_is_een_antwoord") : uiv("ui.ouder.parenthome.er_zijn_aantalnieuw_antwoorden", { aantalNieuw }), b: nieuweAntwoorden.length === 1 ? ui("ui.ouder.parenthome.een_vraag_die_je_volgt") : uiv("ui.ouder.parenthome.n_vragen_die_je_volgt", { n: nieuweAntwoorden.length }) })}</strong>
-          <p style={{ margin: ".25rem 0 0" }}>{uiv("ui.ouder.parenthome.a_bekijk_het_in_de", { a: nieuweAntwoorden[0].vraag.length > 90 ? nieuweAntwoorden[0].vraag.slice(0, 90) + "…" : nieuweAntwoorden[0].vraag })}</p>
-        </Link>}
-        {hulpNieuw.length > 0 && (() => {
-          const h = hulpNieuw[0], l = landVan(h.land);
-          return l ? <Link to={`/community?land=${h.land}&onderwerp=alle&open=1`} className="card cm-melding">
-            <strong>{uiv("ui.ouder.parenthome.a_over_vlag_naam", { a: h.nieuw === 1 ? ui("ui.ouder.parenthome.een_nieuwe_vraag") : uiv("ui.ouder.parenthome.n_nieuwe_vragen", { n: h.nieuw }), vlag: l.vlag, naam: l.naam })}</strong>
-            <p style={{ margin: ".25rem 0 0" }}>{uiv("ui.ouder.parenthome.jij_kent_naam_kun_jij", { naam: l.naam })}</p>
-          </Link> : null;
-        })()}
-        {prikbordNieuw > 0 && <Link to="/prikbord" className="card cm-melding">
-          <strong>{uiv("ui.ouder.parenthome.a_op_het_prikbord", { a: prikbordNieuw === 1 ? ui("ui.ouder.parenthome.er_is_een_nieuwe_reactie") : uiv("ui.ouder.parenthome.er_zijn_prikbordnieuw_nieuwe_reacties", { prikbordNieuw }) })}</strong>
-          <p style={{ margin: ".25rem 0 0" }}>{ui("ui.ouder.parenthome.bekijk_het_op_het_prikbord")}</p>
-        </Link>}
         <h1>{ui("ui.ouder.parenthome.hoi")}{" "}{member?.display_name}!</h1>
         <FamilieGroet tekst={ui(`ui.ouder.parenthome.familie_groet_${(Math.floor(Date.now() / 86_400_000) % 3) + 1}`)} />
-        {kids.length > 0 && <>
-          <h2>{ui("ui.ouder.parenthome.kinderen_vandaag")}</h2>
-          <div className="grid" style={{ marginBottom: "1rem" }}>
+        <OuderGroepen groepen={groepen} vandaag={<>
+          {/* Alles wat op een ouder wacht in één blok. Het kopje staat er alleen als er iets in staat (zie .wacht-op-jou). */}
+          <div className="wacht-op-jou" data-kop={ui("ui.ouder.parenthome.wacht_op_jou")}>
+            <GemeldeFotosMelding />
+            <KlusjesMelding />
+            <NieuweTekeningenMelding />
+            <SamenVerzoekMelding />
+            <VerhaalMelding />
+            <PushUitnodiging />
+            {nieuweAntwoorden.length > 0 && <Link to={`/community?onderwerp=${nieuweAntwoorden[0].onderwerp}${nieuweAntwoorden[0].land ? `&land=${nieuweAntwoorden[0].land}` : ""}`} className="card cm-melding">
+              <strong>{uiv("ui.ouder.parenthome.a_op_b", { a: aantalNieuw === 1 ? ui("ui.ouder.parenthome.er_is_een_antwoord") : uiv("ui.ouder.parenthome.er_zijn_aantalnieuw_antwoorden", { aantalNieuw }), b: nieuweAntwoorden.length === 1 ? ui("ui.ouder.parenthome.een_vraag_die_je_volgt") : uiv("ui.ouder.parenthome.n_vragen_die_je_volgt", { n: nieuweAntwoorden.length }) })}</strong>
+              <p style={{ margin: ".25rem 0 0" }}>{uiv("ui.ouder.parenthome.a_bekijk_het_in_de", { a: nieuweAntwoorden[0].vraag.length > 90 ? nieuweAntwoorden[0].vraag.slice(0, 90) + "…" : nieuweAntwoorden[0].vraag })}</p>
+            </Link>}
+            {hulpNieuw.length > 0 && (() => {
+              const h = hulpNieuw[0], l = landVan(h.land);
+              return l ? <Link to={`/community?land=${h.land}&onderwerp=alle&open=1`} className="card cm-melding">
+                <strong>{uiv("ui.ouder.parenthome.a_over_vlag_naam", { a: h.nieuw === 1 ? ui("ui.ouder.parenthome.een_nieuwe_vraag") : uiv("ui.ouder.parenthome.n_nieuwe_vragen", { n: h.nieuw }), vlag: l.vlag, naam: l.naam })}</strong>
+                <p style={{ margin: ".25rem 0 0" }}>{uiv("ui.ouder.parenthome.jij_kent_naam_kun_jij", { naam: l.naam })}</p>
+              </Link> : null;
+            })()}
+            {prikbordNieuw > 0 && <Link to="/prikbord" className="card cm-melding">
+              <strong>{uiv("ui.ouder.parenthome.a_op_het_prikbord", { a: prikbordNieuw === 1 ? ui("ui.ouder.parenthome.er_is_een_nieuwe_reactie") : uiv("ui.ouder.parenthome.er_zijn_prikbordnieuw_nieuwe_reacties", { prikbordNieuw }) })}</strong>
+              <p style={{ margin: ".25rem 0 0" }}>{ui("ui.ouder.parenthome.bekijk_het_op_het_prikbord")}</p>
+            </Link>}
+          </div>
+          {kids.length > 0 && <h2><span aria-hidden="true">☀️</span> {ui("ui.ouder.parenthome.kinderen_vandaag")}</h2>}
+          <div className="kind-vandaag-lijst">
             {kids.map((k) => {
               const st = status[k.id];
+              const deel = st && st.total_minutes ? Math.min(100, Math.round((st.used_seconds / 60 / st.total_minutes) * 100)) : 0;
               return (
-                <div key={k.id} className="card" style={{ margin: 0 }}>
-                  <Link to={`/beheer?kind=${k.id}`} style={{ textDecoration: "none", color: "inherit" }}>
-                    <div className="big-emoji">{k.avatar}</div>
-                    <h3>{k.display_name}</h3>
-                    {st ? <p className="muted">{uiv("ui.ouder.parenthome.speeltijd_a_van_total_minutes", { a: Math.round(st.used_seconds / 60), total_minutes: st.total_minutes })}<br />{uiv("ui.ouder.parenthome.verdiend_met_leren_earned_minutes", { earned_minutes: st.earned_minutes })}</p> : <p className="muted">…</p>}
+                <div key={k.id} className="card kind-vandaag">
+                  <Link to={`/beheer?kind=${k.id}`} className="kind-vandaag-info">
+                    <span className="kind-vandaag-avatar" aria-hidden="true">{k.avatar}</span>
+                    <span>
+                      <strong>{k.display_name}</strong>
+                      {st ? <span className="muted">{uiv("ui.ouder.parenthome.speeltijd_a_van_total_minutes", { a: Math.round(st.used_seconds / 60), total_minutes: st.total_minutes })} · {uiv("ui.ouder.parenthome.verdiend_met_leren_earned_minutes", { earned_minutes: st.earned_minutes })}</span> : <span className="muted">…</span>}
+                      <span className="kind-vandaag-balk"><span style={{ width: `${deel}%` }} /></span>
+                    </span>
                   </Link>
-                  <button className="secondary" style={{ marginTop: ".25rem", marginRight: ".4rem" }} disabled={!online}
-                    title={online ? undefined : ui("ui.ouder.parenthome.werkt_alleen_met_internet")}
-                    onClick={() => extra(k.id)}>{ui("ui.ouder.childsettings.10_min_extra")}</button>
-                  <button className="secondary" style={{ marginTop: ".25rem" }} disabled={!online}
-                    title={online ? undefined : ui("ui.ouder.parenthome.werkt_alleen_met_internet")}
-                    onClick={() => { startPreview(k.id); nav("/kind"); }}>{ui("ui.ouder.parenthome.bekijk_als_kind")}{!online && <span className="online-label">{ui("ui.ouder.parenthome.alleen_online")}</span>}</button>
+                  <div className="kind-vandaag-knoppen">
+                    <button className="secondary" disabled={!online} title={online ? undefined : ui("ui.ouder.parenthome.werkt_alleen_met_internet")}
+                      onClick={() => extra(k.id)}>{ui("ui.ouder.childsettings.10_min_extra")}</button>
+                    <button className="secondary" disabled={!online} title={online ? undefined : ui("ui.ouder.parenthome.werkt_alleen_met_internet")}
+                      onClick={() => { startPreview(k.id); nav("/kind"); }}>{ui("ui.ouder.parenthome.bekijk_als_kind")}</button>
+                  </div>
                 </div>
               );
             })}
           </div>
-        </>}
-        <Startscherm tegels={tegels} snelkoppelingen={snelkoppelingen} />
+        </>} />
 
 
         {device && <p className="muted">{ui("ui.ouder.parenthome.dit_apparaat_is_ingesteld_voor")}{" "}<Link to="/kinderen">{ui("ui.ouder.parenthome.naar_het_kinderscherm")}</Link></p>}
