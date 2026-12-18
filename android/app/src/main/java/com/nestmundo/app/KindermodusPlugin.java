@@ -5,6 +5,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -15,6 +17,24 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 /** De brug tussen de webapp en de kindermodus op Android. */
 @CapacitorPlugin(name = "Kindermodus")
 public class KindermodusPlugin extends Plugin {
+
+    private static final int VRAAG_GEBRUIKSTOEGANG = 4712;
+    private static final int VRAAG_OVER_ANDERE_APPS = 4713;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private Runnable wachter;
+    private boolean voorop = true;
+
+    @Override
+    protected void handleOnResume() {
+        super.handleOnResume();
+        voorop = true;
+    }
+
+    @Override
+    protected void handleOnPause() {
+        super.handleOnPause();
+        voorop = false;
+    }
 
     @Override
     public void load() {
@@ -66,14 +86,16 @@ public class KindermodusPlugin extends Plugin {
     @PluginMethod
     public void vraagGebruikstoegang(PluginCall call) {
         openInstelling(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.parse("package:" + getContext().getPackageName())),
-                       new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS));
+                       new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS), VRAAG_GEBRUIKSTOEGANG);
+        wachtEnKomTerug(VRAAG_GEBRUIKSTOEGANG);
         call.resolve();
     }
 
     @PluginMethod
     public void vraagOverAndereApps(PluginCall call) {
         openInstelling(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getContext().getPackageName())),
-                       new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION));
+                       new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION), VRAAG_OVER_ANDERE_APPS);
+        wachtEnKomTerug(VRAAG_OVER_ANDERE_APPS);
         call.resolve();
     }
 
@@ -97,11 +119,50 @@ public class KindermodusPlugin extends Plugin {
         call.resolve();
     }
 
-    private void openInstelling(Intent precies, Intent algemeen) {
+    private void openInstelling(Intent precies, Intent algemeen, int code) {
+        // Met startActivityForResult kunnen we het instellingenscherm zelf weer sluiten (zie wachtEnKomTerug).
         try {
-            getActivity().startActivity(precies);
+            getActivity().startActivityForResult(precies, code);
         } catch (Exception e) {
-            try { getActivity().startActivity(algemeen); } catch (Exception ignored) { }
+            try { getActivity().startActivityForResult(algemeen, code); } catch (Exception ignored) { }
         }
+    }
+
+    /**
+     * Zodra de ouder de toestemming aanzet, sluiten we het instellingenscherm en staat Nestmundo weer voorop.
+     * Zo hoeft de ouder niet zelf terug te gaan. We kijken hooguit drie minuten.
+     */
+    private void wachtEnKomTerug(final int code) {
+        if (wachter != null) handler.removeCallbacks(wachter);
+        final long tot = System.currentTimeMillis() + 180_000;
+        wachter = new Runnable() {
+            @Override
+            public void run() {
+                Context c = getContext();
+                boolean klaar = code == VRAAG_GEBRUIKSTOEGANG ? Kindermodus.heeftGebruikstoegang(c) : Kindermodus.magOverAndereApps(c);
+                if (voorop && !klaar) { wachter = null; return; } // de ouder is zelf al terug
+                if (!klaar) {
+                    if (System.currentTimeMillis() < tot) handler.postDelayed(this, 500);
+                    else wachter = null;
+                    return;
+                }
+                wachter = null;
+                try { getActivity().finishActivity(code); } catch (Exception ignored) { }
+                // Lukt sluiten niet (sommige merken), haal Nestmundo dan zelf naar voren.
+                handler.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (voorop) return;
+                        try {
+                            Context c = getContext();
+                            c.startActivity(new Intent(c, MainActivity.class)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+                        } catch (Exception ignored) { }
+                    }
+                }, 600);
+            }
+        };
+        // Even wachten: eerst moet het instellingenscherm open zijn (dan staat Nestmundo niet meer voorop).
+        handler.postDelayed(wachter, 1200);
     }
 }

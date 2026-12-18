@@ -1,6 +1,9 @@
 // Toegestane websites die deze functies mogen aanroepen.
 const ALLOWED = (Deno.env.get("ALLOWED_ORIGINS") ??
-  "https://app.nestmundo.com,https://admin.nestmundo.com,http://localhost:5173").split(",");
+  "https://app.nestmundo.com,https://admin.nestmundo.com,http://localhost:5173").split(",")
+  // De Nestmundo-app op Android (en later iOS) draait de webapp vanaf deze adressen. Altijd toestaan,
+  // ook als ALLOWED_ORIGINS is ingesteld: anders blokkeert de app elke aanroep (bijv. kind inloggen).
+  .concat(["https://localhost", "capacitor://localhost"]);
 
 export function corsHeaders(req: Request): Record<string, string> {
   const origin = req.headers.get("origin") ?? "";

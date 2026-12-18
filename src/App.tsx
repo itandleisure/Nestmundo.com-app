@@ -60,6 +60,9 @@ import GastOpaOma from "./pages/OpaOma";
 import OpaOmaOuder from "./pages/ouder/OpaOmaOuder";
 import KindBellen from "./pages/kind/bellen/Bellen";
 
+import { TabletOuderWacht } from "./components/OuderOpTablet";
+import { getDevice } from "./lib/device";
+
 function Loading() {
   return <div className="wrap"><p className="muted">Even laden…</p></div>;
 }
@@ -69,7 +72,9 @@ function Home() {
   const { loading, session, member, family, coach } = useSession();
   const loc = useLocation();
   if (loading) return <Loading />;
-  if (!session) return <Navigate to="/inloggen" replace state={{ from: loc.pathname }} />;
+  // Klaargezette kindertablet: zonder inlog naar het kinderscherm, niet naar e-mail en wachtwoord.
+  // (Ook als Android Nestmundo herstart, bijvoorbeeld nadat het startscherm is gekozen.)
+  if (!session) return <Navigate to={getDevice() ? "/kinderen" : "/inloggen"} replace state={{ from: loc.pathname }} />;
   if (!member && coach) return <Navigate to="/coach" replace />;
   if (!member) return <Navigate to="/welkom" replace />;
   if (member.role === "child") return <Navigate to="/kind" replace />;
@@ -134,6 +139,7 @@ export default function App() {
   return (
     <>
     <RefKoppelen />
+    <TabletOuderWacht />
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/inloggen" element={<Login />} />

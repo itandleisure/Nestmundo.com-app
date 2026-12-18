@@ -8432,6 +8432,14 @@
     "spel.heuvelcrosser.knop-rem": "Bremsen · nach hinten",
     "spel.heuvelcrosser.knop-gas": "Treten · nach vorn",
     "spel.heuvelcrosser.knop-rem-klein": "Bremse",
-    "spel.heuvelcrosser.knop-gas-klein": "Fahren"
+    "spel.heuvelcrosser.knop-gas-klein": "Fahren",
+    "ui.comp.kindermodus.een_knop_uitleg": "Tippe auf den Knopf. Android bittet dich, ein paar Dinge selbst einzuschalten; Nestmundo öffnet jedes Mal den richtigen Bildschirm und kommt danach von selbst zurück. Wenn alles fertig ist, ist der Kindermodus an.",
+    "ui.comp.kindermodus.alles_instellen": "Alles einrichten",
+    "ui.comp.ouderoptablet.kop": "Als Elternteil anmelden",
+    "ui.comp.ouderoptablet.wie_ben_jij": "Tippe auf deinen Namen und gib danach die Eltern-PIN ein.",
+    "ui.comp.ouderoptablet.inloggen_lukt_niet": "Anmelden klappt gerade nicht. Prüfe, ob das Tablet Internet hat, und versuche es noch einmal.",
+    "ui.comp.ouderoptablet.vanzelf_uitloggen": "Auf diesem Kindertablet wirst du nach {n} Minuten ohne Aktivität automatisch abgemeldet.",
+    "ui.comp.ouderoptablet.andere_ouder": "Anderer Elternteil",
+    "ui.comp.ouderoptablet.met_wachtwoord": "Mit E-Mail und Passwort anmelden"
   }
 }
