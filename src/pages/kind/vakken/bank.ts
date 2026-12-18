@@ -45,16 +45,21 @@ export function vanBank(b: BankVraag): VakVraag {
 
 // Kies n vragen rond het niveau: vooral van dit niveau en het niveau eronder, soms makkelijker.
 // Vragen van de laatste rondes (op dit toestel onthouden) komen pas later terug.
+// Er is altijd een keuze uit minstens 3 rondes aan vragen, zodat twee lessen na elkaar nooit hetzelfde zijn.
+export const MIN_KEUZE_PER_RONDE = 3;
 export function kiesUitBank(bank: BankVraag[], niveau: number, n: number, onthoudKey: string): BankVraag[] {
   let recent: string[] = [];
   try { recent = JSON.parse(localStorage.getItem(onthoudKey) || "[]"); } catch { /* niets */ }
   const pool = bank.filter((q) => q[0] <= niveau);
   // Te weinig vragen op dit niveau? Vul aan met de makkelijkste vragen van het niveau erboven.
   const hoger = bank.filter((q) => q[0] > niveau).sort((a, b) => a[0] - b[0]);
-  while (pool.length < n && hoger.length) pool.push(hoger.shift()!);
-  const gewicht = (q: BankVraag) => (q[0] >= niveau - 1 ? 3 : 1) * (recent.includes(q[1]) ? 0.15 : 1);
+  while (pool.length < n * MIN_KEUZE_PER_RONDE && hoger.length) pool.push(hoger.shift()!);
+  // De vragen van de vorige ronde(s) slaan we over, zolang er genoeg andere over blijven.
+  const overslaan = new Set(recent.slice(0, Math.max(0, pool.length - 2 * n)));
+  const gewicht = (q: BankVraag) =>
+    (q[0] === niveau || q[0] === niveau - 1 ? 3 : 1) * (recent.includes(q[1]) ? 0.25 : 1);
   const gekozen: BankVraag[] = [];
-  const rest = [...pool];
+  const rest = pool.filter((q) => !overslaan.has(q[1]));
   while (gekozen.length < n && rest.length) {
     const tot = rest.reduce((s, q) => s + gewicht(q), 0);
     let r = Math.random() * tot, i = 0;
