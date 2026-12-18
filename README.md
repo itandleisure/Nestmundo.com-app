@@ -99,6 +99,12 @@ voor spelletjes en filmpjes.
   Nesto vliegt mee en vangt je op als je valt, Lina wacht bij de finish of speelt mee. Lopen met een joystick onder de duim, een
   grote springknop, rechts slepen om rond te kijken. 3D met three.js (in de app meegebouwd, dus offline), geen chat, geen andere
   spelers, geen reclame. Per avontuur een eigen niveau (`spel-wolkenwereld-baan`, `-munten`, `-tegels`, 1-5 binnen de leeftijdsgroep).
+  **Zelf bouwen**: op een grasveld in de wolken tik je blokken (8 kleuren), springkussens, lava, vlaggetjes, de ster, munten,
+  bomen en je beginplek neer (op het gras, bovenop of naast een blok); gum, ongedaan maken, draaien, zoomen. Kleuters krijgen
+  een eenvoudige versie (4 kleuren, boom, munt, ster, gum, grote knoppen, alles voorgelezen). Je speelt je eigen wereld in 3D.
+  Bewaren gebeurt op het toestel en (met internet) in `wolkenwereld_banen`; delen kan alleen binnen het eigen gezin
+  (beveiligingsregels: alleen je eigen werelden en wat een gezinslid gedeeld heeft). Eigen stijl: afgeronde blokken,
+  zwevende eilanden met rotsen, gras met bloemetjes, echte schaduwen, en een eigen muziekje (met code gespeeld, aan/uit).
 - **Spellen uit de kast** (elk een eigen tegel onder Spelletjes; vroeger samen achter de tegel Spellenkast): bekende soorten spellen met een eigen naam en eigen ontwerp, elk in 4 leeftijdsgroepen
   met niveau 1-5 (`src/pages/kind/games/kast/`): Drie op een tak, Vier in het nest (tegen de vogels van Nesto), Vogelzang (kleurenreeks
   nazingen), Kiekeboe-mollen, Schuifplaatje, Lantaarntjes, Kronkelworm, Nestjes stapelen, Schelpenstrand en Raad het woord (NL/ES/EN).

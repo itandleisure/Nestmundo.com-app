@@ -20,14 +20,14 @@ export interface Wereld {
   terugTijd: number;     // wiebeltegels: na zoveel seconden komt een tegel terug (0 = nooit)
   bodem: number;         // wie hieronder valt, valt eruit
 }
-export type Modus = "baan" | "munten" | "tegels";
+export type Modus = "baan" | "munten" | "tegels" | "eigen"; // eigen = een zelfgebouwde wereld (zie eigen.ts)
 
 const PASTEL = [0x3d8fd1, 0xefc56b, 0xeba07a, 0x8e5bd6, 0x3aa66a, 0xc8643b];
 const r = (a: number, b: number) => a + Math.random() * (b - a);
 const kies = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 
 // Een boom: alleen de stam is een blok (daar bots je tegen), de kruin wordt erbovenop getekend.
-const boom = (x: number, z: number, y = 0): Blok => ({ x, y: y + 0.6, z, sx: 0.25, sy: 0.6, sz: 0.25, soort: "boom" });
+export const boom = (x: number, z: number, y = 0): Blok => ({ x, y: y + 0.6, z, sx: 0.25, sy: 0.6, sz: 0.25, soort: "boom" });
 
 // Hoe ver en hoog een kind kan springen: zie motor.ts (SPRONG en LOOP). Alles hieronder blijft daar ruim binnen.
 export function maakWereld(modus: Modus, g: number, lvl: number): Wereld {

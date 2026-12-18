@@ -30,7 +30,7 @@ export function bewaarPop(id: string | undefined, p: Pop) {
   try { localStorage.setItem(SLEUTEL(id), JSON.stringify(p)); } catch { /* vol: dan alleen deze keer */ }
 }
 
-const mat = (kleur: number) => new THREE.MeshLambertMaterial({ color: kleur });
+const mat = (kleur: number) => new THREE.MeshStandardMaterial({ color: kleur, roughness: 0.6, metalness: 0 });
 const bol = (r: number, kleur: number, seg = 18) => new THREE.Mesh(new THREE.SphereGeometry(r, seg, Math.round(seg * 0.7)), mat(kleur));
 const capsule = (r: number, l: number, kleur: number) => new THREE.Mesh(new THREE.CapsuleGeometry(r, l, 6, 14), mat(kleur));
 
@@ -120,7 +120,7 @@ function hoed(hoofd: THREE.Group, stijl: HoedStijl, kleur: number) {
     klep.position.set(0, 0.22, 0.3); klep.scale.z = 1.3; hoofd.add(klep);
   }
   if (stijl === "kroon") {
-    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.16, 18, 1, true), new THREE.MeshLambertMaterial({ color: 0xefc56b, side: THREE.DoubleSide }));
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.16, 18, 1, true), new THREE.MeshStandardMaterial({ color: 0xefc56b, side: THREE.DoubleSide, roughness: 0.4, metalness: 0.3 }));
     ring.position.y = 0.42; hoofd.add(ring);
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2;

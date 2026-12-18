@@ -2,14 +2,18 @@ import { useEffect, useRef, useState } from "react";
 import type { AgeLevel } from "../../../../lib/ageLevel";
 import { useGameLevel, type RoundResult } from "../../../../lib/gameLevel";
 import { MAX_LEVEL } from "../../../../lib/ageBands";
-import { tekst } from "../../../../lib/taalpakket";
+import { huidigeLeesTaal, tekst } from "../../../../lib/taalpakket";
 import { spreek } from "../../../../lib/stem";
 import { NiveauSterren, SpelKlaar, SpelKop, SpelUitleg } from "../../../../huisstijl/Spel";
 import Nesto from "../../../../huisstijl/Nesto";
 import { geluid } from "../actie/basis";
 import { maakWereld, type Modus } from "./banen";
+import { wereldUitBouw, type Bouwsel, type EigenWereld } from "./eigen";
+import { BouwLijst, BouwScherm } from "./Bouwen";
 import { Motor, Voorbeeld, type Melding, type Stand, type Uitkomst } from "./motor";
 import { HAAR_STIJLEN, HAARKLEUR, HOED_STIJLEN, HUID, KLEDING, bewaarPop, laadPop, type Pop } from "./figuren3d";
+import { startMuziek, stopMuziek } from "./muziek";
+import { MuziekKnop } from "./MuziekKnop";
 import "./wolkenwereld.css";
 
 // Wolkenwereld: een eigen Nestmundo-avonturenwereld in 3D (zelfde soort spel als de bekende bouw- en
@@ -19,15 +23,21 @@ import "./wolkenwereld.css";
 // geen reclame en alles werkt zonder internet. Het poppetje wordt alleen op dit toestel bewaard.
 
 const GROEP: Record<AgeLevel, number> = { "3-5": 0, "6-7": 1, "8-9": 2, "10-12": 3 };
-const MODI: { id: Modus; icoon: string }[] = [{ id: "baan", icoon: "🚩" }, { id: "munten", icoon: "🪙" }, { id: "tegels", icoon: "🟦" }];
+type Avontuur = Exclude<Modus, "eigen">;
+const MODI: { id: Avontuur; icoon: string }[] = [{ id: "baan", icoon: "🚩" }, { id: "munten", icoon: "🪙" }, { id: "tegels", icoon: "🟦" }];
 
-export default function Wolkenwereld({ memberId, band, lang = "nl", onSluit }: { memberId?: string; band: AgeLevel; lang?: string; onSluit: () => void }) {
+export default function Wolkenwereld({ memberId, familyId, band, onSluit }: { memberId?: string; familyId?: string; band: AgeLevel; lang?: string; onSluit: () => void }) {
+  // Alles in de taal van de schermen (dezelfde als de knoppen en het feestje eromheen), zodat er nooit twee talen
+  // door elkaar staan, bijvoorbeeld als de app in het Spaans staat en het kind als taal Nederlands heeft.
+  const lang = huidigeLeesTaal();
   const t = (k: string, w?: Record<string, string | number>) =>
     tekst(lang, `spel.wolkenwereld.${k}`).replace(/\{(\w+)\}/g, (m, x: string) => (w && x in w ? String(w[x]) : m));
   const g = GROEP[band];
   const leest = g <= 1; // kleuters en beginnende lezers: Nesto leest alles voor
-  const [scherm, setScherm] = useState<"menu" | "aankleden" | "spel">("menu");
-  const [modus, setModus] = useState<Modus>("baan");
+  const [scherm, setScherm] = useState<"menu" | "aankleden" | "spel" | "bouwlijst" | "bouwen" | "eigen">("menu");
+  const [modus, setModus] = useState<Avontuur>("baan");
+  const [bewerk, setBewerk] = useState<EigenWereld | null>(null);               // de wereld op de bouwplaats (null = nieuw)
+  const [eigen, setEigen] = useState<{ w: EigenWereld; vanMij: boolean } | null>(null); // de wereld die je speelt
   const [pop, setPop] = useState<Pop>(() => laadPop(memberId));
   const niveaus = {
     baan: useGameLevel(memberId, "spel-wolkenwereld-baan"),
@@ -37,9 +47,25 @@ export default function Wolkenwereld({ memberId, band, lang = "nl", onSluit }: {
   const zeg = (s: string, wie: "nesto" | "lina" = "nesto") => { if (leest) void spreek(s, lang, { karakter: wie }); };
 
   useEffect(() => { if (scherm === "menu") zeg(t("hoi")); }, [scherm]); // eslint-disable-line react-hooks/exhaustive-deps
+  // het eigen muziekje van Wolkenwereld (aan/uit met de knop rechtsboven)
+  useEffect(() => { startMuziek(); return () => stopMuziek(); }, []);
 
   if (scherm === "aankleden") {
     return <Aankleden t={t} pop={pop} onKlaar={(p) => { setPop(p); bewaarPop(memberId, p); setScherm("menu"); }} />;
+  }
+  if (scherm === "bouwlijst") {
+    return <BouwLijst t={t} g={g} memberId={memberId} familyId={familyId} zeg={(s) => zeg(s)} onTerug={() => setScherm("menu")}
+      onNieuw={() => { setBewerk(null); setScherm("bouwen"); }} onBouw={(w) => { setBewerk(w); setScherm("bouwen"); }}
+      onSpeel={(w, vanMij) => { setEigen({ w, vanMij }); setScherm("eigen"); }} />;
+  }
+  if (scherm === "bouwen") {
+    return <BouwScherm t={t} g={g} pop={pop} wereld={bewerk} memberId={memberId} familyId={familyId} zeg={(s) => zeg(s)}
+      onTerug={() => setScherm("bouwlijst")} onSpeel={(w) => { setBewerk(w); setEigen({ w, vanMij: true }); setScherm("eigen"); }} />;
+  }
+  if (scherm === "eigen" && eigen) {
+    return <Spel key={eigen.w.id} t={t} modus="eigen" g={g} lvl={1} pop={pop} leest={leest} zeg={zeg} lang={lang}
+      eigen={{ naam: eigen.w.naam, items: eigen.w.data }} onBouw={eigen.vanMij ? () => { setBewerk(eigen.w); setScherm("bouwen"); } : undefined}
+      onUitslag={() => {}} onMenu={() => setScherm("bouwlijst")} onSluit={onSluit} />;
   }
   if (scherm === "spel") {
     const [lvl, save] = niveaus[modus];
@@ -48,7 +74,7 @@ export default function Wolkenwereld({ memberId, band, lang = "nl", onSluit }: {
   }
   return (
     <div className="ww">
-      <SpelKop id="wolkenwereld" titel={t("titel")} />
+      <SpelKop id="wolkenwereld" titel={t("titel")} rechts={<MuziekKnop t={t} />} />
       <div className="ww-menu">
         <div className="ww-pop">
           <PopVoorbeeld pop={pop} />
@@ -65,6 +91,10 @@ export default function Wolkenwereld({ memberId, band, lang = "nl", onSluit }: {
               <NiveauSterren niveau={niveaus[m.id][0]} />
             </button>
           ))}
+          <button className="ww-avontuur ww-bouwen" onClick={() => setScherm("bouwlijst")}>
+            <span className="ww-icoon" aria-hidden="true">🧱</span>
+            <span className="ww-naam"><b>{t("modus.bouwen")}</b><small>{t("modus.bouwen.kort")}</small></span>
+          </button>
         </div>
       </div>
     </div>
@@ -133,8 +163,9 @@ function Aankleden({ t, pop: begin, onKlaar }: { t: (k: string) => string; pop: 
 
 const JOY = 56; // straal van de joystick in pixels
 
-function Spel({ t, modus, g, lvl: nieuwsteLvl, pop, leest, zeg, lang, onUitslag, onMenu, onSluit }: {
+function Spel({ t, modus, g, lvl: nieuwsteLvl, pop, leest, zeg, lang, eigen, onBouw, onUitslag, onMenu, onSluit }: {
   t: (k: string, w?: Record<string, string | number>) => string; modus: Modus; g: number; lvl: number; pop: Pop; leest: boolean; lang: string;
+  eigen?: { naam: string; items: Bouwsel[] }; onBouw?: () => void;
   zeg: (s: string, wie?: "nesto" | "lina") => void; onUitslag: (r: RoundResult) => void; onMenu: () => void; onSluit: () => void;
 }) {
   // Het niveau van deze ronde. Een nieuw niveau (na de uitslag) gaat pas in bij "Nog een keer".
@@ -145,7 +176,7 @@ function Spel({ t, modus, g, lvl: nieuwsteLvl, pop, leest, zeg, lang, onUitslag,
   const motor = useRef<Motor | null>(null);
   const [ronde, setRonde] = useState(0);
   const [stand, setStand] = useState<Stand | null>(null);
-  const [totaal, setTotaal] = useState({ munten: 0, vlaggen: 0, tijd: 0, levens: 0 });
+  const [totaal, setTotaal] = useState({ munten: 0, vlaggen: 0, tijd: 0, levens: 0, ster: false });
   const [ballon, setBallon] = useState<string | null>(null);
   const [einde, setEinde] = useState<{ u: Uitkomst; r: RoundResult } | null>(null);
   const [geen3d, setGeen3d] = useState(false);
@@ -160,8 +191,8 @@ function Spel({ t, modus, g, lvl: nieuwsteLvl, pop, leest, zeg, lang, onUitslag,
   };
 
   useEffect(() => {
-    const w = maakWereld(modus, g, lvl);
-    setTotaal({ munten: w.munten.length, vlaggen: w.vlaggen, tijd: w.tijd, levens: w.levens });
+    const w = eigen ? wereldUitBouw(eigen.items) : maakWereld(modus, g, lvl);
+    setTotaal({ munten: w.munten.length, vlaggen: w.vlaggen, tijd: w.tijd, levens: w.levens, ster: !!w.finish });
     setEinde(null); setHulp(true); begonnen.current = false;
     const melding = (m: Melding, n?: number) => {
       if (m === "vlag") { geluid.kassa(); toon(t("vlag", { n: n ?? 0 })); }
@@ -173,21 +204,22 @@ function Spel({ t, modus, g, lvl: nieuwsteLvl, pop, leest, zeg, lang, onUitslag,
       else if (m === "alle-munten" || m === "finish") geluid.feest();
     };
     const eindeCb = (u: Uitkomst) => {
-      const r = uitslagVan(modus, g, u, w.tijd, w.munten.length);
-      onUitslag(r);
+      // zelfgebouwde werelden tellen niet mee voor het niveau
+      const r: RoundResult = eigen ? "same" : uitslagVan(modus, g, u, w.tijd, w.munten.length);
+      if (!eigen) onUitslag(r);
       window.setTimeout(() => setEinde({ u, r }), u.gewonnen ? 900 : 400);
     };
     try {
       motor.current = new Motor(doek.current!, w, modus, g, pop, { melding, stand: setStand, einde: eindeCb });
       if (import.meta.env.DEV) (window as unknown as { __wolkenwereld: unknown }).__wolkenwereld = motor.current; // alleen voor testen
     } catch { setGeen3d(true); }
-    const welkom = window.setTimeout(() => toon(t(`start.${modus}`)), 700);
+    const welkom = window.setTimeout(() => toon(t(eigen ? `start.eigen.${w.finish ? "ster" : w.munten.length ? "munten" : "vrij"}` : `start.${modus}`)), 700);
     return () => { window.clearTimeout(welkom); motor.current?.stop(); motor.current = null; };
   }, [ronde, lvl]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!einde) return;
-    const titel = eindTitel(t, modus, einde.u, totaal.munten);
+    const titel = eindTitel(t, modus, einde.u, totaal.munten, totaal.ster);
     zeg(titel, einde.u.gewonnen ? "lina" : "nesto");
   }, [einde]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -256,11 +288,11 @@ function Spel({ t, modus, g, lvl: nieuwsteLvl, pop, leest, zeg, lang, onUitslag,
     if (motor.current) { motor.current.invoer.spring = true; geluid.hup(); }
   };
 
-  const titel = einde ? eindTitel(t, modus, einde.u, totaal.munten) : "";
+  const titel = einde ? eindTitel(t, modus, einde.u, totaal.munten, totaal.ster) : "";
   return (
     <div className="ww">
-      <SpelKop id="wolkenwereld" titel={t(`modus.${modus}`)} niveau={lvl}
-        links={<button className="ww-terug" onClick={onMenu} aria-label={t("ander-avontuur")}>◀</button>} />
+      <SpelKop id="wolkenwereld" titel={eigen ? eigen.naam : t(`modus.${modus}`)} niveau={eigen ? undefined : lvl}
+        links={<button className="ww-terug" onClick={onMenu} aria-label={t("ander-avontuur")}>◀</button>} rechts={<MuziekKnop t={t} />} />
       {!einde && <SpelUitleg voorlezen={() => zeg(uitleg)}>{uitleg}</SpelUitleg>}
       <div className="ww-veld">
         <canvas ref={doek} className="ww-doek" aria-label={t("titel")} />
@@ -270,9 +302,9 @@ function Spel({ t, modus, g, lvl: nieuwsteLvl, pop, leest, zeg, lang, onUitslag,
           {hulp && <div className="ww-hulp" aria-hidden="true"><span className="ww-hulp-ring" /><span className="ww-hulp-hand">👆</span></div>}
         </div>
         <div className="ww-hud">
-          {modus === "baan" && <span>🚩 {stand?.vlag ?? 0}/{totaal.vlaggen}</span>}
-          {modus === "munten" && <span>🪙 {stand?.munten ?? 0}/{totaal.munten}</span>}
-          {totaal.tijd > 0 && modus !== "baan" && <span>⏱ {Math.ceil(stand?.tijd ?? totaal.tijd)}</span>}
+          {(modus === "baan" || (modus === "eigen" && totaal.vlaggen > 0)) && <span>🚩 {stand?.vlag ?? 0}/{totaal.vlaggen}</span>}
+          {(modus === "munten" || (modus === "eigen" && totaal.munten > 0)) && <span>🪙 {stand?.munten ?? 0}/{totaal.munten}</span>}
+          {totaal.tijd > 0 && modus !== "baan" && modus !== "eigen" && <span>⏱ {Math.ceil(stand?.tijd ?? totaal.tijd)}</span>}
           {totaal.levens > 0 && (stand?.levens ?? totaal.levens) > 0 && <span>{"❤️".repeat(Math.max(0, stand?.levens ?? totaal.levens))}</span>}
         </div>
         {ballon && <div className="ww-zegt"><Nesto size={44} stemming="blij" /><span>{ballon}</span></div>}
@@ -282,14 +314,15 @@ function Spel({ t, modus, g, lvl: nieuwsteLvl, pop, leest, zeg, lang, onUitslag,
         </button>
         {einde && <div className="overlay">
           <SpelKlaar titel={titel} rustig={!einde.u.gewonnen} maatje="lina" geluid={einde.u.gewonnen}
-            sterren={{ aantal: Math.min(MAX_LEVEL, einde.r === "up" ? lvl + 1 : einde.r === "down" ? Math.max(1, lvl - 1) : lvl), van: MAX_LEVEL }}
+            sterren={eigen ? undefined : { aantal: Math.min(MAX_LEVEL, einde.r === "up" ? lvl + 1 : einde.r === "down" ? Math.max(1, lvl - 1) : lvl), van: MAX_LEVEL }}
             knoppen={<>
               <button className="opnieuw" onClick={() => { setLvl(nieuwsteLvl); setRonde((x) => x + 1); }}>{t("nog-een-keer")}</button>
-              <button className="secondary" onClick={onMenu}>{t("ander-avontuur")}</button>
+              {onBouw && <button className="secondary" onClick={onBouw}>{t("bouw.verder-bouwen")}</button>}
+              <button className="secondary" onClick={onMenu}>{t(eigen ? "bouw.naar-lijst" : "ander-avontuur")}</button>
               <button className="secondary" onClick={onSluit}>{t("sluiten")}</button>
             </>}>
-            {einde.r === "up" && lvl < MAX_LEVEL && <span>{t("moeilijker")}</span>}
-            {einde.r === "down" && lvl > 1 && <span>{t("makkelijker")}</span>}
+            {!eigen && einde.r === "up" && lvl < MAX_LEVEL && <span>{t("moeilijker")}</span>}
+            {!eigen && einde.r === "down" && lvl > 1 && <span>{t("makkelijker")}</span>}
           </SpelKlaar>
         </div>}
       </div>
@@ -313,7 +346,8 @@ function uitslagVan(modus: Modus, g: number, u: Uitkomst, tijd: number, munten: 
   return g === 0 && u.vallen >= 4 ? "down" : "same";
 }
 
-function eindTitel(t: (k: string, w?: Record<string, string | number>) => string, modus: Modus, u: Uitkomst, munten: number) {
+function eindTitel(t: (k: string, w?: Record<string, string | number>) => string, modus: Modus, u: Uitkomst, munten: number, ster = false) {
+  if (modus === "eigen") return ster ? t(u.vallen === 0 ? "klaar.eigen.foutloos" : "klaar.eigen") : t("klaar.munten");
   if (modus === "baan") return u.vallen === 0 ? t("klaar.baan.foutloos") : t(u.vallen === 1 ? "klaar.baan.een" : "klaar.baan", { n: u.vallen });
   if (modus === "munten") return u.gewonnen ? t("klaar.munten") : t("klaar.munten.tijd", { n: u.munten, m: munten });
   return u.gewonnen ? (u.vallen === 0 ? t("klaar.tegels.foutloos") : t(u.vallen === 1 ? "klaar.tegels.een" : "klaar.tegels", { n: u.vallen })) : t("klaar.tegels.eruit");

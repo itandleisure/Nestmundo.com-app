@@ -1,0 +1,2 @@
+-- Wolkenwereld: "Gehaald!" klonk vreemd; nu "Het is je gelukt!" (Nederlands). Deze teksten vervangen de oude.
+update public.taalpakketten set teksten = teksten || '{"spel.wolkenwereld.klaar.baan.foutloos": "Het is je gelukt, zonder één keer te vallen!", "spel.wolkenwereld.klaar.baan": "Het is je gelukt! Je viel {n} keer.", "spel.wolkenwereld.klaar.baan.een": "Het is je gelukt! Je viel maar één keer."}'::jsonb, versie = versie + 1 where taal = 'nl';
