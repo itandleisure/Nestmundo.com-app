@@ -234,3 +234,12 @@ export function juich() {
   rij = rij.then(() => (mijn === beurt ? speel(FEEST, mijn).then(() => undefined) : undefined));
   return spreek(JUICH[Math.floor(Math.random() * JUICH.length)], "nl", { wacht: true });
 }
+
+// Nieuwe sticker verdiend: een toverglitter-geluidje, daarna zegt Nesto wat er gebeurd is (voor kinderen die nog niet lezen).
+// Komt achter het feestgeluid en de juichzin aan, als die er ook zijn.
+const STICKER = "/geluid/sticker.mp3?v=1";
+export function stickerFeest(zinnen: string[], taal: string) {
+  const mijn = beurt;
+  rij = rij.then(() => (mijn === beurt ? speel(STICKER, mijn).then(() => undefined) : undefined));
+  for (const z of zinnen) void spreek(z, taal, { wacht: true });
+}

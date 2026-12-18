@@ -1,5 +1,7 @@
 import { STICKERS } from "../lib/pictures";
-import { ui, uiv } from "../lib/taalpakket";
+import { useEffect } from "react";
+import { huidigeLeesTaal, ui, uiv } from "../lib/taalpakket";
+import { stickerFeest } from "../lib/stem";
 
 // Uitslag van een leerronde: sterren, nieuwe stickers, vol stickerboek en verdiende speeltijd.
 export interface Reward {
@@ -18,6 +20,13 @@ export interface Reward {
 
 export default function StarReward({ r, correct }: { r: Reward; correct: number }) {
   const list = r.stickers?.length ? r.stickers : r.sticker ? [r.sticker] : [];
+  // Nieuwe sticker: geluidje en Nesto zegt het, één keer per uitslag.
+  useEffect(() => {
+    if (!list.length) return;
+    const zinnen = [list.length === 1 ? ui("ui.comp.starreward.je_hebt_een_nieuwe_sticker") : uiv("ui.comp.starreward.je_hebt_length_nieuwe_stickers", { length: list.length })];
+    if (r.book_full) zinnen.push(ui("ui.comp.starreward.je_stickerboek_is_vol_er"));
+    stickerFeest(zinnen, huidigeLeesTaal());
+  }, [r]); // eslint-disable-line react-hooks/exhaustive-deps
   const nog = r.stars_per_sticker != null && r.stars != null ? r.stars_per_sticker - r.stars : null;
   return (
     <>
