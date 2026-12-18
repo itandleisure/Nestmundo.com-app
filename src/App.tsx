@@ -60,6 +60,7 @@ import GastOpaOma from "./pages/OpaOma";
 import OpaOmaOuder from "./pages/ouder/OpaOmaOuder";
 import KindBellen from "./pages/kind/bellen/Bellen";
 
+import TerugNaarApp from "./pages/TerugNaarApp";
 import { TabletOuderWacht } from "./components/OuderOpTablet";
 import { getDevice } from "./lib/device";
 
@@ -143,6 +144,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/inloggen" element={<Login />} />
+      <Route path="/terug-naar-app" element={<TerugNaarApp />} />
       <Route path="/wachtwoord" element={<ResetPassword />} />
       <Route path="/uitnodiging/:token" element={<AcceptInvite />} />
       <Route path="/speelvriend/:token" element={<Speelvriend />} />

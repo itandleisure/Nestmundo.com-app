@@ -13,12 +13,8 @@
 import { corsHeaders, json } from "../_shared/cors.ts";
 import { STRIPE_KEY, stripe } from "../_shared/stripe.ts";
 import { gebruikerId, rpcAlsGebruiker, rpcService } from "../_shared/db.ts";
+import { terugNaar } from "../_shared/terug.ts";
 
-const ALLOWED = (Deno.env.get("ALLOWED_ORIGINS") ?? "https://app.nestmundo.com,https://admin.nestmundo.com,http://localhost:5173").split(",");
-const app = (req: Request) => {
-  const o = req.headers.get("origin") ?? "";
-  return ALLOWED.includes(o) && !o.includes("admin.") ? o : ALLOWED[0];
-};
 const euro = (c: number) => `€ ${(c / 100).toFixed(2).replace(".", ",")}`;
 
 const BEDRIJF = Deno.env.get("FACTUUR_BEDRIJF") ?? "Fransieee B.V.";
@@ -29,8 +25,8 @@ async function checkout(req: Request, opt: { soort: "les" | "pakket"; id: string
     mode: "payment",
     locale: "nl",
     line_items: [{ quantity: 1, price_data: { currency: "eur", unit_amount: opt.bedrag, product_data: { name: opt.naam } } }],
-    success_url: `${app(req)}${opt.terug}?betaald=1`,
-    cancel_url: `${app(req)}${opt.terug}`,
+    success_url: terugNaar(req, `${opt.terug}?betaald=1`),
+    cancel_url: terugNaar(req, opt.terug),
     expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
     metadata: { soort: opt.soort, id: opt.id },
     payment_intent_data: { transfer_group: opt.id, metadata: { soort: opt.soort, id: opt.id } },
@@ -87,7 +83,7 @@ Deno.serve(async (req) => {
         }
         const link = await stripe<{ url: string }>("account_links", {
           account, type: "account_onboarding",
-          refresh_url: `${app(req)}/coach?stripe=opnieuw`, return_url: `${app(req)}/coach?stripe=klaar`,
+          refresh_url: terugNaar(req, "/coach?stripe=opnieuw"), return_url: terugNaar(req, "/coach?stripe=klaar"),
         });
         return json(req, { url: link.url });
       }
