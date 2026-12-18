@@ -2869,6 +2869,7 @@
     "ui.ouder.device.laatst_gebruikt_a": "laatst gebruikt {a}",
     "ui.ouder.device.nog_niet_gebruikt": "nog niet gebruikt",
     "ui.ouder.device.intrekken": "Intrekken",
+    "ui.ouder.device.kies_eerst_hierboven_ouderpincode": "Kies eerst hierboven de ouderpincode. Daarna kun je deze tablet klaarzetten voor de kinderen.",
     "ui.ouder.inspreekstudio.de_microfoon_kon_niet_aan": "De microfoon kon niet aan. Tik op het slotje of de instellingen van je browser, sta de microfoon toe en probeer het opnieuw.",
     "ui.ouder.inspreekstudio.afspelen_lukte_niet": "Afspelen lukte niet.",
     "ui.ouder.inspreekstudio.bewaren": "Bewaren…",

@@ -2665,6 +2665,7 @@
     "ui.ouder.device.laatst_gebruikt_a": "zuletzt benutzt {a}",
     "ui.ouder.device.nog_niet_gebruikt": "noch nicht benutzt",
     "ui.ouder.device.intrekken": "Widerrufen",
+    "ui.ouder.device.kies_eerst_hierboven_ouderpincode": "Wähle zuerst oben die Eltern-PIN. Danach kannst du dieses Tablet für die Kinder einrichten.",
     "ui.ouder.inspreekstudio.de_microfoon_kon_niet_aan": "Das Mikrofon konnte nicht eingeschaltet werden. Tippe auf das Schloss oder die Einstellungen deines Browsers, erlaube das Mikrofon und versuch es noch mal.",
     "ui.ouder.inspreekstudio.afspelen_lukte_niet": "Abspielen hat nicht geklappt.",
     "ui.ouder.inspreekstudio.bewaren": "Speichern…",
