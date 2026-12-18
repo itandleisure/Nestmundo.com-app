@@ -8699,6 +8699,10 @@
     "ui.lib.samen.fout.wacht_op_vriendje": "Wacht tot je vriendje meedoet.",
     "ui.lib.samen.fout.afgelopen": "Dit spel is afgelopen.",
     "ui.lib.samen.fout.nog_niet_klaar": "Dat kan pas als het spel klaar is.",
-    "ui.lib.samen.fout.opnieuw": "Er gebeurde net iets anders in het spel. Probeer het nog eens."
+    "ui.lib.samen.fout.opnieuw": "Er gebeurde net iets anders in het spel. Probeer het nog eens.",
+    "ui.kind.games.speel_online": "Speel online",
+    "ui.kind.games.speel_online_uitleg": "Met een vriendje of je broertje of zusje, elk op je eigen tablet.",
+    "ui.kind.games.mijn_online_spellen": "Mijn online spellen",
+    "ui.kind.games.alle_spelletjes": "Alle spelletjes"
   }
 }

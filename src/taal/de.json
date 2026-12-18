@@ -8701,6 +8701,10 @@
     "ui.lib.samen.fout.wacht_op_vriendje": "Warte, bis dein Freund mitmacht.",
     "ui.lib.samen.fout.afgelopen": "Dieses Spiel ist vorbei.",
     "ui.lib.samen.fout.nog_niet_klaar": "Das geht erst, wenn das Spiel vorbei ist.",
-    "ui.lib.samen.fout.opnieuw": "Im Spiel ist gerade etwas anderes passiert. Versuch es noch einmal."
+    "ui.lib.samen.fout.opnieuw": "Im Spiel ist gerade etwas anderes passiert. Versuch es noch einmal.",
+    "ui.kind.games.speel_online": "Online spielen",
+    "ui.kind.games.speel_online_uitleg": "Mit einem Freund oder deinem Bruder oder deiner Schwester, jeder auf seinem eigenen Tablet.",
+    "ui.kind.games.mijn_online_spellen": "Meine Online-Spiele",
+    "ui.kind.games.alle_spelletjes": "Alle Spiele"
   }
 }
