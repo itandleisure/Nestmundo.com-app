@@ -12,7 +12,13 @@ import { GROEP, leest, type SpelProps } from "./gemeen";
 // De reuzenvis heeft altijd 5000 punten. Kleuters: de grote vissen kijken boos en je kunt niet af (je botst alleen even weg).
 // 6-7: drie hartjes. 8-9 en 10-12: grote vissen jagen op je.
 
-const B = 960, H = 600, BODEM = H - 46;
+// Het speelveld: liggend op tablet en computer, staand op een telefoon die rechtop staat (dan is het veld veel groter).
+let B = 960, H = 600, BODEM = H - 46;
+function kiesVeld() {
+  const staand = typeof window !== "undefined" && window.innerHeight > window.innerWidth * 1.15;
+  [B, H] = staand ? [600, 860] : [960, 600]; BODEM = H - 46;
+  return { B, H };
+}
 function cfg(g: number, l: number) {
   const i = l - 1;
   return {
@@ -34,6 +40,7 @@ const kans = (a: number, b: number) => a + Math.random() * (b - a);
 
 export default function Hapvis({ lang = "nl", band = "8-9", startLevel = 1, onRound }: SpelProps) {
   const g = GROEP[band];
+  const [veld, setVeld] = useState(kiesVeld);
   const ronde = useRonde(startLevel, (l) => cfg(g, l), onRound);
   const c = ronde.p;
   const [stand, setStand] = useState({ punten: c.start, levens: c.levens, klaar: false, gewonnen: false });
@@ -43,6 +50,7 @@ export default function Hapvis({ lang = "nl", band = "8-9", startLevel = 1, onRo
     tijd: 0, baasKlok: 0, groot: false, toets: { x: 0, y: 0 }, sc: 1, ox: 0, oy: 0,
   });
   useEffect(() => {
+    setVeld(kiesVeld());
     Object.assign(w.current, {
       x: B / 2, y: H / 2, v: c.start, kijk: 1, doel: null, vinger: false, vissen: [], plops: [], levens: c.levens,
       schild: 0, botsen: 0, zwemt: false, uit: false, tijd: 0, baasKlok: c.baasNa * 0.6, groot: false, toets: { x: 0, y: 0 },
@@ -174,7 +182,7 @@ export default function Hapvis({ lang = "nl", band = "8-9", startLevel = 1, onRo
     ctx.fillStyle = g >= 2 ? "#a5875a" : "#efd9a6";
     ctx.beginPath(); ctx.moveTo(0, BODEM); for (let x = 0; x <= B; x += 40) ctx.lineTo(x, BODEM + Math.sin(x / 70) * 8); ctx.lineTo(B, H); ctx.lineTo(0, H); ctx.fill();
     ctx.strokeStyle = g >= 2 ? "#2b8253" : "#3aa66a"; ctx.lineWidth = 9; ctx.lineCap = "round";
-    for (const x0 of [60, 210, 470, 700, 890]) for (let j = 0; j < 3; j++) {
+    for (const x0 of [60, 210, 470, 700, 890].map((x) => (x * B) / 960)) for (let j = 0; j < 3; j++) {
       ctx.beginPath(); ctx.moveTo(x0 + j * 14, BODEM + 6);
       ctx.quadraticCurveTo(x0 + j * 14 + Math.sin(s.tijd * 1.4 + j + x0) * 18, BODEM - 50, x0 + j * 14 + Math.sin(s.tijd + j) * 10, BODEM - 80 - j * 16); ctx.stroke();
     }
@@ -194,8 +202,10 @@ export default function Hapvis({ lang = "nl", band = "8-9", startLevel = 1, onRo
     for (const p of s.plops) { ctx.globalAlpha = 1 - p.t; ctx.fillStyle = "#fff"; ctx.strokeStyle = "#163a5b"; ctx.lineWidth = 5; ctx.font = "bold 30px system-ui"; ctx.strokeText(p.tekst, p.x, p.y); ctx.fillText(p.tekst, p.x, p.y); }
     ctx.globalAlpha = 1;
     if (!s.zwemt && !s.uit) {
-      ctx.fillStyle = "#163a5b99"; ctx.beginPath(); ctx.roundRect(B / 2 - 200, H / 2 + 60, 400, 64, 32); ctx.fill();
-      ctx.fillStyle = "#fff"; ctx.font = "bold 30px system-ui"; ctx.fillText(tx(lang, vertaald("spel.hapvis.tik-om-te-starten")), B / 2, H / 2 + 93);
+      const t = tx(lang, vertaald("spel.hapvis.tik-om-te-starten"));
+      ctx.font = "bold 30px system-ui"; const bw = Math.min(B - 40, ctx.measureText(t).width + 64);
+      ctx.fillStyle = "#163a5b99"; ctx.beginPath(); ctx.roundRect(B / 2 - bw / 2, H / 2 + 60, bw, 64, 32); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.fillText(t, B / 2, H / 2 + 93);
     }
     ctx.restore();
   }
@@ -212,7 +222,7 @@ export default function Hapvis({ lang = "nl", band = "8-9", startLevel = 1, onRo
         <span>{tx(lang, baas)}</span>
         {c.levens < 99 && <span>{"❤️".repeat(Math.max(0, stand.levens))}</span>}
       </div>
-      {!stand.klaar && <SpelDoek className="hv-doek" label={tx(lang, vertaald("spel.hapvis.titel"))} stap={stap}
+      {!stand.klaar && <SpelDoek className="hv-doek" stijl={{ aspectRatio: `${veld.B} / ${veld.H}` }} label={tx(lang, vertaald("spel.hapvis.titel"))} stap={stap}
         onDown={(x, y) => { const s = w.current; s.vinger = true; s.doel = zee(x, y); start(); }}
         onMove={(x, y) => { const s = w.current; if (s.vinger) s.doel = zee(x, y); }}
         onUp={() => { w.current.vinger = false; }} />}

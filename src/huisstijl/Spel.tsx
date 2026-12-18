@@ -44,12 +44,16 @@ export function SpelKop({ id, titel, niveau, links, rechts }: {
 export function SpelUitleg({ children, voorlezen, stemming = "rustig" }: {
   children: ReactNode; voorlezen?: () => void; stemming?: "zwaai" | "blij" | "rustig";
 }) {
-  return <div className="spel-uitleg">
-    <Nesto size={64} stemming={stemming} onClick={voorlezen} />
-    <div className={`su-ballon ${voorlezen ? "kan-lezen" : ""}`} onClick={voorlezen} role={voorlezen ? "button" : undefined}
+  // Compact: de uitleg staat ingeklapt op twee regels, zodat het speelveld de ruimte krijgt (vooral op de telefoon).
+  // Tik op de ballon: hij klapt open (of weer dicht) en Nesto leest hem voor.
+  const [open, setOpen] = useState(false);
+  const tik = () => { setOpen((o) => !o); voorlezen?.(); };
+  return <div className={`spel-uitleg ${open ? "open" : "dicht"}`}>
+    <Nesto size={48} stemming={stemming} onClick={voorlezen} />
+    <div className={`su-ballon kan-lezen`} onClick={tik} role="button" aria-expanded={open}
       aria-label={voorlezen ? ui("ui.huisstijl.spel.voorlezen") : undefined}>
       <span>{children}</span>
-      {voorlezen && <Luidspreker />}
+      {voorlezen ? <Luidspreker /> : <span className="su-pijl" aria-hidden="true">{open ? "▴" : "▾"}</span>}
     </div>
   </div>;
 }

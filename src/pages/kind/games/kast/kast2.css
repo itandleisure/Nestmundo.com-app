@@ -184,9 +184,9 @@
 .nest-sfeer .on-tip, .on-tip { margin-left: auto; width: 60px; height: 60px; border-radius: 50%; background: var(--nm-honing); font-size: 1.9rem; padding: 0; }
 
 /* Hapvis: groot zeeveld voor de tablet, liggend */
-.hv-stand { width: min(96vw, 960px); gap: .6rem; flex-wrap: wrap; }
+.hv-stand { width: 100%; max-width: 960px; gap: .4rem .8rem; flex-wrap: wrap; font-size: 1rem; }
 .hv-stand .hv-groot { color: var(--nm-blad, #3aa66a); animation: nm-pop .4s var(--nm-veer) both; }
-.ac-doek.hv-doek { width: min(96vw, 960px); aspect-ratio: 16 / 10; height: auto; max-height: 74vh; margin: 0 auto 1rem; background: transparent; touch-action: none; }
+.ac-doek.hv-doek { width: 100%; max-width: 960px; aspect-ratio: 16 / 10; height: auto; min-height: 0; max-height: 78vh; margin: 0 auto 1rem; background: transparent; touch-action: none; }
 
 /* Pakket 8: Bellenschieter, Blokkenkist en Bessenketting (staand speelveld), Heuvelcrosser en Koppenduel (liggend) */
 .bs-stand { width: min(92vw, 520px); gap: .6rem; flex-wrap: wrap; }

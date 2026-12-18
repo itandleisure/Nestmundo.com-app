@@ -186,8 +186,10 @@ export default function Heuvelcrosser({ lang = "nl", band = "8-9", startLevel = 
       ctx.strokeText(s.tekst.s, B / 2, 110 - s.tekst.t * 20); ctx.fillText(s.tekst.s, B / 2, 110 - s.tekst.t * 20); ctx.globalAlpha = 1;
     }
     if (!s.rijdt && !s.uit) {
-      ctx.fillStyle = "#163a5b99"; ctx.beginPath(); ctx.roundRect(B / 2 - 230, H / 2 - 120, 460, 64, 32); ctx.fill();
-      ctx.fillStyle = "#fff"; ctx.font = "bold 28px system-ui"; ctx.fillText(tx(lang, vertaald("spel.heuvelcrosser.start")), B / 2, H / 2 - 88);
+      const t = tx(lang, vertaald("spel.heuvelcrosser.start"));
+      ctx.font = "bold 28px system-ui"; const bw = Math.min(B - 40, ctx.measureText(t).width + 64); // de pil past zich aan de tekst aan (elke taal)
+      ctx.fillStyle = "#163a5b99"; ctx.beginPath(); ctx.roundRect(B / 2 - bw / 2, H / 2 - 120, bw, 64, 32); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.fillText(t, B / 2, H / 2 - 88);
     }
     ctx.restore();
   }

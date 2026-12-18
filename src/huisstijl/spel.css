@@ -137,3 +137,10 @@
   .sk-badge, .su-ballon, .spel-klaar, .spel-klaar *, .zm-teken, .zm-teken *, .nest-sfeer .memory button, .bl-wiebel { animation: none !important; }
 }
 .nest-avond .spel-klaar .spel-sterren svg:not(.aan) { fill: #e6e0d8; }
+
+/* Uitleg ingeklapt op twee regels: het speelveld gaat voor. Tik om open te klappen. */
+.spel-uitleg { margin-bottom: .6rem; }
+.su-ballon { padding: .5rem .9rem; }
+.spel-uitleg.dicht .su-ballon > span:first-child { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.su-pijl { flex: none; font-size: 1.2rem; color: var(--nm-lucht); }
+@media (max-width: 600px) { .su-ballon { font-size: .92rem; line-height: 1.3; } .spel-uitleg .spel-luid { width: 24px; height: 24px; } }
