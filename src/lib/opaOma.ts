@@ -6,9 +6,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { functionsUrl, publishableKey, supabase } from "./supabase";
 import { LEARN_SUBJECTS } from "./sections";
 import type { BelSpelId as SamenSpelId, Speler } from "../../supabase/functions/_shared/samen/index.ts";
-import { ui } from "./taalpakket";
+import { datumTaal, ui, uiv } from "./taalpakket";
 
-export interface Contact { id: string; naam: string; avatar: string; bellen: boolean; leren: boolean }
+// Online-status van een contact (alleen als de ouders bellen en "online zien" hebben aangezet, anders null).
+export interface OnlineStatus { status: "online" | "bezet" | "weg"; laatst: string | null }
+export interface Contact { id: string; naam: string; avatar: string; bellen: boolean; leren: boolean; online?: OnlineStatus | null }
 export interface Tegoed { gebruikt: number; max: number; over: number }
 export interface SpelInfo { spel: SamenSpelId; groep: string; status: "bezig" | "klaar" | "gestopt"; beurt: Speler; winnaar: Speler | null; versie: number; staat: unknown }
 export interface Gesprek {
@@ -106,6 +108,17 @@ export function useBelgeluid(aan: boolean) {
 export function vakNaam(vak: string): string {
   const basis = vak.split("-")[0];
   return LEARN_SUBJECTS.find((s) => s.id === basis)?.label ?? basis.charAt(0).toUpperCase() + basis.slice(1);
+}
+
+// "Laatst gezien": vandaag om 14:30, gisteren om 19:10, of een dag van de week.
+export function laatstGezien(iso: string | null | undefined): string {
+  if (!iso) return ui("ui.opaoma.online_niet_online");
+  const d = new Date(iso), nu = new Date();
+  const tijd = d.toLocaleTimeString(datumTaal(), { hour: "2-digit", minute: "2-digit" });
+  const dagen = Math.round((new Date(nu.toDateString()).getTime() - new Date(d.toDateString()).getTime()) / 86400000);
+  if (dagen <= 0) return uiv("ui.opaoma.online_laatst_vandaag", { tijd });
+  if (dagen === 1) return uiv("ui.opaoma.online_laatst_gisteren", { tijd });
+  return uiv("ui.opaoma.online_laatst_dag", { dag: d.toLocaleDateString(datumTaal(), { weekday: "long" }), tijd });
 }
 
 export const uren = (sec: number) => {

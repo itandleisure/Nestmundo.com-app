@@ -8751,6 +8751,21 @@
     "spel.wolkenwereld.klaar.eigen": "Je hebt de ster! Wat een mooie wereld.",
     "spel.wolkenwereld.klaar.eigen.foutloos": "Je hebt de ster, zonder één keer te vallen!",
     "spel.wolkenwereld.muziek.aan": "Muziek aan",
-    "spel.wolkenwereld.muziek.uit": "Muziek uit"
+    "spel.wolkenwereld.muziek.uit": "Muziek uit",
+    "ui.opaoma.online_nu_online": "{naam} is nu online. Bel maar!",
+    "ui.opaoma.online_aan_het_bellen": "{naam} is nu aan het bellen",
+    "ui.opaoma.online_niet_online": "Niet online",
+    "ui.opaoma.online_laatst_vandaag": "Niet online · laatst gezien vandaag om {tijd}",
+    "ui.opaoma.online_laatst_gisteren": "Niet online · laatst gezien gisteren om {tijd}",
+    "ui.opaoma.online_laatst_dag": "Niet online · laatst gezien {dag} om {tijd}",
+    "ui.opaoma.online_toch_bellen": "📞 Toch bellen (lukt alleen als {naam} de app open heeft)",
+    "ui.opaoma.online_bellen_staat_uit": "Bellen met {naam} staat uit. De ouders kunnen het aanzetten.",
+    "ui.kind.bellen.bellen.naam_is_er": "{naam} is er!",
+    "ui.kind.bellen.bellen.naam_is_er_tik_om_te_bellen": "{naam} is er! Tik om te bellen.",
+    "ui.kind.bellen.bellen.niemand_is_er_nu": "Er is nu niemand. Probeer het straks nog eens.",
+    "ui.kind.bellen.bellen.is_aan_het_bellen": "is aan het bellen",
+    "ui.kind.bellen.bellen.is_er_nu_niet": "is er nu niet",
+    "ui.ouder.opaomaouder.online_zien": "{naam} en {naam2} zien of de ander online is",
+    "ui.ouder.opaomaouder.online_zien_uitleg": "Staat bellen aan, dan zien familie en kinderen met een groen bolletje of de ander nu in de app is. Zo bellen ze alleen als het kan. We bewaren alleen het laatste moment, niet wat het kind doet. Je zet het per kind en per persoon uit."
   }
 }

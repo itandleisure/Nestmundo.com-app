@@ -8753,6 +8753,21 @@
     "spel.wolkenwereld.klaar.eigen": "Du hast den Stern! Was für eine schöne Welt.",
     "spel.wolkenwereld.klaar.eigen.foutloos": "Du hast den Stern, ohne ein einziges Mal zu fallen!",
     "spel.wolkenwereld.muziek.aan": "Musik an",
-    "spel.wolkenwereld.muziek.uit": "Musik aus"
+    "spel.wolkenwereld.muziek.uit": "Musik aus",
+    "ui.opaoma.online_nu_online": "{naam} ist gerade online. Ruf ruhig an!",
+    "ui.opaoma.online_aan_het_bellen": "{naam} telefoniert gerade",
+    "ui.opaoma.online_niet_online": "Nicht online",
+    "ui.opaoma.online_laatst_vandaag": "Nicht online · zuletzt gesehen heute um {tijd}",
+    "ui.opaoma.online_laatst_gisteren": "Nicht online · zuletzt gesehen gestern um {tijd}",
+    "ui.opaoma.online_laatst_dag": "Nicht online · zuletzt gesehen am {dag} um {tijd}",
+    "ui.opaoma.online_toch_bellen": "📞 Trotzdem anrufen (klappt nur, wenn {naam} die App offen hat)",
+    "ui.opaoma.online_bellen_staat_uit": "Anrufe mit {naam} sind ausgeschaltet. Die Eltern können sie einschalten.",
+    "ui.kind.bellen.bellen.naam_is_er": "{naam} ist da!",
+    "ui.kind.bellen.bellen.naam_is_er_tik_om_te_bellen": "{naam} ist da! Tippe, um anzurufen.",
+    "ui.kind.bellen.bellen.niemand_is_er_nu": "Gerade ist niemand da. Versuch es später noch mal.",
+    "ui.kind.bellen.bellen.is_aan_het_bellen": "telefoniert gerade",
+    "ui.kind.bellen.bellen.is_er_nu_niet": "ist gerade nicht da",
+    "ui.ouder.opaomaouder.online_zien": "{naam} und {naam2} sehen, ob der andere online ist",
+    "ui.ouder.opaomaouder.online_zien_uitleg": "Sind Anrufe eingeschaltet, sehen Familie und Kinder an einem grünen Punkt, ob der andere gerade in der App ist. So rufen sie nur an, wenn es passt. Wir speichern nur den letzten Moment, nicht was dein Kind macht. Du kannst es pro Kind und pro Person ausschalten."
   }
 }

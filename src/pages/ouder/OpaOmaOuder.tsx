@@ -12,7 +12,7 @@ import { ui, uiv, datumTaal } from "../../lib/taalpakket";
 interface Beheer {
   opas: { id: string; naam: string; avatar: string; account: boolean; link: boolean }[];
   kinderen: { id: string; naam: string; avatar: string; speeltijd: number }[];
-  toegang: { opa: string; kind: string; bellen: boolean; leren: boolean }[];
+  toegang: { opa: string; kind: string; bellen: boolean; leren: boolean; online?: boolean }[];
   tegoed: Tegoed;
   gesprekken: { id: string; status: string; created_at: string; duur: number; geluid_sec: number; kind: string; kind_avatar: string; opa: string; opa_avatar: string; kind_belde: boolean }[];
   groeten: { soort: Groet; minuten: number | null; created_at: string; kind: string; opa: string; opa_avatar: string }[];
@@ -42,12 +42,14 @@ export default function OpaOmaOuder() {
   }, []);
   useEffect(() => { laad(); }, [laad]);
 
-  const toegang = (opa: string, kind: string) => b?.toegang.find((t) => t.opa === opa && t.kind === kind) ?? { opa, kind, bellen: false, leren: false };
+  const toegang = (opa: string, kind: string) => b?.toegang.find((t) => t.opa === opa && t.kind === kind) ?? { opa, kind, bellen: false, leren: false, online: true };
 
-  async function zet(opa: string, kind: string, wijz: { bellen?: boolean; leren?: boolean }) {
+  async function zet(opa: string, kind: string, wijz: { bellen?: boolean; leren?: boolean; online?: boolean }) {
     const t = { ...toegang(opa, kind), ...wijz };
     setB((x) => x && { ...x, toegang: [...x.toegang.filter((y) => !(y.opa === opa && y.kind === kind)), t] });
-    const { error } = await supabase.rpc("zet_opa_oma_toegang", { p_opa: opa, p_kind: kind, p_bellen: t.bellen, p_leren: t.leren });
+    // "Online zien" alleen meesturen als die verandert (zo blijft de rest werken, ook als de server nog niet bijgewerkt is).
+    const { error } = await supabase.rpc("zet_opa_oma_toegang", { p_opa: opa, p_kind: kind, p_bellen: t.bellen, p_leren: t.leren,
+      ...(wijz.online !== undefined ? { p_online: wijz.online } : {}) });
     if (error) { setFout(errText(error)); laad(); }
   }
 
@@ -69,6 +71,8 @@ export default function OpaOmaOuder() {
   }
 
   if (!b) return <><TopBar /><div className="wrap">{fout ? <div className="error">{fout}</div> : <p className="muted">{ui("ui.ouder.opaomaouder.even_laden")}</p>}</div></>;
+  // "Online zien" pas tonen als de server het kent (staat bij elke regel in toegang).
+  const onlineKan = b.toegang.some((t) => t.online !== undefined);
   const pct = Math.min(100, Math.round((b.tegoed.gebruikt / b.tegoed.max) * 100));
 
   return <>
@@ -79,6 +83,7 @@ export default function OpaOmaOuder() {
       <div className="card">
         <p style={{ marginTop: 0 }}>{ui("ui.ouder.opaomaouder.opa_en_oma_maar_ook")}{" "}<strong>{ui("ui.ouder.opaomaouder.videobellen_en_tijdens_het_bellen")}</strong>{ui("ui.ouder.opaomaouder.zien_wat_de_kinderen_deze")}{" "}<strong>{ui("ui.ouder.opaomaouder.duimpje_hartje_ster_of_knuffel")}</strong>{" "}{ui("ui.ouder.opaomaouder.sturen_of_wat_extra_speeltijd")}</p>
         <p className="muted" style={{ marginBottom: 0 }}>{ui("ui.ouder.opaomaouder.jij_bepaalt_per_kind_wat")}</p>
+        <p className="muted" style={{ marginBottom: 0 }}>{ui("ui.ouder.opaomaouder.online_zien_uitleg")}</p>
       </div>
 
       {fout && <div className="error">{fout}</div>}
@@ -105,6 +110,7 @@ export default function OpaOmaOuder() {
           return <div key={k.id} style={{ borderTop: "1px solid var(--lijn)", marginTop: ".5rem", paddingTop: ".4rem" }}>
             <strong>{k.avatar} {k.naam}</strong>
             <label className="oo-schakel"><input type="checkbox" checked={t.bellen} onChange={(e) => zet(o.id, k.id, { bellen: e.target.checked })} />{uiv("ui.ouder.opaomaouder.bellen_met_naam_met_spelletjes", { naam: o.naam })}</label>
+            {t.bellen && onlineKan && <label className="oo-schakel oo-schakel-sub"><input type="checkbox" checked={t.online !== false} onChange={(e) => zet(o.id, k.id, { online: e.target.checked })} />{uiv("ui.ouder.opaomaouder.online_zien", { naam: o.naam, naam2: k.naam })}</label>}
             <label className="oo-schakel"><input type="checkbox" checked={t.leren} onChange={(e) => zet(o.id, k.id, { leren: e.target.checked })} />{uiv("ui.ouder.opaomaouder.naam_ziet_wat_naam2_leert", { naam: o.naam, naam2: k.naam })}</label>
           </div>;
         })}

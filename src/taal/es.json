@@ -8553,6 +8553,21 @@
     "spel.wolkenwereld.klaar.eigen": "¡Tienes la estrella! Qué mundo tan bonito.",
     "spel.wolkenwereld.klaar.eigen.foutloos": "¡Tienes la estrella sin caerte ni una vez!",
     "spel.wolkenwereld.muziek.aan": "Música activada",
-    "spel.wolkenwereld.muziek.uit": "Música desactivada"
+    "spel.wolkenwereld.muziek.uit": "Música desactivada",
+    "ui.opaoma.online_nu_online": "{naam} está conectado ahora. ¡Llama!",
+    "ui.opaoma.online_aan_het_bellen": "{naam} está en una llamada ahora",
+    "ui.opaoma.online_niet_online": "No conectado",
+    "ui.opaoma.online_laatst_vandaag": "No conectado · visto por última vez hoy a las {tijd}",
+    "ui.opaoma.online_laatst_gisteren": "No conectado · visto por última vez ayer a las {tijd}",
+    "ui.opaoma.online_laatst_dag": "No conectado · visto por última vez el {dag} a las {tijd}",
+    "ui.opaoma.online_toch_bellen": "📞 Llamar de todos modos (solo funciona si {naam} tiene la app abierta)",
+    "ui.opaoma.online_bellen_staat_uit": "Las llamadas con {naam} están desactivadas. Los padres pueden activarlas.",
+    "ui.kind.bellen.bellen.naam_is_er": "¡{naam} está aquí!",
+    "ui.kind.bellen.bellen.naam_is_er_tik_om_te_bellen": "¡{naam} está aquí! Toca para llamar.",
+    "ui.kind.bellen.bellen.niemand_is_er_nu": "Ahora no hay nadie. Inténtalo más tarde.",
+    "ui.kind.bellen.bellen.is_aan_het_bellen": "está en una llamada",
+    "ui.kind.bellen.bellen.is_er_nu_niet": "no está ahora",
+    "ui.ouder.opaomaouder.online_zien": "{naam} y {naam2} ven si el otro está conectado",
+    "ui.ouder.opaomaouder.online_zien_uitleg": "Si las llamadas están activadas, la familia y los niños ven un punto verde cuando el otro está en la app, así solo llaman cuando se puede. Solo guardamos el último momento, no lo que hace tu hijo. Puedes desactivarlo por niño y por persona."
   }
 }

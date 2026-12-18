@@ -66,6 +66,7 @@
 .oo-tabel td { padding: .45rem .2rem; border-top: 1px solid var(--lijn); vertical-align: middle; }
 .oo-schakel { display: flex; align-items: center; gap: .5rem; font-weight: 500; margin: .3rem 0; }
 .oo-schakel input { width: 1.3rem; height: 1.3rem; }
+.oo-schakel.oo-schakel-sub { margin-left: 1.8rem; font-size: .95rem; }
 .oo-balk { height: 10px; background: var(--sand); border-radius: 99px; overflow: hidden; margin: .4rem 0; }
 .oo-balk span { display: block; height: 100%; background: var(--terra); }
 @media (max-width: 899px), (orientation: portrait) {
@@ -141,3 +142,21 @@
   .bb-opties { grid-template-columns: repeat(4, 1fr); gap: .3rem; }
   .bb-optie-teken { font-size: 1.6rem; }
 }
+
+/* Online zien: groen = nu in de app, oranje = aan het bellen, grijs = niet online */
+.oo-online { display: flex; align-items: center; gap: .45rem; margin: .5rem 0 0; font-weight: 600; font-size: 1rem; }
+.oo-bolletje { width: .8rem; height: .8rem; border-radius: 50%; background: #a8a29a; flex: none; }
+.oo-online-online { color: var(--groen); }
+.oo-online-online .oo-bolletje { background: #1fae6b; box-shadow: 0 0 0 0 rgba(31, 174, 107, .6); animation: oo-puls 2s infinite; }
+.oo-online-bezet { color: #a35a00; }
+.oo-online-bezet .oo-bolletje { background: #f0a020; }
+.oo-online-weg { color: var(--zacht); font-weight: 500; }
+.oo-bel.oo-bel-stil { background: #fff !important; color: var(--groen) !important; border: 2px solid var(--groen); }
+@keyframes oo-puls { 70% { box-shadow: 0 0 0 .45rem rgba(31, 174, 107, 0); } 100% { box-shadow: 0 0 0 0 rgba(31, 174, 107, 0); } }
+@media (prefers-reduced-motion: reduce) { .oo-online-online .oo-bolletje { animation: none; } }
+
+/* Kind: wie is er? Groen bolletje op de foto van opa/oma */
+.bel-contact { position: relative; }
+.bel-contact.weg { opacity: .55; }
+.bel-contact .bel-stip { position: absolute; top: .6rem; right: .6rem; width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 3px solid #fff; background: #1fae6b; box-shadow: 0 0 0 2px #1fae6b55; }
+.bel-contact .bel-stip.bezet { background: #f0a020; box-shadow: 0 0 0 2px #f0a02055; }
