@@ -19,3 +19,10 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# WorkManager (via plug-ins) maakt zijn Room-database met reflectie aan. Zonder deze regels haalt R8
+# de lege constructor weg en crasht de app direct bij het openen (NoSuchMethodException WorkDatabase_Impl.<init>).
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+-keep class androidx.work.impl.WorkDatabase_Impl { *; }
+-keep class * extends androidx.work.ListenableWorker { <init>(...); }
+-keep class * extends androidx.startup.Initializer { <init>(); }
