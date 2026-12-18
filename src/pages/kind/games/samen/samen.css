@@ -117,3 +117,10 @@
 .sm-emo-knop { width: 64px; height: 64px; border-radius: 50%; border: 3px solid transparent; background: #f4efe8; font-size: 2rem; cursor: pointer; box-shadow: 0 4px 0 #1f4e7926 !important; padding: 0; }
 .sm-emo-knop.on { border-color: var(--nm-honing, #efc56b); background: #fdf1d3; transform: scale(1.1); }
 .sm-emo-klein { font-size: 1.6rem; }
+
+/* Spelletjes-overzicht: "Speel online" apart bovenaan, daaronder alle andere spelletjes. */
+.spel-online { margin: .4rem 0 1rem; }
+.spel-sectie-kop { display: flex; align-items: center; gap: .7rem; margin: .6rem 0 .8rem; padding: .5rem 1rem; border-radius: 18px; background: #fff; color: var(--nm-diep, #163a5b); font-size: 1.35rem; }
+.spel-sectie-kop > span { flex: 1; }
+.spel-sectie-kop small { display: block; font-size: .95rem; font-weight: 400; color: #5b6b7b; }
+.spel-sectie-alle { margin-top: 1.6rem; background: transparent; padding-left: .2rem; }

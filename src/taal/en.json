@@ -8495,6 +8495,10 @@
     "ui.lib.samen.fout.wacht_op_vriendje": "Wait until your friend joins.",
     "ui.lib.samen.fout.afgelopen": "This game is over.",
     "ui.lib.samen.fout.nog_niet_klaar": "You can only do that when the game is over.",
-    "ui.lib.samen.fout.opnieuw": "Something else just happened in the game. Please try again."
+    "ui.lib.samen.fout.opnieuw": "Something else just happened in the game. Please try again.",
+    "ui.kind.games.speel_online": "Play online",
+    "ui.kind.games.speel_online_uitleg": "With a friend or your brother or sister, each on your own tablet.",
+    "ui.kind.games.mijn_online_spellen": "My online games",
+    "ui.kind.games.alle_spelletjes": "All games"
   }
 }

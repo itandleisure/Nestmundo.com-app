@@ -8501,6 +8501,10 @@
     "ui.lib.samen.fout.wacht_op_vriendje": "Espera a que tu amigo se una.",
     "ui.lib.samen.fout.afgelopen": "Esta partida ha terminado.",
     "ui.lib.samen.fout.nog_niet_klaar": "Eso solo se puede cuando termine la partida.",
-    "ui.lib.samen.fout.opnieuw": "Acaba de pasar algo en la partida. Inténtalo otra vez."
+    "ui.lib.samen.fout.opnieuw": "Acaba de pasar algo en la partida. Inténtalo otra vez.",
+    "ui.kind.games.speel_online": "Juega en línea",
+    "ui.kind.games.speel_online_uitleg": "Con un amigo o con tu hermano o hermana, cada uno en su tablet.",
+    "ui.kind.games.mijn_online_spellen": "Mis partidas en línea",
+    "ui.kind.games.alle_spelletjes": "Todos los juegos"
   }
 }

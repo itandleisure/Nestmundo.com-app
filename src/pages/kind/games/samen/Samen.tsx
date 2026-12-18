@@ -243,10 +243,11 @@ export function SamenSpelen({ memberId, band, taal, preview, startSpel, onSluit 
 
       <h2>{ui("ui.kind.games.samen.samen.nieuw_spel")}</h2>
       {tegen === null ? <p className="muted">{ui("ui.kind.games.samen.samen.even_kijken")}</p> : tegen.length === 0 ? <SpelUitleg voorlezen={() => speak(ui("ui.kind.games.samen.samen.vraag_papa_of_mama_om"), huidigeLeesTaal())}>{ui("ui.kind.games.samen.samen.nog_niemand_om_mee_te")}</SpelUitleg> : !kiesTegen ? <>
-        <p className="muted">{ui("ui.kind.games.samen.samen.met_wie_wil_je_spelen")}</p>
+        <p className="muted">{startSpel && <><b>{SAMEN_INFO[startSpel].naam}</b>{" · "}</>}{ui("ui.kind.games.samen.samen.met_wie_wil_je_spelen")}</p>
         <div className="sm-tegen">
           {tegen.map((t) => (
-            <button key={t.member_id} className="sm-tegen-knop" onClick={() => setKiesTegen(t)}>
+            <button key={t.member_id} className="sm-tegen-knop" disabled={bezig}
+              onClick={() => (startSpel ? nieuw(t, startSpel) : setKiesTegen(t))}>
               <span className="sm-groot-icoon">{t.avatar ?? bijnaamIcoon(t)}</span>
               <b>{tegenNaam(t, taal)}</b>
               {t.naam && t.soort === "vriend" && <small>{bijnaamTekst(t, taal)}</small>}
