@@ -25,6 +25,13 @@ voor spelletjes en filmpjes.
   (`/tekeningen`, melding op het ouderscherm) de foto naast het voorbeeld en geven extra speeltijd en/of sterren met een berichtje.
   Daarna staat de tekening in het **Tekenboek** van het gezin (`/tekenboek`, ook via het stickerboek); alleen gezinsleden zien het.
   Naar buiten delen kan alleen een ouder, met de deelknop van de telefoon.
+- **Pushberichten voor ouders** (Beheer → Meldingen, en één keer een vraag op het ouderscherm): een berichtje op de telefoon
+  zodra een kind een tekening heeft gemaakt of een klusje klaar heeft. Web push (browser of web-app op het beginscherm;
+  iPhone alleen via "Zet op beginscherm", iOS 16.4+). In de Android-app zelf nog niet (daar draait geen service worker; dat
+  vraagt Firebase). De kindertablet roept serverfunctie `ouder-melding` aan na het versturen; die meldt alleen wat nog niet
+  gemeld is (`gemeld_at` op `tekeningen` en `klus_meldingen`) en stuurt alleen de voornaam en wat er klaarstaat, in de taal
+  van de ouder (taalpakketten). Abonnementen in `ouder_push_abonnementen`, sleutels gedeeld met beheer (`admin_push_sleutel`).
+  Op het ouderscherm staan wachtende tekeningen en klusjes nu met Teo/Mila en een duwtje bovenaan, plus een getal op het app-icoon.
 - **Voorlezen** (Leren → 📖 Voorlezen, telt niet van de speeltijd af): eigen voorleesboekjes van Nestmundo (zelf geschreven, eigen
   figuren, met code getekend, werkt zonder internet) voor elke leeftijdsgroep, in `src/pages/kind/voorlezen/boekjes.ts`. Elke bladzijde
   heeft een bewegend plaatje en tekst; als de stem klaar is, slaat de bladzijde vanzelf om. Ouders en opa/oma spreken een boekje in

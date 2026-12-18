@@ -20,6 +20,8 @@ import { usePrikbordNieuw } from "./Prikbord";
 import Startscherm, { type Snelkoppeling, type Tegel } from "./Startscherm";
 import { ui, uiv } from "../../lib/taalpakket";
 import { FamilieGroet } from "../../huisstijl/Maatje";
+import { PushUitnodiging } from "../../components/OuderPush";
+import { zetAppGetal } from "../../lib/ouderPush";
 
 // Startscherm voor ouders: eerst de kinderen van vandaag (speeltijd, verdiend met leren, extra minuten geven), dan de
 // tegels in eigen volgorde (plus vastgezette snelkoppelingen): leren, spelletjes, filmpjes, en daarna de verhuishulp.
@@ -49,6 +51,12 @@ export default function ParentHome() {
   const aantalNieuw = nieuweAntwoorden.reduce((a, b) => a + b.aantal, 0);
   const klusjesWacht = useWachtendeKlusjes();
   const prikbordNieuw = usePrikbordNieuw();
+  // Getal op het app-icoon: zoveel tekeningen en klusjes wachten op een ouder.
+  useEffect(() => {
+    if (!family) return;
+    supabase.from("tekeningen").select("id", { count: "exact", head: true }).eq("family_id", family.id).eq("status", "nieuw")
+      .then(({ count }) => zetAppGetal((count ?? 0) + klusjesWacht));
+  }, [family, klusjesWacht]);
   const hulpNieuw = useHulpGevraagd().filter((h) => h.nieuw > 0);
   const device = getDevice();
   const online = useOnline();
@@ -115,6 +123,7 @@ export default function ParentHome() {
         <NieuweTekeningenMelding />
         <SamenVerzoekMelding />
         <VerhaalMelding />
+        <PushUitnodiging />
         {nieuweAntwoorden.length > 0 && <Link to={`/community?onderwerp=${nieuweAntwoorden[0].onderwerp}${nieuweAntwoorden[0].land ? `&land=${nieuweAntwoorden[0].land}` : ""}`} className="card cm-melding">
           <strong>{uiv("ui.ouder.parenthome.a_op_b", { a: aantalNieuw === 1 ? ui("ui.ouder.parenthome.er_is_een_antwoord") : uiv("ui.ouder.parenthome.er_zijn_aantalnieuw_antwoorden", { aantalNieuw }), b: nieuweAntwoorden.length === 1 ? ui("ui.ouder.parenthome.een_vraag_die_je_volgt") : uiv("ui.ouder.parenthome.n_vragen_die_je_volgt", { n: nieuweAntwoorden.length }) })}</strong>
           <p style={{ margin: ".25rem 0 0" }}>{uiv("ui.ouder.parenthome.a_bekijk_het_in_de", { a: nieuweAntwoorden[0].vraag.length > 90 ? nieuweAntwoorden[0].vraag.slice(0, 90) + "…" : nieuweAntwoorden[0].vraag })}</p>
