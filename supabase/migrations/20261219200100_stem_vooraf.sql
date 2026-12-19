@@ -8,3 +8,4 @@ create table if not exists public.stem_vooraf (
 );
 alter table public.stem_vooraf enable row level security;
 revoke all on public.stem_vooraf from anon, authenticated;
+grant select on public.stem_vooraf to service_role;

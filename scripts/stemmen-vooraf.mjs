@@ -8,6 +8,7 @@
 // Voorbeeld: node scripts/stemmen-vooraf.mjs ui.kind.vakken.natuur.n. --zonder=a1,a2,a3
 // De beheersleutel is tijdelijk: zet de SHA-256 ervan met een einddatum in tabel stem_vooraf (zie migratie
 // 20261219200100_stem_vooraf.sql). Daarna kun je de rij weer weghalen.
+// --tegelijk=N zet het aantal gelijktijdige opnames (standaard 3).
 // --droog telt alleen de tekens (geen opnames). --zonder slaat sleutels over die op die delen eindigen.
 // Talen: nl, en, es, de (de talen met een gekozen stem). Karakter: nesto (de stem die lesvragen voorleest).
 import fs from "fs";
@@ -40,15 +41,21 @@ if (droog) process.exit(0);
 
 const { STEM_VOORAF, SUPABASE_URL, SUPABASE_ANON_KEY } = process.env;
 if (!STEM_VOORAF || !SUPABASE_URL || !SUPABASE_ANON_KEY) { console.error("STEM_VOORAF, SUPABASE_URL en SUPABASE_ANON_KEY nodig."); process.exit(1); }
-let goed = 0, fout = 0;
-for (const [i, x] of taken.entries()) {
-  const r = await fetch(`${SUPABASE_URL}/functions/v1/stem`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, "x-stem-vooraf": STEM_VOORAF },
-    body: JSON.stringify({ tekst: x.tekst, taal: x.taal, karakter: "nesto" }),
-  }).catch(() => null);
-  const d = r ? await r.json().catch(() => null) : null;
-  if (d?.url) goed++; else { fout++; console.error(`mislukt (${x.taal}): ${x.tekst.slice(0, 60)}`, r?.status, d); }
-  if ((i + 1) % 50 === 0) console.log(`${i + 1}/${taken.length}`);
+// --tegelijk=N: zoveel opnames tegelijk (standaard 3).
+const tegelijk = Math.max(1, Number((args.find((a) => a.startsWith("--tegelijk=")) ?? "=3").split("=")[1]) || 3);
+let goed = 0, fout = 0, klaar = 0, volgende = 0;
+async function werker() {
+  while (volgende < taken.length) {
+    const x = taken[volgende++];
+    const r = await fetch(`${SUPABASE_URL}/functions/v1/stem`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, "x-stem-vooraf": STEM_VOORAF },
+      body: JSON.stringify({ tekst: x.tekst, taal: x.taal, karakter: "nesto" }),
+    }).catch(() => null);
+    const d = r ? await r.json().catch(() => null) : null;
+    if (d?.url) goed++; else { fout++; console.error(`mislukt (${x.taal}): ${x.tekst.slice(0, 60)}`, r?.status, d); }
+    if (++klaar % 50 === 0) console.log(`${klaar}/${taken.length}`);
+  }
 }
+await Promise.all(Array.from({ length: tegelijk }, werker));
 console.log(`klaar: ${goed} opgenomen of al aanwezig, ${fout} mislukt`);
