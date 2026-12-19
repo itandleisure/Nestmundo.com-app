@@ -83,7 +83,7 @@ async function uitspraak(taal: string, tekst: string): Promise<{ spreektekst: st
   return { spreektekst: rij?.spreektekst ?? null, versie: Math.max(1, rij?.versie ?? 1) };
 }
 
-const klein = (s: string) => s.toLocaleLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const klein = (s: string) => s.toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 function bevatNaam(tekst: string, namen: string[]) {
   const t = ` ${klein(tekst).replace(/[^\p{L}\p{N}]+/gu, " ")} `;
   return namen.some((n) => {
