@@ -144,6 +144,7 @@ export default function ParentHome() {
             </Link>}
           </div>
           {kids.length > 0 && <h2><span aria-hidden="true">☀️</span> {ui("ui.ouder.parenthome.kinderen_vandaag")}</h2>}
+          {kids.length > 0 && <p className="muted">{ui("ui.ouder.parenthome.extra_voor_beide")}</p>}
           <div className="kind-vandaag-lijst">
             {kids.map((k) => {
               const st = status[k.id];

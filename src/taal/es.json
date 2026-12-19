@@ -8736,6 +8736,25 @@
     "ui.hulp.meekijken": "Pon la llamada pequeña en la esquina y enseña dónde te atascas. {naam} solo ve en qué página estás, no lo que escribes.",
     "ui.hulp.scherm_delen": "En un ordenador también puedes compartir tu pantalla en la llamada.",
     "ui.push.hulp_titel": "{naam} de NestMundo te está llamando",
-    "ui.push.hulp_tekst": "Abre NestMundo para contestar. Tú decides si contestas."
+    "ui.push.hulp_tekst": "Abre NestMundo para contestar. Tú decides si contestas.",
+    "ui.ouder.childsettings.een_pot": "El tiempo de juego es una sola bolsa para juegos y vídeos juntos. Aprender nunca cuenta y siempre se puede.",
+    "ui.ouder.childsettings.extra_uitleg": "+10 min vale para juegos y vídeos juntos, aunque los juegos o los vídeos ya hayan llegado a su propio máximo.",
+    "ui.ouder.childsettings.plus_extra": " + extra {n} min",
+    "ui.ouder.childsettings.verdeling": "Limitar juegos y vídeos por separado (opcional)",
+    "ui.ouder.childsettings.verdeling_uitleg": "Es una parte del tiempo de juego de arriba, no tiempo extra. Déjalo vacío si da igual en qué se gasta el tiempo de juego.",
+    "ui.ouder.childsettings.hooguit_spelletjes": "🎮 Juegos: como mucho (minutos al día)",
+    "ui.ouder.childsettings.hooguit_filmpjes": "📺 Vídeos: como mucho (minutos al día)",
+    "ui.ouder.childsettings.geen_apart_maximum": "sin máximo aparte",
+    "ui.ouder.childsettings.hoger_dan_speeltijd": "No es menor que el tiempo de juego al día ({n} min), así que este máximo no hace nada.",
+    "ui.ouder.onderdeel.spelletjes_titel": "Juegos para {naam}",
+    "ui.ouder.onderdeel.spelletjes_aan": "Los juegos están activados",
+    "ui.ouder.onderdeel.ranglijst": "Puede participar en las clasificaciones del país y del mundo en los juegos (solo con apodo y bandera, nunca el nombre real)",
+    "ui.ouder.onderdeel.filmpjes_titel": "Vídeos para {naam}",
+    "ui.ouder.onderdeel.filmpjes_aan": "Los vídeos están activados",
+    "ui.ouder.onderdeel.leren_titel": "Aprender para {naam}",
+    "ui.ouder.onderdeel.leren_aan": "Aprender está activado",
+    "ui.ouder.onderdeel.leren_uitleg": "Aprender nunca descuenta del tiempo de juego y no tiene máximo. Aprendiendo, {naam} gana tiempo de juego extra.",
+    "ui.ouder.onderdeel.tijd_bij_speeltijd": "Cuánto tiempo puede jugar o ver {naam} al día se ajusta en ⏱️ Tiempo de juego.",
+    "ui.ouder.parenthome.extra_voor_beide": "+10 min extra vale para juegos y vídeos juntos."
   }
 }

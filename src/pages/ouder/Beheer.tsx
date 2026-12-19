@@ -12,6 +12,7 @@ import { GezinLand } from "../../components/LandKeuze";
 import { HOME_SECTIONS, LEARN_SUBJECTS } from "../../lib/sections";
 import Leerstof from "./Leerstof";
 import ProfielFilmpjes from "../../components/ProfielFilmpjes";
+import OnderdeelAan from "../../components/OnderdeelAan";
 import Invite from "./Invite";
 import Device from "./Device";
 import Support from "./Support";
@@ -137,7 +138,10 @@ export default function Beheer() {
           title={ui("ui.ouder.beheer.mijn_vakken_in_leren")} uitleg={ui("ui.ouder.beheer.welke_vakken_wil_je_zelf")} />}
       </> : <>
         {(deel === "speeltijd" || deel === "profiel") && <ChildSettings key={`${gekozen.id}-${deel}`} memberId={gekozen.id} embedded deel={deel} onChanged={saved} />}
+        {deel === "filmpjes" && <OnderdeelAan key={`fa-${gekozen.id}`} kid={gekozen} onderdeel="videos" />}
         {deel === "filmpjes" && <ProfielFilmpjes key={`f-${gekozen.id}`} member={gekozen} />}
+        {deel === "leren" && <OnderdeelAan key={`la-${gekozen.id}`} kid={gekozen} onderdeel="learn" />}
+        {deel === "spellen" && <OnderdeelAan key={`sa-${gekozen.id}`} kid={gekozen} onderdeel="games" />}
         {(deel === "leren" || deel === "spellen") && <Leerstof key={`${gekozen.id}-${deel}`} kid={gekozen} deel={deel} onChanged={saved} />}
       </>}
     </>

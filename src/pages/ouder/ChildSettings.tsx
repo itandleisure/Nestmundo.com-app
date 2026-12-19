@@ -9,6 +9,7 @@ import AgeBandPicker from "../../components/AgeBandPicker";
 import ProfielEdit from "../../components/ProfielEdit";
 import { bandInfo, type AgeBand } from "../../lib/ageBands";
 import { ui, uiv } from "../../lib/taalpakket";
+import OnderdeelAan from "../../components/OnderdeelAan";
 
 interface Settings {
   daily_base_minutes: number; max_earn_minutes: number; minutes_per_sticker: number; youtube_kids_mode: boolean; ranglijst_openbaar: boolean;
@@ -19,7 +20,9 @@ const STAR_CHOICES = [3, 5, 8, 10, 15, 20, 25, 30];
 const BOOK_CHOICES = [2, 4, 6, 8, 9, 10, 12, 14, 16];
 const BONUS_CHOICES = [0, 5, 10, 15, 20, 25, 30, 45, 60];
 interface Section { section: "games" | "videos" | "learn"; enabled: boolean; daily_limit_minutes: number | null }
-const SECTION_LABEL = { learn: ui("ui.lib.sections.leren"), games: ui("ui.lib.sections.spelletjes"), videos: ui("ui.lib.sections.filmpjes") };
+// Speeltijd is één pot voor spelletjes en filmpjes samen. Per onderdeel kan een ouder alleen een deel daarvan begrenzen.
+// Aan/uit, de ranglijsten en de YouTube Kids-stand staan bij Spelletjes, Filmpjes en Leren zelf (OnderdeelAan).
+const HOOGUIT = { games: "ui.ouder.childsettings.hooguit_spelletjes", videos: "ui.ouder.childsettings.hooguit_filmpjes" } as const;
 
 // Zonder `deel` staat alles op één pagina. In Beheer > Profielen toont `deel` alleen de speeltijd of alleen het profiel.
 export default function ChildSettings({ memberId, embedded = false, deel, onChanged }: { memberId?: string; embedded?: boolean; deel?: "speeltijd" | "profiel"; onChanged?: () => void }) {
@@ -57,13 +60,13 @@ export default function ChildSettings({ memberId, embedded = false, deel, onChan
     if (!s) return;
     const { error } = await supabase.from("child_settings").update({
       daily_base_minutes: s.daily_base_minutes, max_earn_minutes: s.max_earn_minutes,
-      minutes_per_sticker: s.minutes_per_sticker, youtube_kids_mode: s.youtube_kids_mode, ranglijst_openbaar: s.ranglijst_openbaar,
+      minutes_per_sticker: s.minutes_per_sticker,
       stars_per_sticker: s.stars_per_sticker, stickers_per_book: s.stickers_per_book, book_bonus_minutes: s.book_bonus_minutes,
     }).eq("member_id", id);
     if (error) return setErr(errText(error));
-    for (const sec of sections) {
+    for (const sec of sections.filter((x) => x.section !== "learn")) {
       const { error: e2 } = await supabase.from("section_settings")
-        .update({ enabled: sec.enabled, daily_limit_minutes: sec.daily_limit_minutes })
+        .update({ daily_limit_minutes: sec.daily_limit_minutes })
         .eq("member_id", id).eq("section", sec.section);
       if (e2) return setErr(errText(e2));
     }
@@ -115,11 +118,13 @@ export default function ChildSettings({ memberId, embedded = false, deel, onChan
         {deel === "profiel" && <p><button className="secondary" onClick={() => { startPreview(kid.id); nav("/kind"); }}>{ui("ui.ouder.childsettings.bekijk_als_kind")}</button></p>}
         {toon("speeltijd") && status && <div className="card">
           <h2>{ui("ui.ouder.childsettings.speeltijd_vandaag")}</h2>
-          <p>{uiv("ui.ouder.childsettings.a_van_total_minutes_minuten", { a: Math.round(status.used_seconds / 60), total_minutes: status.total_minutes, base_minutes: status.base_minutes, earned_minutes: status.earned_minutes, e: status.bonus_minutes ? ` + extra ${status.bonus_minutes} min` : "" })}</p>
+          <p>{uiv("ui.ouder.childsettings.a_van_total_minutes_minuten", { a: Math.round(status.used_seconds / 60), total_minutes: status.total_minutes, base_minutes: status.base_minutes, earned_minutes: status.earned_minutes, e: status.bonus_minutes ? uiv("ui.ouder.childsettings.plus_extra", { n: status.bonus_minutes }) : "" })}</p>
+          <p className="muted">{ui("ui.ouder.childsettings.een_pot")}</p>
           <div className="row">
             <button className="secondary" onClick={() => bonus(10)}>{ui("ui.ouder.childsettings.10_min_extra")}</button>
             <button className="secondary" onClick={() => bonus(-10)}>{ui("ui.ouder.childsettings.10_min")}</button>
           </div>
+          <p className="muted">{ui("ui.ouder.childsettings.extra_uitleg")}</p>
         </div>}
 
         {toon("speeltijd") && <div className="card">
@@ -145,23 +150,21 @@ export default function ChildSettings({ memberId, embedded = false, deel, onChan
           </select>
           <p className="muted">{uiv("ui.ouder.childsettings.dus_a_goede_antwoorden_voor", { a: s.stars_per_sticker * s.stickers_per_book, b: s.book_bonus_minutes })}</p>
 
-          <h3 style={{ marginTop: "1.25rem" }}>{ui("ui.ouder.childsettings.per_onderdeel")}</h3>
-          <table><thead><tr><th>{ui("ui.ouder.childsettings.onderdeel")}</th><th>{ui("ui.ouder.childsettings.aan")}</th><th>{ui("ui.ouder.childsettings.maximum_per_dag")}</th></tr></thead><tbody>
-            {sections.map((sec, i) => (
-              <tr key={sec.section}>
-                <td>{SECTION_LABEL[sec.section]}</td>
-                <td><input type="checkbox" checked={sec.enabled} onChange={(e) => setSections(sections.map((x, j) => j === i ? { ...x, enabled: e.target.checked } : x))} /></td>
-                <td>{sec.section === "learn" ? <span className="muted">{ui("ui.ouder.childsettings.onbeperkt")}</span> :
-                  <input type="number" placeholder={ui("ui.ouder.childsettings.geen")} style={{ maxWidth: 110 }} value={sec.daily_limit_minutes ?? ""}
-                    onChange={(e) => setSections(sections.map((x, j) => j === i ? { ...x, daily_limit_minutes: e.target.value === "" ? null : num(e.target.value) } : x))} />}</td>
-              </tr>
-            ))}
-          </tbody></table>
+          <h3 style={{ marginTop: "1.25rem" }}>{ui("ui.ouder.childsettings.verdeling")}</h3>
+          <p className="muted">{ui("ui.ouder.childsettings.verdeling_uitleg")}</p>
+          {sections.filter((x) => x.section !== "learn").map((sec) => {
+            const pot = s.daily_base_minutes + s.max_earn_minutes;
+            return (
+              <div key={sec.section}>
+                <label htmlFor={`max-${sec.section}`}>{ui(HOOGUIT[sec.section as "games" | "videos"])}</label>
+                <input id={`max-${sec.section}`} type="number" placeholder={ui("ui.ouder.childsettings.geen_apart_maximum")} value={sec.daily_limit_minutes ?? ""}
+                  onChange={(e) => setSections(sections.map((x) => x.section === sec.section ? { ...x, daily_limit_minutes: e.target.value === "" ? null : num(e.target.value) } : x))} />
+                {sec.daily_limit_minutes != null && sec.daily_limit_minutes >= pot &&
+                  <p className="muted">{uiv("ui.ouder.childsettings.hoger_dan_speeltijd", { n: pot })}</p>}
+              </div>
+            );
+          })}
 
-          <label style={{ display: "flex", gap: ".5rem", alignItems: "center" }}>
-            <input type="checkbox" checked={s.youtube_kids_mode} onChange={(e) => setS({ ...s, youtube_kids_mode: e.target.checked })} />{ui("ui.ouder.childsettings.youtube_kids_stand_alleen_filmpjes")}</label>
-          <label style={{ display: "flex", gap: ".5rem", alignItems: "center" }}>
-            <input type="checkbox" checked={s.ranglijst_openbaar !== false} onChange={(e) => setS({ ...s, ranglijst_openbaar: e.target.checked })} />{ui("ui.ouder.childsettings.ranglijst_openbaar")}</label>
           {err && <div className="error">{err}</div>}
           {msg && <div className="ok">{msg}</div>}
           <button style={{ marginTop: "1rem" }} onClick={save}>{ui("ui.ouder.childsettings.opslaan")}</button>
@@ -181,6 +184,12 @@ export default function ChildSettings({ memberId, embedded = false, deel, onChan
           {stickers.length === 0 ? <p className="muted">{ui("ui.ouder.childsettings.nog_geen_stickers_verdiend")}</p> :
             <div className="stickers">{stickers.map((x, i) => <div key={i} className="sticker got">{STICKERS[x.sticker_key] ?? "⭐"}</div>)}</div>}
         </div>}
+
+        {!deel && <>
+          <OnderdeelAan kid={kid} onderdeel="games" />
+          <OnderdeelAan kid={kid} onderdeel="videos" />
+          <OnderdeelAan kid={kid} onderdeel="learn" />
+        </>}
 
         {toon("profiel") && <>
         <ProfielEdit key={kid.id} member={kid} title={ui("ui.ouder.childsettings.naam_en_plaatje")} onSaved={() => { load(); onChanged?.(); }} />
