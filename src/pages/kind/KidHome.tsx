@@ -7,6 +7,7 @@ import { useOnline } from "../../lib/online";
 import { fmtMin, usePlaytimeStatus } from "../../lib/playtime";
 import { flushPending } from "../../lib/leerWachtrij";
 import CoachlesBanner from "./CoachlesBanner";
+import NieuweVersieKnop from "./NieuweVersieKnop";
 import StoppenKnop from "../../components/StoppenKnop";
 import Welkom from "../../huisstijl/Welkom";
 import { dagMaatje } from "../../huisstijl/Maatje";
@@ -100,6 +101,7 @@ export default function KidHome() {
         {verhaal.gids?.vertrek && <VakTegel nr={7} to="/kind/verhuizen" icoon="verhuizen" kleur="perzik" titel={ui("ui.kind.kidhome.ons_verhuisavontuur")} />}
         {gratis && <VakTegel nr={5} icoon="klusjes" kleur="honing" titel={ui("ui.kind.kidhome.klusjes")} slot={slot(ui("ui.kind.kidhome.klusjes"))} />}
       </div>
+      <NieuweVersieKnop />
       {slotWat && <SlotMelding wat={slotWat} onSluit={() => setSlotWat(null)} />}
     </div>
     </div>

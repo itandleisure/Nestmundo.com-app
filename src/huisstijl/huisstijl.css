@@ -306,3 +306,14 @@
 .groep-indelen li.uit .groep-indelen-naam { opacity: .5; }
 .groep-indelen-naam { flex: 1; font-weight: 700; }
 .groep-indelen button { margin: 0; padding: .35rem .6rem; }
+
+/* Beginscherm kind: "Nieuwe versie?" onderaan, klein en rustig (Nesto kijkt of er nieuwe software is). */
+.nieuwe-versie { display: flex; flex-direction: column; align-items: center; gap: .6rem; margin: 2rem auto 1rem; }
+.nv-knop { display: inline-flex; align-items: center; gap: .45rem; min-height: 48px; padding: .55rem 1.2rem; border-radius: 999px;
+  border: 2px solid rgba(0,0,0,.12); background: rgba(255,255,255,.75); font-size: 1rem; font-weight: 600; cursor: pointer; color: inherit; }
+.nv-knop:disabled { opacity: .7; cursor: default; }
+.nv-knop .nv-draai { display: inline-block; animation: nv-draai 1s linear infinite; }
+@keyframes nv-draai { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .nv-knop .nv-draai { animation: none; } }
+.nv-melding { display: flex; align-items: center; gap: .6rem; max-width: 30rem; }
+.nv-ballon { margin: 0; padding: .6rem .9rem; border-radius: 1rem; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.08); font-size: 1rem; }
