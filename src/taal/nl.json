@@ -8895,6 +8895,26 @@
     "ui.kind.games.pad.verder": "Verder",
     "ui.kind.games.pad.voorlezen": "Voorlezen",
     "ui.kind.games.pad.n_eitjes": "{n} gouden eitjes",
-    "ui.kind.games.pad.n_besjes": "{n} besjes"
+    "ui.kind.games.pad.n_besjes": "{n} besjes",
+    "ui.lib.games.cijferstenen": "Cijferstenen",
+    "ui.kind.games.tegel.uitleg": "Leg rijtjes van stenen op tafel: drie of meer getallen op een rij in dezelfde kleur (3-4-5), of drie of vier dezelfde getallen in verschillende kleuren (7-7-7). Je mag rijtjes op tafel ombouwen, als alles daarna weer klopt. Kun je niets leggen? Pak dan een steen. Wie het eerst geen stenen meer heeft, wint!",
+    "ui.kind.games.tegel.tablet_rond": "De tablet gaat rond. Kijk niet naar de stenen van een ander!",
+    "ui.kind.games.tegel.jij_bent_aan_de_beurt": "Jij bent aan de beurt! Tik op een steen en dan op een rijtje.",
+    "ui.kind.games.tegel.naam_is_aan_de_beurt": "{naam} is aan de beurt.",
+    "ui.kind.games.tegel.tik_op_rijtje": "Tik op een rijtje, op Nieuw rijtje of terug op je rekje.",
+    "ui.kind.games.tegel.nieuw_rijtje": "Nieuw rijtje",
+    "ui.kind.games.tegel.tafel_leeg": "De tafel is nog leeg.",
+    "ui.kind.games.tegel.klopt_niet": "Niet alle rijtjes kloppen nog.",
+    "ui.kind.games.tegel.eerste": "Je eerste keer: leg eigen rijtjes van samen minstens {n}. Nu: {nu}.",
+    "ui.kind.games.tegel.klaar": "Klaar!",
+    "ui.kind.games.tegel.opnieuw": "Opnieuw",
+    "ui.kind.games.tegel.pak": "Pak een steen",
+    "ui.kind.games.tegel.pas": "Pas",
+    "ui.kind.games.tegel.joker": "Kiko-steen: mag elk getal zijn",
+    "ui.kind.games.tegel.n_stenen": "{n} stenen",
+    "ui.kind.games.tegel.pot": "Nog {n} stenen om te pakken",
+    "ui.kind.games.tegel.log.leg": "{naam} legt {n} stenen.",
+    "ui.kind.games.tegel.log.pak": "{naam} pakt een steen.",
+    "ui.kind.games.tegel.log.pas": "{naam} kan niets en past."
   }
 }

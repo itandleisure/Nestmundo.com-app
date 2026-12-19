@@ -8691,6 +8691,26 @@
     "ui.kind.games.pad.verder": "Continue",
     "ui.kind.games.pad.voorlezen": "Read aloud",
     "ui.kind.games.pad.n_eitjes": "{n} golden eggs",
-    "ui.kind.games.pad.n_besjes": "{n} berries"
+    "ui.kind.games.pad.n_besjes": "{n} berries",
+    "ui.lib.games.cijferstenen": "Number Stones",
+    "ui.kind.games.tegel.uitleg": "Put rows of stones on the table: three or more numbers in a row in the same colour (3-4-5), or three or four of the same number in different colours (7-7-7). You may rebuild rows on the table, as long as everything is right again afterwards. Can't put anything down? Then take a stone. The first one with no stones left wins!",
+    "ui.kind.games.tegel.tablet_rond": "The tablet goes round. Don't look at someone else's stones!",
+    "ui.kind.games.tegel.jij_bent_aan_de_beurt": "It's your turn! Tap a stone and then a row.",
+    "ui.kind.games.tegel.naam_is_aan_de_beurt": "It's {naam}'s turn.",
+    "ui.kind.games.tegel.tik_op_rijtje": "Tap a row, New row, or your rack to put it back.",
+    "ui.kind.games.tegel.nieuw_rijtje": "New row",
+    "ui.kind.games.tegel.tafel_leeg": "The table is still empty.",
+    "ui.kind.games.tegel.klopt_niet": "Not all rows are right yet.",
+    "ui.kind.games.tegel.eerste": "Your first time: put down your own rows adding up to at least {n}. Now: {nu}.",
+    "ui.kind.games.tegel.klaar": "Done!",
+    "ui.kind.games.tegel.opnieuw": "Start over",
+    "ui.kind.games.tegel.pak": "Take a stone",
+    "ui.kind.games.tegel.pas": "Pass",
+    "ui.kind.games.tegel.joker": "Kiko stone: can be any number",
+    "ui.kind.games.tegel.n_stenen": "{n} stones",
+    "ui.kind.games.tegel.pot": "{n} stones left to take",
+    "ui.kind.games.tegel.log.leg": "{naam} puts down {n} stones.",
+    "ui.kind.games.tegel.log.pak": "{naam} takes a stone.",
+    "ui.kind.games.tegel.log.pas": "{naam} can't do anything and passes."
   }
 }

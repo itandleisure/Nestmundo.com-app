@@ -19,6 +19,7 @@ import Landjepik from "./games/actie/Landjepik";
 import Feestspel from "./games/feest/Feestspel";
 import Kleurenstapel from "./games/viertal/Kleurenstapel";
 import Eierpad from "./games/viertal/Eierpad";
+import Cijferstenen from "./games/viertal/Cijferstenen";
 import ViertalOnline, { VIERTAL_NAAM, VIERTAL_TEGEL } from "./games/viertal/Viertal";
 import { gastheerNaam, useViertalKamers } from "../../lib/viertal";
 import Wolkenwereld from "./games/wolkenwereld/Wolkenwereld";
@@ -200,6 +201,8 @@ export default function Games() {
           {/* Met z'n drieën of vieren: één wachtruimte, wie er niet is wordt aangevuld door Nesto, Lina en Kiko. */}
           <VakTegel nr={ONLINE.length + 1} {...vakStijl("eierpad")} titel={ui("ui.lib.games.eierpad")}
             onClick={() => { setViertalOnline(true); setGame("eierpad"); telSpelStart(member?.id, "eierpad"); }} />
+          <VakTegel nr={ONLINE.length + 3} {...vakStijl("cijferstenen")} titel={ui("ui.lib.games.cijferstenen")}
+            onClick={() => { setViertalOnline(true); setGame("cijferstenen"); telSpelStart(member?.id, "cijferstenen"); }} />
           <VakTegel nr={ONLINE.length + 2} {...vakStijl("kleurenstapel")} titel={ui("ui.lib.games.kleurenstapel")}
             onClick={() => { setViertalOnline(true); setGame("kleurenstapel"); telSpelStart(member?.id, "kleurenstapel"); }} />
         </div> : <div className="vaktegels">
@@ -233,6 +236,10 @@ export default function Games() {
       {game === "eierpad" && (viertalOnline && member?.role === "child" && !preview
         ? <ViertalOnline memberId={member?.id} band={memberAgeLevel(member)} taal={homeLang(member, family)} spel="pad" onSluit={() => setGame(null)} />
         : <Eierpad memberId={member?.id} band={memberAgeLevel(member)} naam={member?.display_name ?? undefined}
+          onOnline={online && member?.role === "child" && !preview && zichtbaar.includes("samen") ? () => setViertalOnline(true) : undefined} />)}
+      {game === "cijferstenen" && (viertalOnline && member?.role === "child" && !preview
+        ? <ViertalOnline memberId={member?.id} band={memberAgeLevel(member)} taal={homeLang(member, family)} spel="tegel" onSluit={() => setGame(null)} />
+        : <Cijferstenen memberId={member?.id} band={memberAgeLevel(member)} naam={member?.display_name ?? undefined}
           onOnline={online && member?.role === "child" && !preview && zichtbaar.includes("samen") ? () => setViertalOnline(true) : undefined} />)}
       {game === "samen" && <SamenSpelen memberId={member?.id} band={memberAgeLevel(member)} taal={homeLang(member, family)}
         preview={preview || member?.role !== "child"} startSpel={samenStart} onSluit={() => { setGame(null); setSamenStart(undefined); }} />}
