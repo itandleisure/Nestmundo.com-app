@@ -33,14 +33,12 @@ import { VakIcoon } from "../../huisstijl/Iconen";
 import { vakStijl } from "../../huisstijl/kleuren";
 import { SpelKlaar, SpelKop, SpelUitleg } from "../../huisstijl/Spel";
 import { speak } from "../../lib/words";
-import { LokaalSpel, SamenSpelen } from "./games/samen/Samen";
+import { LokaalSpel, onlineVoor, SamenSpelen } from "./games/samen/Samen";
 import { SAMEN_INFO, tegenNaam, useSamenPartijen, wachtOpMij, type SamenSpelId } from "../../lib/samen";
 import { useOnline } from "../../lib/online";
 import Figuurtje from "../../huisstijl/Figuurtje";
 import { huidigeLeesTaal, ui, uiv } from "../../lib/taalpakket";
 
-// Spellen die je online samen kunt spelen (bovenaan in "Speel online"). Drie op een Tak alleen voor 3-7 jaar.
-const ONLINE: SamenSpelId[] = ["zee", "vier", "hokjes", "drie"];
 const TWEE: SamenSpelId[] = ["zee", "hokjes"]; // Vier in het Nest en Drie op een Tak tegen de computer: eigen tegel (uit de kast)
 
 const EMOJI = ["🐶", "🐱", "🦊", "🐸", "🐵", "🦄", "🐙", "🐢", "🐳", "🦋", "🍓", "🚀",
@@ -194,7 +192,7 @@ export default function Games() {
         {toonOnline ? <div className="vaktegels">
           <VakTegel nr={0} {...vakStijl("samen")} titel={ui("ui.kind.games.mijn_online_spellen")} bolletje={wacht}
             onClick={() => { setSamenStart(undefined); setGame("samen"); telSpelStart(member?.id, "samen"); }} />
-          {ONLINE.filter((s) => s !== "drie" || ["3-5", "6-7"].includes(memberAgeLevel(member))).map((s, n) => (
+          {onlineVoor(memberAgeLevel(member)).map((s, n) => (
             <VakTegel key={s} nr={n + 1} {...vakStijl(s)} titel={SAMEN_INFO[s].naam}
               onClick={() => { setSamenStart(s); setGame("samen"); telSpelStart(member?.id, "samen"); }} />
           ))}

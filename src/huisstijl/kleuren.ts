@@ -42,6 +42,9 @@ export const VAK_STIJL: Record<string, { icoon: string; kleur: TegelKleur }> = {
   zee: { icoon: "zee", kleur: "lucht" },
   hokjes: { icoon: "hokjes", kleur: "honing" },
   drie: { icoon: "drieopeentak", kleur: "blad" },
+  paar: { icoon: "paartjes", kleur: "perzik" }, // Paartjes Samen (online en bij het bellen)
+  dam: { icoon: "dammen", kleur: "terra" },
+  schaak: { icoon: "koningsjacht", kleur: "navy" },
   kast: { icoon: "kast", kleur: "perzik" },
   // Spellenkast
   drieopeentak: { icoon: "drieopeentak", kleur: "blad" },

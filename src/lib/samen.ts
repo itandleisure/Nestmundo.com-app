@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { functionsUrl, publishableKey, supabase } from "./supabase";
 import type { SamenSpelId, Speler } from "../../supabase/functions/_shared/samen/index.ts";
 import { verversInBeeld } from "./verversen";
+import { luisterSamen } from "./samenLive";
 import { meertalig, pakket, tekst, vertaald, type Vertaald, ui, uiv, heeftTekst } from "./taalpakket";
 
 export type { SamenSpelId } from "../../supabase/functions/_shared/samen/index.ts";
@@ -96,6 +97,11 @@ export const SAMEN_INFO: Record<SamenSpelId, { naam: string; kort: string; regel
       ui("ui.lib.samen.drie_op_een_rij_recht"),
     ],
   },
+  // Ook tijdens het bellen met opa en oma (zelfde namen en uitleg als op het belscherm).
+  paar: { naam: ui("ui.comp.belscherm.paartjes_samen"), kort: ui("ui.comp.belscherm.draai_om_de_beurt_twee"), regels: [ui("ui.comp.belscherm.draai_om_de_beurt_twee")] },
+  dam: { naam: ui("ui.comp.belscherm.dam_in_het_nest"), kort: ui("ui.comp.belscherm.schuif_je_eitje_schuin_vooruit"), regels: [ui("ui.comp.belscherm.schuif_je_eitje_schuin_vooruit")] },
+  schaak: { naam: ui("ui.comp.belscherm.koningsjacht"), kort: ui("ui.comp.belscherm.tik_op_een_stuk_en"), regels: [ui("ui.comp.belscherm.tik_op_een_stuk_en")] },
+  teken: { naam: ui("ui.comp.belscherm.teken_en_raad"), kort: ui("ui.comp.belscherm.een_tekent_de_ander_raadt"), regels: [ui("ui.comp.belscherm.een_tekent_de_ander_raadt")] },
 };
 
 // Na een potje mag je de ander één van deze vaste emoticons sturen. Bewust geen chat of eigen tekst.
@@ -185,13 +191,11 @@ export function useSamenPartijen(memberId: string | undefined, actief = true) {
     };
     // Alleen partijen waarin dit kind meespeelt. Zonder filter krijgt elk kind elke zet van iedereen binnen,
     // en dat loopt vast bij veel gezinnen.
-    const kanaal = supabase.channel(`samen-${memberId}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "samen_partijen", filter: `speler_a=eq.${memberId}` }, wijziging)
-      .on("postgres_changes", { event: "*", schema: "public", table: "samen_partijen", filter: `speler_b=eq.${memberId}` }, wijziging)
-      .subscribe();
+    // Seintje van de server bij elke nieuwe uitnodiging of zet waarin dit kind meespeelt (zie samenLive.ts).
+    const uit = luisterSamen(memberId, wijziging);
     // Voor het geval live bijwerken niet lukt: elke minuut opnieuw kijken, alleen als het scherm in beeld is.
     const stop = verversInBeeld(laad, 60_000);
-    return () => { supabase.removeChannel(kanaal); stop(); window.clearTimeout(timer.current); };
+    return () => { uit(); stop(); window.clearTimeout(timer.current); };
   }, [memberId, actief, laad]);
   return { partijen, fout, laad };
 }
@@ -217,14 +221,9 @@ export function usePartij(partijId: string | null, ik: string | undefined) {
   useEffect(() => {
     if (!partijId || !ik) return;
     laad();
-    const kanaal = supabase.channel(`partij-${partijId}`)
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "samen_partijen", filter: `id=eq.${partijId}` }, (m) => {
-        const v = (m.new as { versie?: number }).versie ?? 0;
-        if (v > versie.current) laad();
-      })
-      .subscribe();
+    const uit = luisterSamen(ik, (sein) => { if (sein.id === partijId && sein.versie > versie.current) laad(); });
     const stop = verversInBeeld(laad, 15_000);
-    return () => { supabase.removeChannel(kanaal); stop(); };
+    return () => { uit(); stop(); };
   }, [partijId, ik, laad]);
   const doe = useCallback(async (body: Record<string, unknown>) => {
     if (!partijId || !ik) return;
