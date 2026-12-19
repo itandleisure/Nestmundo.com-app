@@ -65,6 +65,7 @@ import TvScherm from "./pages/kind/games/viertal/TvScherm";
 import { Meedoen, SamenOpTv } from "./pages/kind/games/viertal/Meedoen";
 import { TabletOuderWacht } from "./components/OuderOpTablet";
 import { getDevice } from "./lib/device";
+import HulpGesprek from "./components/HulpGesprek";
 
 function Loading() {
   return <div className="wrap"><p className="muted">Even laden…</p></div>;
@@ -142,6 +143,7 @@ export default function App() {
   return (
     <>
     <RefKoppelen />
+    <HulpGesprek />
     <TabletOuderWacht />
     <Routes>
       <Route path="/" element={<Home />} />

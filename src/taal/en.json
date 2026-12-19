@@ -8717,6 +8717,19 @@
     "ui.kind.nieuweversie.nieuw": "Hooray, there's something new! Nestmundo will restart for a moment.",
     "ui.kind.nieuweversie.actueel": "Everything is up to date. You have the newest version!",
     "ui.kind.nieuweversie.offline": "There's no internet right now. Try again later.",
-    "ui.kind.nieuweversie.winkel": "For this new version, Mum or Dad need to update the app."
+    "ui.kind.nieuweversie.winkel": "For this new version, Mum or Dad need to update the app.",
+    "ui.hulp.belt": "{naam} from NestMundo is calling you",
+    "ui.hulp.belt_uitleg": "A quick chat to see how it's going and where you get stuck. You decide whether to answer.",
+    "ui.hulp.opnemen": "Answer",
+    "ui.hulp.nu_niet": "Not now",
+    "ui.hulp.gesprek": "Help call with NestMundo",
+    "ui.hulp.titel": "Help call with {naam}",
+    "ui.hulp.kleiner": "Small in the corner",
+    "ui.hulp.groter": "Bigger",
+    "ui.hulp.ophangen": "Hang up",
+    "ui.hulp.meekijken": "Put the call small in the corner and show where you get stuck. {naam} only sees which page you're on, not what you type.",
+    "ui.hulp.scherm_delen": "On a computer you can also share your screen in the call.",
+    "ui.push.hulp_titel": "{naam} from NestMundo is calling you",
+    "ui.push.hulp_tekst": "Open NestMundo to answer. You decide whether to answer."
   }
 }
