@@ -150,7 +150,7 @@ export default function Games() {
   const toonOnline = soort === "online" && zichtbaar.includes("samen");
   // Niveau binnen de leeftijdsgroep (1-5) per spel, uit learn_levels (subject "spel-...").
   const [brushLevel, saveBrushLevel] = useGameLevel(member?.id, "spel-poetsen");
-  const remaining = usePlaytimeMeter(member?.id, "games", game !== null && !kiezen);
+  const remaining = usePlaytimeMeter(member?.id, "games", game !== null && !kiezen, { wat: game });
   return (
     <div className="wrap">
       <div className="row spel-balk" style={{ justifyContent: "space-between", margin: ".5rem 0 1rem" }}>

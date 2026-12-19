@@ -36,6 +36,7 @@ import Uitjes from "./pages/ouder/Uitjes";
 import Tekenen from "./pages/kind/tekenen/Tekenen";
 import TekenBoek from "./pages/TekenBoek";
 import Tekeningen from "./pages/ouder/Tekeningen";
+import Inzicht from "./pages/ouder/Inzicht";
 import Verhuisgids from "./pages/ouder/Verhuisgids";
 import Taalcoaches from "./pages/ouder/Taalcoaches";
 import CoachLessen from "./pages/ouder/CoachLessen";
@@ -198,6 +199,7 @@ export default function App() {
       <Route path="/kind/tekenboek" element={<ChildOnly><TekenBoek kind /></ChildOnly>} />
       <Route path="/tekenboek" element={<AdultOnly><TekenBoek /></AdultOnly>} />
       <Route path="/tekeningen" element={<ParentOnly><Tekeningen /></ParentOnly>} />
+      <Route path="/inzicht" element={<ParentOnly><Inzicht /></ParentOnly>} />
       <Route path="/kind/verhuizen" element={<ChildOnly><VerhuisPad /></ChildOnly>} />
       <Route path="/kind/verhuizen/:id" element={<ChildOnly><VerhuisHoofdstuk /></ChildOnly>} />
       <Route path="/verhuisverhaal" element={<ParentOnly><Verhuisverhaal /></ParentOnly>} />
