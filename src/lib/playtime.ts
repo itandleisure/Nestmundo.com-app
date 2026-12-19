@@ -122,8 +122,8 @@ function offlineStatus(memberId: string): PlaytimeStatus | null {
     for (const s of ["games", "videos"] as const) {
       const x = st.sections[s];
       if (x && x.enabled !== false && x.remaining_seconds != null) {
-        const grens = x.daily_limit_minutes == null ? Infinity : x.daily_limit_minutes * 60 - x.used_seconds;
-        x.remaining_seconds = Math.min(x.remaining_seconds + extra * 60, st.remaining_seconds ?? Infinity, Math.max(grens, 0));
+        // Extra minuten tellen voor spelletjes en filmpjes samen, ook boven het eigen maximum van een onderdeel (zoals op de server).
+        x.remaining_seconds = Math.min(x.remaining_seconds + extra * 60, st.remaining_seconds ?? Infinity);
       }
     }
   }

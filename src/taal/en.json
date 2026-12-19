@@ -8784,6 +8784,25 @@
     "ui.ouder.inzicht.laatste_rondes": "Latest rounds",
     "ui.ouder.inzicht.woordjes_in": "🗣️ {taal} words",
     "ui.ouder.inzicht.onderwerp_groep": "{naam} ({groep})",
-    "ui.ouder.inzicht.privacy": "Only the parents in your family can see this overview. We keep which game, channel or video it was for 35 days; after that, only the number of minutes."
+    "ui.ouder.inzicht.privacy": "Only the parents in your family can see this overview. We keep which game, channel or video it was for 35 days; after that, only the number of minutes.",
+    "ui.ouder.childsettings.een_pot": "Playtime is one pot for games and videos together. Learning never counts and is always allowed.",
+    "ui.ouder.childsettings.extra_uitleg": "+10 min counts for games and videos together, even if games or videos have already reached their own maximum.",
+    "ui.ouder.childsettings.plus_extra": " + extra {n} min",
+    "ui.ouder.childsettings.verdeling": "Limit games and videos separately (optional)",
+    "ui.ouder.childsettings.verdeling_uitleg": "This is part of the playtime above, not extra time. Leave empty if it doesn't matter what the playtime is spent on.",
+    "ui.ouder.childsettings.hooguit_spelletjes": "🎮 Games: at most (minutes per day)",
+    "ui.ouder.childsettings.hooguit_filmpjes": "📺 Videos: at most (minutes per day)",
+    "ui.ouder.childsettings.geen_apart_maximum": "no separate maximum",
+    "ui.ouder.childsettings.hoger_dan_speeltijd": "This is not lower than the playtime per day ({n} min), so this maximum has no effect.",
+    "ui.ouder.onderdeel.spelletjes_titel": "Games for {naam}",
+    "ui.ouder.onderdeel.spelletjes_aan": "Games are on",
+    "ui.ouder.onderdeel.ranglijst": "May take part in the country and world rankings in games (only with a nickname and flag, never the real name)",
+    "ui.ouder.onderdeel.filmpjes_titel": "Videos for {naam}",
+    "ui.ouder.onderdeel.filmpjes_aan": "Videos are on",
+    "ui.ouder.onderdeel.leren_titel": "Learning for {naam}",
+    "ui.ouder.onderdeel.leren_aan": "Learning is on",
+    "ui.ouder.onderdeel.leren_uitleg": "Learning never counts against playtime and has no maximum. By learning, {naam} actually earns extra playtime.",
+    "ui.ouder.onderdeel.tijd_bij_speeltijd": "How long {naam} may play or watch each day is set under ⏱️ Playtime.",
+    "ui.ouder.parenthome.extra_voor_beide": "+10 min extra counts for games and videos together."
   }
 }

@@ -8988,6 +8988,25 @@
     "ui.ouder.inzicht.laatste_rondes": "Laatste rondes",
     "ui.ouder.inzicht.woordjes_in": "🗣️ Woordjes {taal}",
     "ui.ouder.inzicht.onderwerp_groep": "{naam} ({groep})",
-    "ui.ouder.inzicht.privacy": "Alleen de ouders van jullie gezin zien dit overzicht. Welk spel, kanaal of filmpje het was bewaren we 35 dagen; daarna alleen nog het aantal minuten."
+    "ui.ouder.inzicht.privacy": "Alleen de ouders van jullie gezin zien dit overzicht. Welk spel, kanaal of filmpje het was bewaren we 35 dagen; daarna alleen nog het aantal minuten.",
+    "ui.ouder.childsettings.een_pot": "Speeltijd is één pot voor spelletjes en filmpjes samen. Leren telt nooit mee en kan altijd.",
+    "ui.ouder.childsettings.extra_uitleg": "+10 min geldt voor spelletjes en filmpjes samen, ook als spelletjes of filmpjes hun eigen maximum al hebben bereikt.",
+    "ui.ouder.childsettings.plus_extra": " + extra {n} min",
+    "ui.ouder.childsettings.verdeling": "Spelletjes en filmpjes apart begrenzen (mag)",
+    "ui.ouder.childsettings.verdeling_uitleg": "Dit is een deel van de speeltijd hierboven, geen extra tijd. Laat leeg als het niet uitmaakt waaraan de speeltijd opgaat.",
+    "ui.ouder.childsettings.hooguit_spelletjes": "🎮 Spelletjes: hooguit (minuten per dag)",
+    "ui.ouder.childsettings.hooguit_filmpjes": "📺 Filmpjes: hooguit (minuten per dag)",
+    "ui.ouder.childsettings.geen_apart_maximum": "geen apart maximum",
+    "ui.ouder.childsettings.hoger_dan_speeltijd": "Dit is niet lager dan de speeltijd per dag ({n} min), dus dit maximum doet niets.",
+    "ui.ouder.onderdeel.spelletjes_titel": "Spelletjes voor {naam}",
+    "ui.ouder.onderdeel.spelletjes_aan": "Spelletjes staan aan",
+    "ui.ouder.onderdeel.ranglijst": "Mag bij de spelletjes meedoen met de ranglijsten van het land en de wereld (alleen met een bijnaam en vlag, nooit de echte naam)",
+    "ui.ouder.onderdeel.filmpjes_titel": "Filmpjes voor {naam}",
+    "ui.ouder.onderdeel.filmpjes_aan": "Filmpjes staan aan",
+    "ui.ouder.onderdeel.leren_titel": "Leren voor {naam}",
+    "ui.ouder.onderdeel.leren_aan": "Leren staat aan",
+    "ui.ouder.onderdeel.leren_uitleg": "Leren telt nooit van de speeltijd af en heeft geen maximum. Met leren verdient {naam} juist extra speeltijd.",
+    "ui.ouder.onderdeel.tijd_bij_speeltijd": "Hoe lang {naam} per dag mag spelen of kijken, stel je in bij ⏱️ Speeltijd.",
+    "ui.ouder.parenthome.extra_voor_beide": "+10 min extra geldt voor spelletjes en filmpjes samen."
   }
 }
