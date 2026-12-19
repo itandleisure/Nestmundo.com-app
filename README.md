@@ -15,7 +15,11 @@ voor spelletjes en filmpjes.
 - **Rollen**: hoofdouder, ouder, kind, opa/oma. Platformrollen: beheerder (en later moderator).
 - **Leren met beloning**: sommen en woordjes (de app spreekt het woord uit, het kind kiest het plaatje).
   Ook klokkijken (NL/ES/EN) en het kassaspel. Elk goed antwoord is een ster; elke 10 sterren een sticker; een vol stickerboek (8 stickers) geeft extra speeltijd
-  (standaard 30 minuten). Ouders stellen alle drie per kind in. Losse stickers geven geen speeltijd. Ook een klusje (0 tot 3 stickers)
+  (standaard 30 minuten). Ouders stellen alle drie per kind in. Losse stickers geven geen speeltijd.
+  **Speeltijd is één pot** voor spelletjes en filmpjes samen (Beheer → profiel → ⏱️ Speeltijd: basis + verdiend met leren + extra).
+  Per onderdeel kan een ouder daar alleen een deel begrenzen ("hooguit"). Extra minuten (+10) tellen voor allebei, ook boven dat
+  maximum. Aan/uit staat bij het onderdeel zelf: Spelletjes (met de ranglijsten), Filmpjes (met de YouTube Kids-stand) en Leren
+  (`OnderdeelAan.tsx`). Leren telt nooit van de speeltijd af. Ook een klusje (0 tot 3 stickers)
   en opa en oma (1 sticker per dag) kunnen een sticker geven. De beloning wordt op de server berekend.
 - **Tekenen** (Leren → 🎨 Tekenen, telt niet van de speeltijd af): de app tekent stap voor stap voor (vis, beer, huis, vogel, kat, hond,
   schildpad, slak, vlinder, raket, auto, sneeuwpop, bloem; dinosaurus en landschap vanaf 8 jaar) en leest voor wat je moet doen; het kind tekent na op papier en drukt op "Klaar". Hoe ouder, hoe meer

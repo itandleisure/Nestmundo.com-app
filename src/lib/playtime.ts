@@ -122,8 +122,8 @@ function offlineStatus(memberId: string): PlaytimeStatus | null {
     for (const s of ["games", "videos"] as const) {
       const x = st.sections[s];
       if (x && x.enabled !== false && x.remaining_seconds != null) {
-        const grens = x.daily_limit_minutes == null ? Infinity : x.daily_limit_minutes * 60 - x.used_seconds;
-        x.remaining_seconds = Math.min(x.remaining_seconds + extra * 60, st.remaining_seconds ?? Infinity, Math.max(grens, 0));
+        // Extra minuten tellen voor spelletjes en filmpjes samen, ook boven het eigen maximum van een onderdeel (zoals op de server).
+        x.remaining_seconds = Math.min(x.remaining_seconds + extra * 60, st.remaining_seconds ?? Infinity);
       }
     }
   }
@@ -170,9 +170,7 @@ export async function stuurOfflineSpeeltijd(memberId: string): Promise<void> {
       let fout = false;
       while (k.sec > 0) {
         const stuk = Math.min(k.sec, 300);
-        const { data, error } = await metLimiet(supabase.rpc("use_playtime", {
-          p_member_id: memberId, p_section: k.s, p_seconds: stuk, p_wat: k.wat, p_titel: k.titel,
-        }));
+        const { data, error } = await gebruikSpeeltijd(memberId, k.s, stuk, k.wat, k.titel);
         if (error) {
           // Bewaren voor later (bijv. nog geen internet, of de inlog wordt net vernieuwd).
           // Alleen als de server het echt weigert, laten we het vallen.
@@ -188,6 +186,20 @@ export async function stuurOfflineSpeeltijd(memberId: string): Promise<void> {
       if (fout) break;
     }
   } finally { bezig.delete(memberId); }
+}
+
+// Speeltijd verbruiken. Met welk spel of kanaal erbij; kent de server die velden nog niet (database nog niet
+// bijgewerkt), dan zonder, zodat de speeltijd altijd blijft tellen.
+let zonderWaarmee = false;
+async function gebruikSpeeltijd(memberId: string, section: Onderdeel, seconden: number, wat: string | null, titel: string | null) {
+  const basis = { p_member_id: memberId, p_section: section, p_seconds: seconden };
+  if (!zonderWaarmee && (wat || titel)) {
+    const r = await metLimiet(supabase.rpc("use_playtime", { ...basis, p_wat: wat, p_titel: titel }));
+    const code = (r.error as { code?: string } | null)?.code;
+    if (code !== "PGRST202" && code !== "42883") return r;
+    zonderWaarmee = true;
+  }
+  return metLimiet(supabase.rpc("use_playtime", basis));
 }
 
 // Een stuk dat (nog) niet naar de server kon weer op dit toestel bewaren, zonder het meekijken-filter.
@@ -260,9 +272,7 @@ export function usePlaytimeMeter(memberId: string | undefined, section: "games" 
     addPreviewUsed(memberId, section, secs);
     let st: PlaytimeStatus | null = null;
     if (secs > 0) {
-      const { data, error } = await metLimiet(supabase.rpc("use_playtime", {
-        p_member_id: memberId, p_section: section, p_seconds: Math.min(secs, 300), p_wat: wat, p_titel: titel,
-      }));
+      const { data, error } = await gebruikSpeeltijd(memberId, section, Math.min(secs, 300), wat, titel);
       if (data) { st = data as PlaytimeStatus; bewaarStatus(memberId, st); stuurOfflineSpeeltijd(memberId); }
       else if (error && isNetwerkFout(error)) { telOffline(memberId, section, secs, { wat, titel }); st = offlineStatus(memberId) ?? geenTijd(); }
     } else {
