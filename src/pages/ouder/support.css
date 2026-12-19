@@ -1,0 +1,24 @@
+/* Hulp en vragen: een vraag stap voor stap (mobiel eerst). */
+.sp-voortgang { display: flex; align-items: center; gap: .3rem; margin: .25rem 0 .9rem; }
+.sp-voortgang span { flex: 1; height: 6px; border-radius: 3px; background: var(--lijn, #e4e0d8); }
+.sp-voortgang span.aan { background: var(--terra, #d9774b); }
+.sp-voortgang small { flex: none; margin-left: .4rem; }
+
+.sp-tegels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+.sp-tegels button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem;
+  min-height: 92px; padding: .7rem .4rem; border-radius: 16px; border: 2px solid transparent; color: var(--navy, #1f4e79);
+  background: #f4f1ea; font-weight: 600; line-height: 1.2; text-align: center; }
+.sp-tegels button .icon { font-size: 2rem; line-height: 1; }
+.sp-tegels button[aria-pressed="true"] { border-color: var(--navy, #1f4e79); }
+.sp-tegels button:hover { filter: brightness(.97); }
+@media (min-width: 560px) { .sp-tegels { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 700px) { .sp-tegels:not(.sp-soorten) { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+
+.sp-keuzes { display: flex; flex-wrap: wrap; gap: .45rem; margin: .4rem 0 .6rem; }
+.sp-keuzes .chip { font-size: 1rem; padding: .6rem .95rem; }
+.sp-gekozen { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0 0 .8rem; }
+.sp-gekozen .chip { font-size: .85rem; }
+.sp-knoppen { justify-content: space-between; margin-top: 1rem; }
+.sp-stappen select { width: 100%; font-size: 1rem; padding: .7rem; border-radius: 12px; }
+.sp-foto { display: flex; flex-direction: column; align-items: flex-start; gap: .2rem; }
+.sp-foto img { max-width: 120px; max-height: 120px; border-radius: 10px; }
