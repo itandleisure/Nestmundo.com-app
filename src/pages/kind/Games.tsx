@@ -197,11 +197,11 @@ export default function Games() {
               onClick={() => { setSamenStart(s); setGame("samen"); telSpelStart(member?.id, "samen"); }} />
           ))}
           {/* Met z'n drieën of vieren: één wachtruimte, wie er niet is wordt aangevuld door Nesto, Lina en Kiko. */}
-          <VakTegel nr={ONLINE.length + 1} {...vakStijl("eierpad")} titel={ui("ui.lib.games.eierpad")}
+          <VakTegel nr={onlineVoor(memberAgeLevel(member)).length + 1} {...vakStijl("eierpad")} titel={ui("ui.lib.games.eierpad")}
             onClick={() => { setViertalOnline(true); setGame("eierpad"); telSpelStart(member?.id, "eierpad"); }} />
-          <VakTegel nr={ONLINE.length + 3} {...vakStijl("cijferstenen")} titel={ui("ui.lib.games.cijferstenen")}
+          <VakTegel nr={onlineVoor(memberAgeLevel(member)).length + 3} {...vakStijl("cijferstenen")} titel={ui("ui.lib.games.cijferstenen")}
             onClick={() => { setViertalOnline(true); setGame("cijferstenen"); telSpelStart(member?.id, "cijferstenen"); }} />
-          <VakTegel nr={ONLINE.length + 2} {...vakStijl("kleurenstapel")} titel={ui("ui.lib.games.kleurenstapel")}
+          <VakTegel nr={onlineVoor(memberAgeLevel(member)).length + 2} {...vakStijl("kleurenstapel")} titel={ui("ui.lib.games.kleurenstapel")}
             onClick={() => { setViertalOnline(true); setGame("kleurenstapel"); telSpelStart(member?.id, "kleurenstapel"); }} />
         </div> : <div className="vaktegels">
           {SPELLEN.filter((sp) => zichtbaar.includes(sp.id) && sp.id !== "samen")
