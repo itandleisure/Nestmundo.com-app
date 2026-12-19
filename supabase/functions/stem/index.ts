@@ -11,6 +11,10 @@ const URL_ = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const SLEUTEL = Deno.env.get("ELEVENLABS_API_KEY");
 const DAGLIMIET = Number(Deno.env.get("STEM_DAGLIMIET") ?? "100000");
+// Vooraf opnemen (beheer): met de geheime sleutel STEM_VOORAF in de kop x-stem-vooraf kan de beheerder nieuwe app-teksten
+// alvast laten inspreken, zodat kinderen ze meteen met de menselijke stem horen. Zonder die sleutel werkt dit niet.
+// Alleen vaste teksten uit de taalpakketten, nooit tekst van een gezin; de daglimiet geldt dan niet (wel meegeteld).
+const VOORAF = Deno.env.get("STEM_VOORAF");
 const MODEL = "eleven_v4";
 const INSTELLINGEN = { stability: 0.5, similarity_boost: 0.75 };
 const TAAL_ERBIJ = ["en", "de"]; // talen waarvoor we ElevenLabs de taal meegeven (zie hieronder)
@@ -90,8 +94,9 @@ Deno.serve(async (req) => {
   const stem = STEMMEN[karakter][taal];
   if (!tekst || tekst.length > 300 || !stem) return json(req, { error: "bad_request" }, 400);
 
-  const uid = await gebruikerId(req);
-  if (!uid) return json(req, { error: "geen_toegang" }, 401);
+  const vooraf = !!VOORAF && VOORAF.length >= 24 && req.headers.get("x-stem-vooraf") === VOORAF;
+  const uid = vooraf ? null : await gebruikerId(req);
+  if (!vooraf && !uid) return json(req, { error: "geen_toegang" }, 401);
 
   // Engels en Duits spreekt Daantje (een Nederlandse stem). Zonder taal erbij las ElevenLabs losse woorden die ook
   // Nederlands zijn ("tree", "bed", "school") als Nederlands. Daarom geven we de taal mee, en hebben die opnames een
@@ -108,11 +113,11 @@ Deno.serve(async (req) => {
   const bestaand = await fetch(`${URL_}/rest/v1/stem_opnames?select=bestand&sleutel=eq.${sleutel}`, { headers: dienst() });
   if (bestaand.ok && ((await bestaand.json()) as unknown[]).length) return json(req, { url: openbaar(pad) });
 
-  if (bevatNaam(tekst, await gezinsnamen(uid))) return json(req, { persoonlijk: true });
+  if (uid && bevatNaam(tekst, await gezinsnamen(uid))) return json(req, { persoonlijk: true });
   if (!SLEUTEL) return json(req, { error: "geen_sleutel" }, 503);
 
   const totaal = await rpcService<number>("stem_tel", { p_tekens: tekst.length }).catch(() => Infinity);
-  if (totaal > DAGLIMIET) return json(req, { limiet: true });
+  if (totaal > DAGLIMIET && !vooraf) return json(req, { limiet: true });
 
   const maak = (taalCode?: string) => fetch(`https://api.elevenlabs.io/v1/text-to-speech/${stem}?output_format=mp3_44100_128`, {
     method: "POST",
