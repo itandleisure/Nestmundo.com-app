@@ -11,10 +11,19 @@ const URL_ = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const SLEUTEL = Deno.env.get("ELEVENLABS_API_KEY");
 const DAGLIMIET = Number(Deno.env.get("STEM_DAGLIMIET") ?? "100000");
-// Vooraf opnemen (beheer): met de geheime sleutel STEM_VOORAF in de kop x-stem-vooraf kan de beheerder nieuwe app-teksten
-// alvast laten inspreken, zodat kinderen ze meteen met de menselijke stem horen. Zonder die sleutel werkt dit niet.
-// Alleen vaste teksten uit de taalpakketten, nooit tekst van een gezin; de daglimiet geldt dan niet (wel meegeteld).
-const VOORAF = Deno.env.get("STEM_VOORAF");
+// Vooraf opnemen (beheer): met een tijdelijke beheersleutel in de kop x-stem-vooraf kan de beheerder nieuwe app-teksten
+// alvast laten inspreken, zodat kinderen ze meteen met de menselijke stem horen. In de database staat alleen de SHA-256
+// van die sleutel, met een einddatum (tabel stem_vooraf, alleen voor de server). Alleen vaste teksten uit de
+// taalpakketten, nooit tekst van een gezin; de daglimiet geldt dan niet (wel meegeteld).
+async function voorafToegestaan(req: Request): Promise<boolean> {
+  const k = req.headers.get("x-stem-vooraf") ?? "";
+  if (k.length < 32) return false;
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(k));
+  const h = [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+  const nu = encodeURIComponent(new Date().toISOString());
+  const r = await fetch(`${URL_}/rest/v1/stem_vooraf?select=sleutel_hash&sleutel_hash=eq.${h}&geldig_tot=gt.${nu}`, { headers: dienst() }).catch(() => null);
+  return !!r?.ok && ((await r.json()) as unknown[]).length > 0;
+}
 const MODEL = "eleven_v4";
 const INSTELLINGEN = { stability: 0.5, similarity_boost: 0.75 };
 const TAAL_ERBIJ = ["en", "de"]; // talen waarvoor we ElevenLabs de taal meegeven (zie hieronder)
@@ -94,7 +103,7 @@ Deno.serve(async (req) => {
   const stem = STEMMEN[karakter][taal];
   if (!tekst || tekst.length > 300 || !stem) return json(req, { error: "bad_request" }, 400);
 
-  const vooraf = !!VOORAF && VOORAF.length >= 24 && req.headers.get("x-stem-vooraf") === VOORAF;
+  const vooraf = await voorafToegestaan(req);
   const uid = vooraf ? null : await gebruikerId(req);
   if (!vooraf && !uid) return json(req, { error: "geen_toegang" }, 401);
 

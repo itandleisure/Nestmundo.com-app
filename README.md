@@ -418,8 +418,8 @@ Voorlezen in Leren, de spelletjes, tekenen en het verhuisverhaal gaat via `spree
    dus elke zin kost maar één keer tegoed.
 2. Lukt dat niet (geen internet, daglimiet, geen sleutel), dan de stem van het toestel.
 3. **Vooraf opnemen**: nieuwe vaste teksten (bijv. nieuwe lesvragen) kan de beheerder alvast laten inspreken met
-   `node scripts/stemmen-vooraf.mjs <sleutel-begin> [--zonder=a1,a2,a3] [--droog]` (geheime sleutel `STEM_VOORAF` in Supabase,
-   kop `x-stem-vooraf`). Alleen teksten uit de taalpakketten; wat al is opgenomen kost niets. `--droog` telt eerst de tekens.
+   `node scripts/stemmen-vooraf.mjs <sleutel-begin> [--zonder=a1,a2,a3] [--droog]` (tijdelijke beheersleutel in kop `x-stem-vooraf`;
+   alleen de SHA-256 staat met een einddatum in tabel `stem_vooraf`). Alleen teksten uit de taalpakketten; wat al is opgenomen kost niets. `--droog` telt eerst de tekens.
 
 Privacy: een zin met de naam van een gezinslid gaat nooit naar ElevenLabs; die leest het toestel zelf voor. Naar ElevenLabs
 gaat alleen de zin, zonder gebruiker of gezin. Beluisterde opnames blijven op het toestel bewaard, zodat ze ook offline klinken.

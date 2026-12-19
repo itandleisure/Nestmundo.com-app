@@ -3,9 +3,11 @@
 // Elke tekst kost maar één keer tegoed: wat al is opgenomen wordt overgeslagen.
 //
 // Gebruik:
-//   STEM_VOORAF=... SUPABASE_URL=https://<project>.supabase.co SUPABASE_ANON_KEY=... \
+//   STEM_VOORAF=<beheersleutel> SUPABASE_URL=https://<project>.supabase.co SUPABASE_ANON_KEY=... \
 //     node scripts/stemmen-vooraf.mjs <sleutel-begin> [<sleutel-begin> ...] [--droog] [--zonder=a1,a2,a3]
 // Voorbeeld: node scripts/stemmen-vooraf.mjs ui.kind.vakken.natuur.n. --zonder=a1,a2,a3
+// De beheersleutel is tijdelijk: zet de SHA-256 ervan met een einddatum in tabel stem_vooraf (zie migratie
+// 20261219200100_stem_vooraf.sql). Daarna kun je de rij weer weghalen.
 // --droog telt alleen de tekens (geen opnames). --zonder slaat sleutels over die op die delen eindigen.
 // Talen: nl, en, es, de (de talen met een gekozen stem). Karakter: nesto (de stem die lesvragen voorleest).
 import fs from "fs";
