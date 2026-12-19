@@ -8723,6 +8723,19 @@
     "ui.kind.nieuweversie.nieuw": "¡Bien, hay algo nuevo! Nestmundo se reinicia un momento.",
     "ui.kind.nieuweversie.actueel": "Ya está todo al día. ¡Tienes la versión más nueva!",
     "ui.kind.nieuweversie.offline": "Ahora no hay internet. Inténtalo otra vez más tarde.",
-    "ui.kind.nieuweversie.winkel": "Para esta versión nueva, papá o mamá tienen que actualizar la app."
+    "ui.kind.nieuweversie.winkel": "Para esta versión nueva, papá o mamá tienen que actualizar la app.",
+    "ui.hulp.belt": "{naam} de NestMundo te está llamando",
+    "ui.hulp.belt_uitleg": "Para ver juntos cómo va y dónde te atascas. Tú decides si contestas.",
+    "ui.hulp.opnemen": "Contestar",
+    "ui.hulp.nu_niet": "Ahora no",
+    "ui.hulp.gesprek": "Llamada de ayuda con NestMundo",
+    "ui.hulp.titel": "Llamada de ayuda con {naam}",
+    "ui.hulp.kleiner": "Pequeño en la esquina",
+    "ui.hulp.groter": "Más grande",
+    "ui.hulp.ophangen": "Colgar",
+    "ui.hulp.meekijken": "Pon la llamada pequeña en la esquina y enseña dónde te atascas. {naam} solo ve en qué página estás, no lo que escribes.",
+    "ui.hulp.scherm_delen": "En un ordenador también puedes compartir tu pantalla en la llamada.",
+    "ui.push.hulp_titel": "{naam} de NestMundo te está llamando",
+    "ui.push.hulp_tekst": "Abre NestMundo para contestar. Tú decides si contestas."
   }
 }

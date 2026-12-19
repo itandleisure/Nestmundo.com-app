@@ -8921,6 +8921,19 @@
     "ui.kind.nieuweversie.nieuw": "Joepie, er is iets nieuws! Nestmundo start even opnieuw.",
     "ui.kind.nieuweversie.actueel": "Alles is al nieuw. Je hebt de nieuwste versie!",
     "ui.kind.nieuweversie.offline": "Er is nu geen internet. Probeer het straks nog eens.",
-    "ui.kind.nieuweversie.winkel": "Voor deze nieuwe versie moet papa of mama de app bijwerken."
+    "ui.kind.nieuweversie.winkel": "Voor deze nieuwe versie moet papa of mama de app bijwerken.",
+    "ui.hulp.belt": "{naam} van NestMundo belt je",
+    "ui.hulp.belt_uitleg": "Even samen kijken hoe het gaat en waar je tegenaan loopt. Jij kiest of je opneemt.",
+    "ui.hulp.opnemen": "Opnemen",
+    "ui.hulp.nu_niet": "Nu niet",
+    "ui.hulp.gesprek": "Hulpgesprek met NestMundo",
+    "ui.hulp.titel": "Hulpgesprek met {naam}",
+    "ui.hulp.kleiner": "Klein in de hoek",
+    "ui.hulp.groter": "Groter",
+    "ui.hulp.ophangen": "Ophangen",
+    "ui.hulp.meekijken": "Zet het gesprek klein in de hoek en laat zien waar je tegenaan loopt. {naam} ziet alleen op welke pagina je bent, niet wat je typt.",
+    "ui.hulp.scherm_delen": "Op een computer kun je in het gesprek ook je scherm delen.",
+    "ui.push.hulp_titel": "{naam} van NestMundo belt je",
+    "ui.push.hulp_tekst": "Open NestMundo om op te nemen. Jij kiest of je opneemt."
   }
 }
