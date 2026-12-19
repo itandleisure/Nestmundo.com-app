@@ -9065,6 +9065,16 @@
     "ui.ouder.support.voorbeeld_ziet_er_raar_uit": "Zum Beispiel: Die Knöpfe ragen halb aus dem Bildschirm.",
     "ui.ouder.support.voorbeeld_niveau": "Zum Beispiel: Die Rechenaufgaben sind viel zu leicht für meine 8-jährige Tochter.",
     "ui.ouder.support.voorbeeld_vraag": "Zum Beispiel: Wie schalte ich ein Spiel für ein Kind aus?",
-    "ui.ouder.support.voorbeeld_idee": "Zum Beispiel: ein Spiel über die Planeten."
+    "ui.ouder.support.voorbeeld_idee": "Zum Beispiel: ein Spiel über die Planeten.",
+    "ui.comp.microfoon.doet_niet_mee": "🎤 Dein Mikrofon oder deine Kamera funktioniert noch nicht",
+    "ui.comp.microfoon.uitleg_app": "Du hast diesen Link in WhatsApp (oder einer anderen App) geöffnet. Die gibt das Mikrofon oft nicht weiter. Öffne ihn in deinem normalen Browser, dann klappt es.",
+    "ui.comp.microfoon.uitleg_safari": "Tippe in Safari links neben der Adresse auf aA, dann Website-Einstellungen, und stelle Mikrofon und Kamera auf Erlauben. Tippe danach auf Erneut versuchen.",
+    "ui.comp.microfoon.uitleg_chrome": "Tippe auf das Schloss neben der Adresse, dann Berechtigungen, und schalte Mikrofon und Kamera ein. Tippe danach auf Erneut versuchen.",
+    "ui.comp.microfoon.open_in_safari": "In Safari öffnen",
+    "ui.comp.microfoon.open_in_chrome": "In Chrome öffnen",
+    "ui.comp.microfoon.opnieuw": "Erneut versuchen",
+    "ui.comp.microfoon.sluiten": "Schließen",
+    "ui.comp.microfoon.tip_safari": "Tipp: Öffne diese Seite in Safari. Dann funktionieren Anrufe, Kamera und Mikrofon am besten.",
+    "ui.comp.microfoon.tip_chrome": "Tipp: Öffne diese Seite in Chrome. Dann funktionieren Anrufe, Kamera und Mikrofon am besten."
   }
 }

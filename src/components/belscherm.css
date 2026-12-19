@@ -160,3 +160,10 @@
 .bel-contact.weg { opacity: .55; }
 .bel-contact .bel-stip { position: absolute; top: .6rem; right: .6rem; width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 3px solid #fff; background: #1fae6b; box-shadow: 0 0 0 2px #1fae6b55; }
 .bel-contact .bel-stip.bezet { background: #f0a020; box-shadow: 0 0 0 2px #f0a02055; }
+
+/* Microfoon of camera doet niet mee (opa en oma): uitleg over het videovenster heen */
+.mic-hulp { position: absolute; left: .6rem; right: .6rem; top: .6rem; z-index: 5; background: #fff; color: var(--ink);
+  border-radius: 16px; padding: .8rem 1rem; box-shadow: 0 6px 24px rgba(0, 0, 0, .25); }
+.mic-hulp p { margin: .3rem 0 .6rem; }
+.mic-open { background: var(--groen) !important; color: #fff !important; text-decoration: none; }
+.mic-tip { border: 2px solid var(--groen); }
