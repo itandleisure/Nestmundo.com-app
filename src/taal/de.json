@@ -8897,6 +8897,26 @@
     "ui.kind.games.pad.verder": "Weiter",
     "ui.kind.games.pad.voorlezen": "Vorlesen",
     "ui.kind.games.pad.n_eitjes": "{n} goldene Eier",
-    "ui.kind.games.pad.n_besjes": "{n} Beeren"
+    "ui.kind.games.pad.n_besjes": "{n} Beeren",
+    "ui.lib.games.cijferstenen": "Zahlensteine",
+    "ui.kind.games.tegel.uitleg": "Leg Reihen aus Steinen auf den Tisch: drei oder mehr Zahlen hintereinander in derselben Farbe (3-4-5) oder drei oder vier gleiche Zahlen in verschiedenen Farben (7-7-7). Du darfst Reihen auf dem Tisch umbauen, wenn danach wieder alles stimmt. Kannst du nichts legen? Dann nimm einen Stein. Wer zuerst keine Steine mehr hat, gewinnt!",
+    "ui.kind.games.tegel.tablet_rond": "Das Tablet geht reihum. Schau nicht auf die Steine von anderen!",
+    "ui.kind.games.tegel.jij_bent_aan_de_beurt": "Du bist dran! Tippe auf einen Stein und dann auf eine Reihe.",
+    "ui.kind.games.tegel.naam_is_aan_de_beurt": "{naam} ist dran.",
+    "ui.kind.games.tegel.tik_op_rijtje": "Tippe auf eine Reihe, auf Neue Reihe oder zurück auf deine Bank.",
+    "ui.kind.games.tegel.nieuw_rijtje": "Neue Reihe",
+    "ui.kind.games.tegel.tafel_leeg": "Der Tisch ist noch leer.",
+    "ui.kind.games.tegel.klopt_niet": "Noch stimmen nicht alle Reihen.",
+    "ui.kind.games.tegel.eerste": "Dein erstes Mal: Leg eigene Reihen mit zusammen mindestens {n}. Jetzt: {nu}.",
+    "ui.kind.games.tegel.klaar": "Fertig!",
+    "ui.kind.games.tegel.opnieuw": "Nochmal",
+    "ui.kind.games.tegel.pak": "Nimm einen Stein",
+    "ui.kind.games.tegel.pas": "Passen",
+    "ui.kind.games.tegel.joker": "Kiko-Stein: darf jede Zahl sein",
+    "ui.kind.games.tegel.n_stenen": "{n} Steine",
+    "ui.kind.games.tegel.pot": "Noch {n} Steine zum Nehmen",
+    "ui.kind.games.tegel.log.leg": "{naam} legt {n} Steine.",
+    "ui.kind.games.tegel.log.pak": "{naam} nimmt einen Stein.",
+    "ui.kind.games.tegel.log.pas": "{naam} kann nichts und passt."
   }
 }

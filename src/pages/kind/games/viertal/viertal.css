@@ -171,3 +171,35 @@
 .pd-tv .pd-midden .vt-log { font-size: 2.6vh; }
 .pd-tv .pd-mini-tekst { font-size: 4.6vh; }
 .pd-tv .pd-opties button { min-height: 14vh; font-size: 6vh; }
+
+/* Cijferstenen: rijtjes op tafel, je rekje onderaan. Tikken, geen slepen. */
+.tg-steen { position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 52px; height: 70px;
+  background: #fffdf8; border-radius: 10px; border: 2px solid #e8dccb; box-shadow: 0 3px 0 #d8c9b3; font-size: 1.9rem; transition: transform .12s; }
+.tg-steen.klein { width: 40px; height: 54px; font-size: 1.4rem; }
+.tg-steen.gekozen { transform: translateY(-10px); box-shadow: 0 0 0 4px #efc56b, 0 6px 0 #d8c9b3; }
+.tg-steen.nieuw { background: #fdf3d8; }
+.tg-stip { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; width: 34px; }
+.tg-stip span { width: 6px; height: 6px; border-radius: 50%; }
+.tg-knop { background: none; border: 0; padding: 0; }
+.tg-tafel { flex: 1; display: flex; flex-wrap: wrap; align-content: flex-start; gap: .6rem; padding: .6rem; overflow-y: auto; min-height: 140px;
+  background: #3a7d5c; border-radius: 18px; box-shadow: inset 0 0 0 6px #2b6248; }
+.tg-rij { display: flex; gap: 3px; padding: 6px; border-radius: 14px; border: 3px solid transparent; background: rgba(255,255,255,.12); cursor: default; }
+.tg-rij.ok { border-color: rgba(255,255,255,.35); }
+.tg-rij.fout { border: 3px dashed #efc56b; }
+.tg-rij.doel { cursor: pointer; background: rgba(255,255,255,.22); }
+.tg-nieuw { color: #fff; font-weight: 800; font-size: 1.1rem; border: 3px dashed #fff; min-height: 70px; padding: 0 1rem; }
+.tg-leeg { color: #fff; opacity: .8; margin: auto; font-weight: 700; }
+.tg-rek { min-height: 110px; flex-wrap: wrap; justify-content: center; }
+.tg-rek.doel { box-shadow: inset 0 0 0 4px #efc56b; }
+.tg-knoppen { display: flex; gap: .6rem; justify-content: center; padding: .4rem; }
+.tg-knoppen .fe-go { margin: 0; }
+.tg-let { color: #a54f2c; font-weight: 700; }
+.tg-aantal { display: inline-flex; align-items: center; gap: .3rem; font-size: 1.1rem; }
+.tg-mini { display: inline-block; width: 16px; height: 22px; border-radius: 4px; background: #fffdf8; border: 2px solid #d8c9b3; }
+.tg-pot { border-color: #9a6a3f !important; gap: .2rem; }
+.tg-pot .tg-mini + .tg-mini { margin-left: -10px; }
+.tg-tv .tg-tafel { min-height: 50vh; }
+.tg-tv .tg-steen { width: 4.4vw; height: 6vw; font-size: 3vw; }
+.tg-tv .tg-steen > :first-child:not(b) { width: 80% !important; height: auto !important; }
+.tg-tv .tg-aantal { font-size: 3.2vh; }
+.tg-tv .tg-mini { width: 1.6vh; height: 2.2vh; }

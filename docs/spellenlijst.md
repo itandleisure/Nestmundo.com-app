@@ -155,6 +155,11 @@ app: `src/pages/kind/games/viertal/`.
   speelt, elk op een eigen scherm: de vraag van Nesto (3-5 tellen, 6-7 plussen en minnen tot 20, 8-9 tafels, 10-12 tafels,
   delen en grotere sommen) of Nestjes kiezen van Lina (kies stiekem een nestje; zelfde nestje = besjes delen). 5 tot 8
   rondes; wie de meeste gouden eitjes heeft wint (gelijk: de meeste besjes). Op de tv staat het hele bord groot.
+- **Cijferstenen** (tegelspel): leg rijtjes op tafel: drie of meer opvolgende getallen in één kleur, of drie of vier
+  dezelfde getallen in verschillende kleuren. Rijtjes op tafel mag je ombouwen als alles daarna weer klopt (tikken, geen
+  slepen). Kun je niets, pak dan een steen. Wie het eerst leeg is wint; is de pot op en kan niemand meer, dan wint wie
+  de minste punten overhoudt. 3-5: getallen 1-5 met stippen, 6 stenen; 6-7: 1-10, 10 stenen; 8-9: 1-13, 14 stenen en
+  twee Kiko-stenen (mogen elk getal zijn); 10-12: ook je eerste keer samen minstens 30.
 
 ## Feestspel (1 tot 4 spelers op één tablet)
 Korte minigames van 30 tot 60 seconden, zoals bij een feestspel voor de hele familie. Iedereen heeft een eigen vak onderaan

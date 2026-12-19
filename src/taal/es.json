@@ -8697,6 +8697,26 @@
     "ui.kind.games.pad.verder": "Seguir",
     "ui.kind.games.pad.voorlezen": "Leer en voz alta",
     "ui.kind.games.pad.n_eitjes": "{n} huevos de oro",
-    "ui.kind.games.pad.n_besjes": "{n} bayas"
+    "ui.kind.games.pad.n_besjes": "{n} bayas",
+    "ui.lib.games.cijferstenen": "Piedras de números",
+    "ui.kind.games.tegel.uitleg": "Pon filas de piedras en la mesa: tres o más números seguidos del mismo color (3-4-5), o tres o cuatro números iguales de colores diferentes (7-7-7). Puedes rehacer las filas de la mesa, siempre que después todo esté bien. ¿No puedes poner nada? Entonces coge una piedra. ¡Gana quien se quede primero sin piedras!",
+    "ui.kind.games.tegel.tablet_rond": "La tableta pasa de mano en mano. ¡No mires las piedras de otro!",
+    "ui.kind.games.tegel.jij_bent_aan_de_beurt": "¡Te toca! Toca una piedra y luego una fila.",
+    "ui.kind.games.tegel.naam_is_aan_de_beurt": "Le toca a {naam}.",
+    "ui.kind.games.tegel.tik_op_rijtje": "Toca una fila, Fila nueva o tu atril para devolverla.",
+    "ui.kind.games.tegel.nieuw_rijtje": "Fila nueva",
+    "ui.kind.games.tegel.tafel_leeg": "La mesa todavía está vacía.",
+    "ui.kind.games.tegel.klopt_niet": "Todavía no todas las filas están bien.",
+    "ui.kind.games.tegel.eerste": "Tu primera vez: pon tus propias filas que sumen al menos {n}. Ahora: {nu}.",
+    "ui.kind.games.tegel.klaar": "¡Listo!",
+    "ui.kind.games.tegel.opnieuw": "Otra vez",
+    "ui.kind.games.tegel.pak": "Coge una piedra",
+    "ui.kind.games.tegel.pas": "Paso",
+    "ui.kind.games.tegel.joker": "Piedra Kiko: puede ser cualquier número",
+    "ui.kind.games.tegel.n_stenen": "{n} piedras",
+    "ui.kind.games.tegel.pot": "Quedan {n} piedras para coger",
+    "ui.kind.games.tegel.log.leg": "{naam} pone {n} piedras.",
+    "ui.kind.games.tegel.log.pak": "{naam} coge una piedra.",
+    "ui.kind.games.tegel.log.pas": "{naam} no puede hacer nada y pasa."
   }
 }

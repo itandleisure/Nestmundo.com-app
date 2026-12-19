@@ -757,6 +757,11 @@ const iconen: Record<string, () => React.ReactNode> = {
     <rect x="50" y="26" width="34" height="50" rx="7" fill={K.blad} stroke={K.wit} strokeWidth="3" transform="rotate(22 67 70)" />
     <circle cx="70" cy="50" r="9" fill={K.wit} opacity=".5" transform="rotate(22 67 70)" />
   </>,
+  cijferstenen: () => <>
+    {[[10, 30, K.terra, "3"], [32, 30, K.terra, "4"], [54, 30, K.terra, "5"], [22, 56, K.lucht, "7"], [44, 56, K.honingDonker, "7"], [66, 56, K.bladDonker, "7"]].map(([x, y, c, t], i) =>
+      <g key={i}><rect x={x as number} y={y as number} width="20" height="24" rx="4" fill={K.zand} stroke={K.wit} strokeWidth="2" />
+        <text x={(x as number) + 10} y={(y as number) + 18} textAnchor="middle" fontSize="15" fontWeight="900" fill={c as string}>{t}</text></g>)}
+  </>,
   eierpad: () => <>
     {[[14, 62], [30, 70], [48, 72], [66, 66], [80, 52], [76, 34]].map(([x, y], i) => <rect key={i} x={x - 8} y={y - 8} width="16" height="16" rx="4" fill={[K.lucht, K.terra, K.lucht, K.blad, K.lucht, K.honing][i]} stroke={K.wit} strokeWidth="2.5" />)}
     <ellipse cx="44" cy="40" rx="15" ry="19" fill={K.honing} stroke={K.wit} strokeWidth="3" />
