@@ -217,18 +217,18 @@
 
 /* Tablet (vooral liggend): het speelveld moet samen met de kop, de uitleg en de knoppen in één scherm passen.
    Daarom groeien borden en speelvlakken niet hoger dan de schermhoogte min de ruimte erboven en eronder. */
-.ks-bord { width: min(92vw, 520px, max(200px, calc(100dvh - 330px))); }
-.sch-bord { width: min(88vw, 460px, max(200px, calc(100dvh - 360px))); }
-.ns-bord { width: min(92vw, 520px, max(180px, calc(100dvh - 420px))); }
-.ks-bord.vp-doek { width: min(92vw, 520px, max(180px, calc(100dvh - 440px))); }
-.ac-doek.bs-doek { width: min(92vw, 520px, max(160px, calc((100dvh - 310px) * 600 / 820))); }
-.pz-game:has(.bs-knoppen) .ac-doek.bs-doek { width: min(92vw, 520px, max(150px, calc((100dvh - 430px) * 600 / 820))); }
-.ac-doek.bf-doek { height: min(70vh, 736px, max(220px, calc(100dvh - 300px))); }
-.ac-doek.hv-doek { max-height: min(78vh, max(200px, calc(100dvh - 300px))); }
+.ks-bord { width: min(92vw, 520px, max(300px, calc(100dvh - 330px))); }
+.sch-bord { width: min(88vw, 460px, max(280px, calc(100dvh - 360px))); }
+.ns-bord { width: min(92vw, 520px, max(260px, calc(100dvh - 420px))); }
+.ks-bord.vp-doek { width: min(92vw, 520px, max(260px, calc(100dvh - 440px))); }
+.ac-doek.bs-doek { width: min(92vw, 520px, max(260px, calc((100dvh - 310px) * 600 / 820))); }
+.pz-game:has(.bs-knoppen) .ac-doek.bs-doek { width: min(92vw, 520px, max(240px, calc((100dvh - 430px) * 600 / 820))); }
+.ac-doek.bf-doek { height: min(70vh, 736px, max(300px, calc(100dvh - 300px))); }
+.ac-doek.hv-doek { max-height: min(78vh, max(260px, calc(100dvh - 300px))); }
 .ac-doek.hc-doek { max-width: min(960px, calc((100dvh - 400px) * 1.6)); }
-.lg-bord { width: min(86vw, 440px, max(200px, calc(100dvh - 330px))); }
+.lg-bord { width: min(86vw, 440px, max(300px, calc(100dvh - 330px))); }
 /* Spellen met pijltjesknoppen onder het bord (Kronkelworm, Nestjes stapelen): het bord iets kleiner. */
-.pz-game:has(.ns-pijlen) .ks-bord { width: min(92vw, 520px, max(180px, calc(100dvh - 450px))); }
+.pz-game:has(.ns-pijlen) .ks-bord { width: min(92vw, 520px, max(260px, calc(100dvh - 450px))); }
 /* Vijf letters: de eitjes krimpen mee met de schermhoogte, zodat het toetsenbord eronder in beeld blijft. */
 .vl-rij { grid-template-columns: repeat(var(--n), clamp(34px, min(11vw, calc((100dvh - 560px) / 6 * 5 / 6)), 58px)); }
 @media (orientation: landscape) and (min-width: 820px) {
@@ -245,3 +245,6 @@
 .pz-game:has(.on-kamer), .pz-game:has(.pl-doek) { max-width: 780px; }
 .on-kamer, .on-tas { width: min(100%, 720px); }
 .ac-doek.pl-doek, .pl-stand { width: min(100%, 760px, max(280px, calc((100dvh - 330px) * 16 / 9))); }
+/* Xylofoon: het instrument is breder dan het standaard puzzelvak; niet rechts uit beeld laten lopen. */
+.pz-game:has(.xy-instrument) { max-width: 760px; }
+.xy-instrument { width: min(100%, 700px); box-sizing: border-box; }

@@ -28,6 +28,7 @@ import { telSpelStart, useGameLevel } from "../../lib/gameLevel";
 import SlotMelding from "../../huisstijl/SlotMelding";
 import { isKastSpel, SPELLEN, zichtbareSpellen, type SpelId } from "../../lib/games";
 import Welkom from "../../huisstijl/Welkom";
+import SpelPassend from "../../huisstijl/SpelPassend";
 import VakTegel from "../../huisstijl/VakTegel";
 import { VakIcoon } from "../../huisstijl/Iconen";
 import { vakStijl } from "../../huisstijl/kleuren";
@@ -213,7 +214,8 @@ export default function Games() {
         {slotWat && <SlotMelding wat={slotWat} onSluit={() => setSlotWat(null)} />}
       </>}
       {kiezen && <NiveauKiezer onGekozen={() => setNiveauGekozen(true)} />}
-      {!kiezen && <>
+      {/* Op de tablet past het spel altijd in één scherm (zie SpelPassend). */}
+      {!kiezen && game && <SpelPassend key={game} uit={game === "pixels" || game === "wolkenwereld"}>
       {game === "paartjes" && <Paartjes start={MEMORY_PAIRS[memberAgeLevel(member)] ?? 6} memberId={member?.id} onSluit={() => setGame(null)} />}
       {game === "ballonnen" && <Ballonnen memberId={member?.id} startOffset={BAND_OFFSET[memberAgeLevel(member)] ?? 0} />}
       {game === "poetsen" && <Brush lang={homeLang(member, family)} band={memberAgeLevel(member)} startLevel={brushLevel} onRound={saveBrushLevel} />}
@@ -243,7 +245,7 @@ export default function Games() {
         preview={preview || member?.role !== "child"} startSpel={samenStart} onSluit={() => { setGame(null); setSamenStart(undefined); }} />}
       {game && (TWEE as string[]).includes(game) && <LokaalSpel key={game} spel={game as SamenSpelId} band={memberAgeLevel(member)} memberId={member?.id}
         onSluit={() => setGame(null)} onOnline={() => { setSamenStart(game as SamenSpelId); kiesSpel("samen"); }} />}
-      </>}
+      </SpelPassend>}
       {game && remaining === 0 && <TimeUp memberId={member?.id} />}
     </div>
   );
