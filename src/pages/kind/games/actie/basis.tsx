@@ -79,7 +79,9 @@ export function SpelDoek(props: { stap: Stap; onDown?: Wijzer; onMove?: Wijzer; 
   const pos = (e: React.PointerEvent, f?: Wijzer) => {
     if (!f) return;
     const r = ref.current!.getBoundingClientRect();
-    f(e.clientX - r.left, e.clientY - r.top, r.width, r.height);
+    // Omrekenen naar de maat waarin getekend wordt: die kan verschillen als het spel kleiner is gezet (SpelPassend, CSS zoom).
+    const { w, h } = maat.current.w ? maat.current : { w: r.width, h: r.height };
+    f((e.clientX - r.left) * (w / r.width), (e.clientY - r.top) * (h / r.height), w, h);
   };
   return (
     <canvas

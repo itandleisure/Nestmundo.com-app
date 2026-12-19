@@ -145,8 +145,8 @@
 .su-pijl { flex: none; font-size: 1.2rem; color: var(--nm-lucht); }
 @media (max-width: 600px) { .su-ballon { font-size: .92rem; line-height: 1.3; } .spel-uitleg .spel-luid { width: 24px; height: 24px; } }
 
-/* Telefoon liggend: weinig hoogte. Kop, uitleg en de balk bovenaan compacter, zodat het speelveld in beeld past. */
-@media (orientation: landscape) and (max-height: 500px) {
+/* Weinig hoogte (telefoon liggend, kleine tablet liggend). Kop, uitleg en de balk bovenaan compacter, zodat het speelveld in beeld past. */
+@media (orientation: landscape) and (max-height: 700px) {
   .kid .wrap:has(.spel-kop) { padding-top: .25rem; }
   .spel-balk { margin: 0 0 .3rem !important; }
   .spel-kop { margin: 0 0 .3rem; gap: .5rem; }
