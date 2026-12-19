@@ -72,6 +72,7 @@ export default function ParentHome() {
   const bolletje = (n: number) => n > 0 ? <span className="tile-bolletje" aria-label={`${n}`}>{n}</span> : null;
   const groepen: Groep[] = [
     { id: "kinderen", icoon: "🧒", titel: ui("ui.ouder.parenthome.groep_kinderen"), uitleg: ui("ui.ouder.parenthome.groep_kinderen_uitleg"), tegels: [
+      { id: "inzicht", icoon: "📊", label: ui("ui.ouder.parenthome.wat_doen_de_kinderen"), to: "/inzicht" },
       { id: "klusjes", icoon: "🧹", label: ui("ui.ouder.parenthome.klusjes_en_zakgeld"), to: "/klusjes", extra: bolletje(klusjesWacht) },
       { id: "speeltijd", icoon: "⏱️", label: ui("ui.ouder.parenthome.speeltijd_regels"), to: "/beheer?tab=speeltijd" },
       { id: "kanalen", icoon: "📺", label: ui("ui.ouder.parenthome.kanalen_goedkeuren"), to: "/beheer?tab=filmpjes" },
@@ -164,6 +165,7 @@ export default function ParentHome() {
                       onClick={() => extra(k.id)}>{ui("ui.ouder.childsettings.10_min_extra")}</button>
                     <button className="secondary" disabled={!online} title={online ? undefined : ui("ui.ouder.parenthome.werkt_alleen_met_internet")}
                       onClick={() => { startPreview(k.id); nav("/kind"); }}>{ui("ui.ouder.parenthome.bekijk_als_kind")}</button>
+                    <Link className="btn secondary" to={`/inzicht?kind=${k.id}`}>📊 {ui("ui.ouder.parenthome.wat_deed_kind")}</Link>
                   </div>
                 </div>
               );
