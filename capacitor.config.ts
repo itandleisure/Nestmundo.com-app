@@ -5,6 +5,11 @@ const config: CapacitorConfig = {
   appId: 'com.nestmundo.app',
   appName: 'Nestmundo',
   webDir: 'dist',
+  server: {
+    // Videobellen met opa en oma draait in een venster van Whereby. Android geeft camera en microfoon alleen aan
+    // adressen die de app vertrouwt; zonder deze regel weigert de app ze in dat venster.
+    allowNavigation: ['nestmundo.whereby.com'],
+  },
   android: {
     // Geen debugger in de winkelversie.
     webContentsDebuggingEnabled: false,
