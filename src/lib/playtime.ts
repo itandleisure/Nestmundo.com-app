@@ -21,7 +21,10 @@ export const freeStatus = (): PlaytimeStatus => ({
 // ---------------------------------------------------------------
 type Onderdeel = "games" | "videos";
 type Bewaard = { dag: string; status: PlaytimeStatus };
-type Open = { dag: string; games: number; videos: number };
+// Welk spel of kanaal (en bij filmpjes de titel), zodat ouders in het overzicht zien waar de tijd heen ging.
+export type Waarmee = { wat?: string | null; titel?: string | null };
+type Stuk = { s: Onderdeel; wat: string | null; titel: string | null; sec: number };
+type Open = { dag: string; games: number; videos: number; stukken?: Stuk[] };
 const statusKey = (memberId: string) => `nm.speeltijd.status.${memberId}`;
 const openKey = (memberId: string) => `nm.speeltijd.open.${memberId}`;
 const vandaag = () => new Date().toLocaleDateString("sv-SE");   // jjjj-mm-dd, tijd van dit toestel
@@ -42,10 +45,17 @@ function zetOpen(memberId: string, o: Open) {
     else localStorage.removeItem(openKey(memberId));
   } catch { /* vol */ }
 }
-function telOffline(memberId: string, section: Onderdeel, secs: number) {
+function telOffline(memberId: string, section: Onderdeel, secs: number, w: Waarmee = {}) {
   if (secs <= 0 || getPreviewId()) return;   // meekijken als ouder verbruikt geen speeltijd
   const o = openVoor(memberId);
   o[section] += secs;
+  const wat = w.wat ?? null, titel = w.titel ?? null;
+  if (wat) {
+    const stukken = o.stukken ?? [];
+    const x = stukken.find((k) => k.s === section && k.wat === wat && k.titel === titel);
+    if (x) x.sec += secs; else stukken.push({ s: section, wat, titel, sec: secs });
+    o.stukken = stukken.slice(-40);   // niet eindeloos groeien
+  }
   zetOpen(memberId, o);
 }
 
@@ -143,22 +153,49 @@ export async function stuurOfflineSpeeltijd(memberId: string): Promise<void> {
   if (!o.games && !o.videos) { zetOpen(memberId, o); return; }
   bezig.add(memberId);
   zetOpen(memberId, { dag: o.dag, games: 0, videos: 0 });
+  // Eerst de stukken waarvan we weten welk spel of kanaal het was, daarna de rest.
+  const rij: Stuk[] = [];
+  for (const s of ["games", "videos"] as const) {
+    let rest = o[s];
+    for (const k of o.stukken ?? []) {
+      if (k.s !== s || rest <= 0) continue;
+      const sec = Math.min(k.sec, rest);
+      rij.push({ ...k, sec }); rest -= sec;
+    }
+    if (rest > 0) rij.push({ s, wat: null, titel: null, sec: rest });
+  }
   try {
-    for (const s of ["games", "videos"] as const) {
-      while (o[s] > 0) {
-        const stuk = Math.min(o[s], 300);
-        const { data, error } = await metLimiet(supabase.rpc("use_playtime", { p_member_id: memberId, p_section: s, p_seconds: stuk }));
+    for (let i = 0; i < rij.length; i++) {
+      const k = rij[i];
+      let fout = false;
+      while (k.sec > 0) {
+        const stuk = Math.min(k.sec, 300);
+        const { data, error } = await metLimiet(supabase.rpc("use_playtime", {
+          p_member_id: memberId, p_section: k.s, p_seconds: stuk, p_wat: k.wat, p_titel: k.titel,
+        }));
         if (error) {
           // Bewaren voor later (bijv. nog geen internet, of de inlog wordt net vernieuwd).
           // Alleen als de server het echt weigert, laten we het vallen.
-          if (!/niet toegestaan|ongeldig/i.test(String((error as { message?: string }).message))) { const nu = openVoor(memberId); nu[s] += o[s]; zetOpen(memberId, nu); }
+          if (!/niet toegestaan|ongeldig/i.test(String((error as { message?: string }).message))) {
+            for (const r of rij.slice(i)) if (r.sec > 0) telOfflineRuw(memberId, r);
+          }
+          fout = true;
           break;
         }
         if (data) bewaarStatus(memberId, data as PlaytimeStatus);
-        o[s] -= stuk;
+        k.sec -= stuk;
       }
+      if (fout) break;
     }
   } finally { bezig.delete(memberId); }
+}
+
+// Een stuk dat (nog) niet naar de server kon weer op dit toestel bewaren, zonder het meekijken-filter.
+function telOfflineRuw(memberId: string, k: Stuk) {
+  const nu = openVoor(memberId);
+  nu[k.s] += k.sec;
+  if (k.wat) nu.stukken = [...(nu.stukken ?? []), { ...k }].slice(-40);
+  zetOpen(memberId, nu);
 }
 
 // Speeltijd ophalen; zonder internet de stand op dit toestel.
@@ -208,9 +245,12 @@ function leftFor(st: PlaytimeStatus, memberId: string, section: "games" | "video
 
 // Houdt de speeltijd bij zolang een spel of filmpje open staat.
 // Meldt elke minuut het verbruik aan de server (en meteen als de app naar de achtergrond gaat); zonder internet wordt het op dit toestel bewaard.
-export function usePlaytimeMeter(memberId: string | undefined, section: "games" | "videos", active = true) {
+// Geef bij `waarmee` door welk spel of kanaal open staat (en bij filmpjes de titel); dat komt in het overzicht voor ouders.
+export function usePlaytimeMeter(memberId: string | undefined, section: "games" | "videos", active = true, waarmee: Waarmee = {}) {
   const [remaining, setRemaining] = useState<number | null>(null);
   const last = useRef(Date.now());
+  const wat = waarmee.wat ?? null;
+  const titel = waarmee.titel ? waarmee.titel.slice(0, 120) : null;
 
   const report = useCallback(async () => {
     if (!memberId || isSelfPlay()) return;
@@ -220,14 +260,16 @@ export function usePlaytimeMeter(memberId: string | undefined, section: "games" 
     addPreviewUsed(memberId, section, secs);
     let st: PlaytimeStatus | null = null;
     if (secs > 0) {
-      const { data, error } = await metLimiet(supabase.rpc("use_playtime", { p_member_id: memberId, p_section: section, p_seconds: Math.min(secs, 300) }));
+      const { data, error } = await metLimiet(supabase.rpc("use_playtime", {
+        p_member_id: memberId, p_section: section, p_seconds: Math.min(secs, 300), p_wat: wat, p_titel: titel,
+      }));
       if (data) { st = data as PlaytimeStatus; bewaarStatus(memberId, st); stuurOfflineSpeeltijd(memberId); }
-      else if (error && isNetwerkFout(error)) { telOffline(memberId, section, secs); st = offlineStatus(memberId) ?? geenTijd(); }
+      else if (error && isNetwerkFout(error)) { telOffline(memberId, section, secs, { wat, titel }); st = offlineStatus(memberId) ?? geenTijd(); }
     } else {
       st = await haalStatus(memberId);
     }
     if (st) setRemaining(leftFor(st, memberId, section));
-  }, [memberId, section]);
+  }, [memberId, section, wat, titel]);
 
   // Niet actief (bijvoorbeeld het overzicht van de spelletjes): wel laten zien hoeveel tijd er nog is, maar niet aftellen.
   useEffect(() => {

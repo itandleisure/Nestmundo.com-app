@@ -32,6 +32,13 @@ voor spelletjes en filmpjes.
   gemeld is (`gemeld_at` op `tekeningen` en `klus_meldingen`) en stuurt alleen de voornaam en wat er klaarstaat, in de taal
   van de ouder (taalpakketten). Abonnementen in `ouder_push_abonnementen`, sleutels gedeeld met beheer (`admin_push_sleutel`).
   Op het ouderscherm staan wachtende tekeningen en klusjes nu met Teo/Mila en een duwtje bovenaan, plus een getal op het app-icoon.
+- **Wat doen de kinderen?** (`/inzicht`, tegel bij Kinderen op het ouderscherm en een knop bij elk kind onder "Vandaag", alleen ouders,
+  mobile first, Nesto legt uit): per kind voor vandaag, 7 dagen of 4 weken de speeltijd (spelletjes en filmpjes, per dag een staafje),
+  welke spelletjes en hoe lang, welke kanalen en welke filmpjes, en wat er geleerd is (rondes, % goed, niveau en plek op het leerpad,
+  laatste rondes), plus verdiende minuten, stickers, tekeningen en extra minuten. `use_playtime` bewaart daarvoor bij elke minuut ook
+  het spel of het kanaal (`playtime_usage.wat`) en de titel van het filmpje (`titel`); zonder internet onthoudt de tablet dat ook.
+  Serverfunctie `kind_overzicht` (alleen ouders van het eigen gezin). Na 35 dagen gaan spel, kanaal en titel weg, de minuten blijven
+  (`speeltijd_details_opruimen`, elke nacht). Migratie `20261219180000_kind_overzicht_ouders.sql`.
 - **Voorlezen** (Leren → 📖 Voorlezen, telt niet van de speeltijd af): eigen voorleesboekjes van Nestmundo (zelf geschreven, eigen
   figuren, met code getekend, werkt zonder internet) voor elke leeftijdsgroep, in `src/pages/kind/voorlezen/boekjes.ts`. Elke bladzijde
   heeft een bewegend plaatje en tekst; als de stem klaar is, slaat de bladzijde vanzelf om. Ouders en opa/oma spreken een boekje in

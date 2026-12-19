@@ -30,7 +30,9 @@ export default function Videos() {
   const [lijst, setLijst] = useState<Lijst | null | "laden" | "fout">(null);
   const [soort, setSoort] = useState<"videos" | "shorts">("videos");
   const [video, setVideo] = useState<Video | "reserve" | null>(null);
-  const remaining = usePlaytimeMeter(member?.id, "videos", video !== null);
+  // Voor het overzicht van de ouders: welk kanaal en welk filmpje.
+  const remaining = usePlaytimeMeter(member?.id, "videos", video !== null,
+    { wat: channel?.channel_id, titel: video && video !== "reserve" ? video.title : null });
 
   // Alleen kanalen die voor deze persoon aan staan (ook als een ouder zelf kijkt of meekijkt als kind).
   useEffect(() => {
