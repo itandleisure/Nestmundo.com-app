@@ -35,6 +35,13 @@ voor spelletjes en filmpjes.
   Het gesprek kan klein in de hoek, zodat de ouder door de app loopt en laat zien waar het misgaat; de beheerder ziet alleen het
   adres van de pagina (geen inhoud of invoer). Op een computer kan de ouder het scherm delen. Tabel `hulpgesprekken`; na het
   ophangen worden kamerlinks en paginalijst gewist. Een beheerder kan niet als een gezin inloggen of de app op afstand bedienen.
+- **Hulp en vragen stap voor stap** (Beheer → Hulp en `/hulp`, mobiel eerst, Nesto helpt): een nieuwe vraag gaat in stappen:
+  onderdeel (spelletjes, leren, filmpjes, profielen, speeltijd, klusjes, uitjes, tablet, abonnement, iets anders), voor welke
+  kinderen (één, meer, alle of weet niet), welk spelletje of vak, en wat er mis gaat (foutmelding, werkt niet, ziet er niet goed
+  uit, te moeilijk/makkelijk, vraag, idee). Daarna vertellen, tot 3 foto's of schermafbeeldingen (zonder locatiegegevens) en
+  op welk toestel. Bij "deze telefoon" gaan app-versie, soort toestel, browser en schermgrootte mee (geen toestelnaam of nummer).
+  De keuzes staan in `support_tickets.details` (alleen id's van kinderen, door `create_ticket` gecontroleerd); het beheer ziet ze
+  als labels met de voornamen via `admin_tickets`. Migratie `20261219190000_hulpvraag_stap_voor_stap.sql`.
 - **Pushberichten voor ouders** (Beheer → Meldingen, en één keer een vraag op het ouderscherm): een berichtje op de telefoon
   zodra een kind een tekening heeft gemaakt of een klusje klaar heeft. Web push (browser of web-app op het beginscherm;
   iPhone alleen via "Zet op beginscherm", iOS 16.4+). In de Android-app zelf nog niet (daar draait geen service worker; dat
