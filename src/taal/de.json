@@ -8917,6 +8917,12 @@
     "ui.kind.games.tegel.pot": "Noch {n} Steine zum Nehmen",
     "ui.kind.games.tegel.log.leg": "{naam} legt {n} Steine.",
     "ui.kind.games.tegel.log.pak": "{naam} nimmt einen Stein.",
-    "ui.kind.games.tegel.log.pas": "{naam} kann nichts und passt."
+    "ui.kind.games.tegel.log.pas": "{naam} kann nichts und passt.",
+    "ui.kind.nieuweversie.knop": "Neue Version?",
+    "ui.kind.nieuweversie.kijken": "Ich schaue mal, ob es etwas Neues gibt…",
+    "ui.kind.nieuweversie.nieuw": "Juhu, es gibt etwas Neues! Nestmundo startet kurz neu.",
+    "ui.kind.nieuweversie.actueel": "Alles ist schon neu. Du hast die neueste Version!",
+    "ui.kind.nieuweversie.offline": "Gerade gibt es kein Internet. Versuch es später noch einmal.",
+    "ui.kind.nieuweversie.winkel": "Für diese neue Version müssen Mama oder Papa die App aktualisieren."
   }
 }

@@ -71,11 +71,15 @@ export async function startAppUpdates() {
   window.setInterval(() => { if (Date.now() - laatst >= 3 * 60 * 60_000) { laatst = Date.now(); void zoekAppUpdate(); } }, 15 * 60_000);
 }
 
-/** Voor de knop "Zoek naar updates" (ouder): zoeken en, als er iets is, meteen aanzetten. */
-export async function zoekEnZetErop(): Promise<AppUpdateUitslag> {
+/**
+ * Voor de knop "Zoek naar updates" (ouder) en "Nieuwe versie?" (kind): zoeken en, als er iets is, meteen aanzetten.
+ * voorHetHerstarten: gebeurt vlak voordat de app opnieuw laadt (bijv. Nesto die zegt dat er iets nieuws is).
+ */
+export async function zoekEnZetErop(voorHetHerstarten?: () => Promise<void>): Promise<AppUpdateUitslag> {
   const r = await zoekAppUpdate();
   if (r === "klaar") {
     try { localStorage.removeItem(GEPROBEERD); } catch { /* vol */ }
+    if (voorHetHerstarten) await voorHetHerstarten().catch(() => {});
     await zetUpdateErop();
   }
   return r;
