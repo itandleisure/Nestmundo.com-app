@@ -83,3 +83,7 @@ verify_jwt = false
 
 [functions.hulp-bellen]
 verify_jwt = true
+
+[functions.taalpakket-import]
+# Alleen met een tijdelijke beheersleutel (kop x-stem-vooraf); de anon-sleutel volstaat als JWT.
+verify_jwt = true
