@@ -8859,6 +8859,16 @@
     "ui.ouder.support.voorbeeld_ziet_er_raar_uit": "For example: the buttons are half off the screen.",
     "ui.ouder.support.voorbeeld_niveau": "For example: the sums are far too easy for my 8-year-old daughter.",
     "ui.ouder.support.voorbeeld_vraag": "For example: how do I turn off a game for one child?",
-    "ui.ouder.support.voorbeeld_idee": "For example: a game about the planets."
+    "ui.ouder.support.voorbeeld_idee": "For example: a game about the planets.",
+    "ui.comp.microfoon.doet_niet_mee": "🎤 Your microphone or camera isn't working yet",
+    "ui.comp.microfoon.uitleg_app": "You opened this link in WhatsApp (or another app), which often doesn't pass on the microphone. Open it in your normal browser and it will work.",
+    "ui.comp.microfoon.uitleg_safari": "In Safari, tap aA next to the address, then Website Settings, and set Microphone and Camera to Allow. Then tap Try again.",
+    "ui.comp.microfoon.uitleg_chrome": "Tap the lock next to the address, then Permissions, and turn on Microphone and Camera. Then tap Try again.",
+    "ui.comp.microfoon.open_in_safari": "Open in Safari",
+    "ui.comp.microfoon.open_in_chrome": "Open in Chrome",
+    "ui.comp.microfoon.opnieuw": "Try again",
+    "ui.comp.microfoon.sluiten": "Close",
+    "ui.comp.microfoon.tip_safari": "Tip: open this page in Safari. Calling, camera and microphone work best there.",
+    "ui.comp.microfoon.tip_chrome": "Tip: open this page in Chrome. Calling, camera and microphone work best there."
   }
 }

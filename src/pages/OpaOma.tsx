@@ -8,6 +8,7 @@ import {
   GROETEN, groetTeken, laatstGezien, opaOma, useBelgeluid, useOverzicht, vakNaam, type Gesprek, type Kleinkind, type OnlineStatus, type Wie,
 } from "../lib/opaOma";
 import "../components/belscherm.css";
+import { InAppTip } from "../components/MicrofoonHulp";
 import { ui, uiv } from "../lib/taalpakket";
 
 export function OpaOmaPaneel({ wie, mijnNaam }: { wie: Wie; mijnNaam: string }) {
@@ -154,6 +155,7 @@ export default function GastOpaOma() {
         : !data ? <p className="muted">{fout ? ui("ui.opaoma.het_laden_lukte_niet_is") : ui("ui.opaoma.even_laden")}</p>
         : <>
           <h1>{uiv("ui.opaoma.avatar_hoi_naam", { avatar: data.ik.avatar, naam: data.ik.naam })}</h1>
+          <InAppTip />
           <OpaOmaPaneel wie={wie} mijnNaam={data.ik.naam} />
           <Link className="card" to={`/opname/${token}`} style={{ display: "block", textDecoration: "none", color: "inherit" }}>
             <strong>{ui("ui.opaoma.een_verhaaltje_voorlezen")}</strong>

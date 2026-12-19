@@ -8865,6 +8865,16 @@
     "ui.ouder.support.voorbeeld_ziet_er_raar_uit": "Por ejemplo: los botones se salen a medias de la pantalla.",
     "ui.ouder.support.voorbeeld_niveau": "Por ejemplo: las sumas son demasiado fáciles para mi hija de 8 años.",
     "ui.ouder.support.voorbeeld_vraag": "Por ejemplo: ¿cómo desactivo un juego para un solo niño?",
-    "ui.ouder.support.voorbeeld_idee": "Por ejemplo: un juego sobre los planetas."
+    "ui.ouder.support.voorbeeld_idee": "Por ejemplo: un juego sobre los planetas.",
+    "ui.comp.microfoon.doet_niet_mee": "🎤 Tu micrófono o cámara aún no funciona",
+    "ui.comp.microfoon.uitleg_app": "Abriste este enlace en WhatsApp (u otra app), que a menudo no deja usar el micrófono. Ábrelo en tu navegador normal y funcionará.",
+    "ui.comp.microfoon.uitleg_safari": "En Safari, toca aA junto a la dirección, luego Ajustes del sitio web, y pon Micrófono y Cámara en Permitir. Después toca Reintentar.",
+    "ui.comp.microfoon.uitleg_chrome": "Toca el candado junto a la dirección, luego Permisos, y activa Micrófono y Cámara. Después toca Reintentar.",
+    "ui.comp.microfoon.open_in_safari": "Abrir en Safari",
+    "ui.comp.microfoon.open_in_chrome": "Abrir en Chrome",
+    "ui.comp.microfoon.opnieuw": "Reintentar",
+    "ui.comp.microfoon.sluiten": "Cerrar",
+    "ui.comp.microfoon.tip_safari": "Consejo: abre esta página en Safari. Así las llamadas, la cámara y el micrófono funcionan mejor.",
+    "ui.comp.microfoon.tip_chrome": "Consejo: abre esta página en Chrome. Así las llamadas, la cámara y el micrófono funcionan mejor."
   }
 }

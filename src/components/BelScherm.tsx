@@ -14,6 +14,8 @@ import "../pages/kind/games/samen/samen.css";
 import "./belscherm.css";
 import { verversInBeeld } from "../lib/verversen";
 import { ui, uiv, huidigeLeesTaal } from "../lib/taalpakket";
+import { Capacitor } from "@capacitor/core";
+import { MicrofoonHulp } from "./MicrofoonHulp";
 
 const SPELLEN: { id: BelSpelId; icoon: string; vanaf6?: boolean }[] = [
   { id: "vier", icoon: "vierinhetnest" }, { id: "drie", icoon: "drieopeentak" },
@@ -173,6 +175,7 @@ function Gesprekscherm({ wie, gesprekId, mijnNaam, kind = false, onKlaar }: {
       {src ? <iframe key={geluid ? "geluid" : "video"} src={src} title={uiv("ui.comp.belscherm.bellen_met_naam", { naam: ander.naam })}
         allow={geluid ? "microphone; autoplay; speaker" : "camera; microphone; autoplay; speaker; fullscreen"} />
         : <div className="bel-wacht"><span className="bel-groot-avatar">{ander.avatar}</span><p>{ui("ui.comp.belscherm.even_verbinden")}</p></div>}
+      {!kind && !Capacitor.isNativePlatform() && <MicrofoonHulp video={!geluid} />}
       {geluid && <div className="bel-melding">{ui("ui.comp.belscherm.alleen_geluid_de_5_uur")}</div>}
       {!geluid && g.tegoed.over < 30 * 60 && <div className="bel-melding">{uiv("ui.comp.belscherm.nog_a_video_deze_maand", { a: uren(g.tegoed.over) })}</div>}
       <button className="bel-ophang" onClick={async () => { await ophangen(); onKlaar(); }}>{ui("ui.comp.belscherm.ophangen_2")}</button>
