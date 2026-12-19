@@ -25,6 +25,12 @@ voor spelletjes en filmpjes.
   (`/tekeningen`, melding op het ouderscherm) de foto naast het voorbeeld en geven extra speeltijd en/of sterren met een berichtje.
   Daarna staat de tekening in het **Tekenboek** van het gezin (`/tekenboek`, ook via het stickerboek); alleen gezinsleden zien het.
   Naar buiten delen kan alleen een ouder, met de deelknop van de telefoon.
+- **Hulpgesprek met NestMundo** (vooral voor testgezinnen): een beheerder belt vanuit het beheer (Testgezinnen → 📞 Bellen) een ouder
+  die al heeft ingelogd. De ouder ziet in de app een oproep met Nesto (`src/components/HulpGesprek.tsx`, op elke pagina) en een
+  pushbericht, en kiest zelf of die opneemt. Video via Whereby (geen opnames), kamer gemaakt door serverfunctie `hulp-bellen`.
+  Het gesprek kan klein in de hoek, zodat de ouder door de app loopt en laat zien waar het misgaat; de beheerder ziet alleen het
+  adres van de pagina (geen inhoud of invoer). Op een computer kan de ouder het scherm delen. Tabel `hulpgesprekken`; na het
+  ophangen worden kamerlinks en paginalijst gewist. Een beheerder kan niet als een gezin inloggen of de app op afstand bedienen.
 - **Pushberichten voor ouders** (Beheer → Meldingen, en één keer een vraag op het ouderscherm): een berichtje op de telefoon
   zodra een kind een tekening heeft gemaakt of een klusje klaar heeft. Web push (browser of web-app op het beginscherm;
   iPhone alleen via "Zet op beginscherm", iOS 16.4+). In de Android-app zelf nog niet (daar draait geen service worker; dat

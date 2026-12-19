@@ -80,3 +80,6 @@ verify_jwt = true
 [functions.ouder-pincode]
 # Op de kindertablet is geen ouder ingelogd; de functie controleert zelf apparaat en ouderpincode.
 verify_jwt = false
+
+[functions.hulp-bellen]
+verify_jwt = true
